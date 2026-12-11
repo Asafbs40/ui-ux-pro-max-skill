@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEXAR V-43 · רכב 1:43</title>
+<meta name="claude:search" content="Interactive 3D engineering viewer and build sheet for a 1:43 scale open-wheel RC micro racer with an aluminium CNC chassis and ESP32-S3 control. Rotate the model, hide the body to see the packaging, steer the front wheels, and read the dimensions, bill of materials, wiring and assembly steps. Looks like a technical blueprint plate on off-white paper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: engineering build sheet - precise, calm, confident; the deck's blueprint world.
+IDEA: a machinist's drawing plate - the car on a gridded sheet with callouts, the spec block beside it.
+PICTURE: the live 3D model, large, on a blueprint grid, with steering and body controls.
+COLOUR and TYPE: paper #efeee9, ink #15181d, VEXAR blue #2f5f97, racing red #b3262b; Rubik titles, Heebo text.
+LAYOUT: title strip, viewer + spec column, full-width bands for parts, wiring, build steps.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#efeee9,#11151b);--panel:light-dark(#ffffff,#18202a);--ink:light-dark(#15181d,#e8ebef);--mute:light-dark(#5b636d,#9aa6b2);--line:light-dark(#cfd3d6,#2a3542);--blue:light-dark(#2f5f97,#6f9fd8);--red:light-dark(#b3262b,#e5575b);--grid:light-dark(rgba(47,95,151,.10),rgba(111,159,216,.10))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Heebo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Heebo,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:700}
+h2{font-size:clamp(24px,2.8vw,32px);font-weight:600;margin-bottom:14px}
+h3{font-size:18px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.top p{color:var(--mute);margin:6px 0 0}
+.brand{color:var(--blue)}
+.hero{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px;margin-top:22px}
+.stage{position:relative;min-height:480px;border:1px solid var(--line);background:
+ linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,
+ linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--panel)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;border-radius:4px;display:none;white-space:nowrap;z-index:2}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button,.chk{font:500 15px Heebo,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.steer{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.steer input{flex:1;accent-color:var(--red);min-height:30px}
+.steer output{width:3.2em;text-align:left;font-variant-numeric:tabular-nums}
+.spec{border:1px solid var(--line);background:var(--panel);padding:18px 20px}
+.spec h3{color:var(--blue)}
+.big{font:700 clamp(34px,4vw,46px)/1 Rubik,sans-serif;margin:4px 0 2px;white-space:nowrap}
+.big small{font-size:17px;font-weight:500;color:var(--mute)}
+dl{display:grid;grid-template-columns:auto auto;gap:7px 14px;margin:16px 0 0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.rule{border-top:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--panel)}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-weight:700;font-size:14px;color:var(--mute);background:transparent}
+td.n{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.cnc{color:var(--blue);border-color:var(--blue)}.prn{color:var(--red);border-color:var(--red)}
+ol{margin:0;padding-inline-start:22px}ol li{margin-bottom:8px;max-width:72ch}
+.warn{border-inline-start:4px solid var(--red);background:var(--panel);padding:14px 18px}
+.warn li{margin-bottom:6px}
+.files code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.stage{min-height:380px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stage{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <header class="top">
+    <div>
+      <h1><span class="brand">VEXAR V‑43</span> · רכב מירוץ 1:43</h1>
+      <p>שלדת אלומיניום CNC, שליטה מהאפליקציה דרך ESP32‑S3, הנעה אחורית. מודל CAD פרמטרי מלא, נבדק להתנגשויות.</p>
+    </div>
+    <p>גרסת תכנון 0.1 · דצמבר 2026</p>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="stage" id="stage"><div id="load">טוען מודל…</div><div id="tip"></div></div>
+      <div class="tools" role="group" aria-label="תצוגה">
+        <button data-view="iso" aria-pressed="true">איזומטרי</button>
+        <button data-view="side" aria-pressed="false">צד</button>
+        <button data-view="top" aria-pressed="false">מלמעלה</button>
+        <button data-view="front" aria-pressed="false">חזית</button>
+        <button id="shell" aria-pressed="false">הסתר מרכב</button>
+        <label class="steer">היגוי <input id="steer" dir="ltr" type="range" min="-20" max="20" step="1" value="0" aria-label="זווית היגוי"><output id="sv">0°</output></label>
+      </div>
+    </div>
+
+    <aside class="spec">
+      <h3>מידות כלליות</h3>
+      <div class="big">130 × 46.5 × 22 <small>מ"מ</small></div>
+      <p class="note" style="margin:0">בקנה מידה מלא: 5.59 × 2.00 × 0.95 מ' – פרופורציות של מכונית פורמולה עכשווית.</p>
+      <dl>
+        <dt>בסיס גלגלים</dt><dd>84 מ"מ</dd>
+        <dt>מפשק קדמי / אחורי</dt><dd>38 / 37.5 מ"מ</dd>
+        <dt>צמיגים קדמיים</dt><dd>Ø17 × 7 מ"מ</dd>
+        <dt>צמיגים אחוריים</dt><dd>Ø18 × 9 מ"מ</dd>
+        <dt>מרווח גחון</dt><dd>2.0 מ"מ</dd>
+        <dt>משקל (הערכה)</dt><dd>≈46 גרם</dd>
+        <dt>חלוקת משקל ק/א</dt><dd>41 / 59</dd>
+        <dt>גובה מרכז כובד</dt><dd>7.1 מ"מ</dd>
+        <dt>יחס תמסורת</dt><dd>8:40 (1:5), m0.3</dd>
+        <dt>זווית היגוי</dt><dd>±20°</dd>
+        <dt>סוללה</dt><dd>LiPo 1S ‏250mAh</dd>
+      </dl>
+      <p class="note">רחפו מעל חלק במודל כדי לראות את שמו. משקל ומרכז כובד מחושבים מנפחי ה‑CAD ומשקלי קטלוג טיפוסיים.</p>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>הסדר הפנימי</h2>
+  <div class="cols">
+    <div><h3>מלפנים לאחור</h3><p>סרוו לינארי רוחבי מאחורי הסרן הקדמי מזיז את מוט ההיגוי ישירות. מאחוריו הסוללה שוכבת על השלדה בין הפודים, ועליה דרייבר המנוע. לוח ה‑XIAO ESP32‑S3 יושב לפני המנוע, ושקע ה‑USB‑C שלו פונה החוצה דרך פתח בפוד השמאלי – טעינה בלי להוריד מרכב.</p></div>
+    <div><h3>הנעה</h3><p>מנוע Coreless ‏8520 רוחבי מול הסרן האחורי, גלגל שיניים 8T פליז על הציר שלו ו‑40T פולי‑אצטל על סרן פלדה 2 מ"מ, שני מסבים MR52ZZ במגדלי האלומיניום. גלגל השיניים יורד דרך חלון בשלדה ונשאר 2.7 מ"מ מעל הקרקע.</p></div>
+    <div><h3>מרכב</h3><p>מעטפת שרף SLA בעובי 0.8 מ"מ עם כנפיים, הילה וקסדה. היא נאחזת בשלושה עמודים במגנטי ניאודימיום 1.5×1 מ"מ – מורידים אותה ביד. המתלה הקדמי והמגדלים האחוריים חשופים כמו במכונית אמיתית.</p></div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>רשימת חלקים</h2>
+  <div class="scroll">
+  <table class="stack" id="bom"><thead><tr><th>חלק</th><th>כמות</th><th>חומר / תהליך</th><th>מפרט</th><th>הערות</th></tr></thead><tbody></tbody></table>
+  </div>
+  <p class="note">חלקים מסומנים <span class="tag cnc">CNC</span> נשלחים לעיבוד מקובצי STEP; חלקים מסומנים <span class="tag prn">הדפסה</span> מקובצי STL. רכיבים קנויים מופיעים במודל כנפחי התאמה – אמתו מידות מול החלק שתקנו.</p>
+</div></section>
+
+<section class="band rule"><div class="wrap cols">
+  <div>
+    <h2>חיווט</h2>
+    <table class="stack" id="pins"><thead><tr><th>XIAO ESP32‑S3</th><th>אל</th><th>תפקיד</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div>
+    <h2>הרכבה</h2>
+    <ol id="steps"></ol>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap cols">
+  <div class="warn">
+    <h3>מה עוד צריך לאמת לפני ייצור</h3>
+    <ul id="todo"></ul>
+  </div>
+  <div class="files">
+    <h3>קבצים במאגר</h3>
+    <p><code>vexar-143/cad/vexar_143.py</code> – המודל הפרמטרי (CadQuery). כל מידה בראש הקובץ.</p>
+    <p><code>vexar-143/out/step/</code> – STEP לכל חלק לעיבוד CNC, ו‑<code>VEXAR_143_assembly.step</code> להרכבה המלאה.</p>
+    <p><code>vexar-143/out/stl/</code> – STL להדפסה.</p>
+    <p><code>vexar-143/out/report.json</code>, <code>mass.json</code> – מידות, נפחים, משקל ומרכז כובד.</p>
+  </div>
+</div></section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C='<span class="tag cnc">CNC</span>',R='<span class="tag prn">הדפסה</span>';
+const bom=[
+ ['שלדה ראשית',1,C+' אלומיניום 7075‑T6, 1.6 מ"מ','chassis_plate.step','כיסים להקלה, חורי M1.4, חלון לגלגל שיניים'],
+ ['מגדלי מסבים + עריסת מנוע',1,C+' 6061‑T6','rear_towers.step','קדח Ø5 H7 למסבים'],
+ ['מחיצה קדמית + אוזני ציר היגוי',1,C+' 6061‑T6','front_bulkhead.step','קדח Ø1.0 לפין ציר'],
+ ['פרקי היגוי',2,R+' שרף Tough (או CNC)','knuckle_L/R.stl','ציר כניסה 2 מ"מ לחוץ'],
+ ['מעטפת מרכב + כנפיים',1,R+' שרף SLA, דופן 0.8','body_shell.stl','צביעה + מדבקות'],
+ ['הילה, קסדת נהג',1,R+' שרף SLA','halo.stl, helmet.stl','הדבקה למרכב'],
+ ['עמודי מרכב',3,R+' שרף SLA','body_posts.stl','כיס למגנט 1.5×1'],
+ ['חישוקים',4,R+' PA12 ‏MJF (שדרוג: CNC)','rim_*.stl','5 חישורים'],
+ ['צמיגים',4,'יציקת סיליקון 30A','tyre_*.stl','לייצר תבנית מה‑STL'],
+ ['סרן אחורי',1,'פלדת כסף Ø2','אורך 41 מ"מ','חיתוך ולטישה'],
+ ['צירי היגוי (kingpin)',2,'פין פלדה Ø1.0','אורך 9 מ"מ',''],
+ ['מסבים',2,'MR52ZZ','2×5×2.5',''],
+ ['גלגלי שיניים',1,'m0.3 ‏8T פליז + 40T POM','קדח 0.8 / 2.0','לרכוש מוכנים'],
+ ['מנוע',1,'Coreless 8520, 3.7V','Ø8.5×20, ציר 0.8',''],
+ ['סרוו היגוי',1,'סרוו לינארי מיקרו 1.5–2 ג׳, 1S','מעטפת 20×14×7','המחוון מחובר למוט ההיגוי'],
+ ['בקר',1,'Seeed XIAO ESP32‑S3','21×17.8','BLE + Wi‑Fi, טוען LiPo מובנה'],
+ ['דרייבר מנוע',1,'DRV8838 (גשר H יחיד)','12.7×10.2',''],
+ ['סוללה',1,'LiPo 1S ‏502030 ~250mAh','30×20×5','עם מעגל הגנה'],
+ ['מגנטים',6,'ניאודימיום N52','Ø1.5×1','3 בעמודים, 3 במרכב'],
+ ['ברגים',12,'M1.4 שקוע','אורך 3–4 מ"מ',''],
+ ['מתג הפעלה',1,'מתג החלקה SMD מיקרו','','בקו +BAT – מיקום פתוח'],
+ ['תגית RFID',1,'NTAG213 מדבקה','Ø12','מתחת לשלדה, לזיהוי הקפות במסלול']
+];
+document.querySelector('#bom tbody').innerHTML=bom.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td>${r[2]}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('');
+const pins=[['BAT+ / BAT−','סוללה (דרך המתג)','טעינה מ‑USB‑C והזנה'],['D0','DRV8838 EN','PWM מהירות'],['D1','DRV8838 PH','כיוון'],['D2','מחלק מתח 100k/100k','מדידת מתח סוללה'],['D3','סרוו – אות','PWM היגוי 50–333Hz'],['3V3','DRV8838 VCC, SLEEP','לוגיקה'],['BAT+','DRV8838 VM, סרוו +','הזנת כוח'],['GND','משותף','']];
+document.querySelector('#pins tbody').innerHTML=pins.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+const steps=['לחבר את המחיצה הקדמית והמגדלים לשלדה בברגי M1.4 מלמטה.','להשחיל פיני ציר דרך האוזניים והפרקים; לבדוק תנועה חופשית ±20°.','ללחוץ מסבים למגדלים, להשחיל סרן עם גלגל 40T, לנעול בדבק אנאירובי.','להניח את המנוע בעריסה עם גלגל 8T; לכוון מרווח שיניים עם נייר דק ולהדק.','להדביק סרוו בסרט דו‑צדדי, לחבר את המחוון למוט ההיגוי ולמרכז.','להניח סוללה בסרט סקוץ׳, דרייבר עליה, את ה‑XIAO מאחור עם USB‑C לפתח השמאלי.','להלחים לפי טבלת החיווט, לבדוק רציפות לפני חיבור סוללה.','להדביק מדבקת RFID מתחת לשלדה, להתקין חישוקים וצמיגים, להניח מרכב על המגנטים.'];
+document.getElementById('steps').innerHTML=steps.map(s=>`<li>${esc(s)}</li>`).join('');
+const todo=['רכיבים קנויים (סרוו, סוללה, מנוע) מופיעים כנפחי התאמה – לעדכן את המידות בקובץ לפי הדגם שנבחר.','המצגת מציינת 1:64; התכנון כאן ב‑1:43 כפי שהתבקש – נפח פנימי גדול פי ~2.6.','מהירות: 8520 ב‑1:5 עשוי להגיע ל‑5 מ׳/ש׳ ומעלה – להגביל ב‑firmware לפי גודל המסלול.','גלגלי השיניים במודל פשוטים (גלילים) – לרכוש מוכנים במודול 0.3.','מיקום מתג ההפעלה ונתיבי חוטים עוד לא מתוכננים.','לייצר אב‑טיפוס מודפס כולו לפני הזמנת CNC.'];
+document.getElementById('todo').innerHTML=todo.map(s=>`<li>${esc(s)}</li>`).join('');
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+{
+const NAMES={chassis_plate:'שלדה – אלומיניום 7075',rear_towers:'מגדלי מסבים + עריסת מנוע',front_bulkhead:'מחיצה קדמית',knuckle_L:'פרק היגוי שמאלי',knuckle_R:'פרק היגוי ימני',tie_rod:'מוט היגוי',rear_axle:'סרן אחורי Ø2',bearings:'מסבים MR52ZZ',spur_40T:'גלגל שיניים 40T',pinion_8T:'גלגל שיניים 8T',motor_8520:'מנוע Coreless ‏8520',body_posts:'עמודי מרכב',body_shell:'מרכב',halo:'הילה',helmet:'קסדת נהג',rim_front_L:'חישוק קדמי',rim_front_R:'חישוק קדמי',rim_rear_L:'חישוק אחורי',rim_rear_R:'חישוק אחורי',tyre_front_L:'צמיג קדמי Ø17',tyre_front_R:'צמיג קדמי Ø17',tyre_rear_L:'צמיג אחורי Ø18',tyre_rear_R:'צמיג אחורי Ø18',servo:'סרוו לינארי',battery:'סוללת LiPo 1S',esc:'דרייבר DRV8838',mcu:'XIAO ESP32‑S3'};
+const stage=document.getElementById('stage'),tip=document.getElementById('tip'),load=document.getElementById('load');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(30,1,1,2000);
+const ctl=new OrbitControls(cam,renderer.domElement);
+ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8899aa,2.2));
+const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(-60,120,80);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.8);fill.position.set(80,40,-60);scene.add(fill);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(120,64),new THREE.ShadowMaterial({opacity:.12}));
+const grp=new THREE.Group();scene.add(grp);
+// CAD frame: X back, Y left, Z up -> glTF already Y-up. Centre on car.
+const C0=new THREE.Vector3(-37,0,0); // x centre of 130 mm car (-28..102)
+const VIEWS={iso:[-185,110,185],side:[0,12,230],top:[0,240,0.01],front:[-230,25,0]};
+let cur='iso';
+function setView(k){cur=k;const v=VIEWS[k],f=0.68*Math.max(1,1.45/cam.aspect);cam.position.set(v[0]*f,v[1]*f,v[2]*f);ctl.target.set(0,8,0);ctl.update();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===k))}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(parts.body_shell)setView(cur)}
+const ro=new ResizeObserver(size);ro.observe(stage);
+const parts={},front={L:[],R:[]};
+let shellHidden=false;
+function b64buf(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+function onModel(g){
+  const root=g.scene;root.position.copy(C0);grp.add(root);
+  root.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.side=THREE.DoubleSide;const n=o.parent&&NAMES[o.parent.name]?o.parent.name:o.name;o.userData.part=n;const m=o.material;
+    if(n==='body_shell'){m.color.set(0xc3cad3);m.metalness=.55;m.roughness=.32}else if(/tyre/.test(n)){m.roughness=.9;m.metalness=0}else if(/chassis|towers|bulkhead|rim|axle|bearing|motor/.test(n)){m.metalness=.7;m.roughness=.35}else{m.roughness=.5;m.metalness=.05}}});
+  root.children[0]&&root.children[0].children.forEach(c=>parts[c.name]=c);
+  root.traverse(o=>{if(o.name&&NAMES[o.name])parts[o.name]=o});
+  for(const s of ['L','R'])for(const n of ['knuckle_','rim_front_','tyre_front_']){const o=parts[n+s];if(o)front[s].push(o)}
+  load.remove();setView('iso');
+}
+const ms=document.createElement('script');ms.src='model.js';
+ms.onload=()=>new GLTFLoader().parse(b64buf(window.VEXAR_GLB),'',onModel,()=>{load.textContent='לא ניתן לטעון את המודל.'});
+ms.onerror=()=>{load.textContent='לא ניתן לטעון את המודל.'};
+document.body.appendChild(ms);
+// steering: rotate about the vertical kingpin axis at CAD (x=0, y=±13.5)
+const steer=document.getElementById('steer'),sv=document.getElementById('sv');
+function applySteer(){const a=+steer.value;sv.textContent=a+'°';
+  for(const [s,ky] of [['L',13.5],['R',-13.5]])for(const o of front[s]){
+    if(!o.userData.base){o.userData.base=o.matrix.clone()}
+    // part matrices live in the CAD frame (Z up): pivot (0, ky, 0), axis Z
+    const T=new THREE.Matrix4().makeTranslation(0,ky,0),Ti=new THREE.Matrix4().makeTranslation(0,-ky,0),Rm=new THREE.Matrix4().makeRotationZ(THREE.MathUtils.degToRad(a));
+    const M=new THREE.Matrix4().multiply(T).multiply(Rm).multiply(Ti).multiply(o.userData.base);
+    o.matrixAutoUpdate=false;o.matrix.copy(M);o.matrixWorldNeedsUpdate=true}
+  const tr=parts.tie_rod;if(tr){if(!tr.userData.y0)tr.userData.y0=tr.position.y||0;tr.position.y=tr.userData.y0+5.9*Math.sin(THREE.MathUtils.degToRad(a))}}
+steer.addEventListener('input',applySteer);
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+const shellBtn=document.getElementById('shell');
+shellBtn.addEventListener('click',()=>{shellHidden=!shellHidden;for(const n of ['body_shell','halo','helmet'])if(parts[n])parts[n].visible=!shellHidden;shellBtn.setAttribute('aria-pressed',shellHidden);shellBtn.textContent=shellHidden?'הצג מרכב':'הסתר מרכב'});
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let hot=null;
+renderer.domElement.addEventListener('pointermove',e=>{const r=renderer.domElement.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mp,cam);
+  const hit=ray.intersectObjects(grp.children,true).find(h=>h.object.visible&&h.object.parent.visible);
+  if(hot){hot.material.emissive.setHex(0);hot=null}
+  if(hit){hot=hit.object;hot.material.emissive.setHex(0x3a1010);tip.style.display='block';tip.textContent=NAMES[hit.object.userData.part]||hit.object.userData.part;tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px'}else tip.style.display='none'});
+renderer.domElement.addEventListener('pointerleave',()=>{tip.style.display='none';if(hot){hot.material.emissive.setHex(0);hot=null}});
+renderer.setAnimationLoop(()=>{ctl.update();renderer.render(scene,cam)});
+}
+</script>
+</body>
+</html>
