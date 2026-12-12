@@ -19,7 +19,7 @@ DENSITY = {
     "standoffs": AL, "front_bulkhead": AL, "shock_tower": CF, "lower_arm_L": AL, "lower_arm_R": AL,
     "upper_arm_L": AL, "upper_arm_R": AL, "knuckle_L": AL, "knuckle_R": AL, "kingpins": TI,
     "hinge_pins": TI, "shock_bodies": AL, "shock_springs": STEEL, "steering_rack": AL, "tie_rods": TI,
-    "front_bumper": POM, "front_post": TI, "rear_post": TI, "led_front_pcb": PCB, "led_front": 2.0,
+    "front_bumper": POM, "mounts_front": AL, "mounts_rear": AL, "magnets_front": 7.5, "magnets_rear": 7.5, "led_front_pcb": PCB, "led_front": 2.0,
     "gear_case": AL, "side_plates": AL, "rear_bridge": CF, "build_plaque": TI, "driver_board": PCB,
     "led_rear_pcb": PCB, "led_rear": 2.0, "rear_axle": STEEL, "gears": POM, "pinion_8T": 8.5,
     "rear_hubs": AL, "screw_heads": TI, "pod_screws": TI, "camera_mast": CF, "camera_housing": AL,

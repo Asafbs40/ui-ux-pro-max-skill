@@ -49,7 +49,9 @@
     "gears",
     "led_rear",
     "led_rear_pcb",
+    "magnets_rear",
     "motor_8520",
+    "mounts_rear",
     "pinion_8T",
     "plaque_engraving",
     "pod_plate",
@@ -57,7 +59,6 @@
     "rear_axle",
     "rear_bridge",
     "rear_hubs",
-    "rear_post",
     "rim_rear_L",
     "rim_rear_R",
     "side_engraving",
@@ -393,7 +394,7 @@
       "part": "front_bumper",
       "note": "POM / CNC delrin",
       "pod": false,
-      "volume_mm3": 209.9,
+      "volume_mm3": 203.4,
       "bbox": [
         -11.5,
         -7.0,
@@ -404,17 +405,31 @@
       ]
     },
     {
-      "part": "front_post",
-      "note": "\u00d81.8 titanium body post, clip holes",
+      "part": "mounts_front",
+      "note": "CNC 7075 magnetic body-mount towers, blue anodise",
       "pod": false,
-      "volume_mm3": 29.3,
+      "volume_mm3": 140.1,
       "bbox": [
-        -9.9,
-        -8.1,
-        -0.9,
-        0.9,
-        4.6,
-        17.0
+        -11.9,
+        -7.7,
+        -8.6,
+        8.6,
+        6.6,
+        13.93
+      ]
+    },
+    {
+      "part": "magnets_front",
+      "note": "2x N52 neodymium \u00d83x1.5, nickel",
+      "pod": false,
+      "volume_mm3": 21.2,
+      "bbox": [
+        -11.3,
+        -8.3,
+        -8.0,
+        8.0,
+        12.45,
+        13.95
       ]
     },
     {
@@ -491,10 +506,10 @@
       "part": "rear_bridge",
       "note": "CNC 3K carbon 1.2 mm",
       "pod": true,
-      "volume_mm3": 192.1,
+      "volume_mm3": 203.5,
       "bbox": [
         60.0,
-        68.0,
+        68.5,
         -10.2,
         10.2,
         18.6,
@@ -505,12 +520,12 @@
       "part": "build_plaque",
       "note": "Grade 5 titanium 0.4 mm build plaque",
       "pod": true,
-      "volume_mm3": 20.4,
+      "volume_mm3": 12.8,
       "bbox": [
         60.4,
-        67.4,
+        64.3,
         -9.4,
-        -2.0,
+        -1.0,
         19.8,
         20.2
       ]
@@ -521,10 +536,10 @@
       "pod": true,
       "volume_mm3": 0.3,
       "bbox": [
+        60.93,
         63.43,
-        66.03,
-        -10.11,
-        -4.42,
+        -7.91,
+        -2.51,
         20.08,
         20.2
       ]
@@ -533,28 +548,42 @@
       "part": "driver_board",
       "note": "VEXAR PD-1 motor driver (envelope)",
       "pod": true,
-      "volume_mm3": 37.4,
+      "volume_mm3": 30.4,
       "bbox": [
         60.5,
-        66.0,
-        2.2,
+        64.3,
+        1.0,
         9.0,
         19.8,
         20.8
       ]
     },
     {
-      "part": "rear_post",
-      "note": "\u00d81.8 titanium body post, clip holes",
+      "part": "mounts_rear",
+      "note": "CNC 7075 magnetic body-mount towers, blue anodise",
       "pod": true,
-      "volume_mm3": 20.7,
+      "volume_mm3": 68.0,
       "bbox": [
-        63.1,
-        64.9,
-        -0.9,
-        0.9,
-        18.0,
-        27.0
+        64.5,
+        68.7,
+        -8.3,
+        8.3,
+        19.8,
+        23.93
+      ]
+    },
+    {
+      "part": "magnets_rear",
+      "note": "2x N52 neodymium \u00d83x1.5, nickel",
+      "pod": true,
+      "volume_mm3": 21.2,
+      "bbox": [
+        65.1,
+        68.1,
+        -7.7,
+        7.7,
+        22.45,
+        23.95
       ]
     },
     {

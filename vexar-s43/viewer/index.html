@@ -79,9 +79,9 @@ code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px;overf
         <svg viewBox="-55 -52 110 104" aria-hidden="true"><polygon fill="#e9ebee" points="-55,-50 -27,-50 -3,12 -9,50"/><polygon fill="#2f6fb8" points="55,-50 9,50 3,12 27,-50"/></svg>
         <h1><span>VEXAR S‑43</span> · שלדת מרוץ 1:43</h1>
       </div>
-      <p>שלדת ליגה זהה לכולם, בלי גירו. תא אחורי שזז ל‑5 בסיסי גלגלים, מצלמת נהג בבית מעובד, אנטנה מעל המתכת.</p>
+      <p>שלדת ליגה זהה לכולם, בלי גירו. תא אחורי שזז ל‑5 בסיסי גלגלים, מצלמת נהג בבית מעובד, אנטנה מעל המתכת, מרכב על מגנטים.</p>
     </div>
-    <p class="price">גרסת תכנון 0.3<strong>37.7 גרם</strong>הערכה, כולל סוללה</p>
+    <p class="price">גרסת תכנון 0.4<strong>38.3 גרם</strong>הערכה, כולל סוללה</p>
   </div>
   <div class="stage" id="stage"><div id="load">טוען מודל…</div><div id="tip"></div><div id="fpv">מבט מצלמת הנהג</div></div>
   <div class="tools" role="group" aria-label="תצוגה">
@@ -102,7 +102,7 @@ code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px;overf
     <div class="fig"><b>±30°</b><span>היגוי, נבדק בכל המצבים</span></div>
     <div class="fig"><b>1 : 9.1</b><span>גיר דו‑שלבי סגור</span></div>
     <div class="fig"><b id="split">45 / 55</b><span>חלוקת משקל ק/א</span></div>
-    <div class="fig"><b>9.9 מ"מ</b><span>גובה מרכז כובד</span></div>
+    <div class="fig"><b>10.0 מ"מ</b><span>גובה מרכז כובד</span></div>
   </div>
 </div></section>
 
@@ -114,7 +114,7 @@ code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px;overf
       <dt>תא אחורי</dt><dd>פלטת 7075 נפרדת</dd>
       <dt>נעילת בסיס</dt><dd>קרבון 1.0, 6 ברגים</dd>
       <dt>בסיס גלגלים</dt><dd>58 / 60 / 62 / 64 / 66</dd>
-      <dt>עמודי מרכב</dt><dd>טיטניום Ø1.8, קליפס כל 1.5</dd>
+      <dt>תפסני מרכב</dt><dd>4 מגנטים N52 ‏Ø3×1.5</dd>
       <dt>מתלה קדמי</dt><dd>זרועות כפולות, קוילאובר</dd>
       <dt>מרווח גחון</dt><dd>2.5 מ"מ</dd>
     </dl></div>
@@ -190,7 +190,7 @@ const bom=[
  ['בית מצלמה עם סמל VEXAR',1,B,'7075, אנודייז כחול','camera_housing'],
  ['תורן מצלמה',1,C,'קרבון 3K, 4 מצבי גובה','camera_mast'],
  ['תורן אנטנה',1,'#e9e6df','POM, שקוף לגלי רדיו','antenna_mast'],
- ['עמודי מרכב',2,T,'טיטניום Ø1.8','front_post, rear_post'],
+ ['תפסני מרכב מגנטיים',4,B,'7075 כחול, צווארון מחורץ, מגנט N52 ‏Ø3×1.5','mounts_*, magnets_*'],
  ['בית גיר, גשר אחורי',2,K,'7075 שחור, קרבון','gear_case, rear_bridge'],
  ['גלגלי שיניים',4,'#f1efe8','m0.3: ‏8T פליז, 26T/10T ו‑28T ‏POM','gears, pinion_8T'],
  ['חישוקים',4,S,'6061, ליטוש','rim_*'],
@@ -201,11 +201,11 @@ const bom=[
  ['מנוע, סרוו, סוללה',3,'#8d939b','8520, סרוו מיקרו פרופורציונלי, LiPo 1S','motor_8520, servo, battery']
 ];
 document.querySelector('#bom tbody').innerHTML=bom.map(r=>`<tr><td>${sw(r[2])}${esc(r[0])}</td><td class="n">${r[1]}</td><td>${esc(r[3])}</td><td><code>${esc(r[4])}</code></td></tr>`).join('');
-const brand=['סמל ה‑V של VEXAR חרוט בחזית מגדל הבולמים ובראש בית המצלמה.','שם המותג חרוט על הדק (VEXAR / RACING) ועל פלטות הצד (VEXAR / S‑43).','לוחית טיטניום על הגשר האחורי עם מספר שלדה, "No. 001". כל שלדה ממוספרת.','סקאלת בסיס גלגלים חרוטה על הפלטה, ו‑"WB" חרוט על נעילת הקרבון.','חומרים: אלומיניום 7075 גאנמטל, קרבון 3K, טיטניום, ואנודייז כחול VEXAR בחלקים המרכזיים.'];
+const brand=['המרכב יושב על 4 תפסנים מגנטיים, בלי מוטות שבולטים מהגג. בצד המרכב מדביקים מגנטים נגדיים.','סמל ה‑V של VEXAR חרוט בחזית מגדל הבולמים ובראש בית המצלמה.','שם המותג חרוט על הדק (VEXAR / RACING) ועל פלטות הצד (VEXAR / S‑43).','לוחית טיטניום על הגשר האחורי עם מספר שלדה, "No. 001". כל שלדה ממוספרת.','סקאלת בסיס גלגלים חרוטה על הפלטה, ו‑"WB" חרוט על נעילת הקרבון.','חומרים: אלומיניום 7075 גאנמטל, קרבון 3K, טיטניום, ואנודייז כחול VEXAR בחלקים המרכזיים.'];
 document.getElementById('brand').innerHTML=brand.map(s=>`<li>${esc(s)}</li>`).join('');
 const lat=['האנטנה יושבת על תורן POM מעל הקרבון והאלומיניום. מתכת וקרבון מחלישים את אות ה‑Wi‑Fi, ואות חלש פירושו שליחות חוזרות וקפיצות בהשהיה.','המרכב חייב להיות מפלסטיק. מרכב יצוק ממתכת יחסום את הקשר.','המצלמה בגובה עין נהג, מאחורי השמשה של המרכב, עם עדשה רחבה. רואים את הפנייה מוקדם יותר.','כל מיקום כאן הוא נקודת התחלה. את מיקום האנטנה הסופי קובעים לפי מדידת p95 בשער 0.'];
 document.getElementById('lat').innerHTML=lat.map(s=>`<li>${esc(s)}</li>`).join('');
-const todo=['עיצוב מקורי של VEXAR על בסיס D‑43. לא מבוסס על Snap43 או על מוצר אחר.','הסמל והשם VEXAR: לבדוק זמינות סימן מסחר בישראל לפני שחורטים בייצור.','מעטפות XIAO, מצלמה, סוללה ודרייבר הן הערכות. לעדכן לפי החלקים שנקנים.','משקל 37.7 גרם הוא הערכה מנפחי CAD ומשקלי קטלוג.','גלגלי השיניים מפושטים לגלילים. לרכוש מוכנים במודול 0.3.','בליגה כל הרכבים נעולים על אותו בסיס גלגלים ונחתמים.','להדפיס אב‑טיפוס מלא ולבדוק השהיה לפני הזמנת CNC.'];
+const todo=['עיצוב מקורי של VEXAR על בסיס D‑43. לא מבוסס על Snap43 או על מוצר אחר.','הסמל והשם VEXAR: לבדוק זמינות סימן מסחר בישראל לפני שחורטים בייצור.','מעטפות XIAO, מצלמה, סוללה ודרייבר הן הערכות. לעדכן לפי החלקים שנקנים.','משקל 38.3 גרם הוא הערכה מנפחי CAD ומשקלי קטלוג.','גלגלי השיניים מפושטים לגלילים. לרכוש מוכנים במודול 0.3.','בליגה כל הרכבים נעולים על אותו בסיס גלגלים ונחתמים.','כוח האחיזה של המגנטים: לבדוק מול נתוני הספק ובמבחן התנגשות. מרכב שנופל במרוץ דורש חוק ליגה ברור.','להדפיס אב‑טיפוס מלא ולבדוק השהיה לפני הזמנת CNC.'];
 document.getElementById('todo').innerHTML=todo.map(s=>`<li>${esc(s)}</li>`).join('');
 }
 </script>
@@ -215,10 +215,10 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 {
-const NAMES={main_plate:'פלטה ראשית 7075',pod_plate:'פלטת תא אחורי',wb_clamp:'נעילת בסיס גלגלים',clamp_engraving:'חריטת WB',battery_tray:'מגש סוללה',upper_deck:'דק עליון קרבון',deck_engraving:'חריטת VEXAR',standoffs:'עמודים',front_bulkhead:'מחיצה קדמית',shock_tower:'מגדל בולמים',tower_mark:'סמל VEXAR',lower_arm_L:'זרוע תחתונה',lower_arm_R:'זרוע תחתונה',upper_arm_L:'זרוע עליונה',upper_arm_R:'זרוע עליונה',knuckle_L:'פרק היגוי',knuckle_R:'פרק היגוי',kingpins:'פיני היגוי טיטניום',hinge_pins:'פיני ציר טיטניום',shock_bodies:'קוילאובר',shock_springs:'קפיץ',steering_rack:'פס היגוי',tie_rods:'מוטות היגוי',front_bumper:'פגוש קדמי',front_post:'עמוד מרכב קדמי',led_front_pcb:'לוח LED קדמי',led_front:'LED לבן',gear_case:'בית גיר',side_plates:'פלטות צד',side_engraving:'חריטת VEXAR / S‑43',rear_bridge:'גשר אחורי קרבון',build_plaque:'לוחית בנייה No. 001',plaque_engraving:'חריטת לוחית',driver_board:'דרייבר מנוע',rear_post:'עמוד מרכב אחורי',led_rear_pcb:'לוח LED אחורי',led_rear:'LED אדום',rear_axle:'סרן אחורי',bearings:'מסבים',gears:'גלגלי שיניים',pinion_8T:'גלגל שיניים 8T',motor_8520:'מנוע 8520',rear_hubs:'מתאם הקס',screw_heads:'ברגי טיטניום',pod_screws:'ברגי נעילה שקועים',controller_pcb:'XIAO ESP32S3 Sense',controller_shield:'מודול ESP32‑S3',usb_c:'USB‑C',camera_mast:'תורן מצלמה',camera_housing:'בית מצלמה',camera_mark:'סמל VEXAR',camera_lens:'עדשת FPV',camera_glass:'עדשת FPV',antenna_mast:'תורן אנטנה POM',antenna_fpc:'אנטנת 2.4GHz',rim_front_L:'חישוק',rim_front_R:'חישוק',rim_rear_L:'חישוק',rim_rear_R:'חישוק',tyre_front_L:'צמיג גומי',tyre_front_R:'צמיג גומי',tyre_rear_L:'צמיג גומי',tyre_rear_R:'צמיג גומי',servo:'סרוו',battery:'סוללת LiPo'};
-const POD=new Set(['pod_plate','wb_clamp','clamp_engraving','gear_case','side_plates','side_engraving','rear_bridge','build_plaque','plaque_engraving','driver_board','rear_post','led_rear_pcb','led_rear','rear_axle','bearings','gears','pinion_8T','motor_8520','rear_hubs','rim_rear_L','rim_rear_R','tyre_rear_L','tyre_rear_R','pod_screws']);
+const NAMES={main_plate:'פלטה ראשית 7075',pod_plate:'פלטת תא אחורי',wb_clamp:'נעילת בסיס גלגלים',clamp_engraving:'חריטת WB',battery_tray:'מגש סוללה',upper_deck:'דק עליון קרבון',deck_engraving:'חריטת VEXAR',standoffs:'עמודים',front_bulkhead:'מחיצה קדמית',shock_tower:'מגדל בולמים',tower_mark:'סמל VEXAR',lower_arm_L:'זרוע תחתונה',lower_arm_R:'זרוע תחתונה',upper_arm_L:'זרוע עליונה',upper_arm_R:'זרוע עליונה',knuckle_L:'פרק היגוי',knuckle_R:'פרק היגוי',kingpins:'פיני היגוי טיטניום',hinge_pins:'פיני ציר טיטניום',shock_bodies:'קוילאובר',shock_springs:'קפיץ',steering_rack:'פס היגוי',tie_rods:'מוטות היגוי',front_bumper:'פגוש קדמי',mounts_front:'תפסן מרכב מגנטי',magnets_front:'מגנט N52',mounts_rear:'תפסן מרכב מגנטי',magnets_rear:'מגנט N52',led_front_pcb:'לוח LED קדמי',led_front:'LED לבן',gear_case:'בית גיר',side_plates:'פלטות צד',side_engraving:'חריטת VEXAR / S‑43',rear_bridge:'גשר אחורי קרבון',build_plaque:'לוחית בנייה No. 001',plaque_engraving:'חריטת לוחית',driver_board:'דרייבר מנוע',led_rear_pcb:'לוח LED אחורי',led_rear:'LED אדום',rear_axle:'סרן אחורי',bearings:'מסבים',gears:'גלגלי שיניים',pinion_8T:'גלגל שיניים 8T',motor_8520:'מנוע 8520',rear_hubs:'מתאם הקס',screw_heads:'ברגי טיטניום',pod_screws:'ברגי נעילה שקועים',controller_pcb:'XIAO ESP32S3 Sense',controller_shield:'מודול ESP32‑S3',usb_c:'USB‑C',camera_mast:'תורן מצלמה',camera_housing:'בית מצלמה',camera_mark:'סמל VEXAR',camera_lens:'עדשת FPV',camera_glass:'עדשת FPV',antenna_mast:'תורן אנטנה POM',antenna_fpc:'אנטנת 2.4GHz',rim_front_L:'חישוק',rim_front_R:'חישוק',rim_rear_L:'חישוק',rim_rear_R:'חישוק',tyre_front_L:'צמיג גומי',tyre_front_R:'צמיג גומי',tyre_rear_L:'צמיג גומי',tyre_rear_R:'צמיג גומי',servo:'סרוו',battery:'סוללת LiPo'};
+const POD=new Set(['pod_plate','wb_clamp','clamp_engraving','gear_case','side_plates','side_engraving','rear_bridge','build_plaque','plaque_engraving','driver_board','mounts_rear','magnets_rear','led_rear_pcb','led_rear','rear_axle','bearings','gears','pinion_8T','motor_8520','rear_hubs','rim_rear_L','rim_rear_R','tyre_rear_L','tyre_rear_R','pod_screws']);
 const DECK=['upper_deck','deck_engraving','controller_pcb','controller_shield','usb_c','screw_heads','camera_mast','camera_housing','camera_mark','camera_lens','camera_glass','antenna_mast','antenna_fpc'];
-const METAL=/plate|bulkhead|arm|knuckle|pins|shock_b|rack|tie|gear_case|side|axle|hubs|screw|rim|standoff|motor|usb|bearing|post|camera_housing|plaque|shield|lens/;
+const METAL=/plate|bulkhead|arm|knuckle|pins|shock_b|rack|tie|gear_case|side|axle|hubs|screw|rim|standoff|motor|usb|bearing|post|camera_housing|plaque|shield|lens|magnet|mounts/;
 const stage=document.getElementById('stage'),tip=document.getElementById('tip'),load=document.getElementById('load'),fpvTag=document.getElementById('fpv');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -260,7 +260,7 @@ function onModel(g){
       else if(/engraving|_mark$/.test(n)){m.roughness=.55;m.metalness=.6}
       else if(/led_front$|led_rear$/.test(n)){m.emissive=o.material.color.clone();m.emissiveIntensity=2.2}
       else if(/glass/.test(n)){m.roughness=.05;m.metalness=.1;m.clearcoat=1}
-      else if(METAL.test(n)){m.metalness=.92;m.roughness=/rim|screw|pins|axle|plaque|post/.test(n)?.18:.34}
+      else if(METAL.test(n)){m.metalness=.92;m.roughness=/rim|screw|pins|axle|plaque|magnet/.test(n)?.18:.34}
       else{m.roughness=.5;m.metalness=.1;if(/pcb|servo|bumper|driver/.test(n))m.envMapIntensity=.3}
       o.material=m}});
   const c=new THREE.Vector3(30,0,9);
@@ -268,7 +268,7 @@ function onModel(g){
     const bb=new THREE.Box3().setFromObject(o);const w=bb.getCenter(new THREE.Vector3());o.parent.worldToLocal(w);
     const d=w.clone().sub(c);d.x*=.35;d.y*=.75;d.z=Math.max(0,d.z)*1.4;
     if(/deck|controller|usb|antenna|camera/.test(n))d.z+=26;if(/standoffs|screw/.test(n))d.z+=/screw/.test(n)?34:12;
-    if(/battery|servo|tray/.test(n))d.z+=10;if(/motor/.test(n)){d.z+=14;d.y-=10}if(/side_|bridge|plaque|driver|rear_post/.test(n))d.z+=6;
+    if(/battery|servo|tray/.test(n))d.z+=10;if(/motor/.test(n)){d.z+=14;d.y-=10}if(/side_|bridge|plaque|driver|mounts_rear|magnets_rear/.test(n))d.z+=6;
     if(/clamp|pod_screws/.test(n))d.z+=8;if(/tyre|rim|hubs/.test(n))d.y*=/tyre/.test(n)?1.5:1.25;if(/main_plate|pod_plate/.test(n))d.set(/pod/.test(n)?8:0,0,-4);
     o.userData.ex=d}
   ready=true;load.remove();size();apply()}
@@ -277,7 +277,7 @@ ms.onload=()=>new GLTFLoader().parse(b64buf(window.VEXAR_GLB),'',onModel,()=>{lo
 ms.onerror=()=>{load.textContent='לא ניתן לטעון את המודל.'};
 document.body.appendChild(ms);
 const steer=document.getElementById('steer'),sv=document.getElementById('sv'),wb=document.getElementById('wb'),wbv=document.getElementById('wbv');
-const SPLIT={58:'44 / 56',60:'45 / 55',62:'45 / 55',64:'46 / 54',66:'46 / 54'};
+const SPLIT={58:'44 / 56',60:'45 / 55',62:'45 / 55',64:'46 / 54',66:'47 / 53'};
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function apply(){
   const a=THREE.MathUtils.degToRad(+steer.value),dw=+wb.value-62;sv.textContent=steer.value+'°';wbv.textContent=wb.value+' מ"מ';

@@ -6,8 +6,9 @@ Grown from the D-43 platform. What is new:
     side plates, bridge, rear axle and wheels) slides on a tongue of the main
     plate and locks with a carbon clamp through staggered indexed holes, so one
     chassis fits many 1:43 body shells. League cars run one sealed setting.
-  * Adjustable body posts front and rear (the rear post rides on the pod, so it
-    stays matched to the rear axle of the body).
+  * Magnetic body mounts, no posts: 4 CNC towers with Ø3x1.5 neodymium magnets,
+    2 on the bumper, 2 on the rear bridge (they ride on the pod, so they stay
+    matched to the body's rear axle). Height set with 0.5 mm shims.
   * FPV camera in a CNC housing at driver-eye height, on a height-adjustable mast.
   * External Wi-Fi antenna on a POM mast above the carbon and aluminium, which
     would otherwise shield it (latency rule: a weak link means retries = jitter).
@@ -328,7 +329,9 @@ def front_bumper():
     b = b.union(box(-11.5, -9.6, -7.5, 7.5, PZ0 + 0.5, PZ1))
     for y in (3.5, -3.5):
         b = b.cut(cyl_z(1.5, PZ0, PZ1 + 3, -8.0, y))
-    return b.cut(cyl_z(1.8, PZ1 + 0.6, PZ1 + 3, -9.0, 0.0))      # body-post socket
+    for y in MAG_FRONT_Y:
+        b = b.cut(cyl_z(1.5, PZ0, PZ1 + 3, MAG_FRONT_X, y))           # magnet-tower screw
+    return b
 
 
 def led_front():
@@ -337,27 +340,45 @@ def led_front():
     return pcb, leds
 
 
-# --------------------------------------------------------------- body posts
-FRONT_POST = dict(x=-9.0, z0=PZ1 + 0.6, z1=17.0)   # below the FPV line of sight
-REAR_POST_RX = 2.0
-REAR_POST_Z = (18.0, 27.0)
+# ------------------------------------------------------- magnetic body mounts
+MAG_D, MAG_T = 3.0, 1.5                 # N52 neodymium disc, Ø3 x 1.5 (verify pull force)
+TOWER_D = 3.8
+MAG_FRONT_X, MAG_FRONT_Y = -9.8, (6.5, -6.5)
+MAG_FRONT_Z = (PZ1 + 2.6, 14.0)         # bumper top -> below the FPV line of sight
+MAG_REAR_RX, MAG_REAR_Y = 4.6, (6.2, -6.2)
+MAG_REAR_Z = (19.8, 24.0)               # rear bridge top
 
 
-def post(x, z0, z1, clip_from):
-    p = cyl_z(1.8, z0, z1, x, 0.0).faces(">Z").edges().chamfer(0.3)
-    z = clip_from
-    while z < z1 - 0.8:                                        # body-clip holes every 1.5 mm
-        p = p.cut(cyl_y(0.6, -1.5, 1.5, x, z))
-        z += 1.5
-    return p
+def mag_tower(x, y, z0, z1):
+    """CNC 7075 tower: flange, knurled collar, magnet pocket, self-centring cone top."""
+    t = cyl_z(TOWER_D + 0.4, z0, z0 + 0.6, x, y)
+    t = t.union(cyl_z(TOWER_D, z0, z1, x, y).faces(">Z").edges().chamfer(0.45))
+    for i in range(12):                                         # knurled collar
+        a = math.radians(i * 30)
+        cx, cy = x + (TOWER_D / 2) * math.cos(a), y + (TOWER_D / 2) * math.sin(a)
+        t = t.cut(cyl_z(0.3, z1 - 2.4, z1 - 0.9, cx, cy))
+    t = t.cut(cyl_z(MAG_D + 0.05, z1 - MAG_T - 0.05, z1 + 1, x, y))  # magnet pocket
+    return t.cut(cyl_z(1.0, z0 - 1, z0 + 3, x, y))               # M1.4 thread from below
 
 
-def front_post():
-    return post(FRONT_POST["x"], FRONT_POST["z0"], FRONT_POST["z1"], 11.0)
+def magnet(x, y, z1):
+    return cyl_z(MAG_D, z1 - MAG_T - 0.05, z1 - 0.05, x, y)
 
 
-def rear_post():
-    return post(WB + REAR_POST_RX, REAR_POST_Z[0], REAR_POST_Z[1], 21.5)
+def mounts_front():
+    return union_all(mag_tower(MAG_FRONT_X, y, *MAG_FRONT_Z) for y in MAG_FRONT_Y)
+
+
+def mounts_rear():
+    return union_all(mag_tower(WB + MAG_REAR_RX, y, *MAG_REAR_Z) for y in MAG_REAR_Y)
+
+
+def magnets_front():
+    return union_all(magnet(MAG_FRONT_X, y, MAG_FRONT_Z[1]) for y in MAG_FRONT_Y)
+
+
+def magnets_rear():
+    return union_all(magnet(WB + MAG_REAR_RX, y, MAG_REAR_Z[1]) for y in MAG_REAR_Y)
 
 
 # ------------------------------------------------------------- rear pod
@@ -441,25 +462,27 @@ def side_plates():
 
 
 def rear_bridge():
-    br = box(WB - 2.0, WB + 6.0, -10.2, 10.2, 18.6, 19.8).edges("|Z").fillet(0.6)
-    return br.cut(cyl_z(1.9, 18, 21, WB + REAR_POST_RX, 0.0))
+    br = box(WB - 2.0, WB + 6.5, -10.2, 10.2, 18.6, 19.8).edges("|Z").fillet(0.6)
+    for y in MAG_REAR_Y:
+        br = br.cut(cyl_z(1.5, 18, 21, WB + MAG_REAR_RX, y))
+    return br
 
 
 def plaque():
-    x0, x1 = WB - 1.6, WB + 5.4
-    p = box(x0, x1, -9.4, -2.0, 19.8, 20.2).edges("|Z").fillet(0.5)
+    x0, x1 = WB - 1.6, WB + 2.3
+    p = box(x0, x1, -9.4, -1.0, 19.8, 20.2).edges("|Z").fillet(0.5)
     return p
 
 
 def plaque_text():
     zt = 20.2
-    t1 = text_solid("VEXAR S-43", (WB + 1.9, -7.4, zt), (0, 1, 0), (0, 0, 1), 0.95, 0.12)
-    t2 = text_solid("No. 001", (WB + 3.8, -5.7, zt), (0, 1, 0), (0, 0, 1), 0.85, 0.12, bold=False)
+    t1 = text_solid("VEXAR S-43", (WB - 0.6, -5.2, zt), (0, 1, 0), (0, 0, 1), 0.95, 0.12)
+    t2 = text_solid("No. 001", (WB + 1.2, -5.2, zt), (0, 1, 0), (0, 0, 1), 0.85, 0.12, bold=False)
     return t1.union(t2)
 
 
 def driver_board():
-    return box(WB - 1.5, WB + 4.0, 2.2, 9.0, 19.8, 20.8)
+    return box(WB - 1.5, WB + 2.3, 1.0, 9.0, 19.8, 20.8)
 
 
 def led_rear():
@@ -670,7 +693,7 @@ ENGRAVE_CF, ENGRAVE_AL, ENGRAVE_TI = "#d6d2c8", "#dfe3e8", "#1d2024"
 
 # parts that move with the rear pod when the wheelbase changes
 POD_PARTS = {"pod_plate", "wb_clamp", "clamp_engraving", "gear_case", "side_plates", "side_engraving",
-             "rear_bridge", "build_plaque", "plaque_engraving", "driver_board", "rear_post",
+             "rear_bridge", "build_plaque", "plaque_engraving", "driver_board", "mounts_rear", "magnets_rear",
              "led_rear_pcb", "led_rear", "rear_axle", "bearings", "gears", "pinion_8T", "motor_8520",
              "rear_hubs", "rim_rear_L", "rim_rear_R", "tyre_rear_L", "tyre_rear_R", "pod_screws"}
 
@@ -720,7 +743,8 @@ def build():
         ("steering_rack", steering_rack(), BLACK, "CNC 7075, black"),
         ("tie_rods", tie_rods(), TITAN, "Ø0.9 titanium + ball ends"),
         ("front_bumper", front_bumper(), BLACK, "POM / CNC delrin"),
-        ("front_post", front_post(), TITAN, "Ø1.8 titanium body post, clip holes"),
+        ("mounts_front", mounts_front(), BLUE, "CNC 7075 magnetic body-mount towers, blue anodise"),
+        ("magnets_front", magnets_front(), "#cfd3d6", "2x N52 neodymium Ø3x1.5, nickel"),
         ("led_front_pcb", led_f_pcb, "#0d0f12", "LED PCB 0.6 mm"),
         ("led_front", led_f, "#f4f7ff", "2x 0603 white LED"),
         ("gear_case", gear_case(), BLACK, "CNC 7075, black anodise"),
@@ -730,7 +754,8 @@ def build():
         ("build_plaque", plaque().cut(plaque_text()), TITAN, "Grade 5 titanium 0.4 mm build plaque"),
         ("plaque_engraving", plaque_text(), ENGRAVE_TI, "laser engraving VEXAR S-43 / No. 001"),
         ("driver_board", driver_board(), "#101215", "VEXAR PD-1 motor driver (envelope)"),
-        ("rear_post", rear_post(), TITAN, "Ø1.8 titanium body post, clip holes"),
+        ("mounts_rear", mounts_rear(), BLUE, "CNC 7075 magnetic body-mount towers, blue anodise"),
+        ("magnets_rear", magnets_rear(), "#cfd3d6", "2x N52 neodymium Ø3x1.5, nickel"),
         ("led_rear_pcb", led_r_pcb, "#0d0f12", "LED PCB 0.6 mm"),
         ("led_rear", led_r, "#e0242b", "2x 0603 red LED"),
         ("rear_axle", rear_axle(), TITAN, "Ø2 hardened steel, locked spool"),
