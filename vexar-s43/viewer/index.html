@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VEXAR S-43 · שלדת מרוץ 1:43</title>
-<meta name="claude:search" content="Interactive 3D product page for the VEXAR S-43, a 1:43 scale spec racing chassis for a remote-driven RC league. The rear pod slides to five wheelbases so one chassis fits many body shells; an FPV camera sits in a machined housing at driver-eye height and the Wi-Fi antenna stands on its own mast above the carbon. Orbit it in a dark studio, change the wheelbase, look through the driver camera, explode it and steer it. Below are the specifications, brand details, latency design notes, bill of materials and open items, styled like a supercar spec sheet.">
+<meta name="claude:search" content="Interactive 3D product page for the VEXAR S-43, a 1:43 spec racing chassis for a remote-driven RC league, shown with a WRC-class rally body in the VEXAR livery: a Bone body, one blue Blade along each flank and gunmetal type. The rear pod slides to five wheelbases; the FPV camera sits inside the cabin on a carbon roll hoop; rally wheels have split five-spoke rims and gravel tyres. Orbit it, remove the body, look from underneath, look through the driver camera, explode it and steer it. Below are specifications, brand rules, latency notes, bill of materials and open items.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -81,9 +81,9 @@ code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px;overf
         <svg viewBox="-55 -52 110 104" aria-hidden="true"><polygon fill="#e9ebee" points="-55,-50 -27,-50 -3,12 -9,50"/><polygon fill="#2f6fb8" points="55,-50 9,50 3,12 27,-50"/></svg>
         <h1><span>VEXAR S‑43</span> · שלדת מרוץ 1:43</h1>
       </div>
-      <p>שלדת ליגה זהה לכולם, בלי גירו. תא אחורי שזז ל‑5 בסיסי גלגלים, מצלמת נהג בבית מעובד, אנטנה מעל המתכת, מרכב על מגנטים.</p>
+      <p>שלדת ליגה זהה לכולם, בלי גירו. תא אחורי שזז ל‑5 בסיסי גלגלים, מצלמת נהג בתוך תא הנהג, אנטנה מעל המתכת, מרכב ראלי על מגנטים.</p>
     </div>
-    <p class="price">גרסת תכנון 0.4<strong>38.3 גרם</strong>הערכה, כולל סוללה</p>
+    <p class="price">גרסת תכנון 0.5<strong id="mass">44.9 גרם</strong>הערכה, כולל סוללה</p>
   </div>
   <div class="stage" id="stage"><div id="load">טוען מודל…</div><div id="tip"></div><div id="fpv">מבט מצלמת הנהג</div></div>
   <div class="tools" role="group" aria-label="תצוגה">
@@ -102,12 +102,12 @@ code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px;overf
     <label class="ctl">היגוי <input id="steer" dir="ltr" type="range" min="-30" max="30" step="1" value="0" aria-label="זווית היגוי"><output id="sv">0°</output></label>
   </div>
   <div class="figs">
-    <div class="fig"><b id="len">81.9 × 43.8</b><span>אורך × רוחב, מ"מ</span></div>
+    <div class="fig"><b id="len">102.9 × 41.6</b><span>אורך × רוחב, מ"מ</span></div>
     <div class="fig"><b>58–66 מ"מ</b><span>בסיס גלגלים, 5 מצבים</span></div>
     <div class="fig"><b>±30°</b><span>היגוי, נבדק בכל המצבים</span></div>
     <div class="fig"><b>1 : 9.1</b><span>גיר דו‑שלבי סגור</span></div>
-    <div class="fig"><b id="split">45 / 55</b><span>חלוקת משקל ק/א</span></div>
-    <div class="fig"><b>10.0 מ"מ</b><span>גובה מרכז כובד</span></div>
+    <div class="fig"><b id="split">43 / 57</b><span>חלוקת משקל ק/א</span></div>
+    <div class="fig"><b id="cog">11.7 מ"מ</b><span>גובה מרכז כובד</span></div>
   </div>
 </div></section>
 
@@ -122,20 +122,30 @@ code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px;overf
       <dt>תפסני מרכב</dt><dd>4 מגנטים N52 ‏Ø3×1.5</dd>
       <dt>מתלה קדמי</dt><dd>זרועות כפולות, קוילאובר</dd>
       <dt>מרווח גחון</dt><dd>2.5 מ"מ</dd>
+      <dt>הקלות משקל</dt><dd>כיסים בפלטות ובדפנות</dd>
     </dl></div>
     <div class="card"><h3>הנעה</h3><dl>
       <dt>מנוע</dt><dd>Coreless 8520</dd>
       <dt>גיר</dt><dd>8T→26T, 10T→28T</dd>
       <dt>מודול</dt><dd>0.3</dd>
       <dt>סרן</dt><dd>Ø2, נעול</dd>
-      <dt>צמיגים</dt><dd>גומי אחיזה, 3 חריצים</dd>
+      <dt>צמיגים</dt><dd>ראלי, דוגמת בלוקים, Ø15×5.5</dd>
+      <dt>חישוקים</dt><dd>5 חישורים מפוצלים, גאנמטל</dd>
       <dt>מפשק ק/א</dt><dd>35 / 36 מ"מ</dd>
       <dt>גירו</dt><dd>אין</dd>
+    </dl></div>
+    <div class="card"><h3>מרכב ראלי</h3><dl>
+      <dt>מידות</dt><dd>102.9 × 41.6 × 33.5</dd>
+      <dt>בסיס גלגלים</dt><dd>58 מ"מ</dd>
+      <dt>חומר</dt><dd>פוליקרבונט 0.7 מ"מ</dd>
+      <dt>צבע</dt><dd>VEXAR Bone, מבריק</dd>
+      <dt>משקל</dt><dd>8.0 גרם</dd>
+      <dt>חיבור</dt><dd>4 פלטות פלדה על המגנטים</dd>
     </dl></div>
     <div class="card"><h3>מצלמה וקשר</h3><dl>
       <dt>בקר</dt><dd>XIAO ESP32S3 Sense</dd>
       <dt>מצלמה</dt><dd>OV2640, עדשה רחבה</dd>
-      <dt>גובה מצלמה</dt><dd>4 מצבים, 17–23 מ"מ</dd>
+      <dt>מיקום מצלמה</dt><dd>בתא הנהג, 24 מ"מ</dd>
       <dt>אנטנה</dt><dd>FPC חיצונית, U.FL</dd>
       <dt>תורן אנטנה</dt><dd>POM, עד 27 מ"מ</dd>
       <dt>סוללה</dt><dd>LiPo 1S ‏~250mAh</dd>
@@ -171,7 +181,8 @@ code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px;overf
     <p><code>vexar-s43/cad/vexar_s43.py</code> – המודל הפרמטרי. בסיס הגלגלים הוא פרמטר: <code>python vexar_s43.py out 58</code>.</p>
     <p><code>vexar-s43/out/step/</code> – STEP לכל חלק, ו‑<code>VEXAR_S43_assembly.step</code> להרכבה.</p>
     <p><code>vexar-s43/out/stl/</code> – STL להדפסת אב‑טיפוס.</p>
-    <p><code>vexar-s43/out/mass.json</code> – משקל ומרכז כובד ב‑58, 62 ו‑66 מ"מ.</p>
+    <p><code>vexar-s43/out/mass.json</code> – משקל ומרכז כובד ב‑58, 62 ו‑66 מ"מ, ועם המרכב.</p>
+    <p>קבצי STEP גדולים מ‑45MB (ההרכבה, body_shell ו‑livery_type) לא נשמרים במאגר. מייצרים אותם מחדש בהרצת הסקריפט.</p>
   </div>
 </div></section>
 
@@ -193,24 +204,28 @@ const bom=[
  ['פלטות צד עם חריטת VEXAR / S‑43',2,G,'7075‑T6, 1.2 מ"מ','side_plates'],
  ['לוחית בנייה ממוספרת',1,T,'טיטניום Grade 5, 0.4 מ"מ, "No. 001"','build_plaque'],
  ['בית מצלמה עם סמל VEXAR',1,B,'7075, אנודייז כחול','camera_housing'],
- ['תורן מצלמה',1,C,'קרבון 3K, 4 מצבי גובה','camera_mast'],
+ ['קשת גלגול, תושבת מצלמה',1,C,'קרבון 3K, 1.0 מ"מ','roll_hoop'],
  ['תורן אנטנה',1,'#e9e6df','POM, שקוף לגלי רדיו','antenna_mast'],
  ['תפסני מרכב מגנטיים',4,B,'7075 כחול, צווארון מחורץ, מגנט N52 ‏Ø3×1.5','mounts_*, magnets_*'],
  ['בית גיר, גשר אחורי',2,K,'7075 שחור, קרבון','gear_case, rear_bridge'],
  ['גלגלי שיניים',4,'#f1efe8','m0.3: ‏8T פליז, 26T/10T ו‑28T ‏POM','gears, pinion_8T'],
- ['חישוקים',4,S,'6061, ליטוש','rim_*'],
- ['צמיגי אחיזה',4,K,'גומי, 3 חריצים','tyre_*'],
+ ['חישוקי ראלי, 5 חישורים מפוצלים',4,G,'6061, גאנמטל סאטן','rim_*'],
+ ['מכסי מרכז עם סמל V',4,T,'טיטניום, חריטה','cap_*'],
+ ['צמיגי ראלי עם כיתוב VEXAR / RALLY',4,K,'גומי, דוגמת בלוקים לחצץ','tyre_*, letters_*'],
+ ['מרכב ראלי',1,'#e6e3dc','פוליקרבונט 0.7 מ"מ, Bone מבריק, זכוכית כהה','body_shell, body_glass, body_wing'],
+ ['ליברי VEXAR',1,'#2f6fb8','Blade כחול, סמל V, מספר 01, S‑43, No. 001','livery_*'],
+ ['ספליטר, דיפיוזר, דשבורד',3,K,'פוליקרבונט, גאנמטל ושחור מט','body_splitter, body_diffuser, body_dash'],
  ['בקר ומצלמה',1,'#141618','XIAO ESP32S3 Sense (מעטפת)','controller_*, camera_lens'],
  ['אנטנה',1,'#c08a2d','FPC ‏2.4GHz, U.FL','antenna_fpc'],
  ['דרייבר מנוע',1,'#101215','VEXAR PD‑1 (מעטפת)','driver_board'],
  ['מנוע, סרוו, סוללה',3,'#8d939b','8520, סרוו מיקרו פרופורציונלי, LiPo 1S','motor_8520, servo, battery']
 ];
 document.querySelector('#bom tbody').innerHTML=bom.map(r=>`<tr><td>${sw(r[2])}${esc(r[0])}</td><td class="n">${r[1]}</td><td>${esc(r[3])}</td><td><code>${esc(r[4])}</code></td></tr>`).join('');
-const brand=['המרכב יושב על 4 תפסנים מגנטיים, בלי מוטות שבולטים מהגג. בצד המרכב מדביקים מגנטים נגדיים.','סמל ה‑V של VEXAR חרוט בחזית מגדל הבולמים ובראש בית המצלמה.','שם המותג חרוט על הדק (VEXAR / RACING) ועל פלטות הצד (VEXAR / S‑43).','לוחית טיטניום על הגשר האחורי עם מספר שלדה, "No. 001". כל שלדה ממוספרת.','סקאלת בסיס גלגלים חרוטה על הפלטה, ו‑"WB" חרוט על נעילת הקרבון.','חומרים: אלומיניום 7075 גאנמטל, קרבון 3K, טיטניום, ואנודייז כחול VEXAR בחלקים המרכזיים.'];
+const brand=['מרכב: גוף בצבע VEXAR Bone, ו‑Blade כחול אחד לכל אורך הצד. הוא נגזר מהלהב הימני של סמל ה‑V, מתחיל בפינה הקדמית התחתונה ונגמר בחוד בעמוד ה‑C.','שש נקודות מותג בלבד: סמל V על מכסה המנוע, מספר 01 על הדלתות ועל הגג, S‑43 על לוחות הכנף, VEXAR מאחור, ו‑No. 001 בעמוד ה‑C. בלי מדבקות ספונסר.','אדום רק בפנסים האחוריים. כל הטקסט בגאנמטל. אין גרדיאנטים, כרום או צלליות.','גלגלים: חישוקי גאנמטל, מכסה טיטניום עם סמל V, וכיתוב VEXAR / RALLY על דופן הצמיג.','המרכב יושב על 4 תפסנים מגנטיים, בלי מוטות שבולטים מהגג. בצד המרכב מדביקים מגנטים נגדיים.','סמל ה‑V של VEXAR חרוט בחזית מגדל הבולמים ובראש בית המצלמה.','שם המותג חרוט על הדק (VEXAR / RACING) ועל פלטות הצד (VEXAR / S‑43).','לוחית טיטניום על הגשר האחורי עם מספר שלדה, "No. 001". כל שלדה ממוספרת.','סקאלת בסיס גלגלים חרוטה על הפלטה, ו‑"WB" חרוט על נעילת הקרבון.','חומרים: אלומיניום 7075 גאנמטל, קרבון 3K, טיטניום, ואנודייז כחול VEXAR בחלקים המרכזיים.'];
 document.getElementById('brand').innerHTML=brand.map(s=>`<li>${esc(s)}</li>`).join('');
-const lat=['האנטנה יושבת על תורן POM מעל הקרבון והאלומיניום. מתכת וקרבון מחלישים את אות ה‑Wi‑Fi, ואות חלש פירושו שליחות חוזרות וקפיצות בהשהיה.','המרכב חייב להיות מפלסטיק. מרכב יצוק ממתכת יחסום את הקשר.','המצלמה בגובה עין נהג, מאחורי השמשה של המרכב, עם עדשה רחבה. רואים את הפנייה מוקדם יותר.','כל מיקום כאן הוא נקודת התחלה. את מיקום האנטנה הסופי קובעים לפי מדידת p95 בשער 0.'];
+const lat=['האנטנה יושבת על תורן POM מעל הקרבון והאלומיניום. מתכת וקרבון מחלישים את אות ה‑Wi‑Fi, ואות חלש פירושו שליחות חוזרות וקפיצות בהשהיה.','המרכב חייב להיות מפלסטיק. מרכב יצוק ממתכת יחסום את הקשר.','המצלמה יושבת בתוך תא הנהג, על קשת גלגול מעל הבקר, ומביטה דרך השמשה. דשבורד שחור מט חוסם השתקפויות. פס השמשה לא נכנס לשדה הראייה.','הכיתוב על הרכב תוכנן כך שייקרא גם במצלמה של רכב שנוסע מאחור: מספר גדול על הגג, ו‑Blade כחול אחד שמזהים מיד.','כל מיקום כאן הוא נקודת התחלה. את מיקום האנטנה הסופי קובעים לפי מדידת p95 בשער 0.'];
 document.getElementById('lat').innerHTML=lat.map(s=>`<li>${esc(s)}</li>`).join('');
-const todo=['עיצוב מקורי של VEXAR על בסיס D‑43. לא מבוסס על Snap43 או על מוצר אחר.','הסמל והשם VEXAR: לבדוק זמינות סימן מסחר בישראל לפני שחורטים בייצור.','מעטפות XIAO, מצלמה, סוללה ודרייבר הן הערכות. לעדכן לפי החלקים שנקנים.','משקל 38.3 גרם הוא הערכה מנפחי CAD ומשקלי קטלוג.','גלגלי השיניים מפושטים לגלילים. לרכוש מוכנים במודול 0.3.','בליגה כל הרכבים נעולים על אותו בסיס גלגלים ונחתמים.','כוח האחיזה של המגנטים: לבדוק מול נתוני הספק ובמבחן התנגשות. מרכב שנופל במרוץ דורש חוק ליגה ברור.','להדפיס אב‑טיפוס מלא ולבדוק השהיה לפני הזמנת CNC.'];
+const todo=['עיצוב מקורי של VEXAR על בסיס D‑43. לא מבוסס על Snap43 או על מוצר אחר.','הסמל והשם VEXAR: לבדוק זמינות סימן מסחר בישראל לפני שחורטים בייצור.','מעטפות XIAO, מצלמה, סוללה ודרייבר הן הערכות. לעדכן לפי החלקים שנקנים.','משקל 36.9 גרם לשלדה ו‑44.9 גרם עם המרכב הוא הערכה מנפחי CAD ומשקלי קטלוג. מרכב בעובי 0.5 מ"מ בשאיבת ואקום ישקול כ‑6 גרם.','המרכב הוא מעטפת בפרופורציות של סדאן ראלי מסוג WRC, בלי לוגו ובלי ליברי של יצרן. מכירת מרכב שמזוהה עם דגם מסחרי מסוים דורשת רישיון מהיצרן.','בסיס 58 מ"מ קצר ב‑0.8 מ"מ מ‑2,527 מ"מ בסקייל, כלומר 1.4%. אם צריך בדיוק 59, אפשר להוסיף נעילה שנייה עם צעדים של 1 מ"מ.','גלגלי השיניים מפושטים לגלילים. לרכוש מוכנים במודול 0.3.','בליגה כל הרכבים נעולים על אותו בסיס גלגלים ונחתמים.','כוח האחיזה של המגנטים: לבדוק מול נתוני הספק ובמבחן התנגשות. מרכב שנופל במרוץ דורש חוק ליגה ברור.','להדפיס אב‑טיפוס מלא ולבדוק השהיה לפני הזמנת CNC.'];
 document.getElementById('todo').innerHTML=todo.map(s=>`<li>${esc(s)}</li>`).join('');
 }
 </script>
@@ -278,7 +293,7 @@ function onModel(g){
   for(const [n,o] of Object.entries(parts)){o.updateMatrix();o.userData.base=o.matrix.clone();
     const bb=new THREE.Box3().setFromObject(o);const w=bb.getCenter(new THREE.Vector3());o.parent.worldToLocal(w);
     const d=w.clone().sub(c);d.x*=.35;d.y*=.75;d.z=Math.max(0,d.z)*1.4;
-    if(BODYRE.test(n)){d.set(0,0,46);o.userData.ex=d;continue}
+    if(BODYRE.test(n)){d.set(0,0,62);o.userData.ex=d;continue}
     if(/deck|controller|usb|antenna|camera|roll_hoop/.test(n))d.z+=26;if(/standoffs|screw/.test(n))d.z+=/screw/.test(n)?34:12;
     if(/battery|servo|tray/.test(n))d.z+=10;if(/motor/.test(n)){d.z+=14;d.y-=10}if(/side_|bridge|plaque|driver|mounts_rear|magnets_rear/.test(n))d.z+=6;
     if(/clamp|pod_screws/.test(n))d.z+=8;if(/tyre|rim|hubs|^cap_|letters/.test(n))d.y*=/tyre|letters/.test(n)?1.5:1.25;if(/main_plate|pod_plate/.test(n))d.set(/pod/.test(n)?8:0,0,-4);
@@ -289,12 +304,12 @@ ms.onload=()=>new GLTFLoader().parse(b64buf(window.VEXAR_GLB),'',onModel,()=>{lo
 ms.onerror=()=>{load.textContent='לא ניתן לטעון את המודל.'};
 document.body.appendChild(ms);
 const steer=document.getElementById('steer'),sv=document.getElementById('sv'),wb=document.getElementById('wb'),wbv=document.getElementById('wbv');
-const SPLIT=window.VEXAR_SPLIT||{};const LEN=window.VEXAR_LEN||{};
+const SPLIT={58:'44 / 56',60:'45 / 55',62:'45 / 55',64:'46 / 54',66:'46 / 54',body:'43 / 57'};const LEN={58:'77.9 × 41.5',60:'79.9 × 41.5',62:'81.9 × 41.5',64:'83.9 × 41.5',66:'85.9 × 41.5',body:'102.9 × 41.6'};const COG={body:'11.7 מ"מ'};
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function apply(){
   if(bodyOn&&wb.value!=WB0)wb.value=WB0;
   const a=THREE.MathUtils.degToRad(+steer.value),dw=+wb.value-WB0;sv.textContent=steer.value+'°';wbv.textContent=wb.value+' מ"מ';
-  const key=bodyOn?'body':wb.value;document.getElementById('len').textContent=LEN[key]||'';document.getElementById('split').textContent=SPLIT[key]||'';
+  const key=bodyOn?'body':wb.value;document.getElementById('len').textContent=LEN[key]||'';document.getElementById('split').textContent=SPLIT[key]||'';document.getElementById('cog').textContent=COG[key]||'10.2 מ"מ';document.getElementById('mass').textContent=bodyOn?'44.9 גרם':'36.9 גרם';
   for(const [n,o] of Object.entries(parts)){const M=o.userData.base.clone();
     const side=/_L$/.test(n)?1:-1;
     if(/knuckle_|rim_front_|tyre_front_|cap_front_|letters_front_/.test(n)){const ky=15.5*side;
