@@ -28,7 +28,7 @@ DENSITY = {
     "tyre_front_L": RUBBER, "tyre_front_R": RUBBER, "tyre_rear_L": RUBBER, "tyre_rear_R": RUBBER,
     "roll_hoop": CF,
     "body_shell": PC, "body_glass": PC, "body_wing": PC, "body_mirrors": PC, "body_splitter": PC,
-    "body_diffuser": PC, "body_mag_pads": STEEL, "scoop_mesh": PC, "livery_blade": PC, "livery_mark_blue": PC,
+    "body_diffuser": PC, "body_dash": PC, "body_mag_pads": STEEL, "scoop_mesh": PC, "livery_blade": PC, "livery_mark_blue": PC,
     "livery_mark_gm": PC, "livery_type": PC, "livery_white": PC, "headlamps": PC, "taillamps": PC,
 }
 for _p in ("front", "rear"):

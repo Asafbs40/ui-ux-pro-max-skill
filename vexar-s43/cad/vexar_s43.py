@@ -945,6 +945,12 @@ def diffuser():
     return d.cut(outer)
 
 
+def dashboard():
+    """Matte black dash under the windscreen: hides the bay from the FPV camera, cuts glare."""
+    _, inner, _ = body_volumes()
+    return box(11.0, 20.6, -16.0, 16.0, 18.6, 19.2).intersect(inner)
+
+
 def mag_pads():
     """Steel strike plates bonded inside the shell, sitting on the chassis magnets."""
     _, inner, _ = body_volumes()
@@ -998,7 +1004,7 @@ def livery_gunmetal():
     items = []
     for sg in (1, -1):
         items.append(_project(RACE_NO, (29.75, sg * 26.0, 11.0), (-sg, 0, 0), (0, sg, 0), 9.0, 8.0))
-        items.append(_project("No. 001", (64.4, sg * 26.0, 20.7), (-sg, 0, 0), (0, sg, 0), 1.4, 8.0))
+        items.append(_project("No. 001", (63.6, sg * 26.0, 18.3), (-sg, 0, 0), (0, sg, 0), 1.4, 8.0))
     items.append(_project(RACE_NO, (46.2, 0.0, 40.0), (0, 1, 0), (0, 0, 1), 14.0, 12.0))
     items.append(_project("VEXAR", (86.0, 0.0, 13.4), (0, 1, 0), (1, 0, 0), 3.6, 6.0))
     items.append(sunstrip().cut(sunstrip_text()))
@@ -1055,6 +1061,7 @@ def body_parts():
         ("body_mirrors", mirrors(), BONE, "Mirrors"),
         ("body_splitter", splitter(), GUNMETAL, "Front splitter, gunmetal"),
         ("body_diffuser", diffuser(), GUNMETAL, "Rear diffuser, gunmetal"),
+        ("body_dash", dashboard(), BLACK, "Matte black dashboard (FPV glare shield)"),
         ("body_mag_pads", mag_pads(), "#cfd3d6", "4x steel strike plates on the chassis magnets"),
         ("scoop_mesh", scoop_mesh().union(roof_vent_mesh()), BLACK, "Intake mesh: bonnet scoop + roof vent"),
         ("livery_blade", blade(), VBLUE, "Livery: the Blade, VEXAR blue"),
