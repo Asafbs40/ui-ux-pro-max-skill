@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEXAR S-43 · שלדת מרוץ 1:43</title>
+<meta name="claude:search" content="Interactive 3D product page for the VEXAR S-43, a 1:43 scale spec racing chassis for a remote-driven RC league. The rear pod slides to five wheelbases so one chassis fits many body shells; an FPV camera sits in a machined housing at driver-eye height and the Wi-Fi antenna stands on its own mast above the carbon. Orbit it in a dark studio, change the wheelbase, look through the driver camera, explode it and steer it. Below are the specifications, brand details, latency design notes, bill of materials and open items, styled like a supercar spec sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: supercar launch - quiet, exact, expensive; few words, precise numbers.
+IDEA: a jeweller's display case for a racing chassis; the brand mark machined into metal and carbon.
+PICTURE: the live 3D chassis on the first screen, wheelbase selector, driver camera view.
+COLOUR and TYPE: graphite #0e1013, steel #c9ced4, VEXAR blue #2f6fb8, signal red #d8282f; Rubik titles, Heebo light body.
+LAYOUT: dark stage band, figures strip, spec columns, brand + latency band, parts table, open items.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f0,#0e1013);--card:light-dark(#ffffff,#16191d);--ink:light-dark(#121418,#e9ebee);--mute:light-dark(#5d646c,#98a0a9);--line:light-dark(#d9dcdf,#262b31);--blue:light-dark(#255d9e,#5d97da);--red:#d8282f;--stage:#0e1013;--stage2:#1c2026}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.65 Heebo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Heebo,sans-serif;line-height:1.08;text-wrap:balance;margin:0;font-weight:500}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:18px}
+h3{font-size:17px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:66ch}
+b,strong{font-weight:500}
+.band{padding:clamp(28px,4.5vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:radial-gradient(120% 90% at 50% 35%,var(--stage2),var(--stage) 70%);color:#e9ebee;padding-bottom:28px}
+.hero .wrap{display:grid;gap:18px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 30px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:46px;height:44px;flex:none}
+.head h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.01em}
+.head h1 span{color:#8fb7ea}
+.head p{color:#a7afb8;margin:8px 0 0}
+.price{font:500 15px Rubik,sans-serif;color:#c9ced4;text-align:left}
+.price strong{display:block;font-size:28px;color:#fff}
+.stage{position:relative;height:clamp(380px,58vh,640px);border-radius:14px;overflow:hidden;background:radial-gradient(80% 70% at 50% 60%,#262b33,#0e1013 75%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#98a0a9;font-size:15px}
+#tip{position:absolute;pointer-events:none;background:#f4f5f6;color:#0e1013;font-size:13px;padding:4px 9px;border-radius:4px;display:none;white-space:nowrap;z-index:2}
+#fpv{position:absolute;inset-inline-start:14px;top:12px;font:500 13px Rubik,sans-serif;color:#e9ebee;background:rgba(14,16,19,.7);padding:4px 10px;border-radius:4px;display:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hero button,.ctl{font:400 15px Heebo,sans-serif;min-height:44px;padding:0 15px;border:1px solid #333a42;background:#161a1f;color:#e9ebee;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.hero button[aria-pressed=true]{background:#e9ebee;color:#0e1013;border-color:#e9ebee}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.ctl{flex:1 1 240px;cursor:default}
+.ctl input{flex:1;accent-color:var(--red);min-height:30px}
+.ctl output{width:4.2em;text-align:left;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:1px;background:#262b31;border:1px solid #262b31;border-radius:12px;overflow:hidden}
+.fig{background:#121519;padding:14px 16px}
+.fig b{display:block;font:500 clamp(22px,2.4vw,28px)/1.1 Rubik,sans-serif;color:#fff;white-space:nowrap}
+.fig span{font-size:13px;color:#98a0a9}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.card h3{color:var(--blue)}
+dl{display:grid;grid-template-columns:auto auto;gap:8px 16px;margin:0}
+dt{color:var(--mute)}dd{margin:0;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-weight:500;font-size:14px;color:var(--mute)}
+td.n{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:7px;vertical-align:-1px;border:1px solid rgba(127,127,127,.4)}
+ul.list{margin:0;padding-inline-start:20px}ul.list li{margin-bottom:8px;max-width:72ch}
+.warn{border-inline-start:3px solid var(--red)}
+code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.rule{border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.price{text-align:start}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band hero"><div class="wrap">
+  <div class="head">
+    <div>
+      <div class="brand">
+        <svg viewBox="-55 -52 110 104" aria-hidden="true"><polygon fill="#e9ebee" points="-55,-50 -27,-50 -3,12 -9,50"/><polygon fill="#2f6fb8" points="55,-50 9,50 3,12 27,-50"/></svg>
+        <h1><span>VEXAR S‑43</span> · שלדת מרוץ 1:43</h1>
+      </div>
+      <p>שלדת ליגה זהה לכולם, בלי גירו. תא אחורי שזז ל‑5 בסיסי גלגלים, מצלמת נהג בבית מעובד, אנטנה מעל המתכת.</p>
+    </div>
+    <p class="price">גרסת תכנון 0.3<strong>37.7 גרם</strong>הערכה, כולל סוללה</p>
+  </div>
+  <div class="stage" id="stage"><div id="load">טוען מודל…</div><div id="tip"></div><div id="fpv">מבט מצלמת הנהג</div></div>
+  <div class="tools" role="group" aria-label="תצוגה">
+    <button data-view="hero" aria-pressed="true">תצוגה ראשית</button>
+    <button data-view="side" aria-pressed="false">צד</button>
+    <button data-view="top" aria-pressed="false">מלמעלה</button>
+    <button data-view="fpv" aria-pressed="false">מבט נהג</button>
+    <button id="explode" aria-pressed="false">פירוק</button>
+    <button id="deck" aria-pressed="false">הסר דק עליון</button>
+  </div>
+  <div class="tools">
+    <label class="ctl">בסיס גלגלים <input id="wb" dir="ltr" type="range" min="58" max="66" step="2" value="62" aria-label="בסיס גלגלים במילימטרים"><output id="wbv">62 מ"מ</output></label>
+    <label class="ctl">היגוי <input id="steer" dir="ltr" type="range" min="-30" max="30" step="1" value="0" aria-label="זווית היגוי"><output id="sv">0°</output></label>
+  </div>
+  <div class="figs">
+    <div class="fig"><b id="len">81.9 × 43.8</b><span>אורך × רוחב, מ"מ</span></div>
+    <div class="fig"><b>58–66 מ"מ</b><span>בסיס גלגלים, 5 מצבים</span></div>
+    <div class="fig"><b>±30°</b><span>היגוי, נבדק בכל המצבים</span></div>
+    <div class="fig"><b>1 : 9.1</b><span>גיר דו‑שלבי סגור</span></div>
+    <div class="fig"><b id="split">45 / 55</b><span>חלוקת משקל ק/א</span></div>
+    <div class="fig"><b>9.9 מ"מ</b><span>גובה מרכז כובד</span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>מפרט</h2>
+  <div class="cols">
+    <div class="card"><h3>שלדה</h3><dl>
+      <dt>פלטה ראשית</dt><dd>7075‑T6, 1.5 מ"מ</dd>
+      <dt>תא אחורי</dt><dd>פלטת 7075 נפרדת</dd>
+      <dt>נעילת בסיס</dt><dd>קרבון 1.0, 6 ברגים</dd>
+      <dt>בסיס גלגלים</dt><dd>58 / 60 / 62 / 64 / 66</dd>
+      <dt>עמודי מרכב</dt><dd>טיטניום Ø1.8, קליפס כל 1.5</dd>
+      <dt>מתלה קדמי</dt><dd>זרועות כפולות, קוילאובר</dd>
+      <dt>מרווח גחון</dt><dd>2.5 מ"מ</dd>
+    </dl></div>
+    <div class="card"><h3>הנעה</h3><dl>
+      <dt>מנוע</dt><dd>Coreless 8520</dd>
+      <dt>גיר</dt><dd>8T→26T, 10T→28T</dd>
+      <dt>מודול</dt><dd>0.3</dd>
+      <dt>סרן</dt><dd>Ø2, נעול</dd>
+      <dt>צמיגים</dt><dd>גומי אחיזה, 3 חריצים</dd>
+      <dt>מפשק ק/א</dt><dd>35 / 36 מ"מ</dd>
+      <dt>גירו</dt><dd>אין</dd>
+    </dl></div>
+    <div class="card"><h3>מצלמה וקשר</h3><dl>
+      <dt>בקר</dt><dd>XIAO ESP32S3 Sense</dd>
+      <dt>מצלמה</dt><dd>OV2640, עדשה רחבה</dd>
+      <dt>גובה מצלמה</dt><dd>4 מצבים, 17–23 מ"מ</dd>
+      <dt>אנטנה</dt><dd>FPC חיצונית, U.FL</dd>
+      <dt>תורן אנטנה</dt><dd>POM, עד 27 מ"מ</dd>
+      <dt>סוללה</dt><dd>LiPo 1S ‏~250mAh</dd>
+      <dt>סרוו</dt><dd>מיקרו, פרופורציונלי</dd>
+    </dl></div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap cols">
+  <div class="card">
+    <h3>חותם המותג</h3>
+    <ul class="list" id="brand"></ul>
+  </div>
+  <div class="card">
+    <h3>תוכנן לפי השהיה</h3>
+    <ul class="list" id="lat"></ul>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>חלקים וחומרים</h2>
+  <div class="scroll"><table class="stack" id="bom"><thead><tr><th>חלק</th><th>כמות</th><th>חומר וגימור</th><th>קובץ</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">כל חלק מיוצא כ‑STEP לעיבוד CNC וכ‑STL. רכיבים קנויים מופיעים כנפחי התאמה, לאמת מול הדגם שנבחר.</p>
+</div></section>
+
+<section class="band rule"><div class="wrap cols">
+  <div class="card warn">
+    <h3>לפני ייצור</h3>
+    <ul class="list" id="todo"></ul>
+  </div>
+  <div class="card">
+    <h3>קבצים במאגר</h3>
+    <p><code>vexar-s43/cad/vexar_s43.py</code> – המודל הפרמטרי. בסיס הגלגלים הוא פרמטר: <code>python vexar_s43.py out 58</code>.</p>
+    <p><code>vexar-s43/out/step/</code> – STEP לכל חלק, ו‑<code>VEXAR_S43_assembly.step</code> להרכבה.</p>
+    <p><code>vexar-s43/out/stl/</code> – STL להדפסת אב‑טיפוס.</p>
+    <p><code>vexar-s43/out/mass.json</code> – משקל ומרכז כובד ב‑58, 62 ו‑66 מ"מ.</p>
+  </div>
+</div></section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sw=c=>`<span class="sw" style="background:${c}"></span>`;
+const G='#4a5058',B='#2f6fb8',K='#17191c',T='#b9b4aa',C='#22262b',S='#c9ced4';
+const bom=[
+ ['פלטה ראשית עם סקאלת בסיס חרוטה',1,G,'7075‑T6, 1.5 מ"מ, אנודייז קשה גאנמטל','main_plate'],
+ ['פלטת תא אחורי',1,G,'7075‑T6, 1.5 מ"מ','pod_plate'],
+ ['נעילת בסיס גלגלים',1,C,'קרבון 3K, 1.0 מ"מ, ברגים שקועים','wb_clamp, pod_screws'],
+ ['דק עליון עם חריטת VEXAR / RACING',1,C,'קרבון 3K, 1.2 מ"מ, חריטת לייזר','upper_deck'],
+ ['מגש סוללה',1,C,'קרבון 3K, 1.2 מ"מ','battery_tray'],
+ ['מגדל בולמים עם סמל VEXAR',1,C,'קרבון 3K, 1.2 מ"מ, חריטת לייזר','shock_tower'],
+ ['מחיצה קדמית',1,B,'7075‑T6, אנודייז כחול','front_bulkhead'],
+ ['זרועות, פרקי היגוי, קוילאוברים',10,G,'7075‑T6, פינים טיטניום Ø1','lower_arm_*, upper_arm_*, knuckle_*'],
+ ['פלטות צד עם חריטת VEXAR / S‑43',2,G,'7075‑T6, 1.2 מ"מ','side_plates'],
+ ['לוחית בנייה ממוספרת',1,T,'טיטניום Grade 5, 0.4 מ"מ, "No. 001"','build_plaque'],
+ ['בית מצלמה עם סמל VEXAR',1,B,'7075, אנודייז כחול','camera_housing'],
+ ['תורן מצלמה',1,C,'קרבון 3K, 4 מצבי גובה','camera_mast'],
+ ['תורן אנטנה',1,'#e9e6df','POM, שקוף לגלי רדיו','antenna_mast'],
+ ['עמודי מרכב',2,T,'טיטניום Ø1.8','front_post, rear_post'],
+ ['בית גיר, גשר אחורי',2,K,'7075 שחור, קרבון','gear_case, rear_bridge'],
+ ['גלגלי שיניים',4,'#f1efe8','m0.3: ‏8T פליז, 26T/10T ו‑28T ‏POM','gears, pinion_8T'],
+ ['חישוקים',4,S,'6061, ליטוש','rim_*'],
+ ['צמיגי אחיזה',4,K,'גומי, 3 חריצים','tyre_*'],
+ ['בקר ומצלמה',1,'#141618','XIAO ESP32S3 Sense (מעטפת)','controller_*, camera_lens'],
+ ['אנטנה',1,'#c08a2d','FPC ‏2.4GHz, U.FL','antenna_fpc'],
+ ['דרייבר מנוע',1,'#101215','VEXAR PD‑1 (מעטפת)','driver_board'],
+ ['מנוע, סרוו, סוללה',3,'#8d939b','8520, סרוו מיקרו פרופורציונלי, LiPo 1S','motor_8520, servo, battery']
+];
+document.querySelector('#bom tbody').innerHTML=bom.map(r=>`<tr><td>${sw(r[2])}${esc(r[0])}</td><td class="n">${r[1]}</td><td>${esc(r[3])}</td><td><code>${esc(r[4])}</code></td></tr>`).join('');
+const brand=['סמל ה‑V של VEXAR חרוט בחזית מגדל הבולמים ובראש בית המצלמה.','שם המותג חרוט על הדק (VEXAR / RACING) ועל פלטות הצד (VEXAR / S‑43).','לוחית טיטניום על הגשר האחורי עם מספר שלדה, "No. 001". כל שלדה ממוספרת.','סקאלת בסיס גלגלים חרוטה על הפלטה, ו‑"WB" חרוט על נעילת הקרבון.','חומרים: אלומיניום 7075 גאנמטל, קרבון 3K, טיטניום, ואנודייז כחול VEXAR בחלקים המרכזיים.'];
+document.getElementById('brand').innerHTML=brand.map(s=>`<li>${esc(s)}</li>`).join('');
+const lat=['האנטנה יושבת על תורן POM מעל הקרבון והאלומיניום. מתכת וקרבון מחלישים את אות ה‑Wi‑Fi, ואות חלש פירושו שליחות חוזרות וקפיצות בהשהיה.','המרכב חייב להיות מפלסטיק. מרכב יצוק ממתכת יחסום את הקשר.','המצלמה בגובה עין נהג, מאחורי השמשה של המרכב, עם עדשה רחבה. רואים את הפנייה מוקדם יותר.','כל מיקום כאן הוא נקודת התחלה. את מיקום האנטנה הסופי קובעים לפי מדידת p95 בשער 0.'];
+document.getElementById('lat').innerHTML=lat.map(s=>`<li>${esc(s)}</li>`).join('');
+const todo=['עיצוב מקורי של VEXAR על בסיס D‑43. לא מבוסס על Snap43 או על מוצר אחר.','הסמל והשם VEXAR: לבדוק זמינות סימן מסחר בישראל לפני שחורטים בייצור.','מעטפות XIAO, מצלמה, סוללה ודרייבר הן הערכות. לעדכן לפי החלקים שנקנים.','משקל 37.7 גרם הוא הערכה מנפחי CAD ומשקלי קטלוג.','גלגלי השיניים מפושטים לגלילים. לרכוש מוכנים במודול 0.3.','בליגה כל הרכבים נעולים על אותו בסיס גלגלים ונחתמים.','להדפיס אב‑טיפוס מלא ולבדוק השהיה לפני הזמנת CNC.'];
+document.getElementById('todo').innerHTML=todo.map(s=>`<li>${esc(s)}</li>`).join('');
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+{
+const NAMES={main_plate:'פלטה ראשית 7075',pod_plate:'פלטת תא אחורי',wb_clamp:'נעילת בסיס גלגלים',clamp_engraving:'חריטת WB',battery_tray:'מגש סוללה',upper_deck:'דק עליון קרבון',deck_engraving:'חריטת VEXAR',standoffs:'עמודים',front_bulkhead:'מחיצה קדמית',shock_tower:'מגדל בולמים',tower_mark:'סמל VEXAR',lower_arm_L:'זרוע תחתונה',lower_arm_R:'זרוע תחתונה',upper_arm_L:'זרוע עליונה',upper_arm_R:'זרוע עליונה',knuckle_L:'פרק היגוי',knuckle_R:'פרק היגוי',kingpins:'פיני היגוי טיטניום',hinge_pins:'פיני ציר טיטניום',shock_bodies:'קוילאובר',shock_springs:'קפיץ',steering_rack:'פס היגוי',tie_rods:'מוטות היגוי',front_bumper:'פגוש קדמי',front_post:'עמוד מרכב קדמי',led_front_pcb:'לוח LED קדמי',led_front:'LED לבן',gear_case:'בית גיר',side_plates:'פלטות צד',side_engraving:'חריטת VEXAR / S‑43',rear_bridge:'גשר אחורי קרבון',build_plaque:'לוחית בנייה No. 001',plaque_engraving:'חריטת לוחית',driver_board:'דרייבר מנוע',rear_post:'עמוד מרכב אחורי',led_rear_pcb:'לוח LED אחורי',led_rear:'LED אדום',rear_axle:'סרן אחורי',bearings:'מסבים',gears:'גלגלי שיניים',pinion_8T:'גלגל שיניים 8T',motor_8520:'מנוע 8520',rear_hubs:'מתאם הקס',screw_heads:'ברגי טיטניום',pod_screws:'ברגי נעילה שקועים',controller_pcb:'XIAO ESP32S3 Sense',controller_shield:'מודול ESP32‑S3',usb_c:'USB‑C',camera_mast:'תורן מצלמה',camera_housing:'בית מצלמה',camera_mark:'סמל VEXAR',camera_lens:'עדשת FPV',camera_glass:'עדשת FPV',antenna_mast:'תורן אנטנה POM',antenna_fpc:'אנטנת 2.4GHz',rim_front_L:'חישוק',rim_front_R:'חישוק',rim_rear_L:'חישוק',rim_rear_R:'חישוק',tyre_front_L:'צמיג גומי',tyre_front_R:'צמיג גומי',tyre_rear_L:'צמיג גומי',tyre_rear_R:'צמיג גומי',servo:'סרוו',battery:'סוללת LiPo'};
+const POD=new Set(['pod_plate','wb_clamp','clamp_engraving','gear_case','side_plates','side_engraving','rear_bridge','build_plaque','plaque_engraving','driver_board','rear_post','led_rear_pcb','led_rear','rear_axle','bearings','gears','pinion_8T','motor_8520','rear_hubs','rim_rear_L','rim_rear_R','tyre_rear_L','tyre_rear_R','pod_screws']);
+const DECK=['upper_deck','deck_engraving','controller_pcb','controller_shield','usb_c','screw_heads','camera_mast','camera_housing','camera_mark','camera_lens','camera_glass','antenna_mast','antenna_fpc'];
+const METAL=/plate|bulkhead|arm|knuckle|pins|shock_b|rack|tie|gear_case|side|axle|hubs|screw|rim|standoff|motor|usb|bearing|post|camera_housing|plaque|shield|lens/;
+const stage=document.getElementById('stage'),tip=document.getElementById('tip'),load=document.getElementById('load'),fpvTag=document.getElementById('fpv');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(28,1,0.5,3000);
+const ctl=new OrbitControls(cam,renderer.domElement);
+ctl.enableDamping=true;ctl.minDistance=45;ctl.maxDistance=420;ctl.maxPolarAngle=Math.PI*0.49;
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(-60,140,90);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-70,right:70,top:70,bottom:-70,near:10,far:400});scene.add(key);
+const rimL=new THREE.DirectionalLight(0x9cc2ff,1.2);rimL.position.set(90,40,-90);scene.add(rimL);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(160,64),new THREE.ShadowMaterial({opacity:.45}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const grp=new THREE.Group();scene.add(grp);
+const OFF=-30;
+const VIEWS={hero:[-92,46,86],side:[0,12,132],top:[0,142,0.01]};
+let cur='hero',ex=0,exT=0;
+function setView(k){cur=k;const fpv=k==='fpv';fpvTag.style.display=fpv?'block':'none';
+  if(fpv){cam.fov=72;ctl.minDistance=1;ctl.enableZoom=false;ctl.enablePan=false;cam.position.set(11+OFF,21,0);ctl.target.set(-70+OFF,17,0)}
+  else{cam.fov=28;ctl.minDistance=45;ctl.enableZoom=true;ctl.enablePan=true;const v=VIEWS[k],f=Math.max(1,1.5/cam.aspect)*(exT?1.45:1);cam.position.set(v[0]*f,v[1]*f,v[2]*f);ctl.target.set(0,9,0)}
+  cam.updateProjectionMatrix();ctl.update();
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===k))}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(ready)setView(cur)}
+let ready=false;
+const parts={};
+function b64buf(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+function onModel(g){
+  const root=g.scene;root.position.set(OFF,0,0);grp.add(root);
+  root.traverse(o=>{if(o.name&&NAMES[o.name])parts[o.name]=o;
+    if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const n=NAMES[o.name]?o.name:o.parent.name;o.userData.part=n;
+      const m=new THREE.MeshPhysicalMaterial({color:o.material.color,side:THREE.DoubleSide});
+      if(/tyre/.test(n)){m.roughness=.8;m.metalness=0}
+      else if(/deck$|tower$|bridge|clamp$|tray|mast$/.test(n)&&!/antenna/.test(n)){m.roughness=.42;m.metalness=.2;m.clearcoat=1;m.clearcoatRoughness=.12;m.envMapIntensity=.35}
+      else if(/engraving|_mark$/.test(n)){m.roughness=.55;m.metalness=.6}
+      else if(/led_front$|led_rear$/.test(n)){m.emissive=o.material.color.clone();m.emissiveIntensity=2.2}
+      else if(/glass/.test(n)){m.roughness=.05;m.metalness=.1;m.clearcoat=1}
+      else if(METAL.test(n)){m.metalness=.92;m.roughness=/rim|screw|pins|axle|plaque|post/.test(n)?.18:.34}
+      else{m.roughness=.5;m.metalness=.1;if(/pcb|servo|bumper|driver/.test(n))m.envMapIntensity=.3}
+      o.material=m}});
+  const c=new THREE.Vector3(30,0,9);
+  for(const [n,o] of Object.entries(parts)){o.updateMatrix();o.userData.base=o.matrix.clone();
+    const bb=new THREE.Box3().setFromObject(o);const w=bb.getCenter(new THREE.Vector3());o.parent.worldToLocal(w);
+    const d=w.clone().sub(c);d.x*=.35;d.y*=.75;d.z=Math.max(0,d.z)*1.4;
+    if(/deck|controller|usb|antenna|camera/.test(n))d.z+=26;if(/standoffs|screw/.test(n))d.z+=/screw/.test(n)?34:12;
+    if(/battery|servo|tray/.test(n))d.z+=10;if(/motor/.test(n)){d.z+=14;d.y-=10}if(/side_|bridge|plaque|driver|rear_post/.test(n))d.z+=6;
+    if(/clamp|pod_screws/.test(n))d.z+=8;if(/tyre|rim|hubs/.test(n))d.y*=/tyre/.test(n)?1.5:1.25;if(/main_plate|pod_plate/.test(n))d.set(/pod/.test(n)?8:0,0,-4);
+    o.userData.ex=d}
+  ready=true;load.remove();size();apply()}
+const ms=document.createElement('script');ms.src='model.js';
+ms.onload=()=>new GLTFLoader().parse(b64buf(window.VEXAR_GLB),'',onModel,()=>{load.textContent='לא ניתן לטעון את המודל.'});
+ms.onerror=()=>{load.textContent='לא ניתן לטעון את המודל.'};
+document.body.appendChild(ms);
+const steer=document.getElementById('steer'),sv=document.getElementById('sv'),wb=document.getElementById('wb'),wbv=document.getElementById('wbv');
+const SPLIT={58:'44 / 56',60:'45 / 55',62:'45 / 55',64:'46 / 54',66:'46 / 54'};
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function apply(){
+  const a=THREE.MathUtils.degToRad(+steer.value),dw=+wb.value-62;sv.textContent=steer.value+'°';wbv.textContent=wb.value+' מ"מ';
+  document.getElementById('len').textContent=(81.9+dw).toFixed(1)+' × 43.8';document.getElementById('split').textContent=SPLIT[wb.value];
+  for(const [n,o] of Object.entries(parts)){const M=o.userData.base.clone();
+    const side=/_L$/.test(n)?1:-1;
+    if(/knuckle_|rim_front_|tyre_front_/.test(n)){const ky=15.5*side;
+      M.premultiply(new THREE.Matrix4().makeTranslation(0,-ky,0)).premultiply(new THREE.Matrix4().makeRotationZ(a)).premultiply(new THREE.Matrix4().makeTranslation(0,ky,0))}
+    if(/tie_rods|steering_rack/.test(n))M.premultiply(new THREE.Matrix4().makeTranslation(0,6.4*Math.sin(a),0));
+    if(POD.has(n))M.premultiply(new THREE.Matrix4().makeTranslation(dw,0,0));
+    const e=o.userData.ex;M.premultiply(new THREE.Matrix4().makeTranslation(e.x*ex,e.y*ex,e.z*ex));
+    o.matrixAutoUpdate=false;o.matrix.copy(M);o.matrixWorldNeedsUpdate=true}}
+steer.addEventListener('input',apply);wb.addEventListener('input',apply);
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+const exBtn=document.getElementById('explode');
+exBtn.addEventListener('click',()=>{exT=exT?0:1;exBtn.setAttribute('aria-pressed',!!exT);if(cur==='fpv')cur='hero';setView(cur);if(rm){ex=exT;apply()}});
+const deckBtn=document.getElementById('deck');let deckOff=false;
+deckBtn.addEventListener('click',()=>{deckOff=!deckOff;for(const n of DECK)if(parts[n])parts[n].visible=!deckOff;
+  deckBtn.setAttribute('aria-pressed',deckOff);deckBtn.textContent=deckOff?'החזר דק עליון':'הסר דק עליון'});
+const ro=new ResizeObserver(size);ro.observe(stage);
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let hot=null;
+renderer.domElement.addEventListener('pointermove',e=>{const r=renderer.domElement.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mp,cam);
+  const hit=ray.intersectObjects(grp.children,true).find(h=>{let o=h.object;while(o){if(!o.visible)return false;o=o.parent}return true});
+  if(hot&&!/led_front$|led_rear$/.test(hot.userData.part))hot.material.emissive.setHex(0);hot=null;
+  if(hit){hot=hit.object;if(!/led_front$|led_rear$/.test(hot.userData.part))hot.material.emissive.setHex(0x0b2340);tip.style.display='block';tip.textContent=NAMES[hot.userData.part]||hot.userData.part;
+    tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px'}else tip.style.display='none'});
+renderer.domElement.addEventListener('pointerleave',()=>{tip.style.display='none'});
+renderer.setAnimationLoop(()=>{if(Math.abs(ex-exT)>.001){ex+=(exT-ex)*.09;apply()}ctl.update();renderer.render(scene,cam)});
+}
+</script>
+</body>
+</html>
