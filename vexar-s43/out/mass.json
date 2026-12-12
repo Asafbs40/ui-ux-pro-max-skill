@@ -1,20 +1,21 @@
 [
   {
     "wheelbase": 58.0,
-    "total_g": 38.3,
-    "cog_x_mm": 32.4,
-    "cog_z_mm": 10.0,
+    "body": false,
+    "total_g": 36.9,
+    "cog_x_mm": 32.5,
+    "cog_z_mm": 10.2,
     "front_pct": 44,
     "rear_pct": 56,
     "parts": [
       {
         "part": "main_plate",
-        "grams": 4.08,
+        "grams": 4.0,
         "source": "CAD volume"
       },
       {
         "part": "pod_plate",
-        "grams": 1.34,
+        "grams": 1.26,
         "source": "CAD volume"
       },
       {
@@ -24,12 +25,12 @@
       },
       {
         "part": "battery_tray",
-        "grams": 0.51,
+        "grams": 0.42,
         "source": "CAD volume"
       },
       {
         "part": "upper_deck",
-        "grams": 0.95,
+        "grams": 0.91,
         "source": "CAD volume"
       },
       {
@@ -139,7 +140,7 @@
       },
       {
         "part": "side_plates",
-        "grams": 1.61,
+        "grams": 1.48,
         "source": "CAD volume"
       },
       {
@@ -179,7 +180,7 @@
       },
       {
         "part": "rear_axle",
-        "grams": 1.03,
+        "grams": 0.99,
         "source": "CAD volume"
       },
       {
@@ -204,7 +205,7 @@
       },
       {
         "part": "rear_hubs",
-        "grams": 0.11,
+        "grams": 0.14,
         "source": "CAD volume"
       },
       {
@@ -233,8 +234,8 @@
         "source": "catalogue"
       },
       {
-        "part": "camera_mast",
-        "grams": 0.14,
+        "part": "roll_hoop",
+        "grams": 0.19,
         "source": "CAD volume"
       },
       {
@@ -264,42 +265,82 @@
       },
       {
         "part": "rim_front_L",
-        "grams": 0.59,
+        "grams": 0.48,
         "source": "CAD volume"
       },
       {
         "part": "tyre_front_L",
-        "grams": 0.6,
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_front_L",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_front_L",
+        "grams": 0.0,
         "source": "CAD volume"
       },
       {
         "part": "rim_rear_L",
-        "grams": 0.62,
+        "grams": 0.48,
         "source": "CAD volume"
       },
       {
         "part": "tyre_rear_L",
-        "grams": 0.65,
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_rear_L",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_rear_L",
+        "grams": 0.0,
         "source": "CAD volume"
       },
       {
         "part": "rim_front_R",
-        "grams": 0.59,
+        "grams": 0.48,
         "source": "CAD volume"
       },
       {
         "part": "tyre_front_R",
-        "grams": 0.6,
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_front_R",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_front_R",
+        "grams": 0.0,
         "source": "CAD volume"
       },
       {
         "part": "rim_rear_R",
-        "grams": 0.62,
+        "grams": 0.48,
         "source": "CAD volume"
       },
       {
         "part": "tyre_rear_R",
-        "grams": 0.65,
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_rear_R",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_rear_R",
+        "grams": 0.0,
         "source": "CAD volume"
       },
       {
@@ -316,20 +357,21 @@
   },
   {
     "wheelbase": 62.0,
-    "total_g": 38.3,
-    "cog_x_mm": 33.8,
-    "cog_z_mm": 10.0,
+    "body": false,
+    "total_g": 36.9,
+    "cog_x_mm": 34.0,
+    "cog_z_mm": 10.2,
     "front_pct": 45,
     "rear_pct": 55,
     "parts": [
       {
         "part": "main_plate",
-        "grams": 4.08,
+        "grams": 4.0,
         "source": "CAD volume"
       },
       {
         "part": "pod_plate",
-        "grams": 1.34,
+        "grams": 1.26,
         "source": "CAD volume"
       },
       {
@@ -339,12 +381,12 @@
       },
       {
         "part": "battery_tray",
-        "grams": 0.51,
+        "grams": 0.42,
         "source": "CAD volume"
       },
       {
         "part": "upper_deck",
-        "grams": 0.95,
+        "grams": 0.91,
         "source": "CAD volume"
       },
       {
@@ -454,7 +496,7 @@
       },
       {
         "part": "side_plates",
-        "grams": 1.61,
+        "grams": 1.48,
         "source": "CAD volume"
       },
       {
@@ -494,7 +536,7 @@
       },
       {
         "part": "rear_axle",
-        "grams": 1.03,
+        "grams": 0.99,
         "source": "CAD volume"
       },
       {
@@ -519,7 +561,7 @@
       },
       {
         "part": "rear_hubs",
-        "grams": 0.11,
+        "grams": 0.14,
         "source": "CAD volume"
       },
       {
@@ -548,8 +590,8 @@
         "source": "catalogue"
       },
       {
-        "part": "camera_mast",
-        "grams": 0.14,
+        "part": "roll_hoop",
+        "grams": 0.19,
         "source": "CAD volume"
       },
       {
@@ -579,42 +621,82 @@
       },
       {
         "part": "rim_front_L",
-        "grams": 0.59,
+        "grams": 0.48,
         "source": "CAD volume"
       },
       {
         "part": "tyre_front_L",
-        "grams": 0.6,
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_front_L",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_front_L",
+        "grams": 0.0,
         "source": "CAD volume"
       },
       {
         "part": "rim_rear_L",
-        "grams": 0.62,
+        "grams": 0.48,
         "source": "CAD volume"
       },
       {
         "part": "tyre_rear_L",
-        "grams": 0.65,
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_rear_L",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_rear_L",
+        "grams": 0.0,
         "source": "CAD volume"
       },
       {
         "part": "rim_front_R",
-        "grams": 0.59,
+        "grams": 0.48,
         "source": "CAD volume"
       },
       {
         "part": "tyre_front_R",
-        "grams": 0.6,
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_front_R",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_front_R",
+        "grams": 0.0,
         "source": "CAD volume"
       },
       {
         "part": "rim_rear_R",
-        "grams": 0.62,
+        "grams": 0.48,
         "source": "CAD volume"
       },
       {
         "part": "tyre_rear_R",
-        "grams": 0.65,
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_rear_R",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_rear_R",
+        "grams": 0.0,
         "source": "CAD volume"
       },
       {
@@ -631,20 +713,21 @@
   },
   {
     "wheelbase": 66.0,
-    "total_g": 38.3,
-    "cog_x_mm": 35.3,
-    "cog_z_mm": 10.0,
-    "front_pct": 47,
-    "rear_pct": 53,
+    "body": false,
+    "total_g": 36.9,
+    "cog_x_mm": 35.4,
+    "cog_z_mm": 10.2,
+    "front_pct": 46,
+    "rear_pct": 54,
     "parts": [
       {
         "part": "main_plate",
-        "grams": 4.08,
+        "grams": 4.0,
         "source": "CAD volume"
       },
       {
         "part": "pod_plate",
-        "grams": 1.34,
+        "grams": 1.26,
         "source": "CAD volume"
       },
       {
@@ -654,12 +737,12 @@
       },
       {
         "part": "battery_tray",
-        "grams": 0.51,
+        "grams": 0.42,
         "source": "CAD volume"
       },
       {
         "part": "upper_deck",
-        "grams": 0.95,
+        "grams": 0.91,
         "source": "CAD volume"
       },
       {
@@ -769,7 +852,7 @@
       },
       {
         "part": "side_plates",
-        "grams": 1.61,
+        "grams": 1.48,
         "source": "CAD volume"
       },
       {
@@ -809,7 +892,7 @@
       },
       {
         "part": "rear_axle",
-        "grams": 1.03,
+        "grams": 0.99,
         "source": "CAD volume"
       },
       {
@@ -834,7 +917,7 @@
       },
       {
         "part": "rear_hubs",
-        "grams": 0.11,
+        "grams": 0.14,
         "source": "CAD volume"
       },
       {
@@ -863,8 +946,8 @@
         "source": "catalogue"
       },
       {
-        "part": "camera_mast",
-        "grams": 0.14,
+        "part": "roll_hoop",
+        "grams": 0.19,
         "source": "CAD volume"
       },
       {
@@ -894,42 +977,82 @@
       },
       {
         "part": "rim_front_L",
-        "grams": 0.59,
+        "grams": 0.48,
         "source": "CAD volume"
       },
       {
         "part": "tyre_front_L",
-        "grams": 0.6,
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_front_L",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_front_L",
+        "grams": 0.0,
         "source": "CAD volume"
       },
       {
         "part": "rim_rear_L",
-        "grams": 0.62,
+        "grams": 0.48,
         "source": "CAD volume"
       },
       {
         "part": "tyre_rear_L",
-        "grams": 0.65,
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_rear_L",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_rear_L",
+        "grams": 0.0,
         "source": "CAD volume"
       },
       {
         "part": "rim_front_R",
-        "grams": 0.59,
+        "grams": 0.48,
         "source": "CAD volume"
       },
       {
         "part": "tyre_front_R",
-        "grams": 0.6,
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_front_R",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_front_R",
+        "grams": 0.0,
         "source": "CAD volume"
       },
       {
         "part": "rim_rear_R",
-        "grams": 0.62,
+        "grams": 0.48,
         "source": "CAD volume"
       },
       {
         "part": "tyre_rear_R",
-        "grams": 0.65,
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_rear_R",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_rear_R",
+        "grams": 0.0,
         "source": "CAD volume"
       },
       {
@@ -941,6 +1064,442 @@
         "part": "battery",
         "grams": 6.0,
         "source": "catalogue"
+      }
+    ]
+  },
+  {
+    "wheelbase": 58.0,
+    "body": true,
+    "total_g": 44.9,
+    "cog_x_mm": 32.9,
+    "cog_z_mm": 11.7,
+    "front_pct": 43,
+    "rear_pct": 57,
+    "parts": [
+      {
+        "part": "main_plate",
+        "grams": 4.0,
+        "source": "CAD volume"
+      },
+      {
+        "part": "pod_plate",
+        "grams": 1.26,
+        "source": "CAD volume"
+      },
+      {
+        "part": "wb_clamp",
+        "grams": 0.14,
+        "source": "CAD volume"
+      },
+      {
+        "part": "battery_tray",
+        "grams": 0.42,
+        "source": "CAD volume"
+      },
+      {
+        "part": "upper_deck",
+        "grams": 0.91,
+        "source": "CAD volume"
+      },
+      {
+        "part": "standoffs",
+        "grams": 0.35,
+        "source": "CAD volume"
+      },
+      {
+        "part": "front_bulkhead",
+        "grams": 1.53,
+        "source": "CAD volume"
+      },
+      {
+        "part": "shock_tower",
+        "grams": 0.35,
+        "source": "CAD volume"
+      },
+      {
+        "part": "lower_arm_L",
+        "grams": 0.13,
+        "source": "CAD volume"
+      },
+      {
+        "part": "lower_arm_R",
+        "grams": 0.13,
+        "source": "CAD volume"
+      },
+      {
+        "part": "upper_arm_L",
+        "grams": 0.07,
+        "source": "CAD volume"
+      },
+      {
+        "part": "upper_arm_R",
+        "grams": 0.07,
+        "source": "CAD volume"
+      },
+      {
+        "part": "knuckle_L",
+        "grams": 0.09,
+        "source": "CAD volume"
+      },
+      {
+        "part": "knuckle_R",
+        "grams": 0.09,
+        "source": "CAD volume"
+      },
+      {
+        "part": "kingpins",
+        "grams": 0.05,
+        "source": "CAD volume"
+      },
+      {
+        "part": "hinge_pins",
+        "grams": 0.16,
+        "source": "CAD volume"
+      },
+      {
+        "part": "shock_bodies",
+        "grams": 0.09,
+        "source": "CAD volume"
+      },
+      {
+        "part": "shock_springs",
+        "grams": 0.22,
+        "source": "CAD volume"
+      },
+      {
+        "part": "steering_rack",
+        "grams": 0.04,
+        "source": "CAD volume"
+      },
+      {
+        "part": "tie_rods",
+        "grams": 0.05,
+        "source": "CAD volume"
+      },
+      {
+        "part": "front_bumper",
+        "grams": 0.29,
+        "source": "CAD volume"
+      },
+      {
+        "part": "mounts_front",
+        "grams": 0.39,
+        "source": "CAD volume"
+      },
+      {
+        "part": "magnets_front",
+        "grams": 0.16,
+        "source": "CAD volume"
+      },
+      {
+        "part": "led_front_pcb",
+        "grams": 0.03,
+        "source": "CAD volume"
+      },
+      {
+        "part": "led_front",
+        "grams": 0.0,
+        "source": "CAD volume"
+      },
+      {
+        "part": "gear_case",
+        "grams": 0.58,
+        "source": "CAD volume"
+      },
+      {
+        "part": "side_plates",
+        "grams": 1.48,
+        "source": "CAD volume"
+      },
+      {
+        "part": "rear_bridge",
+        "grams": 0.32,
+        "source": "CAD volume"
+      },
+      {
+        "part": "build_plaque",
+        "grams": 0.06,
+        "source": "CAD volume"
+      },
+      {
+        "part": "driver_board",
+        "grams": 0.06,
+        "source": "CAD volume"
+      },
+      {
+        "part": "mounts_rear",
+        "grams": 0.19,
+        "source": "CAD volume"
+      },
+      {
+        "part": "magnets_rear",
+        "grams": 0.16,
+        "source": "CAD volume"
+      },
+      {
+        "part": "led_rear_pcb",
+        "grams": 0.05,
+        "source": "CAD volume"
+      },
+      {
+        "part": "led_rear",
+        "grams": 0.0,
+        "source": "CAD volume"
+      },
+      {
+        "part": "rear_axle",
+        "grams": 0.99,
+        "source": "CAD volume"
+      },
+      {
+        "part": "bearings",
+        "grams": 0.5,
+        "source": "catalogue"
+      },
+      {
+        "part": "gears",
+        "grams": 0.22,
+        "source": "CAD volume"
+      },
+      {
+        "part": "pinion_8T",
+        "grams": 0.07,
+        "source": "CAD volume"
+      },
+      {
+        "part": "motor_8520",
+        "grams": 5.0,
+        "source": "catalogue"
+      },
+      {
+        "part": "rear_hubs",
+        "grams": 0.14,
+        "source": "CAD volume"
+      },
+      {
+        "part": "screw_heads",
+        "grams": 0.06,
+        "source": "CAD volume"
+      },
+      {
+        "part": "pod_screws",
+        "grams": 0.06,
+        "source": "CAD volume"
+      },
+      {
+        "part": "controller_pcb",
+        "grams": 2.6,
+        "source": "catalogue"
+      },
+      {
+        "part": "controller_shield",
+        "grams": 0.6,
+        "source": "catalogue"
+      },
+      {
+        "part": "usb_c",
+        "grams": 0.3,
+        "source": "catalogue"
+      },
+      {
+        "part": "roll_hoop",
+        "grams": 0.19,
+        "source": "CAD volume"
+      },
+      {
+        "part": "camera_housing",
+        "grams": 0.28,
+        "source": "CAD volume"
+      },
+      {
+        "part": "camera_lens",
+        "grams": 0.13,
+        "source": "CAD volume"
+      },
+      {
+        "part": "camera_glass",
+        "grams": 0.0,
+        "source": "CAD volume"
+      },
+      {
+        "part": "antenna_mast",
+        "grams": 0.1,
+        "source": "CAD volume"
+      },
+      {
+        "part": "antenna_fpc",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "rim_front_L",
+        "grams": 0.48,
+        "source": "CAD volume"
+      },
+      {
+        "part": "tyre_front_L",
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_front_L",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_front_L",
+        "grams": 0.0,
+        "source": "CAD volume"
+      },
+      {
+        "part": "rim_rear_L",
+        "grams": 0.48,
+        "source": "CAD volume"
+      },
+      {
+        "part": "tyre_rear_L",
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_rear_L",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_rear_L",
+        "grams": 0.0,
+        "source": "CAD volume"
+      },
+      {
+        "part": "rim_front_R",
+        "grams": 0.48,
+        "source": "CAD volume"
+      },
+      {
+        "part": "tyre_front_R",
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_front_R",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_front_R",
+        "grams": 0.0,
+        "source": "CAD volume"
+      },
+      {
+        "part": "rim_rear_R",
+        "grams": 0.48,
+        "source": "CAD volume"
+      },
+      {
+        "part": "tyre_rear_R",
+        "grams": 0.47,
+        "source": "CAD volume"
+      },
+      {
+        "part": "cap_rear_R",
+        "grams": 0.02,
+        "source": "CAD volume"
+      },
+      {
+        "part": "letters_rear_R",
+        "grams": 0.0,
+        "source": "CAD volume"
+      },
+      {
+        "part": "servo",
+        "grams": 1.8,
+        "source": "catalogue"
+      },
+      {
+        "part": "battery",
+        "grams": 6.0,
+        "source": "catalogue"
+      },
+      {
+        "part": "body_shell",
+        "grams": 5.38,
+        "source": "CAD volume"
+      },
+      {
+        "part": "body_glass",
+        "grams": 1.24,
+        "source": "CAD volume"
+      },
+      {
+        "part": "body_wing",
+        "grams": 0.49,
+        "source": "CAD volume"
+      },
+      {
+        "part": "body_mirrors",
+        "grams": 0.04,
+        "source": "CAD volume"
+      },
+      {
+        "part": "body_splitter",
+        "grams": 0.04,
+        "source": "CAD volume"
+      },
+      {
+        "part": "body_diffuser",
+        "grams": 0.08,
+        "source": "CAD volume"
+      },
+      {
+        "part": "body_dash",
+        "grams": 0.18,
+        "source": "CAD volume"
+      },
+      {
+        "part": "body_mag_pads",
+        "grams": 0.4,
+        "source": "CAD volume"
+      },
+      {
+        "part": "scoop_mesh",
+        "grams": 0.01,
+        "source": "CAD volume"
+      },
+      {
+        "part": "livery_blade",
+        "grams": 0.06,
+        "source": "CAD volume"
+      },
+      {
+        "part": "livery_mark_blue",
+        "grams": 0.0,
+        "source": "CAD volume"
+      },
+      {
+        "part": "livery_mark_gm",
+        "grams": 0.0,
+        "source": "CAD volume"
+      },
+      {
+        "part": "livery_type",
+        "grams": 0.05,
+        "source": "CAD volume"
+      },
+      {
+        "part": "livery_white",
+        "grams": 0.0,
+        "source": "CAD volume"
+      },
+      {
+        "part": "headlamps",
+        "grams": 0.0,
+        "source": "CAD volume"
+      },
+      {
+        "part": "taillamps",
+        "grams": 0.01,
+        "source": "CAD volume"
       }
     ]
   }
