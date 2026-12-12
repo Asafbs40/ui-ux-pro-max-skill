@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
 FILE_DESCRIPTION(('Open CASCADE Model'),'2;1');
-FILE_NAME('Open CASCADE Shape Model','2026-12-12T10:31:18',('Author'),(
+FILE_NAME('Open CASCADE Shape Model','2026-12-12T11:49:40',('Author'),(
     'Open CASCADE'),'Open CASCADE STEP processor 7.9','Open CASCADE 7.9'
   ,'Unknown');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
@@ -25,11 +25,11 @@ DATA;
 #13 = DIRECTION('',(0.,0.,1.));
 #14 = DIRECTION('',(1.,0.,-0.));
 #15 = AXIS2_PLACEMENT_3D('',#16,#17,#18);
-#16 = CARTESIAN_POINT('',(49.,5.6,5.));
+#16 = CARTESIAN_POINT('',(45.,5.6,5.));
 #17 = DIRECTION('',(0.,0.,1.));
 #18 = DIRECTION('',(1.,0.,0.));
 #19 = AXIS2_PLACEMENT_3D('',#20,#21,#22);
-#20 = CARTESIAN_POINT('',(49.,5.6,5.));
+#20 = CARTESIAN_POINT('',(45.,5.6,5.));
 #21 = DIRECTION('',(0.,0.,1.));
 #22 = DIRECTION('',(1.,0.,0.));
 #23 = ( GEOMETRIC_REPRESENTATION_CONTEXT(3) 

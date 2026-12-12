@@ -1,23 +1,23 @@
 {
   "scale": "1:43",
-  "wheelbase": 62.0,
+  "wheelbase": 58.0,
   "wheelbase_range": [
     58.0,
     66.0
   ],
   "wheelbase_step": 2.0,
   "overall_mm": {
-    "length": 81.9,
-    "width": 43.8,
-    "height": 27.0
+    "length": 102.9,
+    "width": 43.6,
+    "height": 33.5
   },
   "gear_ratio": 9.1,
   "params": {
     "front_track": 35.0,
     "rear_track": 36.0,
     "tyre_d": 15.0,
-    "front_tyre_w": 6.5,
-    "rear_tyre_w": 7.0,
+    "front_tyre_w": 5.5,
+    "rear_tyre_w": 5.5,
     "rim_d": 11.0,
     "rim_wall": 0.7,
     "axle_z": 7.5,
@@ -43,12 +43,16 @@
   "pod_parts": [
     "bearings",
     "build_plaque",
+    "cap_rear_L",
+    "cap_rear_R",
     "clamp_engraving",
     "driver_board",
     "gear_case",
     "gears",
     "led_rear",
     "led_rear_pcb",
+    "letters_rear_L",
+    "letters_rear_R",
     "magnets_rear",
     "motor_8520",
     "mounts_rear",
@@ -72,7 +76,7 @@
       "part": "main_plate",
       "note": "CNC 7075-T6 1.5 mm, gunmetal hard anodise, engraved WB scale",
       "pod": false,
-      "volume_mm3": 1452.1,
+      "volume_mm3": 1422.2,
       "bbox": [
         -9.5,
         58.5,
@@ -86,10 +90,10 @@
       "part": "pod_plate",
       "note": "CNC 7075-T6 1.5 mm, gunmetal hard anodise",
       "pod": true,
-      "volume_mm3": 476.6,
+      "volume_mm3": 449.8,
       "bbox": [
-        45.0,
-        69.5,
+        41.0,
+        65.5,
         -11.6,
         11.6,
         2.5,
@@ -102,8 +106,8 @@
       "pod": true,
       "volume_mm3": 87.6,
       "bbox": [
-        45.0,
-        51.4,
+        41.0,
+        47.4,
         -9.0,
         9.0,
         4.0,
@@ -116,8 +120,8 @@
       "pod": true,
       "volume_mm3": 0.2,
       "bbox": [
-        47.95,
-        50.03,
+        43.95,
+        46.03,
         5.27,
         6.22,
         4.8,
@@ -128,7 +132,7 @@
       "part": "battery_tray",
       "note": "CNC 3K carbon 1.2 mm",
       "pod": false,
-      "volume_mm3": 327.9,
+      "volume_mm3": 272.3,
       "bbox": [
         21.4,
         40.2,
@@ -142,7 +146,7 @@
       "part": "upper_deck",
       "note": "CNC 3K carbon 1.2 mm, laser-engraved",
       "pod": false,
-      "volume_mm3": 616.1,
+      "volume_mm3": 588.3,
       "bbox": [
         16.4,
         39.5,
@@ -282,12 +286,12 @@
       "part": "knuckle_L",
       "note": "CNC 7075-T6, blue anodise",
       "pod": false,
-      "volume_mm3": 33.8,
+      "volume_mm3": 32.2,
       "bbox": [
         -1.3,
         6.9,
         11.9,
-        20.05,
+        19.55,
         5.5,
         10.1
       ]
@@ -296,11 +300,11 @@
       "part": "knuckle_R",
       "note": "CNC 7075-T6, blue anodise",
       "pod": false,
-      "volume_mm3": 33.8,
+      "volume_mm3": 32.2,
       "bbox": [
         -1.3,
         6.9,
-        -20.05,
+        -19.55,
         -11.9,
         5.5,
         10.1
@@ -466,8 +470,8 @@
       "pod": true,
       "volume_mm3": 206.0,
       "bbox": [
-        52.0,
-        68.0,
+        48.0,
+        64.0,
         6.4,
         10.2,
         2.6,
@@ -478,10 +482,10 @@
       "part": "side_plates",
       "note": "CNC 7075-T6 1.2 mm, engraved VEXAR / S-43",
       "pod": true,
-      "volume_mm3": 573.8,
+      "volume_mm3": 528.0,
       "bbox": [
-        49.5,
-        68.0,
+        45.5,
+        64.0,
         -11.41,
         11.41,
         4.0,
@@ -494,8 +498,8 @@
       "pod": true,
       "volume_mm3": 1.2,
       "bbox": [
-        52.91,
-        65.24,
+        48.91,
+        61.24,
         -11.41,
         11.41,
         17.12,
@@ -508,8 +512,8 @@
       "pod": true,
       "volume_mm3": 203.5,
       "bbox": [
-        60.0,
-        68.5,
+        56.0,
+        64.5,
         -10.2,
         10.2,
         18.6,
@@ -522,8 +526,8 @@
       "pod": true,
       "volume_mm3": 12.8,
       "bbox": [
-        60.4,
-        64.3,
+        56.4,
+        60.3,
         -9.4,
         -1.0,
         19.8,
@@ -536,8 +540,8 @@
       "pod": true,
       "volume_mm3": 0.3,
       "bbox": [
-        60.93,
-        63.43,
+        56.93,
+        59.43,
         -7.91,
         -2.51,
         20.08,
@@ -550,8 +554,8 @@
       "pod": true,
       "volume_mm3": 30.4,
       "bbox": [
-        60.5,
-        64.3,
+        56.5,
+        60.3,
         1.0,
         9.0,
         19.8,
@@ -564,8 +568,8 @@
       "pod": true,
       "volume_mm3": 68.0,
       "bbox": [
-        64.5,
-        68.7,
+        60.5,
+        64.7,
         -8.3,
         8.3,
         19.8,
@@ -578,8 +582,8 @@
       "pod": true,
       "volume_mm3": 21.2,
       "bbox": [
-        65.1,
-        68.1,
+        61.1,
+        64.1,
         -7.7,
         7.7,
         22.45,
@@ -592,8 +596,8 @@
       "pod": true,
       "volume_mm3": 28.8,
       "bbox": [
-        68.0,
-        68.6,
+        64.0,
+        64.6,
         -8.0,
         8.0,
         15.4,
@@ -606,8 +610,8 @@
       "pod": true,
       "volume_mm3": 1.9,
       "bbox": [
-        68.6,
-        68.9,
+        64.6,
+        64.9,
         -7.4,
         7.4,
         16.4,
@@ -618,12 +622,12 @@
       "part": "rear_axle",
       "note": "\u00d82 hardened steel, locked spool",
       "pod": true,
-      "volume_mm3": 130.7,
+      "volume_mm3": 126.0,
       "bbox": [
-        61.0,
-        63.0,
-        -20.8,
-        20.8,
+        57.0,
+        59.0,
+        -20.05,
+        20.05,
         6.5,
         8.5
       ]
@@ -634,8 +638,8 @@
       "pod": true,
       "volume_mm3": 95.3,
       "bbox": [
-        55.97,
-        64.5,
+        51.97,
+        60.5,
         -12.05,
         12.05,
         5.0,
@@ -648,8 +652,8 @@
       "pod": true,
       "volume_mm3": 153.8,
       "bbox": [
-        53.77,
-        66.5,
+        49.77,
+        62.5,
         6.9,
         11.4,
         3.0,
@@ -662,8 +666,8 @@
       "pod": true,
       "volume_mm3": 7.9,
       "bbox": [
-        52.86,
-        55.86,
+        48.86,
+        51.86,
         8.3,
         9.5,
         13.64,
@@ -676,8 +680,8 @@
       "pod": true,
       "volume_mm3": 1140.8,
       "bbox": [
-        50.11,
-        58.61,
+        46.11,
+        54.61,
         -14.2,
         9.7,
         10.89,
@@ -688,12 +692,12 @@
       "part": "rear_hubs",
       "note": "CNC 7075 4 mm hex, blue anodise",
       "pod": true,
-      "volume_mm3": 39.9,
+      "volume_mm3": 50.0,
       "bbox": [
+        56.0,
         60.0,
-        64.0,
-        -14.9,
-        14.9,
+        -15.6,
+        15.6,
         5.77,
         9.23
       ]
@@ -718,8 +722,8 @@
       "pod": true,
       "volume_mm3": 13.7,
       "bbox": [
-        44.85,
-        51.55,
+        40.85,
+        47.55,
         -8.75,
         8.75,
         4.4,
@@ -769,17 +773,17 @@
       ]
     },
     {
-      "part": "camera_mast",
-      "note": "CNC 3K carbon 1.0 mm, 4 height positions",
+      "part": "roll_hoop",
+      "note": "CNC 3K carbon 1.0 mm roll hoop, FPV camera mount",
       "pod": false,
-      "volume_mm3": 93.0,
+      "volume_mm3": 119.6,
       "bbox": [
-        15.6,
-        18.6,
-        -4.0,
-        4.0,
+        32.6,
+        33.6,
+        -11.0,
+        11.0,
         13.8,
-        25.0
+        28.6
       ]
     },
     {
@@ -788,12 +792,12 @@
       "pod": false,
       "volume_mm3": 99.4,
       "bbox": [
-        13.4,
-        17.6,
+        28.4,
+        32.6,
         -4.6,
         4.6,
-        17.6,
-        24.4
+        20.8,
+        27.6
       ]
     },
     {
@@ -802,12 +806,12 @@
       "pod": false,
       "volume_mm3": 0.9,
       "bbox": [
-        14.0,
-        17.0,
+        29.0,
+        32.0,
         -1.58,
         1.58,
-        24.15,
-        24.4
+        27.35,
+        27.6
       ]
     },
     {
@@ -816,12 +820,12 @@
       "pod": false,
       "volume_mm3": 46.4,
       "bbox": [
-        11.8,
-        14.2,
+        26.8,
+        29.2,
         -2.5,
         2.5,
-        18.5,
-        23.5
+        21.7,
+        26.7
       ]
     },
     {
@@ -830,12 +834,12 @@
       "pod": false,
       "volume_mm3": 1.4,
       "bbox": [
-        11.7,
-        11.9,
+        26.7,
+        26.9,
         -1.5,
         1.5,
-        19.5,
-        22.5
+        22.7,
+        25.7
       ]
     },
     {
@@ -868,114 +872,226 @@
     },
     {
       "part": "rim_front_L",
-      "note": "CNC 6061 6-spoke rim, polished",
+      "note": "CNC 6061 split 5-spoke rally rim, gunmetal satin",
       "pod": false,
-      "volume_mm3": 219.4,
+      "volume_mm3": 177.2,
       "bbox": [
         -5.5,
         5.5,
-        14.45,
-        21.15,
+        14.95,
+        20.05,
         2.0,
         13.0
       ]
     },
     {
       "part": "tyre_front_L",
-      "note": "Rubber grip tyre, 3 grooves",
+      "note": "Gravel block-tread rally tyre, matte",
       "pod": false,
-      "volume_mm3": 520.5,
+      "volume_mm3": 412.3,
       "bbox": [
         -7.5,
         7.5,
-        14.25,
-        20.75,
+        14.75,
+        20.25,
         -0.0,
         15.0
       ]
     },
     {
-      "part": "rim_rear_L",
-      "note": "CNC 6061 6-spoke rim, polished",
-      "pod": true,
-      "volume_mm3": 230.7,
+      "part": "cap_front_L",
+      "note": "Titanium centre cap, engraved VEXAR mark",
+      "pod": false,
+      "volume_mm3": 5.3,
       "bbox": [
-        56.5,
-        67.5,
-        14.7,
-        21.9,
+        -1.4,
+        1.4,
+        19.65,
+        20.65,
+        6.1,
+        8.9
+      ]
+    },
+    {
+      "part": "letters_front_L",
+      "note": "Raised sidewall lettering VEXAR / RALLY",
+      "pod": false,
+      "volume_mm3": 0.1,
+      "bbox": [
+        -1.3,
+        1.32,
+        20.25,
+        20.33,
+        0.67,
+        14.33
+      ]
+    },
+    {
+      "part": "rim_rear_L",
+      "note": "CNC 6061 split 5-spoke rally rim, gunmetal satin",
+      "pod": true,
+      "volume_mm3": 177.2,
+      "bbox": [
+        52.5,
+        63.5,
+        15.45,
+        20.55,
         2.0,
         13.0
       ]
     },
     {
       "part": "tyre_rear_L",
-      "note": "Rubber grip tyre, 3 grooves",
+      "note": "Gravel block-tread rally tyre, matte",
       "pod": true,
-      "volume_mm3": 561.3,
+      "volume_mm3": 412.3,
       "bbox": [
-        54.5,
-        69.5,
-        14.5,
-        21.5,
+        50.5,
+        65.5,
+        15.25,
+        20.75,
         -0.0,
         15.0
       ]
     },
     {
+      "part": "cap_rear_L",
+      "note": "Titanium centre cap, engraved VEXAR mark",
+      "pod": true,
+      "volume_mm3": 5.3,
+      "bbox": [
+        56.6,
+        59.4,
+        20.15,
+        21.15,
+        6.1,
+        8.9
+      ]
+    },
+    {
+      "part": "letters_rear_L",
+      "note": "Raised sidewall lettering VEXAR / RALLY",
+      "pod": true,
+      "volume_mm3": 0.1,
+      "bbox": [
+        56.7,
+        59.32,
+        20.75,
+        20.83,
+        0.67,
+        14.33
+      ]
+    },
+    {
       "part": "rim_front_R",
-      "note": "CNC 6061 6-spoke rim, polished",
+      "note": "CNC 6061 split 5-spoke rally rim, gunmetal satin",
       "pod": false,
-      "volume_mm3": 219.4,
+      "volume_mm3": 177.2,
       "bbox": [
         -5.5,
         5.5,
-        -21.15,
-        -14.45,
+        -20.05,
+        -14.95,
         2.0,
         13.0
       ]
     },
     {
       "part": "tyre_front_R",
-      "note": "Rubber grip tyre, 3 grooves",
+      "note": "Gravel block-tread rally tyre, matte",
       "pod": false,
-      "volume_mm3": 520.5,
+      "volume_mm3": 412.3,
       "bbox": [
         -7.5,
         7.5,
-        -20.75,
-        -14.25,
+        -20.25,
+        -14.75,
         -0.0,
         15.0
       ]
     },
     {
-      "part": "rim_rear_R",
-      "note": "CNC 6061 6-spoke rim, polished",
-      "pod": true,
-      "volume_mm3": 230.7,
+      "part": "cap_front_R",
+      "note": "Titanium centre cap, engraved VEXAR mark",
+      "pod": false,
+      "volume_mm3": 5.3,
       "bbox": [
-        56.5,
-        67.5,
-        -21.9,
-        -14.7,
+        -1.4,
+        1.4,
+        -20.65,
+        -19.65,
+        6.1,
+        8.9
+      ]
+    },
+    {
+      "part": "letters_front_R",
+      "note": "Raised sidewall lettering VEXAR / RALLY",
+      "pod": false,
+      "volume_mm3": 0.1,
+      "bbox": [
+        -1.32,
+        1.3,
+        -20.33,
+        -20.25,
+        0.67,
+        14.33
+      ]
+    },
+    {
+      "part": "rim_rear_R",
+      "note": "CNC 6061 split 5-spoke rally rim, gunmetal satin",
+      "pod": true,
+      "volume_mm3": 177.2,
+      "bbox": [
+        52.5,
+        63.5,
+        -20.55,
+        -15.45,
         2.0,
         13.0
       ]
     },
     {
       "part": "tyre_rear_R",
-      "note": "Rubber grip tyre, 3 grooves",
+      "note": "Gravel block-tread rally tyre, matte",
       "pod": true,
-      "volume_mm3": 561.3,
+      "volume_mm3": 412.3,
       "bbox": [
-        54.5,
-        69.5,
-        -21.5,
-        -14.5,
+        50.5,
+        65.5,
+        -20.75,
+        -15.25,
         -0.0,
         15.0
+      ]
+    },
+    {
+      "part": "cap_rear_R",
+      "note": "Titanium centre cap, engraved VEXAR mark",
+      "pod": true,
+      "volume_mm3": 5.3,
+      "bbox": [
+        56.6,
+        59.4,
+        -21.15,
+        -20.15,
+        6.1,
+        8.9
+      ]
+    },
+    {
+      "part": "letters_rear_R",
+      "note": "Raised sidewall lettering VEXAR / RALLY",
+      "pod": true,
+      "volume_mm3": 0.1,
+      "bbox": [
+        56.68,
+        59.3,
+        -20.83,
+        -20.75,
+        0.67,
+        14.33
       ]
     },
     {
@@ -1004,6 +1120,230 @@
         8.5,
         5.3,
         12.3
+      ]
+    },
+    {
+      "part": "body_shell",
+      "note": "Polycarbonate 0.7 mm rally shell, VEXAR Bone gloss (WRC-class envelope, WB 58)",
+      "pod": false,
+      "volume_mm3": 4485.1,
+      "bbox": [
+        -21.69,
+        81.19,
+        -20.8,
+        20.8,
+        4.5,
+        33.46
+      ]
+    },
+    {
+      "part": "body_glass",
+      "note": "Smoked glazing, masked",
+      "pod": false,
+      "volume_mm3": 1034.4,
+      "bbox": [
+        13.35,
+        65.17,
+        -19.32,
+        19.33,
+        19.29,
+        31.78
+      ]
+    },
+    {
+      "part": "body_wing",
+      "note": "Rear wing: endplates + blade",
+      "pod": false,
+      "volume_mm3": 409.8,
+      "bbox": [
+        69.76,
+        79.6,
+        -17.72,
+        17.72,
+        19.13,
+        30.57
+      ]
+    },
+    {
+      "part": "body_mirrors",
+      "note": "Mirrors",
+      "pod": false,
+      "volume_mm3": 34.2,
+      "bbox": [
+        20.32,
+        23.0,
+        -21.8,
+        21.8,
+        18.4,
+        20.6
+      ]
+    },
+    {
+      "part": "body_splitter",
+      "note": "Front splitter, gunmetal",
+      "pod": false,
+      "volume_mm3": 33.8,
+      "bbox": [
+        -21.6,
+        -12.96,
+        -15.83,
+        15.84,
+        4.46,
+        5.14
+      ]
+    },
+    {
+      "part": "body_diffuser",
+      "note": "Rear diffuser, gunmetal",
+      "pod": false,
+      "volume_mm3": 69.5,
+      "bbox": [
+        72.96,
+        81.0,
+        -13.54,
+        13.54,
+        3.6,
+        5.44
+      ]
+    },
+    {
+      "part": "body_dash",
+      "note": "Matte black dashboard (FPV glare shield)",
+      "pod": false,
+      "volume_mm3": 148.7,
+      "bbox": [
+        11.19,
+        20.6,
+        -16.02,
+        16.02,
+        18.58,
+        19.22
+      ]
+    },
+    {
+      "part": "body_mag_pads",
+      "note": "4x steel strike plates on the chassis magnets",
+      "pod": false,
+      "volume_mm3": 50.7,
+      "bbox": [
+        -11.72,
+        62.98,
+        -8.42,
+        8.42,
+        14.05,
+        25.91
+      ]
+    },
+    {
+      "part": "scoop_mesh",
+      "note": "Intake mesh: bonnet scoop + roof vent",
+      "pod": false,
+      "volume_mm3": 7.2,
+      "bbox": [
+        2.2,
+        39.5,
+        -3.6,
+        3.6,
+        18.1,
+        33.3
+      ]
+    },
+    {
+      "part": "livery_blade",
+      "note": "Livery: the Blade, VEXAR blue",
+      "pod": false,
+      "volume_mm3": 49.3,
+      "bbox": [
+        -15.45,
+        55.52,
+        -20.8,
+        20.8,
+        7.16,
+        19.62
+      ]
+    },
+    {
+      "part": "livery_mark_blue",
+      "note": "Bonnet V mark, blue blade",
+      "pod": false,
+      "volume_mm3": 3.9,
+      "bbox": [
+        -16.23,
+        -4.77,
+        -6.01,
+        -0.31,
+        15.61,
+        17.23
+      ]
+    },
+    {
+      "part": "livery_mark_gm",
+      "note": "Bonnet V mark, gunmetal blade",
+      "pod": false,
+      "volume_mm3": 3.9,
+      "bbox": [
+        -16.23,
+        -4.77,
+        0.31,
+        6.01,
+        15.61,
+        17.23
+      ]
+    },
+    {
+      "part": "livery_type",
+      "note": "Race number 01, S-43, VEXAR, No. 001, sunstrip",
+      "pod": false,
+      "volume_mm3": 42.5,
+      "bbox": [
+        -21.5,
+        81.02,
+        -19.82,
+        19.82,
+        7.4,
+        32.75
+      ]
+    },
+    {
+      "part": "livery_white",
+      "note": "Sunstrip wordmark",
+      "pod": false,
+      "volume_mm3": 0.4,
+      "bbox": [
+        31.52,
+        32.62,
+        -2.44,
+        2.47,
+        31.28,
+        31.97
+      ]
+    },
+    {
+      "part": "headlamps",
+      "note": "Headlamps: clear over silver reflector",
+      "pod": false,
+      "volume_mm3": 4.2,
+      "bbox": [
+        -21.52,
+        -20.99,
+        -15.22,
+        15.22,
+        10.0,
+        12.22
+      ]
+    },
+    {
+      "part": "taillamps",
+      "note": "Tail lamps, signal red",
+      "pod": false,
+      "volume_mm3": 4.7,
+      "bbox": [
+        80.85,
+        81.0,
+        -15.8,
+        15.8,
+        15.0,
+        17.8
       ]
     }
   ]
