@@ -9,10 +9,18 @@ Grown from the D-43 platform. What is new:
   * Magnetic body mounts, no posts: 4 CNC towers with Ø3x1.5 neodymium magnets,
     2 on the bumper, 2 on the rear bridge (they ride on the pod, so they stay
     matched to the body's rear axle). Height set with 0.5 mm shims.
-  * FPV camera in a CNC housing at driver-eye height, on a height-adjustable mast.
+  * FPV camera in a CNC housing at driver-eye height inside the cabin, hung from
+    a carbon roll hoop over the controller, looking out through the windscreen.
   * External Wi-Fi antenna on a POM mast above the carbon and aluminium, which
     would otherwise shield it (latency rule: a weak link means retries = jitter).
-  * Rubber grip tyres; no gyro; XIAO ESP32S3 Sense controller envelope.
+  * Rally wheels: split 5-spoke gunmetal rims, titanium centre caps, gravel
+    block-tread tyres with raised sidewall lettering; no gyro; XIAO ESP32S3 Sense.
+  * Lightened plates: pockets in the main and pod plates, skeleton side plates,
+    cooling pockets in the deck under the controller.
+  * Rally body for WB 58: generic WRC-class sedan envelope (102.5 x 41.6 x ~32.9)
+    with flared arches, bonnet scoop, roof vent, wing, smoked glass, and the VEXAR
+    livery as paint-mask regions inside the 0.7 mm shell (Bone, one blue Blade,
+    gunmetal type). No third-party marks.
   * Brand work: VEXAR mark on the camera housing and shock tower, wordmark on the
     deck and side plates, titanium build plaque with the chassis number, engraved
     wheelbase scale on the tongue.
@@ -22,6 +30,7 @@ Y lateral, + = left; Z vertical, 0 on the ground.
 
 Run:  python vexar_s43.py [output_dir] [wheelbase]
 """
+import functools
 import json
 import math
 import os
@@ -33,10 +42,10 @@ from cadquery import Vector
 SCALE = 43
 WB_RANGE = (58.0, 66.0)
 WB_STEP = 2.0
-WB_NOMINAL = 62.0
+WB_NOMINAL = 58.0          # rally body (WRC-class sedan) is drawn for 58
 P = dict(
     front_track=35.0, rear_track=36.0,
-    tyre_d=15.0, front_tyre_w=6.5, rear_tyre_w=7.0,
+    tyre_d=15.0, front_tyre_w=5.5, rear_tyre_w=5.5,   # narrow gravel rally tyres
     rim_d=11.0, rim_wall=0.7,
     axle_z=7.5,
     plate_z=2.5, plate_t=1.5,       # 7075-T6 main plate and pod plate
@@ -64,7 +73,7 @@ WB = WB_NOMINAL
 IDLER = MOTOR = None
 
 
-def set_wheelbase(wb):
+def set_wheelbase(wb):  # noqa: E302
     """Every rear-pod part is drawn relative to WB; call before build()."""
     global WB, IDLER, MOTOR
     lo, hi = WB_RANGE
@@ -137,6 +146,26 @@ def union_all(items):
     return out
 
 
+def pocket_z(pts, z0, z1, r=0.6):
+    """Rounded lightening pocket through a plate lying in XY."""
+    c = poly_plate(pts, z0, z1)
+    try:
+        c = c.edges("|Z").fillet(r)
+    except Exception:
+        pass
+    return c
+
+
+def pocket_y(pts, y0, y1, r=0.6):
+    """Rounded lightening window through a plate lying in XZ (pts are (x, z))."""
+    c = cq.Workplane("XZ").polyline(pts).close().extrude(-(y1 - y0)).translate((0, y0, 0))
+    try:
+        c = c.edges("|Y").fillet(r)
+    except Exception:
+        pass
+    return c
+
+
 # ---------------------------------------------------------------- branding
 def face_plane(origin, x_dir, normal):
     return cq.Workplane(cq.Plane(origin=origin, xDir=x_dir, normal=normal))
@@ -198,6 +227,11 @@ def main_plate():
                           .extrude(5).translate((0, 0, PZ0 - 1)))
     for (x, y) in [(10.0, 0.0), (14.0, 4.5), (14.0, -4.5)]:
         plate = plate.cut(cyl_z(3.0, PZ0 - 1, PZ1 + 1, x, y))
+    for y in (7.2, -7.2):                                       # lightening slots beside the servo
+        plate = plate.cut(cq.Workplane("XY").center(10.6, y).slot2D(5.0, 1.6, 0)
+                          .extrude(5).translate((0, 0, PZ0 - 1)))
+    for sgn in (1, -1):                                         # front wing pockets
+        plate = plate.cut(pocket_z([(-7.2, sgn * 5.2), (-4.6, sgn * 5.2), (-5.6, sgn * 7.4)], PZ0 - 1, PZ1 + 1, 0.4))
     for x, y in SCREWS_FRONT + STANDOFFS + TONGUE_HOLES:
         plate = plate.cut(cyl_z(1.5, PZ0 - 1, PZ1 + 1, x, y))
     plate = plate.cut(wheelbase_scale())
@@ -393,6 +427,8 @@ def pod_plate():
         pl = pl.cut(cyl_z(1.5, PZ0 - 1, PZ1 + 1, WB + x, y))
     for x, y in CLAMP_SCREWS_POD:
         pl = pl.cut(cyl_z(1.5, PZ0 - 1, PZ1 + 1, WB + x, y))
+    for tri in ([(-9.4, -6.3), (-2.6, -6.3), (-6.0, -9.5)], [(-1.4, -6.3), (4.6, -6.3), (1.6, -9.3)]):
+        pl = pl.cut(pocket_z([(WB + x, y) for x, y in tri], PZ0 - 1, PZ1 + 1))
     return pl
 
 
@@ -456,6 +492,8 @@ def side_plates():
         else:
             pl = pl.cut(cyl_y(4.0, y0 - 1, y1 + 1, *IDLER))
         pl = pl.cut(cyl_y(3.2, y0 - 1, y1 + 1, WB + 2.5, 14.5))
+        pl = pl.cut(pocket_y([(WB - 11.4, 5.2), (WB - 5.2, 5.2), (WB - 11.4, 10.4)], y0 - 1, y1 + 1))
+        pl = pl.cut(pocket_y([(WB + 3.4, 5.2), (WB + 5.0, 5.2), (WB + 5.0, 11.6)], y0 - 1, y1 + 1, 0.4))
         pl = pl.cut(side_text(side))
         out = pl if out is None else out.union(pl)
     return out
@@ -527,7 +565,7 @@ def motor():
 def rear_hubs():
     out = None
     for side in (1, -1):
-        y0, y1 = sorted((side * 12.15, side * 14.9))
+        y0, y1 = sorted((side * 12.15, side * 15.6))       # reaches into the rally rim
         h = cq.Workplane("XZ").polygon(6, 4.0).extrude(-(y1 - y0)).translate((WB, y0, AZ))
         h = h.cut(cyl_y(2.0, y0 - 1, y1 + 1, WB, AZ))
         out = h if out is None else out.union(h)
@@ -535,39 +573,67 @@ def rear_hubs():
 
 
 # --------------------------------------------------------------- wheels
-def wheel(w, x, yc, side, spokes=6):
+def _sector(x, r1, r2, a, h1, h2):
+    """Rim window in the XZ plane: inner arc half-angle h1, outer arc half-angle h2 (deg)."""
+    pts = []
+    for k in (-1, 0, 1):
+        t = math.radians(a + k * h2)
+        pts.append((x + r2 * math.cos(t), AZ + r2 * math.sin(t)))
+    for k in (1, -1):
+        t = math.radians(a + k * h1)
+        pts.append((x + r1 * math.cos(t), AZ + r1 * math.sin(t)))
+    return pts
+
+
+def wheel(w, x, yc, side):
+    """Rally wheel: split 5-spoke CNC rim, titanium centre cap with the VEXAR mark,
+    gravel block-tread tyre with raised sidewall lettering."""
     d, rd, wall = P["tyre_d"], P["rim_d"], P["rim_wall"]
     y0, y1 = yc - w / 2, yc + w / 2
     tyre = cyl_y(d, y0, y1, x, AZ).cut(cyl_y(rd, y0 - 1, y1 + 1, x, AZ))
-    for k in range(3):                                   # grip tyre: circumferential grooves
-        yy = y0 + w * (k + 1) / 4
-        groove = cyl_y(d + 1, yy - 0.15, yy + 0.15, x, AZ).cut(cyl_y(d - 0.5, yy - 1, yy + 1, x, AZ))
-        tyre = tyre.cut(groove)
+    cutters = [cyl_y(d + 1, yc - 0.2, yc + 0.2, x, AZ).cut(cyl_y(d - 1.0, yc - 1, yc + 1, x, AZ))]
+    for half, (ya, yb), off in ((0, (y0 - 0.1, yc), 0.0), (1, (yc, y1 + 0.1), 10.0)):
+        for k in range(18):                                    # staggered lateral sipes -> blocks
+            g = box(x - 0.25, x + 0.25, ya, yb, AZ + d / 2 - 0.6, AZ + d / 2 + 0.5)
+            cutters.append(g.rotate((x, 0, AZ), (x, 1, AZ), k * 20.0 + off))
+    tyre = tyre.cut(union_all(cutters))
     rim = cyl_y(rd, y0 + 0.2, y1 - 0.2, x, AZ)
-    face = 1.6
+    face = 1.4
     if side > 0:
         back, front = (y0, y1 - face - 0.6), (y1 - 0.6, y1 + 0.1)
+        fy0, fy1 = y1 - face - 0.7, y1 + 0.2
     else:
         back, front = (y0 + face + 0.6, y1), (y0 - 0.1, y0 + 0.6)
+        fy0, fy1 = y0 - 0.2, y0 + face + 0.7
     rim = rim.cut(cyl_y(rd - 2 * wall, back[0] - 0.1, back[1] + 0.1, x, AZ))
     rim = rim.cut(cyl_y(rd - 1.0, front[0], front[1], x, AZ))
-    ys = (y1 - face - 0.7, y1 + 0.2) if side > 0 else (y0 - 0.2, y0 + face + 0.7)
-    for i in range(spokes):
-        a = math.radians(i * 360 / spokes + 30)
-        rim = rim.cut(cyl_y(1.9, ys[0], ys[1], x + 3.15 * math.cos(a), AZ + 3.15 * math.sin(a)))
+    windows = []
+    for i in range(5):                                         # split 5-spoke: 5 windows + 5 split slots
+        a = 90 + i * 72
+        windows.append(_sector(x, 1.9, 4.55, a, 8.0, 13.0))
+        windows.append(_sector(x, 2.1, 4.55, a + 36, 1.6, 2.2))
+    rim = rim.cut(union_all(cq.Workplane("XZ").polyline(pts).close().extrude(-(fy1 - fy0)).translate((0, fy0, 0))
+                            for pts in windows))
+    rim = rim.cut(cyl_y(2.8, *(sorted((y1 - 0.6, y1 + 0.5)) if side > 0 else sorted((y0 - 0.5, y0 + 0.6))), x, AZ))
     rim = rim.cut(cyl_y(2.0, y0 - 1, y1 + 1, x, AZ))
-    nut = cyl_y(2.8, *(sorted((y1 - 0.6, y1 + 0.4)) if side > 0 else sorted((y0 - 0.4, y0 + 0.6))), x, AZ)
-    nut = nut.cut(cyl_y(1.0, y0 - 2, y1 + 2, x, AZ))
-    return rim.union(nut), tyre
+    cy = sorted((y1 - 0.6, y1 + 0.4)) if side > 0 else sorted((y0 - 0.4, y0 + 0.6))
+    cap = cyl_y(2.8, *cy, x, AZ).cut(cyl_y(1.0, y0 - 2, y1 + 2, x, AZ))
+    yf = y1 + 0.4 if side > 0 else y0 - 0.4
+    cap = cap.cut(mark_solid((x, yf, AZ + 0.1), (-side, 0, 0), (0, side, 0), 1.7, 0.12))
+    yt = y1 if side > 0 else y0
+    r_txt = d / 2 - 1.05
+    letters = text_solid("VEXAR", (x, yt, AZ + r_txt), (-side, 0, 0), (0, side, 0), 0.8, -0.08).union(
+        text_solid("RALLY", (x, yt, AZ - r_txt), (side, 0, 0), (0, side, 0), 0.8, -0.08))
+    return rim, tyre, cap, letters
 
 
 def all_wheels():
     out = []
     for side, s in ((1, "L"), (-1, "R")):
-        r, t = wheel(P["front_tyre_w"], 0.0, side * P["front_track"] / 2, side)
-        out += [(f"rim_front_{s}", r), (f"tyre_front_{s}", t)]
-        r, t = wheel(P["rear_tyre_w"], WB, side * P["rear_track"] / 2, side)
-        out += [(f"rim_rear_{s}", r), (f"tyre_rear_{s}", t)]
+        for pos, x, w, tr in (("front", 0.0, P["front_tyre_w"], P["front_track"]),
+                              ("rear", WB, P["rear_tyre_w"], P["rear_track"])):
+            r, t, c, l = wheel(w, x, side * tr / 2, side)
+            out += [(f"rim_{pos}_{s}", r), (f"tyre_{pos}_{s}", t), (f"cap_{pos}_{s}", c), (f"letters_{pos}_{s}", l)]
     return out
 
 
@@ -587,8 +653,11 @@ def upper_deck():
     d = poly_plate(mirror_y(half), DZ0, DZ1).edges("|Z").fillet(1.0)
     for x, y in STANDOFFS:
         d = d.cut(cyl_z(1.5, DZ0 - 1, DZ1 + 1, x, y))
-    for x, y in [(16.9, 2.6), (16.9, -2.6)]:                    # camera mast screws
+    for x, y in [(HOOP_X + 0.5, 10.4), (HOOP_X + 0.5, -10.4)]:   # roll-hoop screws
         d = d.cut(cyl_z(1.2, DZ0 - 1, DZ1 + 1, x, y))
+    for x0, x1 in ((20.0, 26.5), (28.0, 32.0), (34.6, 37.6)):     # cooling pockets under the XIAO
+        d = d.cut(cq.Workplane("XY").center((x0 + x1) / 2, 0).slot2D(x1 - x0, 6.0, 0)
+                  .extrude(3).translate((0, 0, DZ0 - 1)))
     return d.cut(deck_text())
 
 
@@ -634,18 +703,20 @@ def controller():
     return pcb, shield, usb
 
 
-CAM = dict(x0=13.4, x1=17.6, hw=4.6, z0=17.6, z1=24.4)
-CAM_MARK = dict(origin=(15.5, 0.0, CAM["z1"]), x_dir=(0, -1, 0), normal=(0, 0, 1), h=3.0, depth=0.25)
+# FPV camera sits at driver-eye position inside the cabin, hung from a carbon roll hoop
+HOOP_X = 32.6
+CAM = dict(x0=28.4, x1=32.6, hw=4.6, z0=20.8, z1=27.6)
+CAM_MARK = dict(origin=((28.4 + 32.6) / 2, 0.0, CAM["z1"]), x_dir=(0, -1, 0), normal=(0, 0, 1), h=3.0, depth=0.25)
 
 
-def camera_mast():
-    plate = box(17.6, 18.6, -4.0, 4.0, DZ1, 25.0)
-    for z in (17.0, 19.0, 21.0, 23.0):                          # height-adjust holes
-        plate = plate.cut(cyl_x(1.1, 17, 19, 2.6, z)).cut(cyl_x(1.1, 17, 19, -2.6, z))
-    foot = box(15.6, 18.6, -4.0, 4.0, DZ1, DZ1 + 0.8)
-    for y in (2.6, -2.6):
-        foot = foot.cut(cyl_z(1.2, DZ1 - 1, DZ1 + 2, 16.9, y))
-    return plate.union(foot)
+def roll_hoop():
+    """Carbon roll hoop: camera mount over the controller, rally-cage cue."""
+    outer = [(-11.0, DZ1), (-9.4, DZ1), (-9.4, 26.8), (-4.6, 27.4), (-4.6, 21.8), (4.6, 21.8), (4.6, 27.4),
+             (9.4, 26.8), (9.4, DZ1), (11.0, DZ1), (11.0, 27.2), (9.0, 28.6), (-9.0, 28.6), (-11.0, 27.2)]
+    h = (cq.Workplane("YZ").polyline(outer).close().extrude(1.0).translate((HOOP_X, 0, 0)))
+    for y in (2.4, -2.4):
+        h = h.cut(cyl_x(1.1, HOOP_X - 1, HOOP_X + 2, y, 24.2))
+    return h
 
 
 def camera_housing():
@@ -684,7 +755,316 @@ def elec_box(e):
 
 def battery_tray():
     t = box(21.4, 40.2, -9.0, 9.0, PZ1, PZ1 + 1.2).edges("|Z").fillet(0.8)
-    return t.cut(cq.Workplane("XY").center(31.0, 0).slot2D(14.0, 5.0, 0).extrude(3).translate((0, 0, PZ1 - 1)))
+    t = t.cut(cq.Workplane("XY").center(31.0, 0).slot2D(14.0, 5.0, 0).extrude(3).translate((0, 0, PZ1 - 1)))
+    for y in (6.0, -6.0):
+        t = t.cut(cq.Workplane("XY").center(31.0, y).slot2D(12.0, 2.0, 0).extrude(3).translate((0, 0, PZ1 - 1)))
+    return t
+
+
+
+# ------------------------------------------------------------- rally body
+# Generic WRC-class rally sedan, scaled from public spec sheets of a 2003-04
+# rally sedan (L 4407, W ~1700-1770, WB 2525-2527 mm) -> 1:43: 102.5 x 41.6 x ~32.6.
+# Shape envelope only: no third-party marks, VEXAR livery. Polycarbonate 0.7 mm.
+BODY_WB = 58.0
+BODY_T = 0.7
+SKIN = 0.15                      # paint-mask layer: livery colours live inside the shell wall
+SILL_Z = 4.5
+# x, zb, w (half width at belt), zbelt, wr (half width at roof/hood), zr (top)
+BODY_ST = [
+    (-21.5, 6.0, 16.5, 10.5, 13.0, 12.6),
+    (-20.0, 4.8, 18.4, 12.0, 14.4, 14.2),
+    (-14.0, 4.5, 19.5, 13.6, 15.2, 15.8),
+    (-4.0, 4.5, 19.8, 14.8, 15.6, 17.0),
+    (6.0, 4.5, 19.8, 15.8, 15.6, 18.2),
+    (12.5, 4.5, 19.8, 16.4, 15.4, 19.4),
+    (20.0, 4.5, 19.8, 17.0, 14.2, 24.0),
+    (27.0, 4.5, 19.8, 17.4, 13.2, 28.3),
+    (33.5, 4.5, 19.8, 17.7, 12.6, 32.0),
+    (43.5, 4.5, 19.8, 18.0, 12.6, 32.2),
+    (53.5, 4.5, 19.8, 18.4, 12.8, 31.5),
+    (60.0, 4.5, 19.8, 18.8, 14.0, 27.0),
+    (66.0, 4.5, 19.8, 19.2, 15.4, 22.6),
+    (74.0, 4.8, 19.6, 19.3, 15.6, 22.0),
+    (79.5, 5.4, 18.6, 18.6, 15.0, 21.0),
+    (81.0, 6.2, 17.2, 17.4, 14.0, 20.0),
+]
+ARCH = {"front": dict(x=0.0, z=AZ - 0.8, r=9.6), "rear": dict(x=BODY_WB, z=AZ - 0.5, r=9.0)}
+FLARE_W, FLARE_IN = 1.0, 2.6     # flare stands 1.0 proud of the 19.8 side, 2.6 deep inside
+
+
+def _rounded(poly, r, iters=2):
+    """Closed polygon -> smooth point loop: chamfer each corner by r[i], then Chaikin."""
+    pts = []
+    n = len(poly)
+    for i in range(n):
+        p0, p1, p2 = Vector(*poly[i - 1], 0), Vector(*poly[i], 0), Vector(*poly[(i + 1) % n], 0)
+        d0, d1 = (p0 - p1), (p2 - p1)
+        ri = min(r[i], d0.Length * 0.45, d1.Length * 0.45)
+        pts += [p1 + d0.normalized() * ri, p1 + d1.normalized() * ri]
+    for _ in range(iters):
+        q = []
+        for i in range(len(pts)):
+            a, b = pts[i], pts[(i + 1) % len(pts)]
+            q += [a * 0.75 + b * 0.25, a * 0.25 + b * 0.75]
+        pts = q
+    return [(v.x, v.y) for v in pts]
+
+
+def _section(x, zb, w, zbelt, wr, zr, grow=0.0):
+    w, wr, zr = w + grow, wr + grow, zr + grow
+    poly = [(0.0, zb), (w, zb), (w, zbelt), (wr, zr), (0.0, zr + 0.4), (-wr, zr), (-w, zbelt), (-w, zb)]
+    rad = [3.0, 1.4, 1.0, 2.2, 3.0, 2.2, 1.0, 1.4]
+    vs = [Vector(x, y, z) for y, z in _rounded(poly, rad)]
+    return cq.Wire.assembleEdges([cq.Edge.makeSpline(vs, periodic=True)])
+
+
+def _loft(grow=0.0, inset=0.0, drop=0.0):
+    st = [list(r) for r in BODY_ST]
+    st[0][0] += inset
+    st[-1][0] -= inset
+    wires = [_section(x, zb - drop, w, zbelt, wr, zr, grow) for x, zb, w, zbelt, wr, zr in st]
+    return cq.Workplane("XY").add(cq.Solid.makeLoft(wires, False))
+
+
+_BODY_CACHE = {}
+
+
+def body_volumes():
+    """outer, inner (cavity), outer+SKIN; cached because the lofts are slow."""
+    if not _BODY_CACHE:
+        _BODY_CACHE["outer"] = _loft()
+        _BODY_CACHE["inner"] = _loft(grow=-BODY_T, inset=BODY_T, drop=1.0)
+        _BODY_CACHE["skin_in"] = _loft(grow=-SKIN, inset=SKIN, drop=1.0)
+    return _BODY_CACHE["outer"], _BODY_CACHE["inner"], _BODY_CACHE["skin_in"]
+
+
+@functools.lru_cache(maxsize=None)
+def arch_cut(grow=0.0):
+    out = []
+    for a in ARCH.values():
+        for sg in (1, -1):
+            out.append(cyl_y(2 * (a["r"] - grow), *sorted((sg * 11.5, sg * 26.0)), a["x"], a["z"]))
+    return union_all(out)
+
+
+def flares(grow=0.0):
+    out = []
+    for a in ARCH.values():
+        for sg in (1, -1):
+            ys = sorted((sg * (19.8 - FLARE_IN), sg * (19.8 + FLARE_W + grow)))
+            ring = cyl_y(2 * (a["r"] + 1.6 + grow), *ys, a["x"], a["z"]).cut(
+                cyl_y(2 * a["r"], ys[0] - 1, ys[1] + 1, a["x"], a["z"]))
+            out.append(ring.intersect(box(a["x"] - 15, a["x"] + 15, -30, 30, SILL_Z, 40)))
+    return union_all(out)
+
+
+@functools.lru_cache(maxsize=None)
+def glass_zone():
+    ws = box(13.5, 33.0, -11.2, 11.2, 19.9, 31.7)
+    dlo = [(22.5, 19.4), (33.5, 30.6), (52.5, 30.6), (60.5, 24.0), (60.5, 19.4)]
+    sides = union_all(pocket_y(dlo, *sorted((sg * 11.5, sg * 23.0)), 0.8) for sg in (1, -1))
+    sides = sides.cut(box(41.6, 43.0, -30, 30, 0, 40))                      # B-pillar
+    rear = box(55.0, 65.0, -11.0, 11.0, 23.4, 31.0)
+    return ws.union(sides).union(rear)
+
+
+def _skin():
+    if "skin" not in _BODY_CACHE:
+        outer, _, skin_in = body_volumes()
+        _BODY_CACHE["skin"] = outer.cut(skin_in).cut(arch_cut()).cut(box(-40, 120, -40, 40, -5, SILL_Z))
+    return _BODY_CACHE["skin"]
+
+
+def _flare_skin():
+    return flares().cut(flares(-SKIN))
+
+
+def body_shell():
+    outer, inner, _ = body_volumes()
+    sh = outer.cut(inner).cut(box(-40, 120, -40, 40, -5, SILL_Z)).cut(arch_cut())
+    sh = sh.union(flares())
+    sh = sh.union(bonnet_scoop().cut(scoop_mesh())).union(roof_vent().cut(roof_vent_mesh()))
+    return sh.cut(glass_zone()).cut(all_livery())
+
+
+def body_glass():
+    outer, inner, _ = body_volumes()
+    return outer.cut(inner).intersect(glass_zone()).cut(all_livery())
+
+
+def bonnet_scoop():
+    _, inner, _ = body_volumes()
+    w = pocket_y([(1.0, 16.6), (9.5, 16.6), (9.5, 19.9), (8.8, 20.2), (1.0, 17.9)], -4.6, 4.6, 0.3)
+    return w.cut(inner)
+
+
+@functools.lru_cache(maxsize=None)
+def scoop_mesh():
+    w = pocket_y([(1.0, 16.6), (9.5, 16.6), (9.5, 19.9), (8.8, 20.2), (1.0, 17.9)], -4.6, 4.6, 0.3)
+    top = w.cut(w.translate((0, 0, -SKIN)))
+    return top.intersect(box(2.2, 8.4, -3.6, 3.6, 0, 40))
+
+
+def roof_vent():
+    _, inner, _ = body_volumes()
+    v = pocket_y([(34.5, 31.6), (39.5, 31.6), (39.5, 33.5), (34.5, 32.5)], -2.6, 2.6, 0.2)
+    return v.cut(inner)
+
+
+@functools.lru_cache(maxsize=None)
+def roof_vent_mesh():
+    return box(39.5 - SKIN, 39.5, -2.2, 2.2, 32.6, 33.3)
+
+
+def rear_wing():
+    outer, _, _ = body_volumes()
+    plates = union_all(pocket_y([(69.5, 19.0), (79.6, 19.0), (79.2, 30.0), (71.6, 30.6)],
+                                *sorted((sg * 16.9, sg * 17.7)), 0.5) for sg in (1, -1)).cut(outer)
+    foil = [(70.6, 28.7), (72.4, 29.6), (76.0, 30.0), (79.4, 29.5), (79.4, 29.0), (75.4, 28.9), (71.6, 28.2)]
+    blade = cq.Workplane("XZ").polyline(foil).close().extrude(-34.0).translate((0, -17.0, 0))
+    return plates.union(blade).cut(wing_text())
+
+
+def mirrors():
+    return union_all(pocket_y([(20.2, 18.4), (23.0, 18.4), (23.0, 20.6), (20.8, 20.6)],
+                              *sorted((sg * 18.6, sg * 21.8)), 0.4) for sg in (1, -1))
+
+
+def splitter():
+    s = box(-21.6, -13.0, -15.8, 15.8, SILL_Z, SILL_Z + 0.6).edges("|Z").fillet(2.0)
+    outer, _, _ = body_volumes()
+    return s.cut(outer)
+
+
+def diffuser():
+    outer, _, _ = body_volumes()
+    d = box(72.0, 81.0, -13.5, 13.5, SILL_Z + 0.3, SILL_Z + 0.9)
+    for y in (-8.0, 0.0, 8.0):
+        d = d.union(box(73.0, 81.0, y - 0.3, y + 0.3, 3.6, SILL_Z + 0.9))
+    return d.cut(outer)
+
+
+def mag_pads():
+    """Steel strike plates bonded inside the shell, sitting on the chassis magnets."""
+    _, inner, _ = body_volumes()
+    top_f = MAG_FRONT_Z[1] + 0.05
+    top_r = MAG_REAR_Z[1] + 0.05
+    pads = [cyl_z(TOWER_D, top_f, 30, MAG_FRONT_X, y) for y in MAG_FRONT_Y]
+    pads += [cyl_z(TOWER_D, top_r, 40, BODY_WB + MAG_REAR_RX, y) for y in MAG_REAR_Y]
+    return union_all(pads).intersect(inner)
+
+
+# --- livery (brand-expert spec: Bone body, one blue Blade, gunmetal type, six placements)
+BONE, VBLUE, SMOKE, WHITE, SIGNAL = "#e6e3dc", "#2f6fb8", "#1c1f23", "#f4f4f2", "#d8282f"
+RACE_NO = "01"
+
+
+@functools.lru_cache(maxsize=None)
+def blade():
+    lower = [(-15.4, 7.2), (-4.0, 13.2), (6.0, 15.8), (20.0, 17.2), (58.5, 19.6)]
+    upper = [(20.0, 18.9), (6.0, 17.9), (-4.0, 16.0), (-15.4, 11.0)]
+    slit = [(-15.6, 8.8), (-4.0, 14.3), (3.0, 16.6), (3.0, 16.9), (-4.0, 14.9), (-15.6, 9.4)]
+    out = []
+    for sg in (1, -1):
+        ys = sorted((sg * 15.5, sg * 24.0))
+        band = cq.Workplane("XZ").polyline(lower + upper).close().extrude(-(ys[1] - ys[0])).translate((0, ys[0], 0))
+        band = band.cut(cq.Workplane("XZ").polyline(slit).close().extrude(-(ys[1] - ys[0])).translate((0, ys[0], 0)))
+        out.append(band)
+    zone = union_all(out)
+    return zone.intersect(_skin().union(_flare_skin())).cut(glass_zone())
+
+
+@functools.lru_cache(maxsize=None)
+def bonnet_mark():
+    h = 11.4
+    left, right = mark_pts(h)
+    pl = face_plane((-10.5, 0.0, 30.0), (0, -1, 0), (0, 0, 1))
+    sk = _skin()
+    lb = pl.polyline(left).close().extrude(-20).intersect(sk)
+    rb = face_plane((-10.5, 0.0, 30.0), (0, -1, 0), (0, 0, 1)).polyline(right).close().extrude(-20).intersect(sk)
+    return lb, rb
+
+
+def _project(txt, origin, x_dir, normal, h, depth, zone=None, bold=True):
+    t = text_solid(txt, origin, x_dir, normal, h, depth, bold)
+    t = t.intersect(_skin())
+    return t.intersect(zone) if zone is not None else t
+
+
+@functools.lru_cache(maxsize=None)
+def livery_gunmetal():
+    """Race numbers, wing-endplate S-43, tail wordmark, C-pillar No. 001, sunstrip."""
+    items = []
+    for sg in (1, -1):
+        items.append(_project(RACE_NO, (29.75, sg * 26.0, 11.0), (-sg, 0, 0), (0, sg, 0), 9.0, 8.0))
+        items.append(_project("No. 001", (64.4, sg * 26.0, 20.7), (-sg, 0, 0), (0, sg, 0), 1.4, 8.0))
+    items.append(_project(RACE_NO, (46.2, 0.0, 40.0), (0, 1, 0), (0, 0, 1), 14.0, 12.0))
+    items.append(_project("VEXAR", (86.0, 0.0, 13.4), (0, 1, 0), (1, 0, 0), 3.6, 6.0))
+    items.append(sunstrip().cut(sunstrip_text()))
+    items.append(wing_text())
+    items.append(grille())
+    return union_all(items)
+
+
+@functools.lru_cache(maxsize=None)
+def wing_text():
+    return union_all(text_solid("S-43", (75.4, sg * 17.7, 25.6), (-sg, 0, 0), (0, sg, 0), 3.0, SKIN)
+                     for sg in (1, -1))
+
+
+def all_livery():
+    if "livery" not in _BODY_CACHE:
+        lb, rb = bonnet_mark()
+        _BODY_CACHE["livery"] = union_all([blade(), lb, rb, livery_gunmetal(), sunstrip_text(), headlamps(), taillamps()])
+    return _BODY_CACHE["livery"]
+
+
+@functools.lru_cache(maxsize=None)
+def sunstrip():
+    return _skin().intersect(box(30.0, 33.8, -11.6, 11.6, 29.6, 33.0))
+
+
+@functools.lru_cache(maxsize=None)
+def sunstrip_text():
+    t = text_solid("VEXAR", (31.9, 0.0, 40.0), (0, -1, 0), (0, 0, 1), 1.5, 12.0)
+    return t.intersect(sunstrip())
+
+
+@functools.lru_cache(maxsize=None)
+def grille():
+    return _skin().intersect(box(-30.0, -18.0, -7.0, 7.0, 7.4, 10.4))
+
+
+@functools.lru_cache(maxsize=None)
+def headlamps():
+    return _skin().intersect(union_all(box(-30.0, -17.5, *sorted((sg * 9.0, sg * 15.2)), 10.0, 12.2) for sg in (1, -1)))
+
+
+@functools.lru_cache(maxsize=None)
+def taillamps():
+    return _skin().intersect(union_all(box(79.0, 90.0, *sorted((sg * 10.2, sg * 15.8)), 15.0, 17.8) for sg in (1, -1)))
+
+
+def body_parts():
+    lb, rb = bonnet_mark()
+    return [
+        ("body_shell", body_shell(), BONE, "Polycarbonate 0.7 mm rally shell, VEXAR Bone gloss (WRC-class envelope, WB 58)"),
+        ("body_glass", body_glass(), SMOKE, "Smoked glazing, masked"),
+        ("body_wing", rear_wing(), BONE, "Rear wing: endplates + blade"),
+        ("body_mirrors", mirrors(), BONE, "Mirrors"),
+        ("body_splitter", splitter(), GUNMETAL, "Front splitter, gunmetal"),
+        ("body_diffuser", diffuser(), GUNMETAL, "Rear diffuser, gunmetal"),
+        ("body_mag_pads", mag_pads(), "#cfd3d6", "4x steel strike plates on the chassis magnets"),
+        ("scoop_mesh", scoop_mesh().union(roof_vent_mesh()), BLACK, "Intake mesh: bonnet scoop + roof vent"),
+        ("livery_blade", blade(), VBLUE, "Livery: the Blade, VEXAR blue"),
+        ("livery_mark_blue", rb, VBLUE, "Bonnet V mark, blue blade"),
+        ("livery_mark_gm", lb, GUNMETAL, "Bonnet V mark, gunmetal blade"),
+        ("livery_type", livery_gunmetal(), GUNMETAL, "Race number 01, S-43, VEXAR, No. 001, sunstrip"),
+        ("livery_white", sunstrip_text(), WHITE, "Sunstrip wordmark"),
+        ("headlamps", headlamps(), "#dfe5ec", "Headlamps: clear over silver reflector"),
+        ("taillamps", taillamps(), SIGNAL, "Tail lamps, signal red"),
+    ]
 
 
 # ---------------------------------------------------------------- build
@@ -695,7 +1075,8 @@ ENGRAVE_CF, ENGRAVE_AL, ENGRAVE_TI = "#d6d2c8", "#dfe3e8", "#1d2024"
 POD_PARTS = {"pod_plate", "wb_clamp", "clamp_engraving", "gear_case", "side_plates", "side_engraving",
              "rear_bridge", "build_plaque", "plaque_engraving", "driver_board", "mounts_rear", "magnets_rear",
              "led_rear_pcb", "led_rear", "rear_axle", "bearings", "gears", "pinion_8T", "motor_8520",
-             "rear_hubs", "rim_rear_L", "rim_rear_R", "tyre_rear_L", "tyre_rear_R", "pod_screws"}
+             "rear_hubs", "rim_rear_L", "rim_rear_R", "tyre_rear_L", "tyre_rear_R", "pod_screws",
+             "cap_rear_L", "cap_rear_R", "letters_rear_L", "letters_rear_R"}
 
 
 def pod_screw_heads():
@@ -712,7 +1093,7 @@ def pod_screw_heads():
     return out
 
 
-def build():
+def build(with_body=True):
     shock_bodies, springs = shocks()
     pcb, shield, usb = controller()
     led_f_pcb, led_f = led_front()
@@ -769,7 +1150,7 @@ def build():
         ("controller_pcb", pcb, "#141618", "XIAO ESP32S3 Sense stack (envelope, verify)"),
         ("controller_shield", shield, "#a9aeb5", "ESP32-S3 module shield"),
         ("usb_c", usb, "#c8ccd2", "USB-C receptacle"),
-        ("camera_mast", camera_mast(), CARBON, "CNC 3K carbon 1.0 mm, 4 height positions"),
+        ("roll_hoop", roll_hoop(), CARBON, "CNC 3K carbon 1.0 mm roll hoop, FPV camera mount"),
         ("camera_housing", camera_housing(), BLUE, "CNC 7075, blue anodise, engraved VEXAR mark"),
         ("camera_mark", mark_solid(**CAM_MARK), ENGRAVE_AL, "laser engraving, VEXAR mark"),
         ("camera_lens", lens, "#0b0c0e", "OV2640-class wide FPV lens"),
@@ -779,12 +1160,18 @@ def build():
     ]
     for name, solid in all_wheels():
         if name.startswith("rim"):
-            parts.append((name, solid, "#c9ced4", "CNC 6061 6-spoke rim, polished"))
+            parts.append((name, solid, GUNMETAL, "CNC 6061 split 5-spoke rally rim, gunmetal satin"))
+        elif name.startswith("tyre"):
+            parts.append((name, solid, "#1b1c1e", "Gravel block-tread rally tyre, matte"))
+        elif name.startswith("cap"):
+            parts.append((name, solid, TITAN, "Titanium centre cap, engraved VEXAR mark"))
         else:
-            parts.append((name, solid, "#1b1c1e", "Rubber grip tyre, 3 grooves"))
+            parts.append((name, solid, "#e6e3dc", "Raised sidewall lettering VEXAR / RALLY"))
     for key in ("servo", "battery"):
         e = ELEC[key]
         parts.append((key, elec_box(e), e["colour"], e["label"]))
+    if with_body and abs(WB - BODY_WB) < 1e-6:
+        parts += body_parts()
     return parts
 
 
