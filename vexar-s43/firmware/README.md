@@ -7,7 +7,7 @@
 2. פותחים ב-Chrome או ב-Edge את https://espressif.github.io/esptool-js/
 3. Baudrate: `921600`, ולוחצים **Connect**. בוחרים את היציאה (USB JTAG/serial).
    - אם לא מופיעה יציאה: מחזיקים את כפתור **B** (BOOT) בלוח, מחברים את הכבל, ומשחררים.
-4. Flash Address: `0x0`. קובץ: `bin/vexar_car_xiao_s3_merged.bin`. לוחצים **Program**.
+4. Flash Address: `0x0`. קובץ: `bin/vexar_v0.3.bin (השם כולל את מספר הגרסה)`. לוחצים **Program**.
 5. בסיום לוחצים על כפתור **R** (RESET) בלוח.
 
 ## צריבה מ-Arduino IDE (כשרוצים לשנות קוד)

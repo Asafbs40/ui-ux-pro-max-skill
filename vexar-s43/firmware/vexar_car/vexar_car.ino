@@ -31,6 +31,7 @@
 #include "web.h"
 
 // ------------------------------------------------------------------ config
+#define FW_VERSION    "0.3"
 #define CAR_ID        "001"
 #define AP_SSID       "VEXAR-" CAR_ID
 #define AP_PASS       "vexar2026"        // 8+ chars; change per car
@@ -391,7 +392,7 @@ void setup() {
   startServers();
   if (camOk) xTaskCreatePinnedToCore(videoTask, "video", 6144, nullptr, 3, nullptr, 0);
 
-  Serial.printf("VEXAR %s ready. Camera %s. Open http://%s\n", CAR_ID, camOk ? "OK" : "FAILED",
+  Serial.printf("VEXAR v" FW_VERSION " %s ready. Camera %s. Open http://%s\n", CAR_ID, camOk ? "OK" : "FAILED",
                 (WiFi.getMode() & WIFI_MODE_STA) ? WiFi.localIP().toString().c_str()
                                                  : WiFi.softAPIP().toString().c_str());
 }
