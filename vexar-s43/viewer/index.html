@@ -83,7 +83,7 @@ code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px;overf
       </div>
       <p>שלדת ליגה זהה לכולם, בלי גירו. תא אחורי שזז ל‑5 בסיסי גלגלים, מצלמת נהג בתוך תא הנהג, אנטנה מעל המתכת, מרכב ראלי על מגנטים.</p>
     </div>
-    <p class="price">גרסת תכנון 0.5<strong id="mass">44.9 גרם</strong>הערכה, כולל סוללה</p>
+    <p class="price">גרסת תכנון 0.5<strong id="mass">45.2 גרם</strong>הערכה, כולל סוללה</p>
   </div>
   <div class="stage" id="stage"><div id="load">טוען מודל…</div><div id="tip"></div><div id="fpv">מבט מצלמת הנהג</div></div>
   <div class="tools" role="group" aria-label="תצוגה">
@@ -106,8 +106,8 @@ code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px;overf
     <div class="fig"><b>58–66 מ"מ</b><span>בסיס גלגלים, 5 מצבים</span></div>
     <div class="fig"><b>±30°</b><span>היגוי, נבדק בכל המצבים</span></div>
     <div class="fig"><b>1 : 9.1</b><span>גיר דו‑שלבי סגור</span></div>
-    <div class="fig"><b id="split">43 / 57</b><span>חלוקת משקל ק/א</span></div>
-    <div class="fig"><b id="cog">11.7 מ"מ</b><span>גובה מרכז כובד</span></div>
+    <div class="fig"><b id="split">44 / 56</b><span>חלוקת משקל ק/א</span></div>
+    <div class="fig"><b id="cog">11.8 מ"מ</b><span>גובה מרכז כובד</span></div>
   </div>
 </div></section>
 
@@ -139,7 +139,7 @@ code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px;overf
       <dt>בסיס גלגלים</dt><dd>58 מ"מ</dd>
       <dt>חומר</dt><dd>פוליקרבונט 0.7 מ"מ</dd>
       <dt>צבע</dt><dd>VEXAR Bone, מבריק</dd>
-      <dt>משקל</dt><dd>8.0 גרם</dd>
+      <dt>משקל</dt><dd>8.4 גרם</dd>
       <dt>חיבור</dt><dd>4 פלטות פלדה על המגנטים</dd>
     </dl></div>
     <div class="card"><h3>מצלמה וקשר</h3><dl>
@@ -225,7 +225,7 @@ const brand=['מרכב: גוף בצבע VEXAR Bone, ו‑Blade כחול אחד �
 document.getElementById('brand').innerHTML=brand.map(s=>`<li>${esc(s)}</li>`).join('');
 const lat=['האנטנה יושבת על תורן POM מעל הקרבון והאלומיניום. מתכת וקרבון מחלישים את אות ה‑Wi‑Fi, ואות חלש פירושו שליחות חוזרות וקפיצות בהשהיה.','המרכב חייב להיות מפלסטיק. מרכב יצוק ממתכת יחסום את הקשר.','המצלמה יושבת בתוך תא הנהג, על קשת גלגול מעל הבקר, ומביטה דרך השמשה. דשבורד שחור מט חוסם השתקפויות. פס השמשה לא נכנס לשדה הראייה.','הכיתוב על הרכב תוכנן כך שייקרא גם במצלמה של רכב שנוסע מאחור: מספר גדול על הגג, ו‑Blade כחול אחד שמזהים מיד.','כל מיקום כאן הוא נקודת התחלה. את מיקום האנטנה הסופי קובעים לפי מדידת p95 בשער 0.'];
 document.getElementById('lat').innerHTML=lat.map(s=>`<li>${esc(s)}</li>`).join('');
-const todo=['עיצוב מקורי של VEXAR על בסיס D‑43. לא מבוסס על Snap43 או על מוצר אחר.','הסמל והשם VEXAR: לבדוק זמינות סימן מסחר בישראל לפני שחורטים בייצור.','מעטפות XIAO, מצלמה, סוללה ודרייבר הן הערכות. לעדכן לפי החלקים שנקנים.','משקל 36.9 גרם לשלדה ו‑44.9 גרם עם המרכב הוא הערכה מנפחי CAD ומשקלי קטלוג. מרכב בעובי 0.5 מ"מ בשאיבת ואקום ישקול כ‑6 גרם.','המרכב הוא מעטפת בפרופורציות של סדאן ראלי מסוג WRC, בלי לוגו ובלי ליברי של יצרן. מכירת מרכב שמזוהה עם דגם מסחרי מסוים דורשת רישיון מהיצרן.','בסיס 58 מ"מ קצר ב‑0.8 מ"מ מ‑2,527 מ"מ בסקייל, כלומר 1.4%. אם צריך בדיוק 59, אפשר להוסיף נעילה שנייה עם צעדים של 1 מ"מ.','גלגלי השיניים מפושטים לגלילים. לרכוש מוכנים במודול 0.3.','בליגה כל הרכבים נעולים על אותו בסיס גלגלים ונחתמים.','כוח האחיזה של המגנטים: לבדוק מול נתוני הספק ובמבחן התנגשות. מרכב שנופל במרוץ דורש חוק ליגה ברור.','להדפיס אב‑טיפוס מלא ולבדוק השהיה לפני הזמנת CNC.'];
+const todo=['עיצוב מקורי של VEXAR על בסיס D‑43. לא מבוסס על Snap43 או על מוצר אחר.','הסמל והשם VEXAR: לבדוק זמינות סימן מסחר בישראל לפני שחורטים בייצור.','מעטפות XIAO, מצלמה, סוללה ודרייבר הן הערכות. לעדכן לפי החלקים שנקנים.','משקל 36.8 גרם לשלדה ו‑45.2 גרם עם המרכב הוא הערכה מנפחי CAD ומשקלי קטלוג. מרכב בעובי 0.5 מ"מ בשאיבת ואקום ישקול כ‑6 גרם.','המרכב הוא מעטפת בפרופורציות של סדאן ראלי מסוג WRC, בלי לוגו ובלי ליברי של יצרן. מכירת מרכב שמזוהה עם דגם מסחרי מסוים דורשת רישיון מהיצרן.','בסיס 58 מ"מ קצר ב‑0.8 מ"מ מ‑2,527 מ"מ בסקייל, כלומר 1.4%. אם צריך בדיוק 59, אפשר להוסיף נעילה שנייה עם צעדים של 1 מ"מ.','גלגלי השיניים מפושטים לגלילים. לרכוש מוכנים במודול 0.3.','בליגה כל הרכבים נעולים על אותו בסיס גלגלים ונחתמים.','כוח האחיזה של המגנטים: לבדוק מול נתוני הספק ובמבחן התנגשות. מרכב שנופל במרוץ דורש חוק ליגה ברור.','להדפיס אב‑טיפוס מלא ולבדוק השהיה לפני הזמנת CNC.'];
 document.getElementById('todo').innerHTML=todo.map(s=>`<li>${esc(s)}</li>`).join('');
 }
 </script>
@@ -304,12 +304,12 @@ ms.onload=()=>new GLTFLoader().parse(b64buf(window.VEXAR_GLB),'',onModel,()=>{lo
 ms.onerror=()=>{load.textContent='לא ניתן לטעון את המודל.'};
 document.body.appendChild(ms);
 const steer=document.getElementById('steer'),sv=document.getElementById('sv'),wb=document.getElementById('wb'),wbv=document.getElementById('wbv');
-const SPLIT={58:'44 / 56',60:'45 / 55',62:'45 / 55',64:'46 / 54',66:'46 / 54',body:'43 / 57'};const LEN={58:'77.9 × 41.5',60:'79.9 × 41.5',62:'81.9 × 41.5',64:'83.9 × 41.5',66:'85.9 × 41.5',body:'102.9 × 41.6'};const COG={body:'11.7 מ"מ'};
+const SPLIT={58:'44 / 56',60:'45 / 55',62:'45 / 55',64:'46 / 54',66:'47 / 53',body:'44 / 56'};const LEN={58:'77.9 × 41.5',60:'79.9 × 41.5',62:'81.9 × 41.5',64:'83.9 × 41.5',66:'85.9 × 41.5',body:'102.9 × 41.6'};const COG={body:'11.8 מ"מ'};
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function apply(){
   if(bodyOn&&wb.value!=WB0)wb.value=WB0;
   const a=THREE.MathUtils.degToRad(+steer.value),dw=+wb.value-WB0;sv.textContent=steer.value+'°';wbv.textContent=wb.value+' מ"מ';
-  const key=bodyOn?'body':wb.value;document.getElementById('len').textContent=LEN[key]||'';document.getElementById('split').textContent=SPLIT[key]||'';document.getElementById('cog').textContent=COG[key]||'10.2 מ"מ';document.getElementById('mass').textContent=bodyOn?'44.9 גרם':'36.9 גרם';
+  const key=bodyOn?'body':wb.value;document.getElementById('len').textContent=LEN[key]||'';document.getElementById('split').textContent=SPLIT[key]||'';document.getElementById('cog').textContent=COG[key]||'10.1 מ"מ';document.getElementById('mass').textContent=bodyOn?'45.2 גרם':'36.8 גרם';
   for(const [n,o] of Object.entries(parts)){const M=o.userData.base.clone();
     const side=/_L$/.test(n)?1:-1;
     if(/knuckle_|rim_front_|tyre_front_|cap_front_|letters_front_/.test(n)){const ky=15.5*side;

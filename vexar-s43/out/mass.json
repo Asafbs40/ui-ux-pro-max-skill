@@ -2,9 +2,9 @@
   {
     "wheelbase": 58.0,
     "body": false,
-    "total_g": 36.9,
+    "total_g": 36.8,
     "cog_x_mm": 32.5,
-    "cog_z_mm": 10.2,
+    "cog_z_mm": 10.1,
     "front_pct": 44,
     "rear_pct": 56,
     "parts": [
@@ -160,7 +160,7 @@
       },
       {
         "part": "mounts_rear",
-        "grams": 0.19,
+        "grams": 0.1,
         "source": "CAD volume"
       },
       {
@@ -358,9 +358,9 @@
   {
     "wheelbase": 62.0,
     "body": false,
-    "total_g": 36.9,
-    "cog_x_mm": 34.0,
-    "cog_z_mm": 10.2,
+    "total_g": 36.8,
+    "cog_x_mm": 33.9,
+    "cog_z_mm": 10.1,
     "front_pct": 45,
     "rear_pct": 55,
     "parts": [
@@ -516,7 +516,7 @@
       },
       {
         "part": "mounts_rear",
-        "grams": 0.19,
+        "grams": 0.1,
         "source": "CAD volume"
       },
       {
@@ -714,11 +714,11 @@
   {
     "wheelbase": 66.0,
     "body": false,
-    "total_g": 36.9,
-    "cog_x_mm": 35.4,
-    "cog_z_mm": 10.2,
-    "front_pct": 46,
-    "rear_pct": 54,
+    "total_g": 36.8,
+    "cog_x_mm": 35.3,
+    "cog_z_mm": 10.1,
+    "front_pct": 47,
+    "rear_pct": 53,
     "parts": [
       {
         "part": "main_plate",
@@ -872,7 +872,7 @@
       },
       {
         "part": "mounts_rear",
-        "grams": 0.19,
+        "grams": 0.1,
         "source": "CAD volume"
       },
       {
@@ -1070,11 +1070,11 @@
   {
     "wheelbase": 58.0,
     "body": true,
-    "total_g": 44.9,
-    "cog_x_mm": 32.9,
-    "cog_z_mm": 11.7,
-    "front_pct": 43,
-    "rear_pct": 57,
+    "total_g": 45.2,
+    "cog_x_mm": 32.8,
+    "cog_z_mm": 11.8,
+    "front_pct": 44,
+    "rear_pct": 56,
     "parts": [
       {
         "part": "main_plate",
@@ -1228,7 +1228,7 @@
       },
       {
         "part": "mounts_rear",
-        "grams": 0.19,
+        "grams": 0.1,
         "source": "CAD volume"
       },
       {
@@ -1423,7 +1423,7 @@
       },
       {
         "part": "body_shell",
-        "grams": 5.38,
+        "grams": 5.39,
         "source": "CAD volume"
       },
       {
@@ -1458,7 +1458,7 @@
       },
       {
         "part": "body_mag_pads",
-        "grams": 0.4,
+        "grams": 0.81,
         "source": "CAD volume"
       },
       {
