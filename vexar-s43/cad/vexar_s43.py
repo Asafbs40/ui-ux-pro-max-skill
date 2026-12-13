@@ -380,7 +380,7 @@ TOWER_D = 3.8
 MAG_FRONT_X, MAG_FRONT_Y = -9.8, (6.5, -6.5)
 MAG_FRONT_Z = (PZ1 + 2.6, 14.0)         # bumper top -> below the FPV line of sight
 MAG_REAR_RX, MAG_REAR_Y = 4.6, (6.2, -6.2)
-MAG_REAR_Z = (19.8, 24.0)               # rear bridge top
+MAG_REAR_Z = (19.8, 22.4)               # rear bridge top
 
 
 def mag_tower(x, y, z0, z1):
@@ -773,10 +773,10 @@ SILL_Z = 4.5
 # x, zb, w (half width at belt), zbelt, wr (half width at roof/hood), zr (top)
 BODY_ST = [
     (-21.5, 6.0, 16.5, 10.5, 13.0, 12.6),
-    (-20.0, 4.8, 18.4, 12.0, 14.4, 14.2),
-    (-14.0, 4.5, 19.5, 13.6, 15.2, 15.8),
-    (-4.0, 4.5, 19.8, 14.8, 15.6, 17.0),
-    (6.0, 4.5, 19.8, 15.8, 15.6, 18.2),
+    (-20.0, 4.8, 18.4, 12.0, 14.4, 14.6),
+    (-14.0, 4.5, 19.5, 13.6, 15.2, 16.6),
+    (-4.0, 4.5, 19.8, 14.8, 15.6, 17.9),
+    (6.0, 4.5, 19.8, 15.8, 15.6, 18.8),
     (12.5, 4.5, 19.8, 16.4, 15.4, 19.4),
     (20.0, 4.5, 19.8, 17.0, 14.2, 24.0),
     (27.0, 4.5, 19.8, 17.4, 13.2, 28.3),
@@ -893,15 +893,18 @@ def body_glass():
     return outer.cut(inner).intersect(glass_zone()).cut(all_livery())
 
 
+SCOOP = [(1.0, 17.0), (9.5, 17.0), (9.5, 20.4), (8.8, 20.7), (1.0, 18.5)]
+
+
 def bonnet_scoop():
     _, inner, _ = body_volumes()
-    w = pocket_y([(1.0, 16.6), (9.5, 16.6), (9.5, 19.9), (8.8, 20.2), (1.0, 17.9)], -4.6, 4.6, 0.3)
+    w = pocket_y(SCOOP, -4.6, 4.6, 0.3)
     return w.cut(inner)
 
 
 @functools.lru_cache(maxsize=None)
 def scoop_mesh():
-    w = pocket_y([(1.0, 16.6), (9.5, 16.6), (9.5, 19.9), (8.8, 20.2), (1.0, 17.9)], -4.6, 4.6, 0.3)
+    w = pocket_y(SCOOP, -4.6, 4.6, 0.3)
     top = w.cut(w.translate((0, 0, -SKIN)))
     return top.intersect(box(2.2, 8.4, -3.6, 3.6, 0, 40))
 
