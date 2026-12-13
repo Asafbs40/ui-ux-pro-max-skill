@@ -27,7 +27,7 @@ input[type=range]{width:100%}
 </style></head><body>
 <canvas id="v"></canvas><div id="flash"></div>
 <div id="rot"><div><b style="color:#2f6fb8">VEXAR</b><br><span data-he="סובבו את הטלפון לרוחב" data-en="Rotate your phone to landscape"></span></div></div>
-<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span id="st">…</span></div>
+<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span id="st">…</span></div>
 <div class="pad" id="steer"><div class="knob"></div><div class="lab" data-he="היגוי" data-en="Steer"></div></div>
 <div class="pad" id="thr"><div class="knob"></div><div class="lab" data-he="גז / אחורה" data-en="Throttle"></div></div>
 <div class="bar">
@@ -61,7 +61,8 @@ function connectCtl(){
  ctl.onmessage=e=>{
   if(typeof e.data=='string'){const t=JSON.parse(e.data);
    $('bat').textContent=t.bat>2?t.bat.toFixed(2)+'V':'-';$('bat').className=t.bat>2&&t.bat<3.5?'bad':'';
-   $('rssi').textContent=t.rssi||'-';$('st').textContent=t.fs?'STOP':'LIVE';$('st').className=t.fs?'bad':'';return;}
+   $('rssi').textContent=t.rssi||'-';$('rssi').className=t.rssi&&t.rssi<-75?'bad':'';
+   $('cam').textContent=t.fps.toFixed(0)+(t.cr?' R'+t.cr:'');$('cam').className=t.fps<5?'bad':'';$('st').textContent=t.fs?'STOP':'LIVE';$('st').className=t.fs?'bad':'';return;}
   const b=new DataView(e.data);if(b.getUint8(0)==2){const rtt=performance.now()-b.getFloat64(1,true);pings.push(rtt);if(pings.length>20)pings.shift();
    const s=[...pings].sort((a,b)=>a-b);$('ping').textContent=s[s.length>>1].toFixed(0)+'ms';}
  };
@@ -77,20 +78,23 @@ connectCtl();
 // video
 const cv=$('v'),cx=cv.getContext('2d');
 const probe=document.createElement('canvas');probe.width=32;probe.height=24;const px=probe.getContext('2d',{willReadFrequently:true});
-let frames=0,onFrame=null;
+let frames=0,onFrame=null,lastFrame=0;
 function connectVid(){
  vid=new WebSocket('ws://'+host+':81/video');vid.binaryType='arraybuffer';
  vid.onclose=()=>setTimeout(connectVid,700);
  vid.onmessage=e=>{const t=performance.now();
   const show=()=>createImageBitmap(new Blob([e.data],{type:'image/jpeg'})).then(bm=>{
    if(cv.width!=bm.width){cv.width=bm.width;cv.height=bm.height}
-   cx.drawImage(bm,0,0);frames++;
+   cx.drawImage(bm,0,0);frames++;lastFrame=performance.now();
    if(onFrame){px.drawImage(bm,0,0,32,24);const d=px.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];onFrame(s/(d.length/4*3),t)}
    bm.close();}).catch(()=>{});
   if(delay)setTimeout(show,delay);else show();
  };
 }
 connectVid();
+// video watchdog: no frame for 1.5 s while connected -> reconnect the video socket
+setInterval(()=>{if(vid&&vid.readyState==1&&performance.now()-lastFrame>1500){lastFrame=performance.now();try{vid.close()}catch(e){}}},500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vid&&vid.readyState!=1){try{vid.close()}catch(e){}}});
 setInterval(()=>{$('fps').textContent=frames;frames=0},1000);
 
 // touch pads: left = steer (x), right = throttle (y). Spring back on release.

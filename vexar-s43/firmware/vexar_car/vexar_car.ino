@@ -115,6 +115,8 @@ static int8_t prevThrottle = 0;
 static httpd_handle_t ctlServer = nullptr, vidServer = nullptr;
 static volatile int ctlFd = -1, vidFd = -1;
 static volatile uint32_t framesSent = 0, lastFrameBytes = 0;
+static volatile uint32_t camErrors = 0, sendErrors = 0, camResets = 0;
+static camera_config_t camCfg;
 static volatile framesize_t wantSize = FRAMESIZE_QVGA;
 static volatile int wantQuality = 14;
 
@@ -190,6 +192,7 @@ static bool cameraInit() {
   c.fb_location = CAMERA_FB_IN_PSRAM;
   c.grab_mode = CAMERA_GRAB_LATEST;          // never send a stale frame
   if (!psramFound()) { c.fb_location = CAMERA_FB_IN_DRAM; c.fb_count = 1; }
+  camCfg = c;
   esp_err_t err = esp_camera_init(&c);
   if (err != ESP_OK) { Serial.printf("camera init failed 0x%x\n", err); return false; }
   sensor_t *s = esp_camera_sensor_get();
@@ -211,7 +214,21 @@ static void videoTask(void *) {
       s->set_quality(s, curQ);
     }
     camera_fb_t *fb = esp_camera_fb_get();
-    if (!fb) { vTaskDelay(pdMS_TO_TICKS(5)); continue; }
+    if (!fb) {
+      // camera stalled (loose ribbon, heat, brown-out): after ~1 s of misses, restart it
+      static int misses = 0;
+      camErrors++;
+      if (++misses >= 20) {
+        misses = 0; camResets++;
+        esp_camera_deinit();
+        vTaskDelay(pdMS_TO_TICKS(100));
+        camera_config_t c = camCfg;
+        c.frame_size = curSize; c.jpeg_quality = curQ;
+        esp_camera_init(&c);
+      }
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     httpd_ws_frame_t f = {};
     f.type = HTTPD_WS_TYPE_BINARY;
     f.payload = fb->buf;
@@ -219,7 +236,13 @@ static void videoTask(void *) {
     esp_err_t err = httpd_ws_send_frame_async(vidServer, fd, &f);
     lastFrameBytes = fb->len;
     esp_camera_fb_return(fb);
-    if (err != ESP_OK) { vidFd = -1; continue; }
+    if (err != ESP_OK) {
+      // weak link: drop this viewer cleanly so the phone reconnects at once
+      sendErrors++;
+      vidFd = -1;
+      httpd_sess_trigger_close(vidServer, fd);
+      continue;
+    }
     framesSent++;
   }
 }
@@ -330,11 +353,11 @@ static void sendTelemetry() {
     wifi_sta_list_t list;
     if (esp_wifi_ap_get_sta_list(&list) == ESP_OK && list.num > 0) rssi = list.sta[0].rssi;
   }
-  char msg[160];
+  char msg[200];
   int n = snprintf(msg, sizeof(msg),
-      "{\"fps\":%.1f,\"kb\":%u,\"bat\":%.2f,\"rssi\":%d,\"fs\":%d,\"heap\":%u}",
+      "{\"fps\":%.1f,\"kb\":%u,\"bat\":%.2f,\"rssi\":%d,\"fs\":%d,\"heap\":%u,\"cam\":%u,\"tx\":%u,\"cr\":%u}",
       fps, (unsigned)(lastFrameBytes / 1024), batteryVolts(), rssi, failsafe ? 1 : 0,
-      (unsigned)(ESP.getFreeHeap() / 1024));
+      (unsigned)(ESP.getFreeHeap() / 1024), (unsigned)camErrors, (unsigned)sendErrors, (unsigned)camResets);
   httpd_ws_frame_t f = {};
   f.type = HTTPD_WS_TYPE_TEXT; f.payload = (uint8_t *)msg; f.len = n;
   if (httpd_ws_send_frame_async(ctlServer, fd, &f) != ESP_OK) ctlFd = -1;
