@@ -4,6 +4,15 @@
     "width": 45.0,
     "height": 32.0
   },
+  "wheelbase": 61.5,
+  "wheelbase_range": [
+    59.0,
+    66.0
+  ],
+  "track": [
+    33.0,
+    37.0
+  ],
   "ratio": 10.0,
   "motor_z": 12.0,
   "ackermann_arm": [
@@ -15,10 +24,10 @@
     {
       "part": "pcb_chassis",
       "note": "1.6 mm FR4 chassis PCB, matte black mask, ENIG",
-      "volume_mm3": 3042.91,
+      "volume_mm3": 3305.21,
       "bbox": [
         -12.4,
-        57.9,
+        71.0,
         -16.0,
         16.0,
         3.6,
@@ -28,10 +37,10 @@
     {
       "part": "pcb_gold_underside",
       "note": "Exposed ENIG gold: V mark, VEXAR, S-43, No. 001, Blade",
-      "volume_mm3": 7.28,
+      "volume_mm3": 7.52,
       "bbox": [
         -11.0,
-        52.4,
+        69.41,
         -12.35,
         12.35,
         3.55,
@@ -41,13 +50,13 @@
     {
       "part": "skid_buttons",
       "note": "5x POM skid buttons, 0.4 proud, protect the gold",
-      "volume_mm3": 9.87,
+      "volume_mm3": 24.59,
       "bbox": [
         -12.1,
-        55.3,
+        70.9,
         -10.3,
         10.3,
-        3.2,
+        2.8,
         3.6
       ]
     },
@@ -56,8 +65,8 @@
       "note": "TI DRV8833 WQFN-16 4x4, bridges paralleled (3 A)",
       "volume_mm3": 12.8,
       "bbox": [
-        29.3,
-        33.3,
+        29.8,
+        33.8,
         -9.0,
         -5.0,
         5.2,
@@ -67,12 +76,12 @@
     {
       "part": "pcb_caps",
       "note": "220 uF polymer (motor rail) + 100 uF (ESP rail)",
-      "volume_mm3": 23.09,
+      "volume_mm3": 26.81,
       "bbox": [
         25.6,
-        36.3,
-        -9.6,
-        -5.1,
+        29.5,
+        -10.0,
+        -5.2,
         5.2,
         7.1
       ]
@@ -106,10 +115,10 @@
     {
       "part": "battery_pads",
       "note": "Cell lead pads (soldered, no connector: -0.6 g, -4.4 mm)",
-      "volume_mm3": 0.4,
+      "volume_mm3": 0.2,
       "bbox": [
-        55.4,
-        57.4,
+        55.8,
+        56.8,
         2.2,
         6.2,
         5.2,
@@ -366,14 +375,14 @@
     {
       "part": "battery_connector",
       "note": "2-pin 1.25 mm in-line connector: cell swaps without soldering",
-      "volume_mm3": 25.87,
+      "volume_mm3": 21.84,
       "bbox": [
         55.3,
-        57.5,
+        57.3,
         2.1,
         6.3,
-        6.8,
-        9.6
+        9.8,
+        12.4
       ]
     },
     {
@@ -392,7 +401,7 @@
     {
       "part": "cockpit_module",
       "note": "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine",
-      "volume_mm3": 1144.74,
+      "volume_mm3": 1141.1,
       "bbox": [
         20.8,
         57.6,
@@ -482,26 +491,39 @@
     },
     {
       "part": "pod_grommets",
-      "note": "3x silicone grommets + M1.4 shoulder screws",
-      "volume_mm3": 16.05,
+      "note": "3x silicone grommets under the pod bosses",
+      "volume_mm3": 7.9,
       "bbox": [
-        33.4,
-        58.0,
-        -14.0,
+        37.9,
+        65.9,
+        -11.0,
         12.0,
         5.2,
-        8.8
+        5.8
+      ]
+    },
+    {
+      "part": "pod_screws",
+      "note": "3x M1.4 wafer-head screws from below: loosen, slide the pod, tighten (WB adjust)",
+      "volume_mm3": 9.56,
+      "bbox": [
+        38.0,
+        65.8,
+        -10.9,
+        11.9,
+        3.0,
+        3.6
       ]
     },
     {
       "part": "pod_housing",
       "note": "MJF PA12 rear pod gearbox, isolated",
-      "volume_mm3": 1389.7,
+      "volume_mm3": 1267.33,
       "bbox": [
-        33.4,
+        36.1,
         76.2,
-        -16.0,
-        16.0,
+        -16.5,
+        16.5,
         3.4,
         19.7
       ]
@@ -587,12 +609,12 @@
     {
       "part": "rear_axle",
       "note": "\u00d82 steel axle, spool",
-      "volume_mm3": 123.23,
+      "volume_mm3": 126.37,
       "bbox": [
         60.5,
         62.5,
-        -19.8,
-        19.8,
+        -20.3,
+        20.3,
         6.5,
         8.5
       ]
@@ -604,8 +626,8 @@
       "bbox": [
         59.0,
         64.0,
-        -16.0,
-        16.0,
+        -16.5,
+        16.5,
         5.0,
         10.0
       ]
@@ -617,8 +639,8 @@
       "bbox": [
         59.2,
         63.8,
-        -18.6,
-        18.6,
+        -19.1,
+        19.1,
         5.2,
         9.8
       ]
@@ -717,12 +739,12 @@
     {
       "part": "wire_motor_leads",
       "note": "wiring",
-      "volume_mm3": 6.4,
+      "volume_mm3": 6.33,
       "bbox": [
         32.18,
-        37.12,
-        -12.85,
-        -11.21,
+        37.02,
+        -12.38,
+        -10.75,
         5.65,
         14.45
       ]
@@ -730,27 +752,27 @@
     {
       "part": "wire_rear_lamp_leads",
       "note": "wiring",
-      "volume_mm3": 13.16,
+      "volume_mm3": 28.89,
       "bbox": [
-        56.85,
+        30.41,
         75.0,
-        0.2,
-        1.0,
-        5.6,
-        16.6
+        -13.2,
+        -5.6,
+        5.45,
+        16.9
       ]
     },
     {
       "part": "wire_battery_leads",
       "note": "wiring",
-      "volume_mm3": 3.21,
+      "volume_mm3": 3.69,
       "bbox": [
         54.8,
-        56.9,
+        56.8,
         3.7,
         4.7,
         5.8,
-        9.3
+        11.1
       ]
     },
     {
@@ -825,8 +847,8 @@
       "bbox": [
         56.0,
         67.0,
-        15.45,
-        20.55,
+        15.95,
+        21.05,
         2.0,
         13.0
       ]
@@ -838,8 +860,8 @@
       "bbox": [
         54.0,
         69.0,
-        15.25,
-        20.75,
+        15.75,
+        21.25,
         0.0,
         15.0
       ]
@@ -851,8 +873,8 @@
       "bbox": [
         60.1,
         62.9,
-        20.15,
-        21.15,
+        20.65,
+        21.65,
         6.1,
         8.9
       ]
@@ -864,8 +886,8 @@
       "bbox": [
         60.2,
         62.82,
-        20.75,
-        20.83,
+        21.25,
+        21.33,
         0.67,
         14.33
       ]
@@ -929,8 +951,8 @@
       "bbox": [
         56.0,
         67.0,
-        -20.55,
-        -15.45,
+        -21.05,
+        -15.95,
         2.0,
         13.0
       ]
@@ -942,8 +964,8 @@
       "bbox": [
         54.0,
         69.0,
-        -20.75,
-        -15.25,
+        -21.25,
+        -15.75,
         0.0,
         15.0
       ]
@@ -955,8 +977,8 @@
       "bbox": [
         60.1,
         62.9,
-        -21.15,
-        -20.15,
+        -21.65,
+        -20.65,
         6.1,
         8.9
       ]
@@ -968,8 +990,8 @@
       "bbox": [
         60.18,
         62.8,
-        -20.83,
-        -20.75,
+        -21.33,
+        -21.25,
         0.67,
         14.33
       ]

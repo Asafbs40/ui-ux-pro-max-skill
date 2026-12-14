@@ -17,6 +17,11 @@ Architecture (decisions and why):
     distance 5.1). One m0.3 worm over a 14T POM wheel gives 14:1, leaves 5.1 mm under
     the gear, and self-locks (drag brake on lift-off), as Turbo Racing 1:76 does.
     Motor 8520 lies lengthwise behind the axle, in the rear overhang.
+  * ADJUSTABLE WHEELBASE 59-66 (7 mm). The rear pod (motor, worm, axle, tail plate,
+    rear lamps, rear magnets) slides along the PCB: its worm well runs in an open channel
+    in the PCB, its 3 mounts run in 7 mm slots, screws from underneath, a gold scale on the
+    underside. One chassis for 1:43 shells from Impreza/Celica (~59) to long GTs (66).
+    VEXAR_WB / VEXAR_REAR_OH / VEXAR_BODY_STL select the build.
   * ISOLATED REAR POD (Mini-Z layout). MJF PA12 gearbox carrying the motor ahead of
     the axle (offset right), the worm, the axle and MR52 bearings that sit inside
     the wheels. It floats on 3 rubber-isolated M1.4 mounts: compliance and NVH
@@ -50,10 +55,14 @@ import gears
 import vexar_s43 as v1
 from vexar_s43 import box, cyl_x, cyl_y, cyl_z, rod, poly_plate, mirror_y, union_all, text_solid, mark_solid
 
-WB = 61.5                       # measured from the reference shell's arches
+WB_NOM = 61.5                   # measured from the reference shell's arches (V2.stl)
+WB_RANGE = (59.0, 66.0)         # 7 mm: the rear pod slides in PCB slots -> fits 1:43 shells from ~59 to 66
+WB = float(os.environ.get("VEXAR_WB", WB_NOM))
+assert WB_RANGE[0] - 1e-6 <= WB <= WB_RANGE[1] + 1e-6, f"wheelbase {WB} outside {WB_RANGE}"
+REAR_OH = float(os.environ.get("VEXAR_REAR_OH", 14.5))   # axle -> rear lamp board (per shell)
 YF_STL = 26.25                  # front axle position in the shell STL (its Y)
 AZ = v1.AZ                      # 7.5, tyre Ø15
-TRACK_F, TRACK_R = 33.0, v1.P["rear_track"]     # front 33: tyre tucks 1 mm inside the arch lip -> full lock + bump clear
+TRACK_F, TRACK_R = 33.0, 37.0        # front 33: tyre tucks 1 mm inside the arch lip -> full lock + bump clear
 TYRE_W = 5.5
 
 # ---------------------------------------------------------------- PCB chassis
@@ -63,14 +72,17 @@ KP_Y = TRACK_F / 2 - 3.1        # 13.4: kingpin inside the wheel, scrub radius 3
 PCB_HALF = [                    # outline, left half, front to rear
     (-12.4, 0.0), (-12.4, 8.0), (-11.0, 10.6), (-8.4, 10.6), (-6.0, 10.6),
     (-2.2, 10.6), (-2.0, 12.6), (-1.5, 14.1), (1.5, 14.1), (2.0, 12.6), (2.2, 10.6),
-    (8.6, 10.6), (9.6, 12.2), (21.6, 12.2), (22.6, 16.0), (53.4, 16.0), (54.2, 14.0),
-    (57.9, 14.0), (57.9, 0.0),
+    (8.6, 10.6), (9.6, 12.2), (21.6, 12.2), (22.6, 16.0), (49.6, 16.0), (50.4, 12.8),
+    (71.0, 12.8), (71.0, 0.0),
 ]
-POD_MOUNTS = [(34.8, -9.6), (55.6, -12.6), (56.6, 10.6)]
-MOUNT_H = [2.4, 1.4, 2.4]       # boss height above the grommet; shoulder-screw head on top
-                                # (rear-right head sits in a counterbore under the motor can)     # rubber-isolated M1.4
+# Rear pod: 3 rubber-isolated M1.4 mounts, positions relative to the rear axle. Each runs in a
+# 7 mm slot in the PCB; the screws go in from underneath (wafer heads), so the wheelbase is
+# set with the car upside down: loosen 3 screws, slide, read the gold scale, tighten.
+POD_REL = [(-22.2, -9.6), (3.0, -3.6), (3.0, 10.6)]          # (x - WB, y)
+POD_MOUNTS = [(WB + dx, y) for dx, y in POD_REL]
+POD_SLOTS = [(WB_RANGE[0] + dx, WB_RANGE[1] + dx, y) for dx, y in POD_REL]
 PCB_HOLES = [(-11.0, 3.2), (-11.0, -3.2), (-4.4, 8.6), (-4.4, -8.6),          # crash box / bulkhead
-             (22.0, 15.2), (24.6, -6.4), (56.2, 13.8), (56.2, -2.6)] + POD_MOUNTS  # cockpit legs, pod
+             (22.0, 15.2), (24.6, -6.4), (56.2, 11.6), (56.2, -2.6)]          # cockpit legs
 KP_HOLES = [(0.0, KP_Y), (0.0, -KP_Y)]
 
 
@@ -81,7 +93,11 @@ def sym(half):
 
 def pcb():
     p = poly_plate(sym(PCB_HALF), PCB_Z0, PCB_Z1)
-    p = p.cut(box(57.2, 60, MOTOR_Y - 3.8, MOTOR_Y + 3.4, PCB_Z0 - 1, PCB_Z1 + 1))     # gear-well notch
+    # gear-well channel, open at the rear: the pod's worm well runs in it (lateral guide)
+    p = p.cut(box(WB_RANGE[0] - 4.7, 80, MOTOR_Y - 3.8, MOTOR_Y + 3.4, PCB_Z0 - 1, PCB_Z1 + 1))
+    for x0, x1, y in POD_SLOTS:
+        p = p.cut(cq.Workplane("XY").center((x0 + x1) / 2, y).slot2D(x1 - x0 + 1.5, 1.5, 0)
+                  .extrude(PCB_T + 2).translate((0, 0, PCB_Z0 - 1)))
     for x, y in PCB_HOLES:
         p = p.cut(cyl_z(1.5, PCB_Z0 - 1, PCB_Z1 + 1, x, y))
     for x, y in KP_HOLES:
@@ -105,8 +121,9 @@ def underside_gold():
         mark_solid((29.0, 0.0, z), (0, 1, 0), o, 15.0, -GOLD_T),                     # V mark, big, centred
         text_solid("VEXAR", (6.0, 0.0, z), (0, 1, 0), o, 4.2, -GOLD_T),              # wordmark ahead of it
         text_solid("S-43", (42.0, 7.5, z), (0, 1, 0), o, 2.4, -GOLD_T),
-        text_solid("No. 001", (42.0, -7.5, z), (0, 1, 0), o, 2.0, -GOLD_T),
-        text_solid("ENGINEERED IN ISRAEL", (51.0, 0.0, z), (0, 1, 0), o, 1.25, -GOLD_T, bold=False),
+        text_solid("No. 001", (46.5, -7.0, z), (0, 1, 0), o, 2.0, -GOLD_T),
+        text_solid("ENGINEERED IN ISRAEL", (50.2, 0.0, z), (0, 1, 0), o, 1.25, -GOLD_T, bold=False),
+        text_solid("WHEELBASE", (65.0 - 0.5, 4.2, z), (0, 1, 0), o, 0.9, -GOLD_T, bold=False),
         text_solid("1:43  FPV  RALLY", (-8.3, 0.0, z), (0, 1, 0), o, 1.4, -GOLD_T, bold=False),
     ]
     # the Blade: two pinstripes running the length, like the body's blue band
@@ -114,17 +131,29 @@ def underside_gold():
         items.append(box(23.6, 52.4, y - 0.15, y + 0.15, z - GOLD_T, z))
     for y in (4.6, -4.6):
         items.append(box(-11.0, 1.0, y - 0.12, y + 0.12, z - GOLD_T, z))
+    # wheelbase scale beside the left rear slot: the screw head is the pointer
+    dx, ys = POD_REL[2]
+    for k in range(int((WB_RANGE[1] - WB_RANGE[0]) * 2) + 1):
+        wb = WB_RANGE[0] + k * 0.5
+        x = wb + dx
+        long_ = abs(wb - round(wb)) < 1e-6
+        items.append(box(x - 0.08, x + 0.08, ys - 3.0 + (0 if long_ else 0.6), ys - 1.7, z - GOLD_T, z))
+        if long_ and int(round(wb)) % 2 == 0:
+            items.append(text_solid(str(int(round(wb))), (x, ys - 4.4, z), (0, 1, 0), o, 0.9, -GOLD_T, bold=False))
+    xn = WB_NOM + dx                                      # reference-shell mark
+    items.append(box(xn - 0.25, xn + 0.25, ys - 2.0, ys - 1.7, z - GOLD_T, z))
     s = union_all(items)
     # flip text so it reads correctly when the car is turned over (mirror in Y)
     return s
 
 
-SKIDS = [(-10.8, 0.0), (17.0, 9.0), (17.0, -9.0), (54.0, 9.0), (54.0, -9.0)]
+SKIDS = [(-10.8, 0.0), (17.0, 9.0), (17.0, -9.0), (52.8, 4.4), (52.8, -4.4), (69.6, 3.4)]
+SKID_H = 0.8                     # proud of the PCB: clears the pod screw heads (0.6)
 
 
 def skid_buttons():
-    """POM wear buttons, 0.4 proud: the track touches these, never the gold."""
-    return union_all(cyl_z(2.6, PCB_Z0 - 0.4, PCB_Z0, x, y).faces("<Z").edges().fillet(0.3) for x, y in SKIDS)
+    """POM wear buttons, 0.8 proud: the track touches these, never the gold or the screw heads."""
+    return union_all(cyl_z(2.6, PCB_Z0 - SKID_H, PCB_Z0, x, y).faces("<Z").edges().fillet(0.3) for x, y in SKIDS)
 
 
 # ---------------------------------------------------------------- PCB components (top side)
@@ -133,12 +162,12 @@ def pcb_components():
     JST-PH, servo/LED pads, bulk caps. Drawn as their real envelopes."""
     z = PCB_Z1
     parts = {
-        "drv8833": box(29.3, 33.3, -9.0, -5.0, z, z + 0.8),
-        "cap_bulk": box(33.5, 36.3, -7.9, -5.1, z, z + 1.9),          # 220 uF polymer tantalum, case B, motor rail
+        "drv8833": box(29.8, 33.8, -9.0, -5.0, z, z + 0.8),           # 0.8 high: the motor can passes over it
+        "cap_bulk": box(26.0, 29.5, -8.0, -5.2, z, z + 1.9),          # 220 uF polymer tantalum, case B, motor rail
         "buckboost": box(24.8, 27.8, -12.6, -10.6, z, z + 0.9).union(box(28.0, 30.0, -12.6, -10.6, z, z + 1.0)),  # TPS63802 + 2x2 inductor
-        "cap_esp": box(25.6, 28.8, -9.6, -8.0, z, z + 1.6),
+        "cap_esp": box(25.6, 28.8, -10.0, -8.4, z, z + 1.6),
         "switch": box(28.0, 34.7, -16.0, -13.4, z, z + 1.5),           # SS-12D07-class slide switch at the sill
-        "batt_pads": box(55.4, 57.4, 2.2, 6.2, z, z + 0.05),          # cell leads soldered here (no connector)
+        "batt_pads": box(55.8, 56.8, 2.2, 6.2, z, z + 0.05),          # PCB side of the cell connector
     }
     return parts
 
@@ -179,7 +208,7 @@ def leds_front():
 
 MAG_D, MAG_T = 3.0, 1.5
 MAG_F_X, MAG_F_Y, MAG_F_Z1 = -9.4, (6.6, -6.6), 14.4
-MAG_R_X, MAG_R_Y, MAG_R_Z1 = 72.0, (9.6, -9.6), 19.8
+MAG_R_X, MAG_R_Y, MAG_R_Z1 = WB + 10.5, (9.6, -9.6), 19.8   # rides on the pod
 
 
 def magnets_front():
@@ -212,7 +241,7 @@ KP_TOP = 11.7                    # kingpin top (in the bulkhead arm); inside rim
 KN_Z = (5.5, 9.3)                # knuckle slides on the kingpin; bottom = droop stop (0.3 above the PCB)
 SPRING_Z = (9.3, KP_TOP - 1.2)
 ARM_X, ARM_Z = 6.2, 6.3          # steering arm ball, behind the axle (rear-steer)
-ARM_Y = KP_Y * (1 - ARM_X / WB)  # Ackermann: arm points at the rear axle centre
+ARM_Y = KP_Y * (1 - ARM_X / WB_NOM)  # Ackermann aimed at the nominal axle (±3.5 mm WB: <0.4 deg error)
 STEER_MAX = 25.0
 
 
@@ -326,7 +355,7 @@ DECK_T = 0.9
 XIAO = dict(x0=33.4, l=21.0, yc=5.6, w=17.8, h=11.0)   # XIAO S3 + Sense, camera relocated (stack h estimate)
 CAM = dict(x0=27.0, d=5.2, s=8.5, zc=25.4)             # OV2640 24-pin module on 75 mm flex, lens over the cowl
 SPINE = dict(x0=56.2, x1=57.2, y0=10.8, y1=13.2, z1=25.0)
-LEGS = [(22.0, 15.2), (24.6, -6.4), (56.2, 13.8), (56.2, -2.6)]
+LEGS = [(22.0, 15.2), (24.6, -6.4), (56.2, 11.6), (56.2, -2.6)]   # rear legs clear the axle at WB 59
 
 
 def battery():
@@ -347,7 +376,7 @@ def cockpit_module():
     z0, zd = PCB_Z1, DECK_Z
     legs = [cyl_z(2.2, z0, zd + DECK_T, x, y) for x, y in LEGS]
     deck_pts = [(23.4, -7.6), (23.4, 8.6), (20.8, 8.6), (20.8, 16.0), (53.6, 16.0), (54.6, 15.0),
-                (57.6, 15.0), (57.6, -3.8), (34.0, -3.8), (33.0, -7.6)]
+                (57.6, 15.0), (57.6, -3.8), (33.0, -3.8), (32.0, -7.6)]       # clears the motor lip at WB 59
     deck = poly_plate(deck_pts, zd, zd + DECK_T)
     deck = deck.cut(box(36.2, 37.8, 15.2, 17, zd - 1, zd + 2))                     # harness notch
     deck = deck.cut(poly_plate([(25.0, 10.0), (25.0, 14.6), (31.6, 14.6), (31.6, 10.0)], zd - 1, zd + 2)
@@ -444,15 +473,18 @@ def wiring():
     w["servo_lead"] = _path([(20.0, SERVO["w"] / 2 + 0.4, PCB_Z1 + 5.0), (20.0, 10.8, PCB_Z1 + 3.0),
                              (20.0, 10.8, PCB_Z1 + 0.6)], 1.0)
     # motor leads: front terminals straight down to the driver pads
-    w["motor_leads"] = _path([(MOTOR_X0 - 0.4, MOTOR_Y - 2.0, MOTOR_Z + 2.0), (MOTOR_X0 - 1.8, -12.4, MOTOR_Z + 2.0),
-                              (32.6, -12.4, PCB_Z1 + 0.6)], 0.9)
+    w["motor_leads"] = _path([(MOTOR_X0 - 0.4, MOTOR_Y - 2.0, MOTOR_Z + 2.0), (MOTOR_X0 - 1.8, -12.0, MOTOR_Z + 2.0),
+                              (32.6, -11.2, PCB_Z1 + 0.6)], 0.9)
     # rear lamp leads: PCB -> over the worm housing -> tail plate
-    w["rear_lamp_leads"] = _path([(57.2, 0.6, PCB_Z1 + 0.6), (59.0, 0.6, 9.0), (59.2, 0.6, 16.2),
-                                  (REAR_LED_X - 1.0, 0.6, 16.2)], 0.8)
+    # rear lamp leads ride on the pod (over the tail plate and the motor can) and join the
+    # motor leads at the front: one slack loop to the PCB, so the pod can slide 7 mm
+    w["rear_lamp_leads"] = _path([(REAR_LED_X - 1.0, -6.0, 16.3), (MOTOR_X0 + 1.0, -6.0, 16.5),
+                                  (MOTOR_X0 - 2.0, -6.0, 16.5), (MOTOR_X0 - 2.6, -12.8, 15.0),
+                                  (MOTOR_X0 - 2.6, -12.8, 8.0), (30.6, -12.8, PCB_Z1 + 0.6)], 0.8)
     # battery leads into the JST-PH
     b = BATT
-    w["battery_leads"] = _path([(b["x0"] + b["l"] - 0.2, 4.2, PCB_Z1 + 3.6), (b["x0"] + b["l"] + 1.4, 4.2, PCB_Z1 + 3.6),
-                                (56.4, 4.2, PCB_Z1 + 0.6)], 1.0)
+    w["battery_leads"] = _path([(b["x0"] + b["l"] - 0.2, 4.2, 10.6), (55.4, 4.2, 10.6)], 1.0).union(
+        _path([(56.3, 4.2, 9.9), (56.3, 4.2, PCB_Z1 + 0.6)], 1.0))
     # front lamp board leads: behind the board, down to PCB pads behind the crash box
     w["front_lamp_leads"] = _path([(LED_X + 1.2, 0.0, 9.4), (-8.0, 0.0, 9.4), (-8.0, 0.0, PCB_Z1 + 0.6)], 0.8)
     return w
@@ -472,8 +504,8 @@ SHIM = 0.3                       # brass shim pocket under the can: sets the wor
 MOTOR_Y = -9.6                   # offset right; the cell lies left of it
 MOTOR_X1 = WB - 4.2              # can + boss end ahead of the 20T wheel
 MOTOR_X0 = MOTOR_X1 - 20.0       # 8520
-BRG_Y = (13.5, 16.0)             # MR52 seats, inside the wheels
-REAR_LED_X = 76.0
+BRG_Y = (14.0, 16.5)             # MR52 seats, inside the wheels (track 37)
+REAR_LED_X = WB + REAR_OH
 
 
 def motor():
@@ -551,25 +583,24 @@ def pod_housing():
     lip = lip.cut(box(MOTOR_X0 - 2, MOTOR_X0, MOTOR_Y - 3.0, MOTOR_Y + 3.0, MOTOR_Z + 0.6, MOTOR_Z + 6))   # lead exit
     tube = tube.union(lip)
     well = box(WB - 4.1, WB + 3.9, MOTOR_Y - 3.4, MOTOR_Y + 3.0, AZ - 4.1, MOTOR_Z + 4.3)
-    beam = box(WB + 1.9, WB + 3.9, -13.4, 13.4, AZ - 2.2, MOTOR_Z + 1.4)
+    zb0 = PCB_Z1 + 0.6                                                     # rubber grommet under each boss
+    beam = box(WB + 1.9, WB + 3.9, -13.4, 13.4, zb0, MOTOR_Z + 1.4)
     cheeks = []
     for s in (1, -1):
-        ys = sorted((s * 13.0, s * BRG_Y[1]))
-        disc = cyl_y(8.0, *ys, WB, AZ)                                      # inside the rim cavity (r 4.8)
-        web = box(WB, WB + 3.9, *ys, AZ - 2.2, AZ + 2.2)
+        ys = sorted((s * 13.5, s * BRG_Y[1]))
+        disc = cyl_y(6.8, *ys, WB, AZ)                                      # 0.9 wall round the MR52, inside the rim
+        web = box(WB, WB + 3.9, *ys, zb0, AZ + 2.2)
         cheeks.append(disc.union(web))
-        ys2 = sorted((s * 8.0, s * 13.2))
-        cheeks.append(box(WB + 1.9, WB + 3.9, *ys2, AZ - 2.2, AZ + 2.2))
+        ys2 = sorted((s * 8.0, s * 13.7))
+        cheeks.append(box(WB + 1.9, WB + 3.9, *ys2, zb0, AZ + 2.2))
     tail = box(WB + 1.9, REAR_LED_X + 0.2, -13.0, 13.0, TAIL_Z + 3.3, TAIL_Z + 4.5)
     tail = tail.cut(box(WB + 6.0, REAR_LED_X - 2.0, -6.0, 6.0, TAIL_Z + 3.0, TAIL_Z + 5.0).edges("|Z").fillet(1.0))
     pillar = box(WB + 1.9, WB + 3.9, -6.0, 6.0, MOTOR_Z + 1.4, TAIL_Z + 3.4)
     posts = union_all(cyl_z(3.4, TAIL_Z + 4.5, MAG_R_Z1 - 0.1, MAG_R_X, y) for y in MAG_R_Y)
-    zb0 = PCB_Z1 + 0.6                                                     # rubber grommet under each boss
-    mounts = [box(x - 1.4, x + 1.4, y - 1.4, y + 1.4, zb0, zb0 + hh) for (x, y), hh in zip(POD_MOUNTS, MOUNT_H)]
-    xr, yr = POD_MOUNTS[1]
-    mounts.append(box(xr - 1.4, xr + 1.4, yr - 1.4, yr + 1.4, zb0, MOTOR_Z - 2.5))            # web up into the cradle
-    arm_l = box(POD_MOUNTS[2][0] - 1.4, WB + 2.0, POD_MOUNTS[2][1] - 0.8, POD_MOUNTS[2][1] + 0.8, zb0, zb0 + 1.4)
-    h = union_all([tube, well, beam, tail, pillar, posts, arm_l] + cheeks + mounts)
+    xf, yf = POD_MOUNTS[0]
+    mounts = [box(xf - 1.4, xf + 1.4, yf - 1.4, yf + 1.4, zb0, MOTOR_Z - 4.0)]       # boss under the can
+    mounts += [box(x - 1.2, x + 1.2, y - 1.2, y + 1.2, zb0, zb0 + 1.0) for x, y in POD_MOUNTS[1:]]  # under the beam
+    h = union_all([tube, well, beam, tail, pillar, posts] + cheeks + mounts)
     h = h.cut(cyl_x(8.55, MOTOR_X0 - 0.4, MOTOR_X1 + 0.1, MOTOR_Y, MOTOR_Z))               # can bore
     h = h.cut(cyl_x(8.55, MOTOR_X0 - 0.4, MOTOR_X1 + 0.1, MOTOR_Y, MOTOR_Z - SHIM))        # shim pocket
     h = h.cut(box(WB - 3.6, WB + 3.6, MOTOR_Y - 2.6, MOTOR_Y + 2.6, AZ - 3.6, MOTOR_Z + 4.4))  # gear + worm well
@@ -580,8 +611,7 @@ def pod_housing():
     for s in (1, -1):                                                                      # MR52 seats
         h = h.cut(cyl_y(5.02, *sorted((s * (BRG_Y[0] - 0.05), s * (BRG_Y[0] + 2.55))), WB, AZ))
     for x, y in POD_MOUNTS:
-        h = h.cut(cyl_z(1.5, 0, 12, x, y))
-    h = h.cut(cyl_z(2.7, zb0 + MOUNT_H[1], MOTOR_Z, xr, yr))                               # counterbore: screw in before the motor
+        h = h.cut(cyl_z(1.1, 0, zb0 + 2.6, x, y))                                          # M1.4 thread-forming, from below
     h = h.cut(box(MOTOR_X0 - 2, MOTOR_X1, -4.95, 0, MOTOR_Z - 6, MOTOR_Z + 6))             # flat face toward the cell
     for y in MAG_R_Y:
         h = h.cut(cyl_z(MAG_D + 0.05, MAG_R_Z1 - MAG_T - 0.1, MAG_R_Z1 + 1, MAG_R_X, y))
@@ -599,9 +629,8 @@ def worm_cover():
 def pod_grommets():
     """Ø2.8 x 0.6 silicone grommets + M1.4 shoulder screws: the pod floats on these."""
     out = []
-    for (x, y), hh in zip(POD_MOUNTS, MOUNT_H):
+    for x, y in POD_MOUNTS:
         out.append(cyl_z(2.8, PCB_Z1, PCB_Z1 + 0.6, x, y).cut(cyl_z(1.5, 0, 10, x, y)))
-        out.append(cyl_z(2.4, PCB_Z1 + 0.6 + hh, PCB_Z1 + 1.2 + hh, x, y))                # screw head
     return union_all(out)
 
 
@@ -730,7 +759,7 @@ def build(with_body=True, steer=0.0):
         ("rack_bar", rack_bar(sh), PA12, "MJF PA12 rack bar on the servo slider"),
         ("tie_rods", tie_rods(steer), TITAN, "2x Ø0.8 steel tie rods, ball links"),
         ("battery", battery(), "#b9bec6", "1S LiPo ~300 mAh, >=15C RC-rated, 702030 class (31.7x19.9x7.6 incl. swell)"),
-        ("battery_connector", box(55.3, 57.5, 2.1, 6.3, 6.8, 9.6), "#f2efe6", "2-pin 1.25 mm in-line connector: cell swaps without soldering"),
+        ("battery_connector", box(55.3, 57.3, 2.1, 6.3, 9.8, 12.4), "#f2efe6", "2-pin 1.25 mm in-line connector: cell swaps without soldering"),
         ("battery_label", battery_label(), "#2f6fb8", "cell label"),
         ("cockpit_module", cockpit_module(), PA12, "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine"),
         ("xiao_stack", xpcb, "#18222c", "Seeed XIAO ESP32S3 + Sense (21x17.8, stack h ~11 est.)"),
@@ -739,7 +768,9 @@ def build(with_body=True, steer=0.0):
         ("camera", cam, "#16181b", "OV2640 24-pin module, 75 mm flex"),
         ("camera_lens", lens, "#3a5f8f", "lens"),
         ("antenna", antenna(), "#c08a2d", "2.4 GHz FPC antenna, vertical on the spine"),
-        ("pod_grommets", pod_grommets(), "#c23b22", "3x silicone grommets + M1.4 shoulder screws"),
+        ("pod_grommets", pod_grommets(), "#c23b22", "3x silicone grommets under the pod bosses"),
+        ("pod_screws", union_all(cyl_z(2.6, PCB_Z0 - 0.6, PCB_Z0, x, y) for x, y in POD_MOUNTS), TITAN,
+         "3x M1.4 wafer-head screws from below: loosen, slide the pod, tighten (WB adjust)"),
         ("pod_housing", pod_housing(), PA12, "MJF PA12 rear pod gearbox, isolated"),
         ("worm_cover", worm_cover(), GUNMETAL, "Worm cover, bolt-on"),
         ("motor_8520", mot, "#8d939b", "8520 coreless 3.7 V ~53k rpm"),
@@ -785,7 +816,7 @@ def main(out_dir):
     chassis.export(os.path.join(out_dir, "VEXAR_S43_v2_chassis.step"))
     bb = assy.toCompound().BoundingBox()
     summary = dict(overall_mm=dict(length=round(bb.xlen, 1), width=round(bb.ylen, 1), height=round(bb.zlen, 1)),
-                   ratio=RATIO, motor_z=MOTOR_Z, ackermann_arm=(ARM_X, round(ARM_Y, 2)),
+                   wheelbase=WB, wheelbase_range=WB_RANGE, track=(TRACK_F, TRACK_R), ratio=RATIO, motor_z=MOTOR_Z, ackermann_arm=(ARM_X, round(ARM_Y, 2)),
                    servo_stroke_at_25deg=round(servo_stroke_for(STEER_MAX), 2), parts=report)
     with open(os.path.join(out_dir, "report.json"), "w") as f:
         json.dump(summary, f, indent=2)

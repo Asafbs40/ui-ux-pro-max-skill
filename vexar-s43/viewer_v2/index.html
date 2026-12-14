@@ -83,7 +83,7 @@ code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px;overf
       <p data-k="lede"></p>
     </div>
     <div class="tools" style="justify-content:flex-end">
-      <p class="meta"><i18n k="ver"></i18n><strong id="mass">36.4 g</strong><i18n k="massnote"></i18n></p>
+      <p class="meta"><i18n k="ver"></i18n><strong id="mass">36.9 g</strong><i18n k="massnote"></i18n></p>
       <button class="lang" id="lang" lang="en">English</button>
     </div>
   </div>
@@ -100,13 +100,15 @@ code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px;overf
   </div>
   <div class="tools">
     <label class="ctl"><i18n k="steer"></i18n> <input id="steer" dir="ltr" type="range" min="-25" max="25" step="1" value="0"><output id="sv">0°</output></label>
+    <label class="ctl"><i18n k="wb"></i18n> <input id="wb" dir="ltr" type="range" min="59" max="66" step="0.5" value="61.5"><output id="wbv">61.5</output></label>
   </div>
   <div class="figs">
+    <div class="fig"><b>59–66 mm</b><span data-k="f_wb"></span></div>
     <div class="fig"><b>10 : 1</b><span data-k="f_gear"></span></div>
     <div class="fig"><b>±25°</b><span data-k="f_steer"></span></div>
     <div class="fig"><b>0.49 mm</b><span data-k="f_clear"></span></div>
     <div class="fig"><b>40 / 60</b><span data-k="f_split"></span></div>
-    <div class="fig"><b>10.4 mm</b><span data-k="f_cog"></span></div>
+    <div class="fig"><b>10.3 mm</b><span data-k="f_cog"></span></div>
     <div class="fig"><b>4.2 → 2.9 m/s</b><span data-k="f_speed"></span></div>
   </div>
 </div></section>
@@ -151,9 +153,9 @@ window.T={
  ver:['גרסת תכנון 2.0','Design revision 2.0'],massnote:['שלדה בלי חופה, הערכה','chassis without shell, estimate'],
  loading:['טוען מודל…','Loading model…'],fpvtag:['מבט מצלמת הנהג (z 25.4)','Driver camera view (z 25.4)'],
  v_hero:['תצוגה ראשית','Hero'],v_side:['צד','Side'],v_top:['מלמעלה','Top'],v_under:['מלמטה','Underside'],v_fpv:['מבט נהג','Driver cam'],
- explode:['פירוק','Explode'],wires:['הדגש חיווט','Highlight wiring'],steer:['היגוי','Steering'],
+ explode:['פירוק','Explode'],wires:['הדגש חיווט','Highlight wiring'],steer:['היגוי','Steering'],wb:['בסיס גלגלים','Wheelbase'],
  shell_ghost:['חופה שקופה','Shell: ghost'],shell_solid:['חופה מלאה','Shell: solid'],shell_off:['בלי חופה','Shell: off'],
- f_gear:['worm דו‑התחלתי, גלגל הליקלי','two-start worm, helical wheel'],f_steer:['כולל קפיץ ‎+0.6/‎-0.3','with +0.6/-0.3 travel'],f_clear:['מרווח מינימלי לחופה','minimum clearance to the shell'],
+ f_wb:['בסיס גלגלים מתכוונן, לכמה סוגי חופות','adjustable wheelbase, fits several shells'],f_gear:['worm דו‑התחלתי, גלגל הליקלי','two-start worm, helical wheel'],f_steer:['כולל קפיץ ‎+0.6/‎-0.3','with +0.6/-0.3 travel'],f_clear:['מרווח מינימלי לחופה','minimum clearance to the shell'],
  f_split:['חלוקת משקל ק/א','front/rear weight split'],f_cog:['גובה מרכז כובד','centre of gravity height'],f_speed:['ללא עומס → מוגבל בקושחה (70%)','no load → firmware cap (70%)'],
  h_spec:['מפרט','Specification'],h_place:['איפה כל דבר יושב','Where everything sits'],
  place_lede:['קואורדינטות במ"מ: x מהסרן הקדמי אחורה, y שמאלה, z מהקרקע. כל מיקום נבדק מול החופה.','Coordinates in mm: x rearward from the front axle, y to the left, z from the ground. Every position was checked against the shell.'],
@@ -165,7 +167,7 @@ window.T={
  h_bom:['חלקים ותהליכי ייצור','Parts and processes'],h_open:['לא אומת עדיין','Not verified yet'],h_files:['קבצים','Files']
 };
 window.SPEC=[
- [['שלדה','Chassis'],[[['פלטה','Plate'],['FR4 ‏1.6 מ"מ, PCB','1.6 mm FR4 PCB']],[['מסכה','Mask'],['שחור מט','matte black']],[['תחתית','Underside'],['זהב קשה סלקטיבי','selective hard gold']],[['מרווח גחון','Ground clearance'],['3.6 (כפתורי POM ‏3.2)','3.6 (POM skids 3.2)']],[['בסיס / מפשק','Wheelbase / track'],['61.5 / 33–36','61.5 / 33–36']],[['חופה','Shell'],['V2.stl, ‎+1.0 מ"מ','V2.stl, +1.0 mm']]]],
+ [['שלדה','Chassis'],[[['פלטה','Plate'],['FR4 ‏1.6 מ"מ, PCB','1.6 mm FR4 PCB']],[['מסכה','Mask'],['שחור מט','matte black']],[['תחתית','Underside'],['זהב קשה סלקטיבי','selective hard gold']],[['מרווח גחון','Ground clearance'],['3.6 (כפתורי POM ‏2.8)','3.6 (POM skids 2.8)']],[['בסיס גלגלים','Wheelbase'],['59–66 מתכוונן (V2: ‏61.5)','59–66 adjustable (V2: 61.5)']],[['מפשק','Track'],['33 / 37','33 / 37']],[['חופה','Shell'],['V2.stl, ‎+1.0 מ"מ','V2.stl, +1.0 mm']]]],
  [['הנעה','Drive'],[[['מנוע','Motor'],['Coreless 8520','Coreless 8520']],[['העברה','Reduction'],['worm m0.3 דו‑התחלתי → 20T','m0.3 two-start worm → 20T']],[['worm','Worm'],['פלדה מוקשית, PD 3.0, כדור דחף','hardened steel, PD 3.0, thrust ball']],[['גלגל','Wheel'],['POM+PTFE הליקלי, D‑flat','helical POM+PTFE, D-flat']],[['סרן','Axle'],['Ø2 פלדה, D‑flat, 2×MR52ZZ','Ø2 steel, D-flat, 2×MR52ZZ']],[['דרייבר','Driver'],['DRV8833, הגבלת זרם 1.5A','DRV8833, 1.5 A current limit']]]],
  [['היגוי ומתלה','Steering and suspension'],[[['סרוו','Servo'],['SPMSA2005 ליניארי','SPMSA2005 linear']],[['מהלך','Stroke'],['±2.62 מ"מ → ±25°','±2.62 mm → ±25°']],[['מתלה','Suspension'],['עמוד מחליק Ø1','sliding pillar Ø1']],[['מהלך קפיץ','Travel'],['‎+0.6 / ‎-0.3','+0.6 / -0.3']],[['אקרמן','Ackermann'],['זרוע מכוונת לסרן אחורי','arm aims at rear axle']],[['מיסבים','Bearings'],['2×682 בכל גלגל','2×682 per wheel']]]],
  [['אלקטרוניקה וקשר','Electronics and RF'],[[['בקר','Controller'],['XIAO ESP32S3 Sense','XIAO ESP32S3 Sense']],[['מצלמה','Camera'],['OV2640 על FPC ‏75 מ"מ','OV2640 on 75 mm FPC']],[['גובה עדשה','Lens height'],['25.4 מ"מ','25.4 mm']],[['אנטנה','Antenna'],['λ/4 על התורן, U.FL','λ/4 on the spine, U.FL']],[['סוללה','Cell'],['LiPo 1S ‏702030, ‏≥15C','1S LiPo 702030, ≥15C']],[['מתח בקר','Logic supply'],['TPS63802 ‏3.3V נפרד','separate TPS63802 3.3 V']],[['חיבור','Mount'],['4 מגנטים N52 ‏Ø3×1.5','4× N52 Ø3×1.5 magnets']]]]
@@ -173,28 +175,30 @@ window.SPEC=[
 window.PLACE=[
  [['XIAO ESP32S3 + Sense','XIAO ESP32S3 + Sense'],'x 33.4–54.4 · y −3.3…14.5 · z 13.8–24.8',['על הדק, מעל הסוללה. ה‑USB‑C פונה אחורה ונגיש כשהחופה מורמת. רחוק מהמנוע ומהסרוו.','On the deck over the cell. USB-C faces rearward and is reachable with the shell off. Away from the motor and servo.']],
  [['סוללה 702030','702030 cell'],'x 23.3–55.0 · y −4.8…15.1 · z 5.6–12.5',['לאורך, בצד שמאל, נמוך ככל האפשר. הדק כולא אותה, בלי רצועות. מאזנת את המנוע שבצד ימין.','Lengthwise on the left, as low as possible, trapped by the deck with no straps. It balances the motor on the right.']],
- [['מנוע 8520','8520 motor'],'x 37.3–57.3 · y −9.6 · z 12.0',['לפני הסרן ובצד ימין. דופן החופה האחורית (x ≈ 78) לא משאירה מקום מאחורי הסרן. הערסל פתוח מלמעלה: המנוע וה‑worm נכנסים יחד, ושימים מתחת לפחית קובעים את המרווח.','Ahead of the axle on the right. The shell rear wall (x ≈ 78) leaves no room behind the axle. The cradle opens upward: motor and worm drop in together, shims under the can set the mesh.']],
+ [['תא אחורי (מחליק)','Rear pod (sliding)'],'סרן ב‑x 59–66 · ‏3 חריצים של 7 מ"מ',['המנוע, ה‑worm, הסרן, לוח הזנב, הפנסים והמגנטים האחוריים הם יחידה אחת שמחליקה לאורך ה‑PCB. בור ה‑worm רץ בתעלה פתוחה ב‑PCB (מוביל צידי), 3 ברגים מלמטה בחריצים. משחררים, מזיזים לפי הסקאלה בזהב, מהדקים.','Motor, worm, axle, tail plate, rear lamps and rear magnets are one unit that slides along the PCB. The worm well runs in an open channel in the PCB (lateral guide), 3 screws from underneath in slots. Loosen, slide to the gold scale, tighten.']],
+ [['מנוע 8520','8520 motor'],'x WB−24.2…WB−4.2 · y −9.6 · z 12.0',['לפני הסרן ובצד ימין. דופן החופה האחורית (x ≈ 78) לא משאירה מקום מאחורי הסרן. הערסל פתוח מלמעלה: המנוע וה‑worm נכנסים יחד, ושימים מתחת לפחית קובעים את המרווח.','Ahead of the axle on the right. The shell rear wall (x ≈ 78) leaves no room behind the axle. The cradle opens upward: motor and worm drop in together, shims under the can set the mesh.']],
  [['סרוו ליניארי','Linear servo'],'x 8.2–23.2 · y ±8 · z 5.2–13.4',['לרוחב, מאחורי הסרן הקדמי. המחליק דוחף מוט היגוי ישר, בלי זרועות ובלי מנופים.','Across the car behind the front axle. The slider pushes a straight rack bar, no horns or bellcranks.']],
  [['מצלמה','Camera'],'x 26.3 · y 0 · z 25.4',['מאחורי השמשה, מעל קו מכסה המנוע. רואה את הקרקע מ‑18 ס"מ קדימה, ונשארת 0.95 מ"מ מתחת לגג.','Behind the windscreen, above the cowl line. It sees the ground from 18 cm ahead and stays 0.95 mm under the roof.']],
  [['אנטנה','Antenna'],'x 56.7→69.6 · y 12 · z 14.4→24.6→21.4',['אנכית על התורן ואחר כך לאורך החלון האחורי. מעל הסוללה, המנוע וה‑PCB, בתוך חופת פלסטיק שלא חוסמת את האות.','Vertical on the spine, then along the rear glass. Above the cell, motor and PCB, inside a plastic shell that does not block RF.']],
- [['DRV8833','DRV8833'],'x 29.3–33.3 · y −9…−5',['על ה‑PCB, ליד חוטי המנוע וקבל 220µF. לולאת זרם קצרה.','On the PCB next to the motor leads and the 220 µF cap. Short current loop.']],
+ [['DRV8833','DRV8833'],'x 29.8–33.8 · y −9…−5',['על ה‑PCB, ליד חוטי המנוע וקבל 220µF. לולאת זרם קצרה.','On the PCB next to the motor leads and the 220 µF cap. Short current loop.']],
  [['TPS63802','TPS63802'],'x 24.8–30 · y −12.6…−10.6',['ממיר buck‑boost ל‑3.3V ל‑ESP32 ולמצלמה, מבודד מקו המנוע. מונע איפוס כשהמנוע מושך זרם.','Buck-boost 3.3 V for the ESP32 and camera, isolated from the motor rail. Prevents brown-out resets under motor surge.']],
  [['מתג הפעלה','Power switch'],'x 28–34.7 · y −16.6',['בסף הימני, נגיש מתחת לחופה.','At the right sill, reachable under the shell.']],
- [['מגנטים','Magnets'],'(−9.4, ±6.6, 14.4) · (72, ±9.6, 19.8)',['קדמיים בתיבת ההתרסקות, אחוריים בלוח הזנב. פלטות פלדה מודבקות בחופה בדיוק מעליהם.','Front in the crash box, rear on the tail plate. Steel strike plates are bonded in the shell right above them.']]
+ [['מגנטים','Magnets'],'(−9.4, ±6.6, 14.4) · (WB+10.5, ±9.6, 19.8)',['קדמיים בתיבת ההתרסקות, אחוריים בלוח הזנב. פלטות פלדה מודבקות בחופה בדיוק מעליהם.','Front in the crash box, rear on the tail plate. Steel strike plates are bonded in the shell right above them.']]
 ];
 window.UNDER=[
  ['סמל V גדול באמצע, בזהב קשה על מסכה שחורה מט. זו נחושת אמיתית של הכרטיס, מבודדת חשמלית, לא מדבקה. ENIG רגיל (0.05–0.1µm) היה נשחק בריצה אחת.','A large V in the middle, hard gold on matte black mask. It is the board\'s real copper, electrically floating, not a sticker. Plain ENIG (0.05–0.1 µm) would wear through in one run.'],
  ['VEXAR לרוחב מאחורי הסרן הקדמי. S‑43 ו‑No. 001 משני צידי הסמל, עם מספר סידורי לכל שלדה.','VEXAR across, behind the front axle. S-43 and No. 001 on either side of the mark: a serial number per chassis.'],
  ['ENGINEERED IN ISRAEL מעל הסרן האחורי, ו‑1:43 FPV RALLY בקדמה. פסי Blade דקים לאורך הצדדים.','ENGINEERED IN ISRAEL ahead of the rear axle, 1:43 FPV RALLY at the nose. Thin Blade pinstripes along the sides.'],
- ['חמישה כפתורי POM בולטים 0.4 מ"מ. המסלול נוגע בהם, לא בזהב.','Five POM buttons stand 0.4 mm proud. The track touches them, never the gold.']
+ ['שישה כפתורי POM בולטים 0.8 מ"מ. המסלול נוגע בהם, לא בזהב ולא בראשי הברגים.','Six POM buttons stand 0.8 mm proud. The track touches them, never the gold or the screw heads.'],
+ ['סקאלת WHEELBASE בזהב ליד החריץ האחורי השמאלי: קו כל 0.5 מ"מ, מספרים 60–66, וסימן V2 ב‑61.5. ראש הבורג הוא המחוג.','A gold WHEELBASE scale beside the left rear slot: a tick every 0.5 mm, numbers 60–66, and a V2 mark at 61.5. The screw head is the pointer.']
 ];
 window.WIRES=[
  ['XIAO ← PCB: ‏8 חוטים (BAT+,‏ GND,‏ D0–D5) יורדים בצד שמאל דרך חריץ בדק לפדים ב‑x 37.','XIAO → PCB: 8 wires (BAT+, GND, D0–D5) drop down the left side through a deck notch to pads at x 37.'],
  ['סרוו: 3 חוטים מהצד השמאלי שלו לפדים ב‑x 20.','Servo: 3 wires from its left flank to pads at x 20.'],
  ['מנוע: 2 חוטים מהקצה הקדמי שלו ישר ל‑DRV8833.','Motor: 2 wires from its front end straight to the DRV8833.'],
- ['סוללה: מחבר 2 פינים 1.25 מ"מ על החוטים, מאחורי התא. החלפה בלי הלחמה: מורידים את הדק (4 ברגים).','Cell: 2-pin 1.25 mm in-line connector behind it. Swap without soldering: lift the deck (4 screws).'],
+ ['סוללה: מחבר 2 פינים 1.25 מ"מ מעל קצה התא, מעל הסרן. החלפה בלי הלחמה: מורידים את הדק (4 ברגים).','Cell: 2-pin 1.25 mm in-line connector behind it. Swap without soldering: lift the deck (4 screws).'],
  ['מצלמה: FPC ‏75 מ"מ מעל ה‑XIAO למחבר של לוח ה‑Sense. אנטנה: coax ‏Ø1.13 מה‑U.FL לתורן.','Camera: 75 mm FPC over the XIAO to the Sense connector. Antenna: Ø1.13 coax from the U.FL to the spine.'],
- ['פנסים: לוח קדמי ואחורי, כל אחד עם זוג חוטים לפדים. כל החוטים הם סיליקון 30 AWG.','Lamps: front and rear boards, one pair of wires each to pads. All wires are 30 AWG silicone.']
+ ['פנסים: לוח קדמי עם זוג חוטים לפדים. חוטי הפנס האחורי רצים על התא האחורי, מעל המנוע, ויורדים ל‑PCB לצד חוטי המנוע: לולאה רפויה אחת, כך שהתא מחליק 7 מ"מ בלי לנתק חוט. כל החוטים סיליקון 30 AWG.','Lamps: the front board has one pair of wires to pads. The rear lamp leads ride on the pod, over the motor, and drop to the PCB beside the motor leads: one slack loop, so the pod slides 7 mm without unplugging anything. All wires are 30 AWG silicone.']
 ];
 window.CHECKS=[
  [['כל זוגות החלקים, היגוי 0°','All part pairs, steering 0°'],['ok',['אין התנגשות','no interference']],'—'],
@@ -204,14 +208,16 @@ window.CHECKS=[
  [['זרוע עליונה מול חישוק בכל המצבים','Upper arm vs rim, all states'],['ok',['אין חפיפה','zero overlap']],'—'],
  [['שדה הראייה של המצלמה','Camera line of sight'],['ok',['קרקע גלויה מ‑18 ס"מ','ground visible from 18 cm']],'—'],
  [['מפשק 35 (גרסה קודמת)','Track 35 (previous)'],['mid',['נגע בקשת בנעילה. תוקן ל‑33','touched the arch at lock, fixed to 33']],'0.00'],
- [['worm מול גלגל, אחרי כיוון פאזה','Worm vs wheel, phased'],['ok',['מגע שיניים בלבד','tooth contact only']],'0.01 mm³']
+ [['worm מול גלגל, אחרי כיוון פאזה','Worm vs wheel, phased'],['ok',['מגע שיניים בלבד','tooth contact only']],'0.01 mm³'],
+ [['בסיס 59 ו‑66, היגוי 0°/±25°, דחיסה/שחרור','Wheelbase 59 and 66, steering 0°/±25°, bump/droop'],['ok',['אין התנגשות פנימית','no internal interference']],'—'],
+ [['החופה V2 בבסיס 59 / 66','V2 shell at 59 / 66'],['mid',['לא מתאימה, כצפוי: V2 בנויה ל‑61.5','does not fit, as expected: V2 is built for 61.5']],'0.00']
 ];
 window.BOM=[
  ['שלדת PCB עם תחתית זהב','PCB chassis with gold underside',1,'#16181b',['FR4 ‏1.6, ‏2 שכבות, מסכה שחורה מט, זהב קשה סלקטיבי בתחתית; קינגפינים מולחמים ב‑PTH','FR4 1.6, 2 layers, matte black mask, selective hard gold underneath; kingpins soldered in PTH'],'pcb_chassis, pcb_gold_underside'],
- ['כפתורי החלקה','Skid buttons',5,'#d9d6cf',['POM, נלחצים לחורים','POM, press-fit'],'skid_buttons'],
+ ['כפתורי החלקה','Skid buttons',6,'#d9d6cf',['POM, נלחצים לחורים','POM, press-fit'],'skid_buttons'],
  ['תיבת התרסקות, מחיצה, פרקים, מוט היגוי','Crash box, bulkhead, knuckles, rack bar',5,'#2a2d31',['MJF PA12, צבוע שחור','MJF PA12, dyed black'],'crash_box, front_bulkhead, knuckle_*, rack_bar'],
  ['מודול קוקפיט','Cockpit module',1,'#2a2d31',['MJF PA12, חלק אחד','MJF PA12, one piece'],'cockpit_module'],
- ['תא אחורי ומכסה worm','Rear pod and worm cover',2,'#2a2d31',['MJF PA12; ‏3 גרומטים סיליקון, ברגי M1.4','MJF PA12; 3 silicone grommets, M1.4 screws'],'pod_housing, worm_cover, pod_grommets'],
+ ['תא אחורי ומכסה worm','Rear pod and worm cover',2,'#2a2d31',['MJF PA12; ‏3 גרומטים סיליקון, ברגי M1.4 עם ראש שטוח מלמטה (כיוון בסיס)','MJF PA12; 3 silicone grommets, M1.4 wafer-head screws from below (wheelbase adjust)'],'pod_housing, worm_cover, pod_grommets'],
  ['worm, גלגל worm, כדור דחף','Worm, worm wheel, thrust ball',3,'#d9b45a',['worm דו‑התחלתי מחרטה שוויצרית / ‏POM+PTFE ‏20T הליקלי, כרסום או הזרקה / כדור פלדה Ø1','Swiss-turned two-start worm / 20T helical POM+PTFE, hobbed or moulded / Ø1 steel ball'],'worm, worm_wheel, thrust_ball'],
  ['קינגפינים, צירים, מוטות היגוי, סרן','Kingpins, stub axles, tie rods, axle',7,'#b9b4aa',['פלדה מוקשית','hardened steel'],'kingpins, stub_axle_*, tie_rods, rear_axle'],
  ['קפיצים','Springs',2,'#d0d3d6',['חוט פסנתר 0.2, ‏OD 2.4, ‏3 כריכות','music wire 0.2, OD 2.4, 3 coils'],'springs_front'],
@@ -229,6 +235,8 @@ window.OPEN=[
  ['אורך האנטנה: יש מקום ל‑26 מ"מ, λ/4 באוויר הוא 30.6. לכוונן לפי RSSI.','Antenna length: 26 mm fits, λ/4 in air is 30.6. Tune by RSSI.'],
  ['מהלך המתלה הקדמי קטן (‎+0.6/‎-0.3) כי קשתות החופה צמודות. החופה מורמת 1 מ"מ.','Front travel is small (+0.6/-0.3) because the shell arches are tight. The shell is raised 1 mm.'],
  ['המשקל והמהירות הם חישוב. אין עדיין אב‑טיפוס.','Mass and speed are calculations. No prototype yet.'],
+ ['בבסיס 59 נשארים 0.65 מ"מ בין הסוללה לצמיג האחורי ו‑0.6 בין הסוללה לבית המיסב. ההרכבה חייבת להיות מדויקת.','At wheelbase 59 there is 0.65 mm between the cell and the rear tyre, and 0.6 between the cell and the bearing housing. Assembly must be precise.'],
+ ['לכל חופה אחרת צריך למדוד בסיס, גובה מגנטים ואורך זנב (REAR_OH). המודל מקבל קובץ STL אחר ובודק אותו.','Each other shell needs its wheelbase, magnet height and tail length (REAR_OH) measured. The model takes another STL file and checks it.'],
  ['סט worm m0.3 לא נמצא מוכן מהמדף. מתכננים ייצור מותאם (מחרטה שוויצרית + כרסום).','No off-the-shelf m0.3 worm set found. Plan custom parts (Swiss-turned worm, hobbed wheel).'],
  ['מצלמת OV2640 הופסקה. לוחות Sense חדשים מגיעים עם OV3660, להתאים את העריסה.','OV2640 is discontinued; new Sense boards ship OV3660. Adapt the cradle.'],
  ['הגבלת זרם ב‑DRV8833 (נגדי xISEN) חייבת להיבדק על ספסל: בלי זה, OCP מגמגם בכל זינוק.','DRV8833 current limit (xISEN resistors) must be bench-tested: without it, OCP stutters on every launch.']
@@ -239,7 +247,7 @@ window.FILES=[
  ['<code>out_v2/VEXAR_S43_v2_chassis.step</code> – הרכבת השלדה. ‏<code>VEXAR_S43_v2.glb</code> – כולל חופה.','<code>out_v2/VEXAR_S43_v2_chassis.step</code> – chassis assembly. <code>VEXAR_S43_v2.glb</code> – with the shell.'],
  ['<code>out_v2/report.json</code>, <code>mass.json</code>, <code>checks.txt</code> – מידות, משקל, בדיקות.','<code>out_v2/report.json</code>, <code>mass.json</code>, <code>checks.txt</code> – sizes, mass, checks.']
 ];
-window.NAMES={buckboost:['TPS63802 ‏3.3V','TPS63802 3.3 V'],battery_connector:['מחבר סוללה','Cell connector'],thrust_ball:['כדור דחף','Thrust ball'],kingpin_bushes:['תותבי פליז','Brass bushes'],pcb_chassis:['שלדת PCB','PCB chassis'],pcb_gold_underside:['זהב ENIG בתחתית','ENIG gold underside'],skid_buttons:['כפתורי POM','POM skids'],drv8833:['DRV8833','DRV8833'],pcb_caps:['קבלים','Caps'],power_switch:['מתג','Switch'],battery_pads:['פדי סוללה','Cell pads'],crash_box:['תיבת התרסקות','Crash box'],lamp_board_front:['לוח פנסים קדמי','Front lamp board'],leds_front:['LED קדמי','Front LEDs'],magnets_front:['מגנטים קדמיים','Front magnets'],front_bulkhead:['מחיצה קדמית','Front bulkhead'],kingpins:['קינגפינים Ø1','Ø1 kingpins'],springs_front:['קפיצים','Springs'],knuckle_L:['פרק היגוי','Knuckle'],knuckle_R:['פרק היגוי','Knuckle'],stub_axle_L:['ציר Ø2','Ø2 stub axle'],stub_axle_R:['ציר Ø2','Ø2 stub axle'],bearings_front_L:['682','682'],bearings_front_R:['682','682'],servo:['סרוו ליניארי SPMSA2005','SPMSA2005 linear servo'],servo_slider:['מחליק סרוו','Servo slider'],rack_bar:['מוט היגוי','Rack bar'],tie_rods:['מוטות היגוי Ø0.8','Ø0.8 tie rods'],battery:['LiPo 702030','LiPo 702030'],battery_label:['LiPo 702030','LiPo 702030'],cockpit_module:['מודול קוקפיט PA12','PA12 cockpit module'],xiao_stack:['XIAO ESP32S3 Sense','XIAO ESP32S3 Sense'],xiao_shield:['ESP32‑S3','ESP32-S3'],xiao_usb:['USB‑C','USB-C'],camera:['מצלמה OV2640','OV2640 camera'],camera_lens:['עדשה','Lens'],antenna:['אנטנה λ/4','λ/4 antenna'],pod_grommets:['גרומטים','Grommets'],pod_housing:['תא אחורי PA12','PA12 rear pod'],worm_cover:['מכסה worm','Worm cover'],motor_8520:['מנוע 8520','8520 motor'],motor_tabs:['הדקי מנוע','Motor terminals'],worm:['worm דו‑התחלתי m0.3','m0.3 two-start worm'],worm_wheel:['גלגל worm ‏20T','20T worm wheel'],rear_axle:['סרן Ø2','Ø2 axle'],bearings_rear:['MR52ZZ','MR52ZZ'],rear_hubs:['רכזות משושה','Hex hubs'],lamp_board_rear:['לוח פנסים אחורי','Rear lamp board'],leds_rear:['LED אדום','Red LEDs'],magnets_rear:['מגנטים אחוריים','Rear magnets'],body_ref:['החופה שלך (V2.stl)','Your shell (V2.stl)'],body_strike_pads:['פלטות פלדה','Strike plates']};
+window.NAMES={buckboost:['TPS63802 ‏3.3V','TPS63802 3.3 V'],battery_connector:['מחבר סוללה','Cell connector'],thrust_ball:['כדור דחף','Thrust ball'],kingpin_bushes:['תותבי פליז','Brass bushes'],pcb_chassis:['שלדת PCB','PCB chassis'],pcb_gold_underside:['זהב ENIG בתחתית','ENIG gold underside'],skid_buttons:['כפתורי POM','POM skids'],drv8833:['DRV8833','DRV8833'],pcb_caps:['קבלים','Caps'],power_switch:['מתג','Switch'],battery_pads:['פדי סוללה','Cell pads'],crash_box:['תיבת התרסקות','Crash box'],lamp_board_front:['לוח פנסים קדמי','Front lamp board'],leds_front:['LED קדמי','Front LEDs'],magnets_front:['מגנטים קדמיים','Front magnets'],front_bulkhead:['מחיצה קדמית','Front bulkhead'],kingpins:['קינגפינים Ø1','Ø1 kingpins'],springs_front:['קפיצים','Springs'],knuckle_L:['פרק היגוי','Knuckle'],knuckle_R:['פרק היגוי','Knuckle'],stub_axle_L:['ציר Ø2','Ø2 stub axle'],stub_axle_R:['ציר Ø2','Ø2 stub axle'],bearings_front_L:['682','682'],bearings_front_R:['682','682'],servo:['סרוו ליניארי SPMSA2005','SPMSA2005 linear servo'],servo_slider:['מחליק סרוו','Servo slider'],rack_bar:['מוט היגוי','Rack bar'],tie_rods:['מוטות היגוי Ø0.8','Ø0.8 tie rods'],battery:['LiPo 702030','LiPo 702030'],battery_label:['LiPo 702030','LiPo 702030'],cockpit_module:['מודול קוקפיט PA12','PA12 cockpit module'],xiao_stack:['XIAO ESP32S3 Sense','XIAO ESP32S3 Sense'],xiao_shield:['ESP32‑S3','ESP32-S3'],xiao_usb:['USB‑C','USB-C'],camera:['מצלמה OV2640','OV2640 camera'],camera_lens:['עדשה','Lens'],antenna:['אנטנה λ/4','λ/4 antenna'],pod_grommets:['גרומטים','Grommets'],pod_screws:['ברגי כיוון בסיס','Wheelbase screws'],pod_housing:['תא אחורי PA12','PA12 rear pod'],worm_cover:['מכסה worm','Worm cover'],motor_8520:['מנוע 8520','8520 motor'],motor_tabs:['הדקי מנוע','Motor terminals'],worm:['worm דו‑התחלתי m0.3','m0.3 two-start worm'],worm_wheel:['גלגל worm ‏20T','20T worm wheel'],rear_axle:['סרן Ø2','Ø2 axle'],bearings_rear:['MR52ZZ','MR52ZZ'],rear_hubs:['רכזות משושה','Hex hubs'],lamp_board_rear:['לוח פנסים אחורי','Rear lamp board'],leds_rear:['LED אדום','Red LEDs'],magnets_rear:['מגנטים אחוריים','Rear magnets'],body_ref:['החופה שלך (V2.stl)','Your shell (V2.stl)'],body_strike_pads:['פלטות פלדה','Strike plates']};
 </script>
 <script>
 {
@@ -253,9 +261,9 @@ window.render=function(){
   document.querySelectorAll('[data-k]').forEach(e=>{if(e.id!=='load'||e.isConnected)e.textContent=t(e.dataset.k)});
   document.querySelectorAll('i18n').forEach(e=>e.textContent=t(e.getAttribute('k')));
   const lb=document.getElementById('lang');lb.textContent=L?'עברית':'English';lb.lang=L?'he':'en';
-  document.getElementById('mass').textContent=L?'36.4 g':'36.4 גרם';
+  document.getElementById('mass').textContent=L?'36.9 g':'36.9 גרם';
   document.getElementById('views').setAttribute('aria-label',L?'View':'תצוגה');
-  document.getElementById('steer').setAttribute('aria-label',L?'Steering angle':'זווית היגוי');
+  document.getElementById('steer').setAttribute('aria-label',L?'Steering angle':'זווית היגוי');document.getElementById('wb').setAttribute('aria-label',L?'Wheelbase, mm':'בסיס גלגלים, מ"מ');
   document.getElementById('spec').innerHTML=SPEC.map(c=>`<div class="card"><h3>${esc(c[0][L])}</h3><dl>${c[1].map(r=>`<dt>${esc(r[0][L])}</dt><dd>${esc(r[1][L])}</dd>`).join('')}</dl></div>`).join('');
   document.querySelector('#place tbody').innerHTML=PLACE.map(r=>`<tr><td>${esc(r[0][L])}</td><td class="n">${esc(r[1])}</td><td>${esc(r[2][L])}</td></tr>`).join('');
   document.getElementById('under').innerHTML=UNDER.map(s=>`<li>${esc(s[L])}</li>`).join('');
@@ -343,12 +351,14 @@ const ms=document.createElement('script');ms.src='model.js';
 ms.onload=()=>new GLTFLoader().parse(b64buf(window.VEXAR_GLB),'',onModel,()=>{const l=document.getElementById('load');if(l)l.textContent=LANG?'Could not load the model.':'לא ניתן לטעון את המודל.'});
 ms.onerror=()=>{const l=document.getElementById('load');if(l)l.textContent=LANG?'Could not load the model.':'לא ניתן לטעון את המודל.'};
 document.body.appendChild(ms);
-const steer=document.getElementById('steer'),sv=document.getElementById('sv');
+const steer=document.getElementById('steer'),sv=document.getElementById('sv'),wbIn=document.getElementById('wb'),wbv=document.getElementById('wbv');
+const POD=/^(pod_|worm|motor|thrust_ball|rear_axle|bearings_rear|rear_hubs|lamp_board_rear|leds_rear|magnets_rear|rim_rear|tyre_rear|cap_rear|letters_rear|wire_rear_lamp|wire_motor)/;
 function steerState(deg){const a=deg*Math.PI/180,b={};for(const s of [1,-1]){const dx=ARM_X,dy=s*ARM_Y-s*KP_Y;b[s]=[dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a)+s*KP_Y]}return (b[1][1]-ARM_Y+b[-1][1]+ARM_Y)/2}
-function apply(){if(!ready)return;const deg=+steer.value,a=deg*Math.PI/180,sh=steerState(deg);sv.textContent=deg+'°';
+function apply(){if(!ready)return;const deg=+steer.value,a=deg*Math.PI/180,sh=steerState(deg);sv.textContent=deg+'°';const dwb=+wbIn.value-61.5;wbv.textContent=(+wbIn.value).toFixed(1)+' mm';
   for(const [n,o] of Object.entries(parts)){const M=o.userData.base.clone();
     if(STEERED.test(n)){const ky=(/_L$/.test(n)?1:-1)*KP_Y;M.premultiply(new THREE.Matrix4().makeTranslation(0,-ky,0)).premultiply(new THREE.Matrix4().makeRotationZ(a)).premultiply(new THREE.Matrix4().makeTranslation(0,ky,0))}
     if(SHIFTED.test(n))M.premultiply(new THREE.Matrix4().makeTranslation(0,sh,0));
+    if(POD.test(n))M.premultiply(new THREE.Matrix4().makeTranslation(dwb,0,0));
     const e=o.userData.ex;M.premultiply(new THREE.Matrix4().makeTranslation(e.x*ex,e.y*ex,e.z*ex));
     o.matrixAutoUpdate=false;o.matrix.copy(M);o.matrixWorldNeedsUpdate=true}}
 function applyShell(){const b=parts.body_ref,p=parts.body_strike_pads,fpv=cur==='fpv';
@@ -358,7 +368,7 @@ function applyShell(){const b=parts.body_ref,p=parts.body_strike_pads,fpv=cur===
   const k=['shell_solid','shell_ghost','shell_off'][shell];const btn=document.getElementById('shell');btn.textContent=T[k][LANG];btn.setAttribute('aria-pressed',shell!==1)}
 document.getElementById('shell').addEventListener('click',()=>{shell=(shell+1)%3;applyShell()});
 window.onLang=()=>{applyShell();if(hot)tip.textContent=(NAMES[hot.userData.part]||[hot.userData.part,hot.userData.part])[LANG]};
-steer.addEventListener('input',apply);
+steer.addEventListener('input',apply);wbIn.addEventListener('input',()=>{apply();if(+wbIn.value!==61.5&&shell!==2){shell=2;applyShell()}});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const exBtn=document.getElementById('explode');

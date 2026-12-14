@@ -69,6 +69,7 @@ function mat(n,c){
   else if(/leds_rear/.test(n)) set(0xff2020,.2,0,{emissive:new THREE.Color(0xff1010),emissiveIntensity:2.5});
   else if(/skid/.test(n)) set(0xe9e3d2,.4,0);
   else if(/pod_grommets/.test(n)) set(0x7a1010,.7,0);
+  else if(/pod_screws/.test(n)) set(0xc4c8ce,.25,1);
   return m}
 new GLTFLoader().parse((s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})(window.VEXAR_GLB),'',gl=>{
   const root=gl.scene;root.position.set(OFF,0,0);grp.add(root);
@@ -77,9 +78,11 @@ new GLTFLoader().parse((s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i
     if(/^body_/.test(n)){o.visible=false;return}
     o.castShadow=o.receiveShadow=true;o.material=mat(n,o.material.color)});
   window.ready=true});
+const POD=/^(pod_|worm|motor|thrust_ball|rear_axle|bearings_rear|rear_hubs|lamp_board_rear|leds_rear|magnets_rear|rim_rear|tyre_rear|cap_rear|letters_rear|wire_rear_lamp|wire_motor)/;
 window.shot=(v)=>{
+  for(const [n,o] of Object.entries(parts)){if(o.userData.x0===undefined)o.userData.x0=o.position.x;o.position.x=o.userData.x0+(POD.test(n)?(v.dwb||0):0)}
   grp.rotation.set(0,0,0);grp.position.set(0,0,0);
   ao.visible=!v.noao;if(v.flip){grp.rotation.x=Math.PI;grp.rotation.y=v.ry||0;grp.position.y=25.6}
-  cam.fov=v.fov||24;cam.position.set(...v.p);cam.lookAt(...v.t);cam.updateProjectionMatrix();
+  cam.fov=v.fov||24;cam.up.set(...(v.up||[0,1,0]));cam.position.set(...v.p);cam.lookAt(...v.t);cam.updateProjectionMatrix();
   r.render(scene,cam);return r.domElement.toDataURL('image/png')};
 </script></body></html>
