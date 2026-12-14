@@ -1,0 +1,85 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#0b0d10;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body>
+<script src="model.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {Reflector} from 'three/addons/objects/Reflector.js';
+const W=innerWidth,H=innerHeight;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setPixelRatio(devicePixelRatio);r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;
+r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.0;
+r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(r.domElement);
+const scene=new THREE.Scene();
+const BG=new THREE.Color(0x0e1013);
+// background: soft radial gradient
+const cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d');
+const gr=g.createRadialGradient(256,200,10,256,256,380);gr.addColorStop(0,'#2a2e35');gr.addColorStop(.55,'#15181c');gr.addColorStop(1,'#08090b');
+g.fillStyle=gr;g.fillRect(0,0,512,512);const bgt=new THREE.CanvasTexture(cv);bgt.colorSpace=THREE.SRGBColorSpace;scene.background=bgt;
+const pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),0.02).texture;scene.environmentIntensity=0.45;
+// lights: softbox key, cool rim, warm kicker
+const key=new THREE.DirectionalLight(0xfff6ea,2.6);key.position.set(-70,150,80);key.castShadow=true;key.shadow.mapSize.set(4096,4096);key.shadow.radius=4;key.shadow.bias=-0.0004;
+Object.assign(key.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:20,far:420});scene.add(key);
+const rim=new THREE.DirectionalLight(0xa9c6ff,2.0);rim.position.set(110,60,-110);scene.add(rim);
+const kick=new THREE.DirectionalLight(0xffc98a,0.9);kick.position.set(120,20,90);scene.add(kick);
+const top=new THREE.RectAreaLight?null:null;
+// floor: mirror + dimming plane with radial alpha
+const mirror=new Reflector(new THREE.PlaneGeometry(1200,1200),{textureWidth:W*devicePixelRatio,textureHeight:H*devicePixelRatio,color:0x6a6f78});
+mirror.rotation.x=-Math.PI/2;scene.add(mirror);
+const ac=document.createElement('canvas');ac.width=ac.height=512;const a=ac.getContext('2d');
+const ag=a.createRadialGradient(256,256,0,256,256,256);ag.addColorStop(0,'rgba(255,255,255,0.80)');ag.addColorStop(.35,'rgba(255,255,255,0.88)');ag.addColorStop(1,'rgba(255,255,255,1)');
+a.fillStyle=ag;a.fillRect(0,0,512,512);
+const dim=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({color:0x1a1d22,roughness:.9,metalness:0,transparent:true,alphaMap:new THREE.CanvasTexture(ac)}));
+dim.rotation.x=-Math.PI/2;dim.position.y=0.03;dim.receiveShadow=true;scene.add(dim);
+scene.fog=new THREE.Fog(0x0b0c0f,260,620);
+const sh=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.ShadowMaterial({opacity:.7}));sh.rotation.x=-Math.PI/2;sh.position.y=0.06;sh.receiveShadow=true;scene.add(sh);
+const cc=document.createElement('canvas');cc.width=cc.height=256;const c2=cc.getContext('2d');const cg=c2.createRadialGradient(128,128,0,128,128,128);cg.addColorStop(0,'rgba(0,0,0,.85)');cg.addColorStop(1,'rgba(0,0,0,0)');c2.fillStyle=cg;c2.fillRect(0,0,256,256);
+const ao=new THREE.Mesh(new THREE.PlaneGeometry(120,60),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cc),transparent:true,depthWrite:false}));ao.rotation.x=-Math.PI/2;ao.position.set(0,0.08,0);scene.add(ao);window.ao=ao;
+const cam=new THREE.PerspectiveCamera(24,W/H,1,3000);
+const grp=new THREE.Group();scene.add(grp);
+const OFF=-31;const parts={};
+function mat(n,c){
+  const m=new THREE.MeshPhysicalMaterial({color:c.clone(),side:THREE.DoubleSide,roughness:.5,metalness:0});
+  const set=(hex,rough,metal,extra={})=>{m.color.setHex(hex);m.roughness=rough;m.metalness=metal;Object.assign(m,extra)};
+  if(n==='pcb_chassis'||/lamp_board/.test(n)) set(0x111214,.62,0,{clearcoat:.25,clearcoatRoughness:.55});           // matte-satin black soldermask
+  else if(/pcb_gold|battery_pads|kingpin_bushes|motor_tabs/.test(n)) set(0xf0c46a,.18,1);                             // hard gold / brass
+  else if(n==='worm') set(0xb9bec6,.16,1);                                                                            // hardened steel
+  else if(/tyre/.test(n)) set(0x121212,.88,0,{sheen:.4,sheenRoughness:.8,sheenColor:new THREE.Color(0x333333)});
+  else if(/letters/.test(n)) set(0xd8d2c4,.7,0);
+  else if(/^rim_/.test(n)) set(0x23272e,.32,.85);                                                                     // anodised rims
+  else if(/^cap_/.test(n)) set(0xc9a258,.2,1);
+  else if(/bearings/.test(n)) set(0xdfe2e6,.1,1);
+  else if(/kingpins|axle|tie_rods|thrust_ball|springs/.test(n)) set(0xc4c8ce,.2,1);
+  else if(/magnets/.test(n)) set(0xaeb4bb,.22,1);
+  else if(/motor/.test(n)) set(0xb4b9c0,.28,1);
+  else if(n==='battery') set(0xb9bec4,.45,.9);                                                                       // aluminium pouch
+  else if(n==='battery_label') set(0x0b2a6a,.5,0);
+  else if(n==='worm_wheel'||n==='battery_connector') set(0xe9e3d2,.45,0);                                            // POM / nylon
+  else if(/cockpit|pod_housing|crash|bulkhead|knuckle|rack_bar|worm_cover|servo_slider/.test(n)) set(0x26282c,.82,0); // MJF PA12 dyed black
+  else if(n==='servo'||/drv|buckboost|xiao_stack/.test(n)) set(0x101114,.45,0);
+  else if(/xiao_shield|xiao_usb|power_switch/.test(n)) set(0xc7cbd0,.25,1);
+  else if(n==='pcb_caps') set(0xb98b3a,.5,0);
+  else if(n==='camera') set(0x0c0c0e,.5,0);
+  else if(n==='camera_lens') set(0x0a1430,.05,0,{clearcoat:1,clearcoatRoughness:0,iridescence:.6});
+  else if(n==='antenna'||n==='wire_camera_flex') set(0xc8781a,.35,0,{clearcoat:.8});                                  // kapton
+  else if(n==='wire_antenna_coax') set(0xd9d4c8,.4,0);
+  else if(/^wire_/.test(n)) set(0x1c1c1f,.4,0,{clearcoat:.5});                                                         // black silicone leads
+  else if(/leds_front/.test(n)) set(0xffffff,.2,0,{emissive:new THREE.Color(0xfff4e0),emissiveIntensity:2.5});
+  else if(/leds_rear/.test(n)) set(0xff2020,.2,0,{emissive:new THREE.Color(0xff1010),emissiveIntensity:2.5});
+  else if(/skid/.test(n)) set(0xe9e3d2,.4,0);
+  else if(/pod_grommets/.test(n)) set(0x7a1010,.7,0);
+  return m}
+new GLTFLoader().parse((s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})(window.VEXAR_GLB),'',gl=>{
+  const root=gl.scene;root.position.set(OFF,0,0);grp.add(root);
+  for(const c of root.children[0].children)parts[c.name]=c;
+  root.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&!(p.name in parts))p=p.parent;const n=p?p.name:'';
+    if(/^body_/.test(n)){o.visible=false;return}
+    o.castShadow=o.receiveShadow=true;o.material=mat(n,o.material.color)});
+  window.ready=true});
+window.shot=(v)=>{
+  grp.rotation.set(0,0,0);grp.position.set(0,0,0);
+  ao.visible=!v.noao;if(v.flip){grp.rotation.x=Math.PI;grp.rotation.y=v.ry||0;grp.position.y=25.6}
+  cam.fov=v.fov||24;cam.position.set(...v.p);cam.lookAt(...v.t);cam.updateProjectionMatrix();
+  r.render(scene,cam);return r.domElement.toDataURL('image/png')};
+</script></body></html>
