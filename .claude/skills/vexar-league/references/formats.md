@@ -1,0 +1,27 @@
+# Formats and points (RULES_VERSION 0.1)
+
+## Event day
+1. **Tech inspection** (`tech.md`): a car that fails does not race until it is fixed.
+2. **Latency check** (`race-control.md`): each phone-and-car pair is measured and logged.
+3. **Practice**: 2 × 3 min.
+4. **Qualifying**: 5 min open session, best single lap. Ties go to whoever set the time first.
+5. **Heats**: up to 6 cars, 4 min plus 1 lap, grid from qualifying, split snake-wise (1,4,7… / 2,5,8…).
+6. **Final(s)**: top 6 from heats (A-final), next 6 (B-final). 6 min plus 1 lap.
+
+Grids and heats stay ≤ 6 cars: the 5.8 GHz video channels and the track width are the limit.
+
+## Points (A-final)
+| Pos | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Pts | 25 | 18 | 15 | 12 | 10 | 8 |
+
+- B-final: 6, 5, 4, 3, 2, 1.
+- Pole position: +1. Fastest lap in the A-final: +1, but only if the driver finishes.
+- DNF scores 0. DSQ scores 0 and removes that event's bonus points.
+- Season: a driver's worst round is dropped once there are 6 or more rounds.
+
+## Tie-break
+More wins, then more 2nd places, and so on. Then best finish in the last round. Then the earlier registration date.
+
+## Change log
+- 0.1: initial draft (not yet reviewed by drivers).

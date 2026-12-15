@@ -1,0 +1,29 @@
+---
+name: vexar-league
+description: Run and design the VEXAR 1:43 FPV phone-driven racing league - race formats, points, race control, latency fairness, tech inspection of S-43 cars, driver registration and ratings, standings. Use for anything about VEXAR events, rules, scoring, scrutineering, driver/player management or the league data model.
+---
+
+# VEXAR League
+
+The league races 1:43 FPV cars (VEXAR S-43), each driven from the driver's own phone. It starts in Israel. Its name for equal machinery is **AEQUITAS**: every car is built to the same spec, and the driver makes the difference.
+
+## Principles (in priority order)
+1. **Latency decides.** A technical or rules decision is judged by its effect on control latency (glass-to-wheel) and on how equal that latency is across drivers. If two options are equal on latency, pick the simpler one.
+2. **Equal machinery (AEQUITAS).** Only sealed spec parts may be used. Setup freedom is limited to the items in `references/tech.md`.
+3. **Safe and kind.** Many drivers will be minors. Collect the least data you can, get guardian consent, and publish no personal data.
+
+## Hard guardrails
+- All user-facing text in **Hebrew and English**. Code and identifiers stay in English.
+- `paymentsLive=false`: no real entry fees or prizes until an attorney reviews it. Prize money and paid entry may count as gambling or lottery under Israeli law, so flag it.
+- Send no emails, publish nothing and post nothing without explicit approval.
+- Minors: show first name plus car number only, never contact details. A guardian consent flag is required before a minor races.
+- Legal structure (association, company or non-profit, and a possible future exit) is flagged for an attorney. Do not decide it.
+
+## How to use
+- Formats, points and tie-breaks: `references/formats.md`
+- Race control, flags, penalties and the latency fairness rule: `references/race-control.md`
+- Tech inspection checklist for the S-43: `references/tech.md`
+- Registration, ratings and the data model: `references/drivers.md`
+- Standings from results: `python3 scripts/standings.py results.json` (format in the script docstring). Test it with `python3 tests/test_standings.py`.
+
+When you write rules, keep each rule one sentence with a number. When a rule changes, bump `RULES_VERSION` in `scripts/standings.py` and note it in the change log in `references/formats.md`.

@@ -48,8 +48,8 @@
       ]
     },
     {
-      "part": "pcb_brand_teal",
-      "note": "Teal UV colour print on the mask: lockup checker streaks, racing stripes",
+      "part": "pcb_brand_stripes",
+      "note": "Exposed immersion silver: lockup checker streaks, racing stripes (teal = optional post-fab pad print)",
       "volume_mm3": 1.28,
       "bbox": [
         -7.6,
@@ -167,7 +167,7 @@
     {
       "part": "crash_box",
       "note": "MJF PA12 front crash box: lamp board + 2 magnets",
-      "volume_mm3": 215.2,
+      "volume_mm3": 215.73,
       "bbox": [
         -12.4,
         -6.9,
@@ -245,7 +245,7 @@
     {
       "part": "front_bulkhead",
       "note": "MJF PA12 kingpin bridge (upper pillar mount)",
-      "volume_mm3": 92.01,
+      "volume_mm3": 92.4,
       "bbox": [
         -5.4,
         1.0,
@@ -479,7 +479,7 @@
     {
       "part": "cockpit_module",
       "note": "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine",
-      "volume_mm3": 1164.12,
+      "volume_mm3": 1166.9,
       "bbox": [
         20.8,
         57.6,
@@ -622,7 +622,7 @@
     {
       "part": "pod_housing",
       "note": "MJF PA12 rear pod gearbox, isolated",
-      "volume_mm3": 1265.07,
+      "volume_mm3": 1265.33,
       "bbox": [
         36.1,
         76.2,
@@ -635,7 +635,7 @@
     {
       "part": "worm_cover",
       "note": "Worm cover, bolt-on",
-      "volume_mm3": 46.04,
+      "volume_mm3": 46.26,
       "bbox": [
         51.3,
         63.4,

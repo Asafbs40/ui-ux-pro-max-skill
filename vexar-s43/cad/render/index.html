@@ -45,7 +45,7 @@ function mat(n,c){
   const set=(hex,rough,metal,extra={})=>{m.color.setHex(hex);m.roughness=rough;m.metalness=metal;Object.assign(m,extra)};
   if(n==='pcb_chassis'||/lamp_board/.test(n)) set(0x111214,.62,0,{clearcoat:.25,clearcoatRoughness:.55});           // matte-satin black soldermask
   else if(/pcb_gold|battery_pads|kingpin_bushes|motor_tabs/.test(n)) set(0xd4d4d8,.16,1);                             // immersion silver / bright metal
-  else if(n==='pcb_brand_teal') set(0x00959e,.45,0,{clearcoat:.3,clearcoatRoughness:.4});                           // teal UV colour print
+  else if(n==='pcb_brand_stripes') set(0xd8dde2,.22,1);                           // exposed silver (teal = optional pad print)
   else if(n==='worm') set(0xb9bec6,.16,1);                                                                            // hardened steel
   else if(/mag_cups/.test(n)) set(0x00959e,.3,.8,{clearcoat:.6,clearcoatRoughness:.2});                            // teal anodised alu
   else if(/mag_studs|screws_ti/.test(n)) set(0x9a9ca0,.32,1);                                                       // titanium / stainless

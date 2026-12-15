@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>VEXAR · Drive</title>
+<meta name="description" content="VEXAR FPV drive and race screen: live camera, steering and throttle joysticks, lap timing and standings.">
 <!--
   VEXAR drive + race screen (concept). Served by the car itself (192.168.4.1), so: no web fonts,
   no CDN, no images. Latency rule: the video is the only moving layer; the HUD is static DOM
@@ -24,9 +25,13 @@
   --num:ui-monospace,"SF Mono","Roboto Mono",Menlo,monospace;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Heebo",Arial,sans-serif;
   --u:min(1vh*2.56,1vw*1.185);            /* 1u = 10 px on an 844x390 landscape phone */
+;
+  /* light-gantry and knob shades (tokens so every colour on the HUD comes from one place) */
+  --red-hi:#ff8a92; --red-lo:#8a0f14; --green-hi:#9dffc4; --green-lo:#0b6b33; --teal-hi:#2fe0ea; --black:#000;
+  --on-purple:#14001f; --on-green:#06210f; --on-yellow:#231c00; --knob-hi:#4a4d53; --knob-lo:#16181b
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);overflow:hidden;
+html,body{height:100%;background:var(--black);color:var(--ink);font-family:var(--sans);overflow:hidden;overflow:clip;
   -webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 .n{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .cap{font-size:calc(var(--u)*1.05);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
@@ -41,8 +46,8 @@ html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);o
 .panel{background:transparent;border:0}
 /* see-through HUD: no panel fills over the track. Legibility comes from a dark text halo and a drop shadow on
    graphics: both are drawn into the element's own layer once (not a backdrop filter), so the video stays free. */
-.hud{text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.65)}
-.hud svg,.joy .kn,.leds,.sectors,.bat,.bars,.logo{filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
+.hud{text-shadow:0 1px 2px color-mix(in srgb,var(--black) 95%,transparent),0 0 8px color-mix(in srgb,var(--black) 65%,transparent)}
+.hud svg,.joy .kn,.leds,.sectors,.bat,.bars,.logo{filter:drop-shadow(0 1px 2px color-mix(in srgb,var(--black) 90%,transparent))}
 .chamf{clip-path:polygon(var(--c,8px) 0,100% 0,100% calc(100% - var(--c,8px)),calc(100% - var(--c,8px)) 100%,0 100%,0 var(--c,8px))}
 
 /* brand + link */
@@ -51,8 +56,8 @@ html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);o
 .word{font-size:calc(var(--u)*2.2);font-weight:300;letter-spacing:.32em;color:var(--ink)}
 .word b{color:var(--teal);font-weight:500}
 .live{display:flex;align-items:center;gap:.4em;font-size:calc(var(--u)*1.05);font-weight:700;letter-spacing:.12em;
-  color:var(--ink);border:1px solid rgba(255,42,58,.7);padding:.25em .6em .25em .5em;border-radius:3px}
-.live i{width:.55em;height:.55em;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px rgba(255,42,58,.25)}
+  color:var(--ink);border:1px solid color-mix(in srgb,var(--red) 70%,transparent);padding:.25em .6em .25em .5em;border-radius:3px}
+.live i{width:.55em;height:.55em;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 25%,transparent)}
 .link{top:calc(var(--u)*4.4);left:calc(var(--u)*2.6);display:flex;gap:calc(var(--u)*1.6);font-size:calc(var(--u)*1.2)}
 .link span{color:var(--mute)} .link b{color:var(--ink);font-weight:500;margin-inline-start:.35em}
 .link b.ok::after{content:"";display:inline-block;width:.42em;height:.42em;border-radius:50%;background:var(--teal);margin-inline-start:.35em;vertical-align:.12em;background:var(--green)}
@@ -89,11 +94,11 @@ html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);o
 .tower{top:calc(var(--u)*7.4);left:calc(var(--u)*2.6);width:calc(var(--u)*24);--c:calc(var(--u)*1)}
 .tower .h{display:flex;justify-content:space-between;padding:calc(var(--u)*.5) calc(var(--u)*1.2) calc(var(--u)*.3)}
 .row{display:grid;grid-template-columns:calc(var(--u)*2.2) 3px 1fr auto;align-items:center;gap:calc(var(--u)*.9);
-  height:calc(var(--u)*2.45);padding:0 calc(var(--u)*1.2);font-size:calc(var(--u)*1.3);border-top:1px solid rgba(237,237,238,.12)}
+  height:calc(var(--u)*2.45);padding:0 calc(var(--u)*1.2);font-size:calc(var(--u)*1.3);border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
 .row .p{color:var(--mute);text-align:center}
 .row .t{height:62%;border-radius:1px}
 .row .g{color:var(--mute);font-size:.92em}
-.row.me{background:linear-gradient(90deg,rgba(0,149,158,.32),rgba(0,149,158,0));box-shadow:inset 2px 0 0 var(--teal)}
+.row.me{background:linear-gradient(90deg,color-mix(in srgb,var(--teal) 32%,transparent),color-mix(in srgb,var(--teal) 0%,transparent));box-shadow:inset 2px 0 0 var(--teal)}
 .row.me .p,.row.me .nm{color:var(--ink);font-weight:600}
 
 /* map */
@@ -108,7 +113,7 @@ html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);o
 .kv b.pb{color:var(--green)} .kv b.ob{color:var(--purple)}
 .sectors{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:calc(var(--u)*.8)}
 .sec{height:calc(var(--u)*2.2);white-space:nowrap;font-size:calc(var(--u)*.95)!important;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*1.05);border:1px solid var(--line);color:var(--mute)}
-.sec.ob{background:var(--purple);border-color:var(--purple);color:#fff;font-weight:700} .sec.pb{background:var(--green);border-color:var(--green);color:#06210f;font-weight:700} .sec.slow{background:var(--yellow);border-color:var(--yellow);color:#231c00;font-weight:700}
+.sec.ob{background:var(--purple);border-color:var(--purple);color:var(--on-purple);font-weight:700} .sec.pb{background:var(--green);border-color:var(--green);color:var(--on-green);font-weight:700} .sec.slow{background:var(--yellow);border-color:var(--yellow);color:var(--on-yellow);font-weight:700}
 
 /* race control */
 .rc{top:calc(var(--u)*7.4);left:50%;transform:translateX(-50%);width:calc(var(--u)*30);--c:calc(var(--u)*.9);padding:calc(var(--u)*.6) calc(var(--u)*1.2);font-size:calc(var(--u)*1.15);line-height:1.45;border-top:2px solid var(--yellow)}
@@ -121,29 +126,29 @@ html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);o
    Input path for latency: pointermove -> value -> send() at once; the knob moves with a transform (compositor only). */
 .joy{pointer-events:auto;touch-action:none;position:absolute}
 .joy::before{content:"";position:absolute;inset:calc(var(--u)*-2.4)}            /* generous thumb area */
-.joy .trk{position:absolute;inset:0;border-radius:999px;background:transparent;border:1.5px solid rgba(237,237,238,.4);box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.35);overflow:hidden}
+.joy .trk{position:absolute;inset:0;border-radius:999px;background:transparent;border:1.5px solid color-mix(in srgb,var(--ink) 40%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--black) 35%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--black) 35%,transparent);overflow:hidden}
 .joy .fl{position:absolute;border-radius:999px}
-.joy .kn{position:absolute;border-radius:50%;background:radial-gradient(circle at 38% 32%,#4a4d53,#16181b 62%);border:2px solid var(--teal);
-  box-shadow:0 0 0 calc(var(--u)*.5) rgba(0,149,158,.18);display:grid;place-items:center;will-change:transform}
-.joy .kn::after{content:"";width:34%;height:34%;border-radius:50%;background:radial-gradient(circle,#2fe0ea,#00959e 70%)}
+.joy .kn{position:absolute;border-radius:50%;background:radial-gradient(circle at 38% 32%,var(--knob-hi),var(--knob-lo) 62%);border:2px solid var(--teal);
+  box-shadow:0 0 0 calc(var(--u)*.5) color-mix(in srgb,var(--teal) 18%,transparent);display:grid;place-items:center;will-change:transform}
+.joy .kn::after{content:"";width:34%;height:34%;border-radius:50%;background:radial-gradient(circle,var(--teal-hi),var(--teal) 70%)}
 .joy.ret .kn,.joy.ret .fl{transition:transform 90ms ease-out,width 90ms ease-out,height 90ms ease-out,left 90ms ease-out,top 90ms ease-out}
-.joy .tk{position:absolute;background:rgba(237,237,238,.28)}
+.joy .tk{position:absolute;background:color-mix(in srgb,var(--ink) 28%,transparent)}
 .joy .lb{position:absolute;font-size:calc(var(--u)*1.05);font-weight:800;letter-spacing:.14em}
 [lang=he] .joy .lb{letter-spacing:0}
 /* steering */
 .steer{left:calc(var(--u)*2.6);bottom:calc(var(--u)*1.6);width:calc(var(--u)*24);height:calc(var(--u)*7.4)}
-.steer .fl{top:22%;bottom:22%;background:linear-gradient(90deg,rgba(0,149,158,.15),rgba(40,160,168,.65))}
-.steer .fl.l{background:linear-gradient(270deg,rgba(0,149,158,.15),rgba(40,160,168,.65))}
+.steer .fl{top:22%;bottom:22%;background:linear-gradient(90deg,color-mix(in srgb,var(--teal) 15%,transparent),color-mix(in srgb,var(--teal2) 65%,transparent))}
+.steer .fl.l{background:linear-gradient(270deg,color-mix(in srgb,var(--teal) 15%,transparent),color-mix(in srgb,var(--teal2) 65%,transparent))}
 .steer .tk{top:30%;bottom:30%;width:1px}
 .steer .kn{top:50%;left:50%;width:calc(var(--u)*6.2);height:calc(var(--u)*6.2);margin:calc(var(--u)*-3.1) 0 0 calc(var(--u)*-3.1)}
 .steer .lb.a{left:calc(var(--u)*1.6);top:50%;transform:translateY(-50%);color:var(--mute)} .steer .lb.b{right:calc(var(--u)*1.6);top:50%;transform:translateY(-50%);color:var(--mute)}
 .steer .rd{position:absolute;left:0;right:0;top:calc(var(--u)*-2.3);display:flex;justify-content:center;gap:.5em;font-size:calc(var(--u)*1.2)}
 /* throttle / brake */
 .pedal{right:calc(var(--u)*2.6);bottom:calc(var(--u)*1.6);width:calc(var(--u)*8.2);height:calc(var(--u)*18.6)}
-.pedal .trk{background:linear-gradient(180deg,rgba(34,211,107,.14),transparent 40%,transparent 60%,rgba(255,42,58,.14))}
+.pedal .trk{background:linear-gradient(180deg,color-mix(in srgb,var(--green) 14%,transparent),transparent 40%,transparent 60%,color-mix(in srgb,var(--red) 14%,transparent))}
 .pedal .fl{left:22%;right:22%}
-.pedal .fl.up{background:linear-gradient(0deg,rgba(34,211,107,.25),#22d36b);box-shadow:0 0 calc(var(--u)*1.2) rgba(34,211,107,.45)}
-.pedal .fl.dn{background:linear-gradient(180deg,rgba(255,42,58,.25),#ff2a3a);box-shadow:0 0 calc(var(--u)*1.2) rgba(255,42,58,.45)}
+.pedal .fl.up{background:linear-gradient(0deg,color-mix(in srgb,var(--green) 25%,transparent),var(--green));box-shadow:0 0 calc(var(--u)*1.2) color-mix(in srgb,var(--green) 45%,transparent)}
+.pedal .fl.dn{background:linear-gradient(180deg,color-mix(in srgb,var(--red) 25%,transparent),var(--red));box-shadow:0 0 calc(var(--u)*1.2) color-mix(in srgb,var(--red) 45%,transparent)}
 .pedal .tk{left:32%;right:32%;height:1px}
 .pedal .kn{left:50%;top:50%;width:calc(var(--u)*6.8);height:calc(var(--u)*6.8);margin:calc(var(--u)*-3.4) 0 0 calc(var(--u)*-3.4)}
 .pedal .lb.a{top:calc(var(--u)*1.1);left:0;right:0;text-align:center;color:var(--green)} .pedal .lb.b{bottom:calc(var(--u)*1.1);left:0;right:0;text-align:center;color:var(--red)}
@@ -156,7 +161,7 @@ html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);o
 .ib svg{width:55%;height:55%} .ib.on{border-color:var(--teal);color:var(--teal2)}
 /* power LED bar (shift-light style) */
 .leds{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--u)*7.3);display:flex;gap:calc(var(--u)*.35)}
-.leds i{width:calc(var(--u)*1.25);height:calc(var(--u)*.7);border-radius:2px;background:rgba(237,237,238,.12)}
+.leds i{width:calc(var(--u)*1.25);height:calc(var(--u)*.7);border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .leds i.g.on{background:var(--green);box-shadow:0 0 6px var(--green)} .leds i.y.on{background:var(--yellow);box-shadow:0 0 6px var(--yellow)} .leds i.r.on{background:var(--red);box-shadow:0 0 6px var(--red)}
 
 .center{left:50%;bottom:0;transform:translateX(-50%);width:calc(var(--u)*29);height:calc(var(--u)*10.6)}
@@ -173,20 +178,25 @@ html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);o
 .start .vrc{height:calc(var(--u)*3.4);width:auto}
 .start.show ~ .rc,.hud:has(.start.show) .rc{display:none}
 .lights{display:flex;gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.6) calc(var(--u)*2.4);background:transparent;border:0;--c:calc(var(--u)*1.4)}
-.lights i{width:calc(var(--u)*4);height:calc(var(--u)*4);border-radius:50%;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 2px rgba(237,237,238,.35)}
-.lights i.on{background:radial-gradient(circle at 40% 35%,#ff8a92,#ff2a3a 45%,#8a0f14);box-shadow:0 0 calc(var(--u)*1.6) rgba(255,42,58,.55)}
-.lights.go i{background:radial-gradient(circle at 40% 35%,#9dffc4,#22d36b 45%,#0b6b33);box-shadow:0 0 calc(var(--u)*1.6) rgba(34,211,107,.55)}
+.lights i{width:calc(var(--u)*4);height:calc(var(--u)*4);border-radius:50%;background:color-mix(in srgb,var(--black) 25%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink) 35%,transparent)}
+.lights i.on{background:radial-gradient(circle at 40% 35%,var(--red-hi),var(--red) 45%,var(--red-lo));box-shadow:0 0 calc(var(--u)*1.6) color-mix(in srgb,var(--red) 55%,transparent)}
+.lights.go i{background:radial-gradient(circle at 40% 35%,var(--green-hi),var(--green) 45%,var(--green-lo));box-shadow:0 0 calc(var(--u)*1.6) color-mix(in srgb,var(--green) 55%,transparent)}
 .start.go .msg{color:var(--green);font-size:calc(var(--u)*2.6)}
 .start .msg{font-size:calc(var(--u)*1.6);letter-spacing:.3em;color:var(--ink);font-weight:600}
 [lang=he] .start .msg{letter-spacing:0}
 .start .grid{font-size:calc(var(--u)*1.3);color:var(--mute)}
 
 #rot{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:20}
-#rot .w{font-size:22px;font-weight:300;letter-spacing:.32em;margin-bottom:14px}#rot .w b{color:var(--teal);font-weight:500}
+#rot .w{font-size:22px;font-weight:300;letter-spacing:.32em;margin-bottom:16px}#rot .w b{color:var(--teal);font-weight:500}
 #rot p{color:var(--mute);font-size:16px;line-height:1.5}
-#rot button{margin-top:18px;background:transparent;color:var(--ink);border:1px solid var(--line);padding:10px 16px;font:inherit;min-height:44px;min-width:64px}
+#rot button{margin-top:16px;background:transparent;color:var(--ink);border:1px solid var(--line);padding:12px 16px;font:inherit;min-height:44px;min-width:64px}
 @media (orientation:portrait){#rot{display:flex}}
 .lang{pointer-events:auto;background:transparent;color:var(--mute);border:1px solid var(--line);font:600 calc(var(--u)*1.1) var(--sans);padding:0 .8em;height:calc(var(--u)*3.2);min-width:calc(var(--u)*4.4)}
+.ib:active,#lang:active,#rot button:active{transform:scale(.9);border-color:var(--teal);color:var(--teal2)}
+.ib,#lang,#rot button{transition:transform 60ms}
+
+:focus-visible{outline:2px solid var(--teal2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:0s!important}}
 </style>
 </head>
 <body>
@@ -273,7 +283,7 @@ html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);o
       <circle cx="96" cy="16" r="5.2" fill="#00959e" stroke="#0b0c0e" stroke-width="1.5"/>
       <circle cx="72" cy="38" r="4.2" fill="#2f8cff"/>
       <circle cx="26" cy="60" r="4.2" fill="#ff2a3a"/>
-      <text x="6" y="12" fill="rgba(237,237,238,.55)" font-family="system-ui" font-size="8" letter-spacing="1.5">S1 · S2 · S3</text>
+      <text x="6" y="12" fill="color-mix(in srgb,var(--ink) 55%,transparent)" font-family="system-ui" font-size="8" letter-spacing="1.5">S1 · S2 · S3</text>
     </svg>
   </div>
 
@@ -291,14 +301,14 @@ html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);o
   <!-- left thumb: steering joystick (moves left/right only, springs back to centre) -->
   <div class="joy steer" id="joyS" aria-label="steering">
     <div class="rd"><span class="cap" id="steerLbl">STEER</span><b class="n" id="steerV">0°</b></div>
-    <div class="trk"><i class="fl" id="steerF"></i><i class="tk" style="left:25%"></i><i class="tk" style="left:50%;background:rgba(237,237,238,.55)"></i><i class="tk" style="left:75%"></i>
-      <span class="lb a">◀</span><span class="lb b">▶</span></div>
+    <div class="trk"><i class="fl" id="steerF"></i><i class="tk" style="left:25%"></i><i class="tk" style="left:50%;background:color-mix(in srgb,var(--ink) 55%,transparent)"></i><i class="tk" style="left:75%"></i>
+      <span class="lb a" aria-hidden="true">◀</span><span class="lb b" aria-hidden="true">▶</span></div>
     <div class="kn" id="steerK"></div>
   </div>
 
   <!-- centre: power gauge = throttle against the firmware cap -->
   <div class="center">
-    <svg viewBox="0 0 340 124">
+    <svg viewBox="0 0 340 124" aria-hidden="true">
       <path d="M30 118 A140 140 0 0 1 310 118" fill="none" stroke="rgba(237,237,238,.14)" stroke-width="6"/>
       <path id="arc" d="M30 118 A140 140 0 0 1 310 118" pathLength="100" fill="none" stroke="#00959e" stroke-width="6" stroke-dasharray="0 100"/>
       <g stroke="rgba(237,237,238,.4)" stroke-width="1.5">
@@ -314,7 +324,7 @@ html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);o
   <!-- right thumb: throttle (up) / brake + reverse (down) joystick, springs back to centre -->
   <div class="pread n idle" id="pread"><div class="v" id="pV">0<small>%</small></div><div class="cap" id="pL"></div></div>
   <div class="joy pedal" id="joyP" aria-label="throttle and brake">
-    <div class="trk"><i class="fl" id="pedF"></i><i class="tk" style="top:25%"></i><i class="tk" style="top:50%;background:rgba(237,237,238,.55)"></i><i class="tk" style="top:75%"></i>
+    <div class="trk"><i class="fl" id="pedF"></i><i class="tk" style="top:25%"></i><i class="tk" style="top:50%;background:color-mix(in srgb,var(--ink) 55%,transparent)"></i><i class="tk" style="top:75%"></i>
       <span class="lb a" data-k="thr"></span><span class="lb b" data-k="brk"></span></div>
     <div class="kn" id="pedK"></div>
   </div>

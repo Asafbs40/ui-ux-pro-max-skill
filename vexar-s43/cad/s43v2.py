@@ -133,8 +133,10 @@ def pcb_mask_edges():
 
 
 # underside branding. Board finish: immersion silver (whole board) so the exposed copper reads as the chrome
-# eagle; teal by UV colour print on the black mask. Metal 0.035 mm, drawn 0.05 proud; print drawn 0.03.
+# eagle; the checker streaks + stripes are exposed silver too (fab review: JLCPCB/PCBWay silkscreen is
+# white/black/yellow only, no teal). Optional teal = post-fab pad print, not part of the board order.
 GOLD_T = 0.05
+LASER_D = 0.05                   # MJF PA12 markings: fibre-laser marked after print (MJF needs >=0.5 mm strokes)
 TEAL_T = 0.03
 LOCKUP_W, LOCKUP_X0 = 25.0, 25.8         # lockup 25 wide across the car, its VEXAR edge at x 25.8 (rear of hole 24.6)
 
@@ -172,7 +174,8 @@ def underside_gold():
 
 
 def underside_teal():
-    """Teal UV colour print: the lockup's checker streaks and two racing stripes behind it."""
+    """Exposed immersion silver (fab baseline): the lockup's checker streaks and two racing stripes.
+    Teal is an optional post-fab pad print over the same shapes; the board house cannot print teal."""
     z = PCB_Z0
     items = [brand_solid("lockup_checks", _lockup_origin(), (0, 1, 0), (0, 0, -1), LOCKUP_W, -TEAL_T)]
     for y in (12.2, -12.2):
@@ -251,7 +254,7 @@ def crash_box():
     for x, y in [(-11.0, 3.2), (-11.0, -3.2)]:
         cb = cb.cut(cyl_z(1.5, z0 - 1, z0 + 5, x, y))
     cb = cb.cut(box(LED_X - 0.05, LED_X + 0.85, -12.05, 12.05, z0 + 0.6, z0 + 2))          # lamp-board slot
-    cb = cb.cut(brand_solid("wordmark", (-10.4, 0.0, z0 + 1.4), (0, 1, 0), (0, 0, 1), 8.2, 0.25))           # engraved wordmark
+    cb = cb.cut(brand_solid("wordmark", (-10.4, 0.0, z0 + 1.4), (0, 1, 0), (0, 0, 1), 8.2, LASER_D))        # laser-marked wordmark
     return cb
 
 
@@ -363,14 +366,15 @@ def front_bulkhead():
     for s in (1, -1):
         b = b.cut(cyl_z(1.0, zt - 2, zt + 1, 0.0, s * KP_Y))
         b = b.cut(cyl_z(1.5, z0 - 1, zt + 1, -4.4, s * 8.6))
-    b = b.cut(mark_solid((-4.4, 0.0, zt), (0, 1, 0), (0, 0, 1), 2.4, 0.25))
+    b = b.cut(mark_solid((-4.4, 0.0, zt), (0, 1, 0), (0, 0, 1), 2.4, LASER_D))   # laser mark
     return b
 
 
 # ---------------------------------------------------------------- sliding-pillar front suspension
 KP_TOP = 11.7                    # kingpin top (in the bulkhead arm); inside rim cavity r 4.8 at x 0
 KN_Z = (5.5, 9.3)                # knuckle slides on the kingpin; bottom = droop stop (0.3 above the PCB)
-SPRING_Z = (9.3, KP_TOP - 1.2)
+SPRING_Z = (9.3, KP_TOP - 1.2)  # NOTE (machine-element-sizing): 0.2 wire, D 2.2, 3 coils, k~0.51 N/mm, static
+                                 # deflection 0.12 mm, solid ~0.8 -> only ~0.4 mm bump travel. Fix in v2.1.
 ARM_X, ARM_Z = 6.2, 6.3          # steering arm ball, behind the axle (rear-steer)
 ARM_Y = KP_Y * (1 - ARM_X / WB_NOM)  # Ackermann aimed at the nominal axle (±3.5 mm WB: <0.4 deg error)
 STEER_MAX = 25.0
@@ -523,7 +527,7 @@ def cockpit_module():
                 (57.6, 15.0), (57.6, -3.8), (33.0, -3.8), (32.0, -7.6)]       # clears the motor lip at WB 59
     deck = poly_plate(deck_pts, zd, zd + DECK_T)
     deck = deck.cut(box(36.2, 37.8, 15.2, 17, zd - 1, zd + 2))                     # harness notch
-    deck = deck.cut(brand_solid("eagle", (28.3, 12.4, zd + DECK_T), (1, 0, 0), (0, 0, 1), 6.4, 0.35))   # engraved eagle
+    deck = deck.cut(brand_solid("eagle", (28.3, 12.4, zd + DECK_T), (1, 0, 0), (0, 0, 1), 6.4, LASER_D))   # laser-marked eagle
     xi = XIAO
     y0, y1 = xi["yc"] - xi["w"] / 2, xi["yc"] + xi["w"] / 2
     cradle = box(xi["x0"] - 0.8, xi["x0"] + xi["l"] + 0.4, y0 - 0.8, y1 + 0.8, zd, zd + DECK_T + 1.6)
@@ -781,11 +785,11 @@ def pod_housing():
     for s in (1, -1):                                                                      # MR52 seats
         h = h.cut(cyl_y(5.02, *sorted((s * (BRG_Y[0] - 0.05), s * (BRG_Y[0] + 2.55))), WB, AZ))
     for x, y in POD_MOUNTS:
-        h = h.cut(cyl_z(1.1, 0, zb0 + 2.6, x, y))                                          # M1.4 thread-forming, from below
+        h = h.cut(cyl_z(1.1, 0, zb0 + 2.6, x, y))  # M1.4 thread-forming, from below; drill Ø1.15 after print (MJF min hole 1.5)
     h = h.cut(box(MOTOR_X0 - 2, MOTOR_X1, -4.95, 0, MOTOR_Z - 6, MOTOR_Z + 6))             # flat face toward the cell
     for y in MAG_R_Y:
         h = h.cut(cyl_z(2.0, MAG_R_BOSS[0] - 1, MAG_R_BOSS[1] + 1, MAG_R_X, y))
-    h = h.cut(text_solid("AEQUITAS", (REAR_LED_X - 0.95, 0.0, TAIL_Z + 4.5), (0, 1, 0), (0, 0, 1), 1.0, 0.2))
+    h = h.cut(text_solid("AEQUITAS", (REAR_LED_X - 0.95, 0.0, TAIL_Z + 4.5), (0, 1, 0), (0, 0, 1), 1.0, LASER_D))   # laser mark
     return h
 
 
@@ -794,7 +798,7 @@ def worm_cover():
     c = box(WB - 4.1, WB + 1.9, MOTOR_Y - 3.4, MOTOR_Y + 3.0, MOTOR_Z + 4.3, MOTOR_Z + 5.1)
     tongue = box(MOTOR_X1 - 6.0, WB - 4.1, MOTOR_Y - 1.6, MOTOR_Y + 1.6, MOTOR_Z + 4.3, MOTOR_Z + 5.1)
     c = c.union(tongue)
-    return c.cut(text_solid("S-43", (WB - 1.1, MOTOR_Y - 0.2, MOTOR_Z + 5.1), (0, 1, 0), (0, 0, 1), 1.5, 0.2))
+    return c.cut(text_solid("S-43", (WB - 1.1, MOTOR_Y - 0.2, MOTOR_Z + 5.1), (0, 1, 0), (0, 0, 1), 1.5, LASER_D))   # laser mark
 
 
 def pod_grommets():
@@ -946,7 +950,7 @@ def build(with_body=True, steer=0.0):
     parts = [
         ("pcb_chassis", pcb(), BLACK, "1.6 mm FR4 chassis PCB, matte black mask, ENIG"),
         ("pcb_gold_underside", underside_gold(), SILVER, "Exposed immersion-silver copper: eagle + VEXAR lockup, wordmark, S-43, No. 001, wheelbase scale"),
-        ("pcb_brand_teal", underside_teal(), TEAL, "Teal UV colour print on the mask: lockup checker streaks, racing stripes"),
+        ("pcb_brand_stripes", underside_teal(), SILVER, "Exposed immersion silver: lockup checker streaks, racing stripes (teal = optional post-fab pad print)"),
         ("skid_buttons", skid_buttons(), "#1a1b1d", "5x black POM skid buttons, 0.4 proud, protect the silver"),
         ("drv8833", comps["drv8833"], "#0b0c0d", "TI DRV8833 WQFN-16 4x4, bridges paralleled (3 A)"),
         ("pcb_passives", pcb_passives(), "#8a6d3b", "0603 resistors / MLCCs"),
