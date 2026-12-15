@@ -1,0 +1,30 @@
+# VEXAR brand: the only official assets
+
+Source: Asaf, 2026-12-15. These files replace every earlier colour or logo (gold, blue, ivory, text wordmarks).
+
+## Palette (sampled from the files)
+| Role | Hex |
+|---|---|
+| Teal, primary (VEXAR RACING text, checkers) | `#00959e` |
+| Teal, light (eagle highlights) | `#28a0a8` |
+| Teal, deep (eagle shadows) | `#186068` |
+| Grey wordmark (VEXAR, shield) | `#918c8e` |
+| Chrome / gunmetal | the eagle artwork itself, not a flat colour |
+| Black / white | backgrounds and text |
+
+## Files in `src/` (original, transparent PNG, 2000x2000)
+- `lockup_chrome_teal_on_black.png`: chrome eagle, teal checkers, grey VEXAR. Main lockup on dark backgrounds.
+- `lockup_chrome_grey_on_black.png`: the same with grey checkers.
+- `crest_shield_grey_on_black.png`: grey shield with "UNLEASH YOUR INNER RACER" and VEXAR RACING.
+- `crest_teal_on_black.png`: the same without the shield, in teal.
+- `lockup_horizontal_teal_on_white.png`, `lockup_horizontal_black_chrome_on_white.png`, `lockup_black_on_white.png`: for light backgrounds.
+- `eagle_chrome.png`, `eagle_teal.png`, `eagle_teal_checkers_on_white.png`: the eagle on its own.
+- `wordmark_vertical_grey.png`, `tagline_black.png`.
+- `vrc_teal_on_white.png`: league mark VRC, "VEXAR RACING CHAMPIONSHIP".
+
+## Web copies in `web/` (small, quantised, for the app HUD served by the car)
+`lockup_hud.png`, `crest_shield.png`, `vrc_mark.png` (the large letters only), `eagle_teal.png`.
+
+## Open items
+- The small line in `vrc_teal_on_white.png` reads "CHAMPIOSHIP", which is missing an N. For now the HUD uses only the large letters VRC.
+- There is no tagline or wordmark font file. The tagline and wordmark are images only, so the HUD text uses system fonts.

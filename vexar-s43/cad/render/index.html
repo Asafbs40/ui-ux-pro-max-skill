@@ -49,13 +49,13 @@ function mat(n,c){
   else if(/tyre/.test(n)) set(0x121212,.88,0,{sheen:.4,sheenRoughness:.8,sheenColor:new THREE.Color(0x333333)});
   else if(/letters/.test(n)) set(0x918c8e,.6,0);
   else if(/^rim_/.test(n)) set(0x23272e,.32,.85);                                                                     // anodised rims
-  else if(/^cap_/.test(n)) set(0xd8d8dc,.12,1);
+  else if(/^cap_/.test(n)) set(0x00959e,.22,.75,{clearcoat:1,clearcoatRoughness:.1});
   else if(/bearings/.test(n)) set(0xdfe2e6,.1,1);
   else if(/kingpins|axle|tie_rods|thrust_ball|springs/.test(n)) set(0xc4c8ce,.2,1);
   else if(/magnets/.test(n)) set(0xaeb4bb,.22,1);
   else if(/motor/.test(n)) set(0xb4b9c0,.28,1);
   else if(n==='battery') set(0x141518,.55,0,{clearcoat:.4,clearcoatRoughness:.4});                                                                       // aluminium pouch
-  else if(n==='battery_label') set(0x918c8e,.3,.6);
+  else if(n==='battery_label') set(0x00959e,.35,.2);
   else if(n==='worm_wheel') set(0x2a2a2d,.45,0); else if(n==='battery_connector') set(0x16171a,.5,0);                                            // POM / nylon
   else if(/cockpit|pod_housing|crash|bulkhead|knuckle|rack_bar|worm_cover|servo_slider/.test(n)) set(0x18191c,.62,0,{clearcoat:.15,clearcoatRoughness:.5}); // MJF PA12 dyed black
   else if(n==='servo'||/drv|buckboost|xiao_stack/.test(n)) set(0x101114,.45,0);

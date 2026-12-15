@@ -3,7 +3,7 @@
 `drive.html` is the landscape HUD served by the car at 192.168.4.1. It opens straight from the file, needs no network and loads nothing external.
 
 - `?lang=en|he` sets the language. `?state=start` shows the start lights.
-- Brand: only the official logo (`vexar_logo.png`, about 10 KB, embedded as base64) on black, silver and grey. No other accent colours. Loss is shown in bright white with ▲, gain in steel grey with ▼.
+- Brand: only the official assets in `../brand/`: the lockup in the top-left, the VRC mark on the start screen and the shield crest on the rotate screen. They are embedded as base64 (about 25 KB). Palette: black, teal #00959e / #28a0a8, chrome, grey #918c8e. Loss is shown in white with ▲, gain in teal with ▼.
 - Latency rules:
   - The video is the only moving layer.
   - The HUD updates at most 10 times a second.
