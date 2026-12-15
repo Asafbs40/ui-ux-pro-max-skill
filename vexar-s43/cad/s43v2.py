@@ -355,12 +355,12 @@ def front_bulkhead():
     z0, zt = PCB_Z1, KP_TOP
     legs = union_all(box(-5.4, -3.4, s * 7.8, s * 9.6, z0, zt) if s > 0 else box(-5.4, -3.4, -9.6, -7.8, z0, zt)
                      for s in (1, -1))
-    # arm reaching into each wheel to the kingpin top, at z KP_TOP-1.2 .. KP_TOP
+    # arm reaching into each wheel to the kingpin top, at z KP_TOP-KP_ARM_T .. KP_TOP
     arms = []
     for s in (1, -1):
         pts = [(-5.4, s * 7.8), (-5.4, s * 9.6), (-1.0, s * (KP_Y - 1.0)), (-1.0, s * (KP_Y + 0.9)),
                (1.0, s * (KP_Y + 0.9)), (1.0, s * (KP_Y - 1.2)), (-3.4, s * 7.8)]
-        arms.append(poly_plate(pts, zt - 1.2, zt))
+        arms.append(poly_plate(pts, zt - KP_ARM_T, zt))
     bridge = box(-5.4, -3.4, -9.6, 9.6, zt - 1.2, zt)
     b = legs.union(bridge).union(union_all(arms))
     for s in (1, -1):
@@ -371,10 +371,18 @@ def front_bulkhead():
 
 
 # ---------------------------------------------------------------- sliding-pillar front suspension
-KP_TOP = 11.7                    # kingpin top (in the bulkhead arm); inside rim cavity r 4.8 at x 0
+KP_TOP = 12.1                    # kingpin top (in the bulkhead arm); inside rim cavity (AZ + 4.8 = 12.3)
+KP_ARM_T = 1.0                   # bulkhead arm thickness over the kingpin (MJF min wall 0.8)
 KN_Z = (5.5, 9.3)                # knuckle slides on the kingpin; bottom = droop stop (0.3 above the PCB)
-SPRING_Z = (9.3, KP_TOP - 1.2)  # NOTE (machine-element-sizing): 0.2 wire, D 2.2, 3 coils, k~0.51 N/mm, static
-                                 # deflection 0.12 mm, solid ~0.8 -> only ~0.4 mm bump travel. Fix in v2.1.
+SEAT_Z, SEAT_R = 8.8, 0.85       # spring pocket in the knuckle top (bush top = spring seat)
+# v2.1 spring (machine-element-sizing): music wire 0.12, D 1.42 (OD 1.54), 5 active, closed ends.
+# k 0.148 N/mm; free 2.73, installed 2.3 at the droop stop = 0.063 N preload = the corner load, so the car
+# rides at the drawn height. Bump is limited by the rim cavity reaching the kingpin PCB tab at ~0.8 mm,
+# so a brass sleeve stops it at BUMP mm (v2.0: ~0.4, coil-bound). Spring at the stop: 1.55 long, 0.175 N.
+# tau 147 MPa at load, safety 9.2, index 11.8 (all PASS).
+SPRING = dict(d=0.12, D=1.42, Na=5, L0=2.73)
+BUMP = 0.75
+SPRING_Z = (SEAT_Z, KP_TOP - KP_ARM_T)
 ARM_X, ARM_Z = 6.2, 6.3          # steering arm ball, behind the axle (rear-steer)
 ARM_Y = KP_Y * (1 - ARM_X / WB_NOM)  # Ackermann aimed at the nominal axle (±3.5 mm WB: <0.4 deg error)
 STEER_MAX = 25.0
@@ -385,7 +393,7 @@ def kingpins():
 
 
 def kingpin_bushes():
-    return union_all(cyl_z(1.6, KN_Z[0], KN_Z[1], 0.0, s * KP_Y).cut(cyl_z(1.02, 0, 20, 0.0, s * KP_Y)) for s in (1, -1))
+    return union_all(cyl_z(1.6, KN_Z[0], SEAT_Z, 0.0, s * KP_Y).cut(cyl_z(1.02, 0, 20, 0.0, s * KP_Y)) for s in (1, -1))
 
 
 def knuckle(side, steer=0.0):
@@ -398,6 +406,7 @@ def knuckle(side, steer=0.0):
     arm = arm.union(cyl_z(2.6, ARM_Z - 0.8, ARM_Z + 0.8, ARM_X, s * ARM_Y))
     k = k.union(arm.intersect(box(-2, ARM_X + 2, -30, 30, KN_Z[0], ARM_Z + 0.8)))
     k = k.cut(cyl_z(1.6, 0, 20, 0.0, s * KP_Y))                                      # bush bore
+    k = k.cut(cyl_z(2 * SEAT_R, SEAT_Z, 20, 0.0, s * KP_Y))                            # spring pocket
     k = k.cut(cyl_z(0.8, 0, 20, ARM_X, s * ARM_Y))
     return k.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer)
 
@@ -419,10 +428,18 @@ def coil(x, y, z0, z1, d_mean, wire, turns):
     return sp.translate((x, y, z0 + wire / 2))
 
 
+def bump_stops():
+    """Brass sleeves (Ø1.2/1.02) on the kingpins under the bulkhead arm, inside the spring:
+    the knuckle seat hits them after BUMP mm."""
+    z1 = KP_TOP - KP_ARM_T
+    z0 = SEAT_Z + BUMP
+    return union_all(cyl_z(1.2, z0, z1, 0.0, s * KP_Y).cut(cyl_z(1.02, 0, 20, 0.0, s * KP_Y)) for s in (1, -1))
+
+
 def springs_front():
-    """Ø2.4 x 0.2 wire coil springs over the kingpins, 3 active coils."""
+    """Music-wire coil springs over the kingpins (SPRING), drawn at the installed length (droop)."""
     z0, z1 = SPRING_Z
-    return union_all(coil(0.0, s * KP_Y, z0, z1, 2.2, 0.2, 3) for s in (1, -1))
+    return union_all(coil(0.0, s * KP_Y, z0, z1, SPRING["D"], SPRING["d"], SPRING["Na"] + 2) for s in (1, -1))
 
 
 # ---------------------------------------------------------------- linear-servo steering
@@ -968,7 +985,8 @@ def build(with_body=True, steer=0.0):
         ("front_bulkhead", front_bulkhead(), PA12, "MJF PA12 kingpin bridge (upper pillar mount)"),
         ("kingpins", kingpins(), TITAN, "2x Ø1.0 hardened steel kingpins, soldered in PTH fingers"),
         ("kingpin_bushes", kingpin_bushes(), GOLD, "2x brass tube 1.0/1.6 in the knuckles"),
-        ("springs_front", springs_front(), "#d0d3d6", "2x Ø2.4 coil springs on the kingpins"),
+        ("springs_front", springs_front(), "#d0d3d6", "2x music-wire springs 0.12/OD 1.54, 5 active, k 0.15 N/mm"),
+        ("bump_stops", bump_stops(), "#c9a24a", "2x brass bump-stop sleeves: front travel 0.75 mm"),
         ("knuckle_L", knuckle(1, steer), PA12, "MJF PA12 knuckle, Ackermann arm"),
         ("knuckle_R", knuckle(-1, steer), PA12, "MJF PA12 knuckle, Ackermann arm"),
         ("stub_axle_L", stub_axles(steer, (1,)), TITAN, "Ø2 steel stub axle, pressed in the knuckle"),
