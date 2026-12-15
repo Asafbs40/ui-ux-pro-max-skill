@@ -7,10 +7,10 @@ real linear-servo steering linkage, room for every component inside a scale
 WRC-class shell, and the wiring drawn.
 
 Architecture (decisions and why):
-  * PCB IS THE CHASSIS. 1.6 mm FR4, matte-black mask, ENIG gold. It is the
+  * PCB IS THE CHASSIS. 1.6 mm FR4, matte-black mask, immersion silver. It is the
     structure, the wiring harness (DRV8833 driver, power switch, servo/battery/LED
-    pads all routed in copper) and the brand plate underneath: the VEXAR mark,
-    wordmark and chassis number are exposed ENIG gold on black. Made by any PCB
+    pads all routed in copper) and the brand plate underneath: the VEXAR eagle
+    lockup and chassis number are exposed silver copper on black, teal UV print. Made by any PCB
     fab, assembled by machine. FR4, not carbon: carbon detunes 2.4 GHz.
   * WORM FINAL DRIVE 14:1. A two-stage spur train cannot fit: with a Ø15 tyre the
     rear axle passes through the plane of the intermediate big gear (r 6.3 > centre
@@ -19,7 +19,7 @@ Architecture (decisions and why):
     Motor 8520 lies lengthwise behind the axle, in the rear overhang.
   * ADJUSTABLE WHEELBASE 59-66 (7 mm). The rear pod (motor, worm, axle, tail plate,
     rear lamps, rear magnets) slides along the PCB: its worm well runs in an open channel
-    in the PCB, its 3 mounts run in 7 mm slots, screws from underneath, a gold scale on the
+    in the PCB, its 3 mounts run in 7 mm slots, screws from underneath, a silver scale on the
     underside. One chassis for 1:43 shells from Impreza/Celica (~59) to long GTs (66).
     VEXAR_WB / VEXAR_REAR_OH / VEXAR_BODY_STL select the build.
   * ISOLATED REAR POD (Mini-Z layout). MJF PA12 gearbox carrying the motor ahead of
@@ -126,7 +126,7 @@ def pcb():
 
 
 def pcb_mask_edges():
-    """Thin gold edge plating ring around the outline (visual: ENIG edge, castellated feel)."""
+    """Thin plated edge ring around the outline (visual: silver edge, castellated feel)."""
     return None
 
 
@@ -185,7 +185,7 @@ SKID_H = 0.8                     # proud of the PCB: clears the pod screw heads 
 
 
 def skid_buttons():
-    """POM wear buttons, 0.8 proud: the track touches these, never the gold or the screw heads."""
+    """POM wear buttons, 0.8 proud: the track touches these, never the silver or the screw heads."""
     return union_all(cyl_z(2.6, PCB_Z0 - SKID_H, PCB_Z0, x, y).faces("<Z").edges().fillet(0.3) for x, y in SKIDS)
 
 
