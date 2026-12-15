@@ -232,7 +232,7 @@
     {
       "part": "knuckle_L",
       "note": "MJF PA12 knuckle, Ackermann arm",
-      "volume_mm3": 47.15,
+      "volume_mm3": 46.88,
       "bbox": [
         -1.6,
         7.5,
@@ -245,7 +245,7 @@
     {
       "part": "knuckle_R",
       "note": "MJF PA12 knuckle, Ackermann arm",
-      "volume_mm3": 47.15,
+      "volume_mm3": 46.88,
       "bbox": [
         -1.6,
         7.5,
@@ -336,7 +336,7 @@
     {
       "part": "rack_bar",
       "note": "MJF PA12 rack bar on the servo slider",
-      "volume_mm3": 125.59,
+      "volume_mm3": 125.07,
       "bbox": [
         5.5,
         13.8,
@@ -401,7 +401,7 @@
     {
       "part": "cockpit_module",
       "note": "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine",
-      "volume_mm3": 1141.1,
+      "volume_mm3": 1140.52,
       "bbox": [
         20.8,
         57.6,
@@ -531,7 +531,7 @@
     {
       "part": "worm_cover",
       "note": "Worm cover, bolt-on",
-      "volume_mm3": 46.34,
+      "volume_mm3": 45.59,
       "bbox": [
         51.3,
         63.4,

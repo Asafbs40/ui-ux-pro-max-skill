@@ -725,6 +725,19 @@ def body_parts():
 BLACK, GOLD, PA12, TITAN, GUNMETAL = "#141517", "#c9a24a", "#2a2d31", "#b9b4aa", "#4a5058"
 
 
+def soften(wp, r):
+    """Round the convex outer edges (|Z first, then top faces) where OCC accepts it."""
+    out = wp
+    for sel in ("|Z", ">Z"):
+        try:
+            cand = out.edges(sel).fillet(r)
+            if all(v.isValid() for v in cand.vals()):
+                out = cand
+        except Exception:
+            pass
+    return out
+
+
 def build(with_body=True, steer=0.0):
     sh, _ = steering_state(steer)
     mot, mtabs = motor()
@@ -785,6 +798,12 @@ def build(with_body=True, steer=0.0):
         ("leds_rear", leds_rear(), "#e0242b", "2x red LED (tail + brake)"),
         ("magnets_rear", magnets_rear(), "#9aa0a8", "2x Ø3x1.5 N52 magnets"),
     ]
+    # soft edges on the printed / moulded parts: MJF holds 0.3-0.4 mm radii; drawn where it
+    # does not change a fit (outer edges only; a failed fillet keeps the sharp part)
+    SOFT = {"cockpit_module": 0.35, "pod_housing": 0.3, "crash_box": 0.4, "front_bulkhead": 0.3,
+            "worm_cover": 0.3, "rack_bar": 0.2, "knuckle_L": 0.2, "knuckle_R": 0.2}
+    parts = [(n, soften(wp, SOFT[n]) if n in SOFT and os.environ.get("VEXAR_SHARP") is None else wp, c, d)
+             for n, wp, c, d in parts]
     for name, solid in wiring().items():
         col = "#c08a2d" if name == "camera_flex" else ("#e6e3dc" if name == "antenna_coax" else "#2a6fd6")
         parts.append((f"wire_{name}", solid, col, "wiring"))
