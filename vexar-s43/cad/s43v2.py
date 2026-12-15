@@ -53,7 +53,27 @@ import cadquery as cq
 
 import gears
 import vexar_s43 as v1
-from vexar_s43 import box, cyl_x, cyl_y, cyl_z, rod, poly_plate, mirror_y, union_all, text_solid, mark_solid
+from vexar_s43 import box, cyl_x, cyl_y, cyl_z, rod, poly_plate, mirror_y, union_all, text_solid, mark_solid, face_plane
+
+# Official brand outlines (eagle, VEXAR wordmark, lockup with checker streaks), vectorised from ../brand/src by brand_vec.py
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "brand_vec.json")) as _f:
+    BRAND = json.load(_f)
+
+
+def brand_solid(key, origin, x_dir, normal, width, depth, scale_ref=None):
+    """Brand outline `key` as a solid `depth` thick on the plane (origin, x_dir, normal); `width` is the
+    width of the whole artwork (or of the group named by scale_ref, for the lockup layers)."""
+    out = []
+    for ext, holes in BRAND[key]:
+        pts = [(u * width, v * width) for u, v in ext]
+        sol = face_plane(origin, x_dir, normal).polyline(pts).close().extrude(-depth)
+        for h in holes:
+            if len(h) > 2:
+                sol = sol.cut(face_plane(origin, x_dir, normal).polyline([(u * width, v * width) for u, v in h]).close()
+                              .extrude(-depth * 3, both=True))
+        out.append(sol)
+    return union_all(out)
+
 
 WB_NOM = 61.5                   # measured from the reference shell's arches (V2.stl)
 WB_RANGE = (59.0, 66.0)         # 7 mm: the rear pod slides in PCB slots -> fits 1:43 shells from ~59 to 66
@@ -77,7 +97,7 @@ PCB_HALF = [                    # outline, left half, front to rear
 ]
 # Rear pod: 3 rubber-isolated M1.4 mounts, positions relative to the rear axle. Each runs in a
 # 7 mm slot in the PCB; the screws go in from underneath (wafer heads), so the wheelbase is
-# set with the car upside down: loosen 3 screws, slide, read the gold scale, tighten.
+# set with the car upside down: loosen 3 screws, slide, read the silver scale, tighten.
 POD_REL = [(-22.2, -9.6), (3.0, -3.6), (3.0, 10.6)]          # (x - WB, y)
 POD_MOUNTS = [(WB + dx, y) for dx, y in POD_REL]
 POD_SLOTS = [(WB_RANGE[0] + dx, WB_RANGE[1] + dx, y) for dx, y in POD_REL]
@@ -110,27 +130,31 @@ def pcb_mask_edges():
     return None
 
 
-# underside branding: exposed ENIG gold on black mask (0.035 mm copper, drawn 0.05 proud)
+# underside branding. Board finish: immersion silver (whole board) so the exposed copper reads as the chrome
+# eagle; teal by UV colour print on the black mask. Metal 0.035 mm, drawn 0.05 proud; print drawn 0.03.
 GOLD_T = 0.05
+TEAL_T = 0.03
+LOCKUP_W, LOCKUP_X0 = 25.0, 25.8         # lockup 25 wide across the car, its VEXAR edge at x 25.8 (rear of hole 24.6)
+
+
+def _lockup_origin():
+    h = LOCKUP_W * BRAND["_lockup_aspect"]
+    return (LOCKUP_X0 + h / 2, 0.0, PCB_Z0)          # image up = +x (rear) on the underside plane
 
 
 def underside_gold():
+    """Exposed silver: the eagle + VEXAR lockup, model/serial text, the wheelbase scale."""
     z = PCB_Z0
     o = (0, 0, -1)
     items = [
-        mark_solid((29.0, 0.0, z), (0, 1, 0), o, 15.0, -GOLD_T),                     # V mark, big, centred
-        text_solid("VEXAR", (6.0, 0.0, z), (0, 1, 0), o, 4.2, -GOLD_T),              # wordmark ahead of it
+        brand_solid("lockup_eagle", _lockup_origin(), (0, 1, 0), o, LOCKUP_W, -GOLD_T),
+        brand_solid("lockup_word", _lockup_origin(), (0, 1, 0), o, LOCKUP_W, -GOLD_T),
         text_solid("S-43", (42.0, 7.5, z), (0, 1, 0), o, 2.4, -GOLD_T),
         text_solid("No. 001", (46.5, -7.0, z), (0, 1, 0), o, 2.0, -GOLD_T),
         text_solid("ENGINEERED IN ISRAEL", (50.2, 0.0, z), (0, 1, 0), o, 1.25, -GOLD_T, bold=False),
         text_solid("WHEELBASE", (65.0 - 0.5, 4.2, z), (0, 1, 0), o, 0.9, -GOLD_T, bold=False),
-        text_solid("1:43  FPV  RALLY", (-8.3, 0.0, z), (0, 1, 0), o, 1.4, -GOLD_T, bold=False),
+        text_solid("VEXAR RACING", (-8.3, 0.0, z), (0, 1, 0), o, 1.4, -GOLD_T, bold=False),
     ]
-    # the Blade: two pinstripes running the length, like the body's blue band
-    for y in (12.2, -12.2):
-        items.append(box(23.6, 52.4, y - 0.15, y + 0.15, z - GOLD_T, z))
-    for y in (4.6, -4.6):
-        items.append(box(-11.0, 1.0, y - 0.12, y + 0.12, z - GOLD_T, z))
     # wheelbase scale beside the left rear slot: the screw head is the pointer
     dx, ys = POD_REL[2]
     for k in range(int((WB_RANGE[1] - WB_RANGE[0]) * 2) + 1):
@@ -142,9 +166,18 @@ def underside_gold():
             items.append(text_solid(str(int(round(wb))), (x, ys - 4.4, z), (0, 1, 0), o, 0.9, -GOLD_T, bold=False))
     xn = WB_NOM + dx                                      # reference-shell mark
     items.append(box(xn - 0.25, xn + 0.25, ys - 2.0, ys - 1.7, z - GOLD_T, z))
-    s = union_all(items)
-    # flip text so it reads correctly when the car is turned over (mirror in Y)
-    return s
+    return union_all(items)
+
+
+def underside_teal():
+    """Teal UV colour print: the lockup's checker streaks and two racing stripes behind it."""
+    z = PCB_Z0
+    items = [brand_solid("lockup_checks", _lockup_origin(), (0, 1, 0), (0, 0, -1), LOCKUP_W, -TEAL_T)]
+    for y in (12.2, -12.2):
+        items.append(box(37.0, 52.4, y - 0.3, y + 0.3, z - TEAL_T, z))
+    for y in (6.4, -6.4):
+        items.append(box(-11.0, 1.0, y - 0.2, y + 0.2, z - TEAL_T, z))
+    return union_all(items)
 
 
 SKIDS = [(-10.8, 0.0), (17.0, 9.0), (17.0, -9.0), (52.8, 4.4), (52.8, -4.4), (69.6, 3.4)]
@@ -192,7 +225,7 @@ def crash_box():
     for x, y in [(-11.0, 3.2), (-11.0, -3.2)]:
         cb = cb.cut(cyl_z(1.5, z0 - 1, z0 + 5, x, y))
     cb = cb.cut(box(LED_X - 0.05, LED_X + 0.85, -12.05, 12.05, z0 + 0.6, z0 + 2))          # lamp-board slot
-    cb = cb.cut(text_solid("VEXAR", (-9.6, 0.0, z0 + 1.4), (0, 1, 0), (0, 0, 1), 1.5, 0.25))
+    cb = cb.cut(brand_solid("wordmark", (-9.6, 0.0, z0 + 1.4), (0, 1, 0), (0, 0, 1), 13.0, 0.25))           # engraved wordmark
     return cb
 
 
@@ -398,7 +431,7 @@ def cockpit_module():
     cm = union_all(legs + [deck, cradle, cheeks, shelf, spine])
     for x, y in LEGS:
         cm = cm.cut(cyl_z(1.1, z0 - 1, zd + 3, x, y))
-    cm = cm.cut(text_solid("VEXAR", (sp["x1"], (sp["y0"] + sp["y1"]) / 2, 22.4), (0, 0, 1), (1, 0, 0), 1.3, 0.2))
+    cm = cm.cut(brand_solid("wordmark", (sp["x1"], (sp["y0"] + sp["y1"]) / 2, 21.4), (0, 0, 1), (1, 0, 0), 9.0, 0.2))
     return cm
 
 
@@ -648,12 +681,28 @@ def magnets_rear():
 
 
 # ---------------------------------------------------------------- wheels
+def brand_cap_letters(x, yc, side):
+    """Same envelopes as v1: Ø2.8 cap (teal anodised, eagle cut to bare metal) and raised sidewall wordmarks."""
+    w, d = TYRE_W, v1.P["tyre_d"]
+    y0, y1 = yc - w / 2, yc + w / 2
+    cy = sorted((y1 - 0.6, y1 + 0.4)) if side > 0 else sorted((y0 - 0.4, y0 + 0.6))
+    cap = cyl_y(2.8, *cy, x, AZ).cut(cyl_y(1.0, y0 - 2, y1 + 2, x, AZ))
+    yf = y1 + 0.4 if side > 0 else y0 - 0.4
+    cap = cap.cut(brand_solid("eagle", (x, yf, AZ + 0.55), (-side, 0, 0), (0, side, 0), 2.3, 0.12))
+    yt = y1 if side > 0 else y0
+    r_txt = d / 2 - 1.05
+    letters = brand_solid("wordmark", (x, yt, AZ + r_txt), (-side, 0, 0), (0, side, 0), 5.2, -0.08).union(
+        brand_solid("wordmark", (x, yt, AZ - r_txt), (side, 0, 0), (0, side, 0), 5.2, -0.08))
+    return cap, letters
+
+
 def wheels(steer=0.0):
     """Reuse the v1 rally wheel; front rims get Ø5 MR52 seats (bearing in the wheel)."""
     out = []
     for side, s in ((1, "L"), (-1, "R")):
         for pos, x, tr in (("front", 0.0, TRACK_F), ("rear", WB, TRACK_R)):
             r, t, c, l = v1.wheel(TYRE_W, x, side * tr / 2, side)
+            c, l = brand_cap_letters(x, side * tr / 2, side)
             if pos == "front":
                 yc = side * tr / 2
                 r = r.cut(cyl_y(5.0, yc - 2.4, yc + 2.4, x, AZ))
@@ -722,7 +771,8 @@ def body_parts():
 
 
 # ---------------------------------------------------------------- build
-BLACK, GOLD, PA12, TITAN, GUNMETAL = "#141517", "#c9a24a", "#2a2d31", "#b9b4aa", "#4a5058"
+BLACK, GOLD, PA12, TITAN, GUNMETAL = "#141517", "#c9ccd1", "#2a2d31", "#b9b4aa", "#4a5058"
+SILVER, TEAL, BRAND_GREY = "#c9ccd1", "#00959e", "#918c8e"   # brand: chrome/silver, teal, grey (../brand/BRAND.md)
 
 
 def soften(wp, r):
@@ -746,8 +796,9 @@ def build(with_body=True, steer=0.0):
     comps = pcb_components()
     parts = [
         ("pcb_chassis", pcb(), BLACK, "1.6 mm FR4 chassis PCB, matte black mask, ENIG"),
-        ("pcb_gold_underside", underside_gold(), GOLD, "Exposed ENIG gold: V mark, VEXAR, S-43, No. 001, Blade"),
-        ("skid_buttons", skid_buttons(), "#d9d6cf", "5x POM skid buttons, 0.4 proud, protect the gold"),
+        ("pcb_gold_underside", underside_gold(), SILVER, "Exposed immersion-silver copper: eagle + VEXAR lockup, wordmark, S-43, No. 001, wheelbase scale"),
+        ("pcb_brand_teal", underside_teal(), TEAL, "Teal UV colour print on the mask: lockup checker streaks, racing stripes"),
+        ("skid_buttons", skid_buttons(), "#1a1b1d", "5x black POM skid buttons, 0.4 proud, protect the silver"),
         ("drv8833", comps["drv8833"], "#0b0c0d", "TI DRV8833 WQFN-16 4x4, bridges paralleled (3 A)"),
         ("pcb_caps", comps["cap_bulk"].union(comps["cap_esp"]), "#8a6d3b", "220 uF polymer (motor rail) + 100 uF (ESP rail)"),
         ("buckboost", comps["buckboost"], "#0b0c0d", "TPS63802 buck-boost 3.3 V for ESP32 + camera, isolated from the motor rail"),
@@ -808,7 +859,7 @@ def build(with_body=True, steer=0.0):
         col = "#c08a2d" if name == "camera_flex" else ("#e6e3dc" if name == "antenna_coax" else "#2a6fd6")
         parts.append((f"wire_{name}", solid, col, "wiring"))
     for name, solid in wheels(steer):
-        col = {"rim": GUNMETAL, "tyre": "#1b1c1e", "cap": TITAN, "letters": "#e6e3dc"}[name.split("_")[0]]
+        col = {"rim": GUNMETAL, "tyre": "#1b1c1e", "cap": TEAL, "letters": BRAND_GREY}[name.split("_")[0]]
         parts.append((name, solid, col, "rally wheel"))
     if with_body:
         parts += body_parts()

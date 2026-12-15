@@ -36,20 +36,33 @@
     },
     {
       "part": "pcb_gold_underside",
-      "note": "Exposed ENIG gold: V mark, VEXAR, S-43, No. 001, Blade",
-      "volume_mm3": 7.52,
+      "note": "Exposed immersion-silver copper: eagle + VEXAR lockup, wordmark, S-43, No. 001, wheelbase scale",
+      "volume_mm3": 3.93,
       "bbox": [
-        -11.0,
+        -8.68,
         69.41,
-        -12.35,
-        12.35,
+        -12.5,
+        12.1,
         3.55,
         3.6
       ]
     },
     {
+      "part": "pcb_brand_teal",
+      "note": "Teal UV colour print on the mask: lockup checker streaks, racing stripes",
+      "volume_mm3": 1.36,
+      "bbox": [
+        -11.0,
+        52.4,
+        -12.5,
+        12.5,
+        3.57,
+        3.6
+      ]
+    },
+    {
       "part": "skid_buttons",
-      "note": "5x POM skid buttons, 0.4 proud, protect the gold",
+      "note": "5x black POM skid buttons, 0.4 proud, protect the silver",
       "volume_mm3": 24.59,
       "bbox": [
         -12.1,
@@ -128,7 +141,7 @@
     {
       "part": "crash_box",
       "note": "MJF PA12 front crash box: lamp board + 2 magnets",
-      "volume_mm3": 212.85,
+      "volume_mm3": 211.31,
       "bbox": [
         -12.4,
         -7.7,
@@ -401,7 +414,7 @@
     {
       "part": "cockpit_module",
       "note": "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine",
-      "volume_mm3": 1140.52,
+      "volume_mm3": 1140.53,
       "bbox": [
         20.8,
         57.6,
@@ -817,7 +830,7 @@
     {
       "part": "cap_front_L",
       "note": "rally wheel",
-      "volume_mm3": 5.3,
+      "volume_mm3": 5.26,
       "bbox": [
         -1.4,
         1.4,
@@ -830,14 +843,14 @@
     {
       "part": "letters_front_L",
       "note": "rally wheel",
-      "volume_mm3": 0.11,
+      "volume_mm3": 0.23,
       "bbox": [
-        -1.3,
-        1.32,
+        -2.6,
+        2.6,
         19.25,
         19.33,
-        0.67,
-        14.33
+        0.81,
+        14.19
       ]
     },
     {
@@ -869,7 +882,7 @@
     {
       "part": "cap_rear_L",
       "note": "rally wheel",
-      "volume_mm3": 5.3,
+      "volume_mm3": 5.26,
       "bbox": [
         60.1,
         62.9,
@@ -882,14 +895,14 @@
     {
       "part": "letters_rear_L",
       "note": "rally wheel",
-      "volume_mm3": 0.11,
+      "volume_mm3": 0.23,
       "bbox": [
-        60.2,
-        62.82,
+        58.9,
+        64.1,
         21.25,
         21.33,
-        0.67,
-        14.33
+        0.81,
+        14.19
       ]
     },
     {
@@ -921,7 +934,7 @@
     {
       "part": "cap_front_R",
       "note": "rally wheel",
-      "volume_mm3": 5.3,
+      "volume_mm3": 5.26,
       "bbox": [
         -1.4,
         1.4,
@@ -934,14 +947,14 @@
     {
       "part": "letters_front_R",
       "note": "rally wheel",
-      "volume_mm3": 0.11,
+      "volume_mm3": 0.23,
       "bbox": [
-        -1.32,
-        1.3,
+        -2.6,
+        2.6,
         -19.33,
         -19.25,
-        0.67,
-        14.33
+        0.81,
+        14.19
       ]
     },
     {
@@ -973,7 +986,7 @@
     {
       "part": "cap_rear_R",
       "note": "rally wheel",
-      "volume_mm3": 5.3,
+      "volume_mm3": 5.26,
       "bbox": [
         60.1,
         62.9,
@@ -986,14 +999,14 @@
     {
       "part": "letters_rear_R",
       "note": "rally wheel",
-      "volume_mm3": 0.11,
+      "volume_mm3": 0.23,
       "bbox": [
-        60.18,
-        62.8,
+        58.9,
+        64.1,
         -21.33,
         -21.25,
-        0.67,
-        14.33
+        0.81,
+        14.19
       ]
     },
     {

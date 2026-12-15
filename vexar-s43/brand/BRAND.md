@@ -27,4 +27,5 @@ Source: Asaf, 2026-12-15. These files replace every earlier colour or logo (gold
 
 ## Open items
 - The small line in `vrc_teal_on_white.png` reads "CHAMPIOSHIP", which is missing an N. For now the HUD uses only the large letters VRC.
+- The chassis uses vector outlines of the eagle, VEXAR and the checker streaks, traced from these files by `../cad/brand_vec.py` into `../cad/brand_vec.json`. If the logo changes, run it again.
 - There is no tagline or wordmark font file. The tagline and wordmark are images only, so the HUD text uses system fonts.

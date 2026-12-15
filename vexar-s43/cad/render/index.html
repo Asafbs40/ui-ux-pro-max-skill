@@ -44,7 +44,8 @@ function mat(n,c){
   const m=new THREE.MeshPhysicalMaterial({color:c.clone(),side:THREE.DoubleSide,roughness:.5,metalness:0});
   const set=(hex,rough,metal,extra={})=>{m.color.setHex(hex);m.roughness=rough;m.metalness=metal;Object.assign(m,extra)};
   if(n==='pcb_chassis'||/lamp_board/.test(n)) set(0x111214,.62,0,{clearcoat:.25,clearcoatRoughness:.55});           // matte-satin black soldermask
-  else if(/pcb_gold|battery_pads|kingpin_bushes|motor_tabs/.test(n)) set(0xd4d4d8,.16,1);                             // hard gold / brass
+  else if(/pcb_gold|battery_pads|kingpin_bushes|motor_tabs/.test(n)) set(0xd4d4d8,.16,1);                             // immersion silver / bright metal
+  else if(n==='pcb_brand_teal') set(0x00959e,.45,0,{clearcoat:.3,clearcoatRoughness:.4});                           // teal UV colour print
   else if(n==='worm') set(0xb9bec6,.16,1);                                                                            // hardened steel
   else if(/tyre/.test(n)) set(0x121212,.88,0,{sheen:.4,sheenRoughness:.8,sheenColor:new THREE.Color(0x333333)});
   else if(/letters/.test(n)) set(0x918c8e,.6,0);
@@ -67,7 +68,7 @@ function mat(n,c){
   else if(n==='wire_antenna_coax') set(0x1c1c1f,.4,0);
   else if(/^wire_/.test(n)) set(0x1c1c1f,.4,0,{clearcoat:.5});                                                         // black silicone leads
   else if(/leds_front/.test(n)) set(0xffffff,.2,0,{emissive:new THREE.Color(0xfff4e0),emissiveIntensity:2.5});
-  else if(/leds_rear/.test(n)) set(0xffffff,.2,0,{emissive:new THREE.Color(0xd0d0d4),emissiveIntensity:1.2});
+  else if(/leds_rear/.test(n)) set(0xff2a3a,.2,0,{emissive:new THREE.Color(0xff1a2a),emissiveIntensity:1.6});
   else if(/skid/.test(n)) set(0x151618,.45,0);
   else if(/pod_grommets/.test(n)) set(0x141414,.7,0);
   else if(/pod_screws/.test(n)) set(0xc4c8ce,.25,1);
