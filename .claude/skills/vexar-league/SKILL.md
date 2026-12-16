@@ -14,12 +14,13 @@ The league races 1:43 FPV cars (VEXAR S-43), each driven from the driver's own p
 
 ## Hard guardrails
 - All user-facing text in **Hebrew and English**. Code and identifiers stay in English.
-- `paymentsLive=false`: no real entry fees or prizes until an attorney reviews it. Prize money and paid entry may count as gambling or lottery under Israeli law, so flag it.
+- `paymentsLive=false`: the Racer plan ($19/month) is designed but charges nothing until an attorney and an accountant sign off. Cash prizes stay off (paid entry + prize can be a prohibited game or lottery under Israeli law). Cash-prize races are 18+ only.
 - Send no emails, publish nothing and post nothing without explicit approval.
 - Minors: show first name plus car number only, never contact details. A guardian consent flag is required before a minor races.
 - Legal structure (association, company or non-profit, and a possible future exit) is flagged for an attorney. Do not decide it.
 
 ## How to use
+- Plans (free drive vs $19/month Racer), slot rules, cash-prize legal gate: `references/access.md`; day slot allocation: `python3 scripts/slots.py day.json`
 - Formats, points and tie-breaks: `references/formats.md`
 - Race control, flags, penalties and the latency fairness rule: `references/race-control.md`
 - Tech inspection checklist for the S-43: `references/tech.md`
@@ -27,6 +28,6 @@ The league races 1:43 FPV cars (VEXAR S-43), each driven from the driver's own p
 - Event day plan + heat allocation (≤6 per heat, snake from qualifying, latency band ≤20 ms, team-mates apart, channels): `python3 scripts/heats.py event.json`
 - Driver and team standings: `python3 scripts/standings.py results.json` (formats in the script docstrings)
 - Pre-heat check before every heat: `references/tech.md`. Decisions log: `references/race-control.md`
-- Tests: `python3 tests/test_heats.py && python3 tests/test_standings.py`
+- Tests: `for f in tests/test_*.py; do python3 $f; done`
 
 When you write rules, keep each rule one sentence with a number. When a rule changes, bump `RULES_VERSION` in `scripts/standings.py` and note it in the change log in `references/formats.md`.

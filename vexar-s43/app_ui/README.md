@@ -28,5 +28,5 @@
   - Lap, position and standings assume league timing gates that do not exist yet.
 
 ## league.html: league screens (concept)
-Event (schedule + my heat + lights), Heats (starting grids, latency band, channels), Standings (timing tower, drivers/teams), Control (LED flags, start sequence, pre-heat check, decisions log), Register (minimal data, guardian consent under 18). Hebrew/English, mirrored in Hebrew.
+Event (schedule + my heat + lights; race entry locked without the Racer plan), Drive (free-drive slot board per car: 5 min + 3 turnaround, Free 2/day standby only, Racer 4/day + book ahead, live session timer), Heats (starting grids, latency band, channels), Standings (timing tower, drivers/teams), Control (LED flags, start sequence, pre-heat check, decisions log), Account (registration, Free vs Racer $19/month plan cards; Join charges nothing: paymentsLive=false; cash prizes shown as pending legal review, 18+ only). Hebrew/English, mirrored in Hebrew.
 Logic mirrors `.claude/skills/vexar-league/scripts` (heat allocation checked identical on the demo event). Data: this device's localStorage, fictional demo seed. No network, no payments, nothing sent or published. Not yet: accounts/roles (anyone can open Control), shared backend, real timing gates.

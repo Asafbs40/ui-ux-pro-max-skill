@@ -205,13 +205,45 @@ form{display:grid;gap:12px;padding:16px}
 
 /* tab bar */
 nav{position:fixed;inset:auto 0 0 0;z-index:6;background:color-mix(in srgb,var(--black) 94%,transparent);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav .in{display:grid;grid-template-columns:repeat(5,1fr);max-width:640px;margin:0 auto}
-nav button{background:transparent;border:0;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11px;font-weight:800;color:var(--mute);cursor:pointer;position:relative;letter-spacing:.04em}
+nav .in{display:grid;grid-template-columns:repeat(6,1fr);max-width:720px;margin:0 auto}
+nav button{background:transparent;border:0;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:10.5px;white-space:nowrap;font-weight:800;color:var(--mute);cursor:pointer;position:relative;letter-spacing:.04em}
 nav button svg{width:24px;height:24px}
 nav button[aria-current=page]{color:var(--ink)}
 nav button[aria-current=page]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;background:var(--teal)}
 nav button:active{transform:scale(.92)}
 .demo{font:800 10px var(--sans);letter-spacing:.14em;color:var(--yellow);border:1px solid var(--yellow);padding:2px 6px}
+/* plans + drive */
+.plans{display:grid;gap:12px}
+@media (min-width:600px){.plans{grid-template-columns:1fr 1fr}}
+.plan{padding:16px;border:1px solid var(--line);background:var(--panel);display:grid;gap:10px;align-content:start;position:relative}
+.plan.racer{border-color:var(--teal);background:linear-gradient(160deg,color-mix(in srgb,var(--teal) 22%,var(--panel)),var(--panel) 60%)}
+.plan .nm{font:italic 900 22px var(--sans);text-transform:uppercase}
+[lang=he] .plan .nm{font-style:normal}
+.price{display:flex;align-items:baseline;gap:6px}.price b{font:900 34px var(--num)}.price span{color:var(--mute);font-size:13px}
+.plan ul{list-style:none;display:grid;gap:6px;font-size:14px}
+.plan li{display:flex;gap:8px;align-items:flex-start}.plan li::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;background:var(--teal);transform:skewX(-14deg)}
+.plan li.no{color:var(--mute)}.plan li.no::before{background:var(--faint)}
+.cur{position:absolute;top:12px;inset-inline-end:12px}
+.lock{display:flex;gap:12px;align-items:center;padding:14px 16px;border:1px dashed var(--teal);font-size:14px}
+.lock svg{flex:none;width:28px;height:28px;color:var(--teal2)}
+.prize{background:var(--yellow);color:var(--on-yellow)}
+.dhead{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:14px 16px}
+.dhead .big{font:900 30px var(--num)}
+.slotgrid{display:grid;grid-template-columns:58px repeat(var(--cars),minmax(0,1fr));gap:6px;align-items:stretch}
+.slotgrid .tm{font:700 13px var(--num);color:var(--mute);display:flex;align-items:center}
+.slotgrid .ch{font:800 12px var(--sans);text-align:center;color:var(--mute);letter-spacing:.1em;padding-bottom:4px}
+.sl{height:44px;border:1px solid var(--line);background:var(--panel);font:700 12px var(--sans);display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mute);cursor:default;padding:0 6px;overflow:hidden;white-space:nowrap}
+.sl.open{border-color:var(--green);color:var(--green);cursor:pointer;background:color-mix(in srgb,var(--green) 8%,var(--panel))}
+.sl.open:active{transform:scale(.96)}
+.sl.mine{background:var(--teal);color:var(--black);border-color:var(--teal);font-weight:900}
+.sl.past{opacity:.35}
+.sl.taken{background:repeating-linear-gradient(135deg,var(--panel) 0 6px,var(--panel2) 6px 12px)}
+.sess{padding:16px;display:grid;gap:10px}.sess[hidden]{display:none}
+.more{grid-column:1/-1;margin-top:4px}
+.sess .clock{font:italic 900 56px/1 var(--num);color:var(--teal2)}
+.prog{height:10px;background:var(--faint);direction:ltr}.prog i{display:block;height:100%;background:var(--teal);transition:width 1s linear}
+.prog.low i{background:var(--yellow)}
+.toggle{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);padding:10px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:1ms!important}}
 </style>
 </head>
@@ -235,7 +267,7 @@ nav button:active{transform:scale(.92)}
     <div class="panel chamf hero">
       <span class="cap" data-k="nextEvent"></span>
       <h1 id="heroName"></h1>
-      <div class="meta"><span class="tag t n" id="heroDate"></span><span class="tag" id="heroVenue"></span><span class="tag" data-k="free"></span></div>
+      <div class="meta"><span class="tag t n" id="heroDate"></span><span class="tag" id="heroVenue"></span><span class="tag prize" data-k="prizeTag"></span></div>
       <div class="cd"><span class="n" id="cd">--:--</span><span class="cap" data-k="toLights"></span></div>
       <div class="gantry" id="g1" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
     </div>
@@ -248,6 +280,23 @@ nav button:active{transform:scale(.92)}
     <div class="wide">
       <h2 data-k="schedule"></h2>
       <ol class="panel sheet" id="sched"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- DRIVE -->
+<section id="v-drive" hidden>
+  <div class="grid2">
+    <div>
+      <div class="panel chamf dhead" id="dhead"></div>
+      <div class="panel chamf sess" id="sess" hidden></div>
+      <h2><span data-k="today"></span> · <span class="n" id="dnow"></span></h2>
+      <div class="slotgrid" id="slotgrid"></div>
+      <p class="err" id="dmsg" role="status" style="margin-top:10px"></p>
+    </div>
+    <div>
+      <h2 data-k="driveRules"></h2>
+      <div class="panel chamf" style="padding:12px 16px;font-size:14px;line-height:1.6" id="drules"></div>
     </div>
   </div>
 </section>
@@ -331,6 +380,10 @@ nav button:active{transform:scale(.92)}
       <p class="note" data-k="regNote"></p>
     </div>
     <div>
+      <h2 data-k="plans"></h2>
+      <div class="plans" id="plans"></div>
+      <p class="note" style="padding:10px 0 0" data-k="payNote"></p>
+      <label class="toggle"><input type="checkbox" id="demoRacer"><span data-k="demoRacer"></span></label>
       <h2 data-k="entry"></h2>
       <ol class="tower panel" id="entry"></ol>
       <button class="cta sec" id="reset" type="button" style="margin-top:14px;width:100%" data-k="reset"></button>
@@ -342,6 +395,7 @@ nav button:active{transform:scale(.92)}
 <nav aria-label="VEXAR">
   <div class="in">
     <button type="button" data-v="event" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg><span data-k="tEvent"></span></button>
+    <button type="button" data-v="drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M3.8 10.5h6.4M13.8 10.5h6.4M12 14v6.3"/></svg><span data-k="tDrive"></span></button>
     <button type="button" data-v="heats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="6"/><rect x="14" y="7" width="7" height="6"/><rect x="3" y="13" width="7" height="6"/><rect x="14" y="17" width="7" height="4"/></svg><span data-k="tHeats"></span></button>
     <button type="button" data-v="stand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21h18"/><rect x="9" y="6" width="6" height="15"/><rect x="2.5" y="11" width="6" height="10"/><rect x="15.5" y="14" width="6" height="7"/></svg><span data-k="tStand"></span></button>
     <button type="button" data-v="rc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l5-3"/><path d="M12 5v1.5M5 12h1.5M17.5 12H19"/></svg><span data-k="tRc"></span></button>
@@ -354,7 +408,18 @@ nav button:active{transform:scale(.92)}
 /* ---------- i18n ---------- */
 const T={
  he:{season:'עונת פיילוט 2027',demo:'הדגמה',nextEvent:'האירוע הבא',free:'השתתפות ללא תשלום',toLights:'עד הזינוק',myHeat:'המקצה שלי',principles:'עקרונות הליגה',schedule:'לוח זמנים',
-  tEvent:'אירוע',tHeats:'מקצים',tStand:'טבלה',tRc:'בקרה',tReg:'הרשמה',heat:'מקצה',band:'פער השהיה',notElig:'לא כשירים (השהיה מעל 60 ms או לא נמדדה): ',
+  tEvent:'אירוע',tDrive:'נהיגה',tHeats:'מקצים',tStand:'טבלה',tRc:'בקרה',tReg:'חשבון',
+  today:'נסיעה חופשית היום',driveRules:'איך זה עובד',sessToday:'נסיעות היום',planFree:'חינם',planRacer:'Racer',open:'פנוי',mine:'שלך',taken:'תפוס',
+  take:'לקחת',moreSlots:'כל הסלוטים היום',less:'רק 90 הדקות הקרובות',book:'להזמין',dTook:'הסלוט שלך: ',dCap:'הגעת למכסת הנסיעות היומית.',dFuture:'בתוכנית החינמית לוקחים רק סלוט פנוי שמתחיל ב‑15 הדקות הקרובות. Racer יכול להזמין מראש.',dNoCons:'מתחת לגיל 18 נדרש אישור הורה כדי לנהוג.',dSame:'כבר יש לך נסיעה בשעה הזו.',
+  sessNext:'הנסיעה הבאה שלך',sessLive:'בנסיעה',startNow:'התחלת נסיעה',endNow:'סיום',sessDone:'הנסיעה הסתיימה. הסוללה מוחלפת, והמכונית חוזרת לפיט.',car:'מכונית',
+  drules:['<b>5 דקות לנסיעה</b> + 3 דקות להחלפת סוללה. הסוללה מחזיקה 8–10 דקות, וכך היא לא נחלשת באמצע (סוללה חלשה = השהיה גבוהה).','<b>חינם:</b> עד 2 נסיעות ביום, רק על סלוט פנוי עכשיו.','<b>Racer:</b> עד 4 ביום, הזמנה עד 24 שעות מראש, וקדימות על סלוטים מוזמנים.','לא הגעת תוך 60 שניות? הסלוט משתחרר. תקלה טכנית לא נספרת במכסה.'],
+  plans:'מסלולים',curPlan:'המסלול שלך',perMonth:'לחודש',choose:'הצטרפות ל‑Racer',chosen:'פעיל',
+  fFeat:['נהיגה חופשית על סלוט פנוי','עד 2 נסיעות ביום, 5 דקות כל אחת','טבלאות, תוצאות וצפייה במרוצים'],fNo:['השתתפות במרוצי ליגה'],
+  rFeat:['כל מה שבחינם','עד 4 נסיעות ביום והזמנה מראש','השתתפות במרוצי ליגה, בדירוג ובאליפות','מרוצים על פרסים כספיים: גיל 18+, אחרי אישור משפטי'],
+  payNote:'פיילוט: התשלומים עוד לא פעילים ולא נגבה כסף. המחיר והפרסים הכספיים ממתינים לבדיקה של עורך דין ורואה חשבון (דיני הימורים והגנת הצרכן). ביטול בכל עת.',
+  payOff:'התשלומים עוד לא פעילים (פיילוט). לא נגבה כסף.',demoRacer:'הדגמה: להציג אותי כמנוי Racer',
+  lockRace:'כדי להתחרות במרוצי ליגה צריך מסלול Racer ‏($19 לחודש). נהיגה חופשית פתוחה לכולם.',toPlans:'למסלולים',
+  prizeTag:'פרסים כספיים: ממתין לאישור משפטי',heat:'מקצה',band:'פער השהיה',notElig:'לא כשירים (השהיה מעל 60 ms או לא נמדדה): ',
   standings:'טבלת אליפות',drivers:'נהגים',teams:'קבוצות',afterR:'אחרי סיבוב ',legend:'25‑18‑15‑12‑10‑8 בגמר A, ‏+1 פול, ‏+1 הקפה מהירה. קבוצות: 2 הנהגים הטובים בכל סיבוב.',
   flags:'דגלים',startSeq:'רצף זינוק',precheck:'בדיקה לפני מקצה',decisions:'יומן החלטות',dType:'סוג',dCar:'מכונית',dLap:'הקפה',dWhat:'החלטה',dEv:'ראיה',evPh:'מזהה קליפ / חלון טלמטריה',dSave:'רישום החלטה',dNoEv:'בלי ראיה ההחלטה נרשמת כ"ללא פעולה".',
   register:'הרשמת נהג',rName:'שם תצוגה',namePh:'שם פרטי או כינוי',rNum:'מספר מכונית',rYear:'שנת לידה',rTeam:'קבוצה',rSerial:'מספר שלדה',rPhone:'דגם טלפון',phonePh:'למשל Pixel 8',
@@ -373,7 +438,18 @@ const T={
   s:{tech:'בדיקה טכנית + מדידת השהיה',prac:'אימון קבוצה ',qual:'דירוג קבוצה ',heat:'בדיקה + מקצה ',bf:'גמר B',af:'גמר A',res:'תוצאות וטבלה'},
   grid:'גריד',ch:'ערוץ',lat:'השהיה'},
  en:{season:'Pilot season 2027',demo:'DEMO',nextEvent:'Next event',free:'Free entry',toLights:'to lights out',myHeat:'My heat',principles:'League principles',schedule:'Schedule',
-  tEvent:'Event',tHeats:'Heats',tStand:'Standings',tRc:'Control',tReg:'Register',heat:'Heat',band:'Latency band',notElig:'Not eligible (latency over 60 ms or not measured): ',
+  tEvent:'Event',tDrive:'Drive',tHeats:'Heats',tStand:'Standings',tRc:'Control',tReg:'Account',
+  today:'Free drive today',driveRules:'How it works',sessToday:'Sessions today',planFree:'Free',planRacer:'Racer',open:'Open',mine:'Yours',taken:'Taken',
+  take:'Take',moreSlots:'All slots today',less:'Next 90 minutes only',book:'Book',dTook:'Your slot: ',dCap:'You have used today\'s sessions.',dFuture:'On Free you take an open slot that starts within 15 minutes. Racer can book ahead.',dNoCons:'Under 18 needs a guardian\'s consent to drive.',dSame:'You already drive at that time.',
+  sessNext:'Your next session',sessLive:'Driving',startNow:'Start session',endNow:'End',sessDone:'Session over. Battery swap, the car goes back to the pit.',car:'Car',
+  drules:['<b>5 minutes per session</b> + 3 for a battery swap. The pack lasts 8–10 min, so it never sags mid-session (a weak pack = higher latency).','<b>Free:</b> up to 2 sessions a day, open slots only, right now.','<b>Racer:</b> up to 4 a day, book up to 24 h ahead, booked slots come first.','Not there within 60 s? The slot is released. A technical fault does not count.'],
+  plans:'Plans',curPlan:'Your plan',perMonth:'/ month',choose:'Join Racer',chosen:'Active',
+  fFeat:['Free drive on an open slot','Up to 2 sessions a day, 5 min each','Standings, results, watch races'],fNo:['League race entry'],
+  rFeat:['Everything in Free','Up to 4 sessions a day, book ahead','League races, rating and championship','Cash-prize races: 18+, after legal sign-off'],
+  payNote:'Pilot: payments are not live, nothing is charged. Price and cash prizes are pending review by an attorney and an accountant (gambling and consumer law). Cancel anytime.',
+  payOff:'Payments are not live yet (pilot). Nothing was charged.',demoRacer:'Demo: show me as a Racer subscriber',
+  lockRace:'League races need the Racer plan ($19 / month). Free drive is open to everyone.',toPlans:'See plans',
+  prizeTag:'Cash prizes: pending legal review',heat:'Heat',band:'Latency band',notElig:'Not eligible (latency over 60 ms or not measured): ',
   standings:'Championship',drivers:'Drivers',teams:'Teams',afterR:'After round ',legend:'25-18-15-12-10-8 in the A-final, +1 pole, +1 fastest lap. Teams: best 2 drivers per round.',
   flags:'Flags',startSeq:'Start sequence',precheck:'Pre-heat check',decisions:'Decisions log',dType:'Type',dCar:'Car',dLap:'Lap',dWhat:'Decision',dEv:'Evidence',evPh:'Clip id / telemetry window',dSave:'Log decision',dNoEv:'Without evidence the decision is logged as "no action".',
   register:'Driver registration',rName:'Display name',namePh:'First name or nickname',rNum:'Car number',rYear:'Birth year',rTeam:'Team',rSerial:'Chassis serial',rPhone:'Phone model',phonePh:'e.g. Pixel 8',
@@ -440,7 +516,8 @@ const KEY='vexar_league_v1';
 const TEAMS=[{id:'teal',name:'Teal Falcons',c:'#00959e'},{id:'steel',name:'Steel Line',c:'#918c8e'},{id:'apex',name:'Apex 43',c:'#ff7a1a'}];
 function seed(){return {
   event:{name:{he:'סיבוב 3 · מרכז',en:'Round 3 · Central'},venue:{he:'אולם ספורט, תל אביב',en:'Sports hall, Tel Aviv'},date:'2027-03-12',start:'10:00'},
-  me:'VXR_01',
+  me:'VXR_01',myPlan:'free',myAge:34,
+  day:null,session:null,
   drivers:[
    {id:'VXR_MAX',name:'Max',no:7,team:'teal',latency_ms:35,qual_ms:13940},{id:'HAM_32',name:'Lior',no:32,team:'steel',latency_ms:41,qual_ms:14010},
    {id:'VXR_01',name:'Asaf',no:1,team:'teal',latency_ms:38,qual_ms:14120},{id:'TAL_3',name:'Tal',no:3,team:'apex',latency_ms:66,qual_ms:14200},
@@ -454,6 +531,25 @@ function seed(){return {
    {time:'11:04:32',session:'heat_2',lap:7,type:'penalty',car:14,what:'p5y',ev:'RC-cam 0412'}]}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+/* ---------- free-drive slots: mirrors scripts/slots.py ---------- */
+const SESSION=5,TURN=3,CAP={free:2,racer:4},CARS=['C1','C2'],DAY={open:'16:00',close:'20:00'};
+const toM=x=>{const [h,m]=x.split(':').map(Number);return h*60+m},toH=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+function makeSlots(){const out=[];for(let t=toM(DAY.open);t+SESSION<=toM(DAY.close);t+=SESSION+TURN)for(const c of CARS)out.push({car:c,at:toH(t),user:null,kind:null});return out}
+function demoDay(){const sl=makeSlots(),occ=[[0,0,'HAM_32'],[0,1,'NOA_7'],[1,0,'VXR_MAX'],[2,1,'YAEL_9'],[3,0,'ROI_11'],[4,0,'HAM_32'],[4,1,'ALO_FPV'],[6,1,'VXR_MAX'],[9,0,'TAL_3'],[12,1,'HAM_32'],[15,0,'NOA_7']];
+  for(const [r,c,u] of occ){const s=sl[r*CARS.length+c];s.user=u;s.kind='booked'}return sl}
+const DEMO_NOW=toM('16:26'); // demo clock inside opening hours
+const myPlan=()=>S.myPlan;
+const canDrive=()=>S.myAge>=18||!!S.myConsent;
+const usedToday=()=>S.day.filter(s=>s.user===S.me).length;
+function takeSlot(s){const plan=myPlan(),m=toM(s.at);
+  if(!canDrive())return t('dNoCons');
+  if(usedToday()>=CAP[plan])return t('dCap');
+  if(s.user||m<DEMO_NOW)return t('taken');
+  if(S.day.some(x=>x.user===S.me&&x.at===s.at))return t('dSame');
+  if(plan==='free'&&m>DEMO_NOW+15)return t('dFuture');
+  s.user=S.me;s.kind=plan==='racer'&&m>DEMO_NOW+15?'booked':'standby';save();return ''}
+function raceEligible(){return myPlan()==='racer'&&canDrive()}
+if(!S.day)S.day=demoDay();if(!S.myPlan)S.myPlan='free';if(S.myAge==null)S.myAge=34;
 const byId=id=>S.drivers.find(d=>d.id===id);
 const team=id=>TEAMS.find(x=>x.id===id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -471,6 +567,7 @@ function renderEvent(){const ev=S.event;$('#evname').textContent=ev.name[L];$('#
   const s=t('s');$('#sched').innerHTML=rows.map((r,i)=>`<li class="${i<nowIdx?'done':i===nowIdx?'now':''}"><span class="t n">${fmt(r.at)}</span><span>${esc(s[r.k]+(r.arg||''))}</span>${i===nowIdx?'<span class="live">LIVE</span>':`<span class="n" style="color:var(--mute);font-size:12px">${r.min}′</span>`}</li>`).join('');
   const me=byId(S.me);let mine=null;ALLOC.heats.forEach(h=>h.cars.forEach(c=>{if(c.driver===S.me)mine={h,c}}));
   const latOk=me&&me.latency_ms<=LAT_MAX;
+  if(!raceEligible()){$('#my').innerHTML=`<div class="lock" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span>${esc(t('lockRace'))}</span><button class="cta sec" type="button" style="width:auto;padding:0 14px;margin-inline-start:auto" onclick="show('reg')">${t('toPlans')}</button></div>`;cd();return}
   $('#my').innerHTML=mine?`<span class="pos">P${mine.c.grid}</span><span class="lbl">${t('heat')} ${mine.h.heat} · #${me.no} ${esc(me.name)}</span><span class="chip ch">${t('ch')} ${mine.c.channel}</span>
    <span><span class="chip ${latOk?'ok':'bad'}">${t('lat')} <span class="n">${me.latency_ms} ms</span></span> <span class="chip">${t('band')} <span class="n">${mine.h.band_ms} ms</span></span></span>`
    :`<span class="lbl" style="grid-column:1/-1">${esc(t('notElig'))}</span>`;
@@ -505,7 +602,38 @@ function renderRC(){const fl=t('fl');$('#flags').innerHTML=FLAGS.map(([f,c])=>`<
 function renderFlagBar(){$('#fb').dataset.f=S.flag;$('#fbt').textContent=S.flag==='none'?'':t('fbt')[S.flag]}
 function renderReg(){$('#rTeam').innerHTML=`<option value="">${t('none')}</option>`+TEAMS.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
   $('#entry').innerHTML=[...S.drivers].sort((a,b)=>a.no-b.no).map(d=>{const tm=team(d.team);return `<li><span class="ps" style="background:var(--panel2);color:var(--ink)">#${d.no}</span><span class="tm" style="background:${tm?tm.c:'var(--faint)'}"></span><span class="no"></span><span class="who">${esc(d.name)}<small>${tm?esc(tm.name):t('none')}</small></span><span></span><span class="gap n">${d.latency_ms!=null?d.latency_ms+' ms':'—'}</span></li>`}).join('')}
-function renderAll(){ALLOC=allocate(S.drivers);renderEvent();renderHeats();renderStand();renderRC();renderReg()}
+let SHOWALL=false;
+function renderDrive(){const plan=myPlan(),used=usedToday();
+  $('#dhead').innerHTML=`<span><span class="cap">${t('curPlan')}</span><br><b style="font-size:20px">${plan==='racer'?t('planRacer'):t('planFree')}</b></span><span style="text-align:end"><span class="cap">${t('sessToday')}</span><br><span class="big n">${used}/${CAP[plan]}</span></span>`;
+  $('#dnow').textContent=toH(DEMO_NOW);
+  $('#drules').innerHTML=t('drules').map(x=>'<div style="margin-bottom:6px">'+x+'</div>').join('');
+  const g=$('#slotgrid');g.style.setProperty('--cars',CARS.length);
+  let h='<span></span>'+CARS.map(c=>`<span class="ch">${t('car')} ${c}</span>`).join('');
+  const all=[...new Set(S.day.map(s=>s.at))],times=SHOWALL?all:all.filter(a=>toM(a)+SESSION+TURN>DEMO_NOW-1&&toM(a)<=DEMO_NOW+90);
+  for(const at of times){h+=`<span class="tm">${at}</span>`;for(const c of CARS){const s=S.day.find(x=>x.at===at&&x.car===c),past=toM(at)+SESSION<=DEMO_NOW,i=S.day.indexOf(s);
+    if(s.user===S.me)h+=`<span class="sl mine${past?' past':''}">${t('mine')}</span>`;
+    else if(s.user)h+=`<span class="sl taken${past?' past':''}">${t('taken')}</span>`;
+    else if(toM(at)<DEMO_NOW)h+=`<span class="sl past">—</span>`;
+    else{const soon=toM(at)<=DEMO_NOW+15;h+=`<button type="button" class="sl open" data-i="${i}">${soon||plan==='racer'?(soon?t('take'):t('book')):t('open')}</button>`}}}
+  if(times.length<all.length||SHOWALL)h+=`<button type="button" class="cta sec more" id="more">${SHOWALL?t('less'):t('moreSlots')+' ('+all.length+')'}</button>`;
+  g.innerHTML=h;const mb=$('#more');if(mb)mb.onclick=()=>{SHOWALL=!SHOWALL;renderDrive()};renderSess()}
+let TICK=null;
+function renderSess(){const box=$('#sess'),mine=S.day.filter(s=>s.user===S.me&&toM(s.at)+SESSION>DEMO_NOW).sort((a,b)=>toM(a.at)-toM(b.at))[0];
+  if(S.session){const left=Math.max(0,Math.round((S.session.end-Date.now())/1000)),pct=left/(SESSION*60)*100;box.hidden=false;
+    box.innerHTML=`<span class="cap">${t('sessLive')} · ${t('car')} ${S.session.car}</span><span class="clock n">${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}</span><div class="prog ${left<60?'low':''}"><i style="width:${pct}%"></i></div><button class="cta sec" type="button" id="endS">${t('endNow')}</button>`;
+    $('#endS').onclick=()=>{S.session=null;save();$('#dmsg').style.color='var(--mute)';$('#dmsg').textContent=t('sessDone');renderSess()};
+    if(left===0){S.session=null;save();$('#dmsg').textContent=t('sessDone')}
+    if(!TICK)TICK=setInterval(()=>{if(S.session)renderSess();else{clearInterval(TICK);TICK=null}},1000);return}
+  if(!mine){box.hidden=true;return}
+  box.hidden=false;box.innerHTML=`<span class="cap">${t('sessNext')}</span><span style="display:flex;align-items:baseline;gap:12px"><span class="clock n">${mine.at}</span><span class="chip ch">${t('car')} ${mine.car}</span></span><button class="cta" type="button" id="startS">${t('startNow')}</button>`;
+  $('#startS').onclick=()=>{S.session={car:mine.car,end:Date.now()+SESSION*60e3};save();renderSess()}}
+function renderPlans(){const plan=myPlan();const li=(a,no)=>a.map(x=>`<li${no?' class="no"':''}>${esc(x)}</li>`).join('');
+  $('#plans').innerHTML=`<div class="plan">${plan==='free'?`<span class="chip ok cur">${t('chosen')}</span>`:''}<span class="nm">${t('planFree')}</span><div class="price"><b>$0</b></div><ul>${li(t('fFeat'))}${li(t('fNo'),1)}</ul></div>
+   <div class="plan racer">${plan==='racer'?`<span class="chip ok cur">${t('chosen')}</span>`:''}<span class="nm">${t('planRacer')}</span><div class="price"><b>$19</b><span>${t('perMonth')}</span></div><ul>${li(t('rFeat'))}</ul>
+   <button class="cta" type="button" id="join">${t('choose')}</button><p class="err" id="joinMsg" role="status"></p></div>`;
+  $('#join').onclick=()=>{$('#joinMsg').style.color='var(--yellow)';$('#joinMsg').textContent=t('payOff')};
+  $('#demoRacer').checked=plan==='racer'}
+function renderAll(){ALLOC=allocate(S.drivers.filter(d=>d.id!==S.me||raceEligible()));renderDrive();renderPlans();renderEvent();renderHeats();renderStand();renderRC();renderReg()}
 
 /* ---------- interactions ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
@@ -535,13 +663,16 @@ $('#reg').addEventListener('submit',e=>{e.preventDefault();const name=$('#rName'
   S.drivers.push({id,name,no,team:$('#rTeam').value||null,latency_ms:null,qual_ms:null,serial:ser,phone:$('#rPhone').value.trim(),birth_year:yr,guardian_consent:$('#rConsent').checked,contact_private:$('#rContact').value.trim()});
   save();$('#rErr').textContent='';$('#reg').reset();$('#consentRow').hidden=true;renderAll();$('#rOk').textContent=t('okReg')+no+t('okReg2')});
 $('#rYear').addEventListener('input',()=>{const yr=parseInt($('#rYear').value,10);$('#consentRow').hidden=!(yr>1900&&new Date().getFullYear()-yr<18)});
-$('#reset').addEventListener('click',()=>{S=seed();save();renderAll()});
+$('#reset').addEventListener('click',()=>{S=seed();S.day=demoDay();save();renderAll()});
+$('#slotgrid').addEventListener('click',e=>{const b=e.target.closest('.sl.open');if(!b)return;const s=S.day[+b.dataset.i],m=takeSlot(s);
+  $('#dmsg').style.color=m?'var(--red)':'var(--green)';$('#dmsg').textContent=m||t('dTook')+s.at+' · '+t('car')+' '+s.car;renderDrive()});
+$('#demoRacer').addEventListener('change',e=>{S.myPlan=e.target.checked?'racer':'free';save();renderAll()});
 const CD_T=Date.now()+7*60e3+42e3; // demo clock: the live heat's lights are ~8 min away
 function cd(){let s=Math.max(0,Math.round((CD_T-Date.now())/1000));$('#cd').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 setInterval(cd,1000);
 applyLang();
 const v0=new URLSearchParams(location.search).get('view');if(v0)show(v0);
-window.VX={allocate,standings,teamStandings,schedule};
+window.VX={allocate,standings,teamStandings,schedule,makeSlots,takeSlot};
 </script>
 </body>
 </html>
