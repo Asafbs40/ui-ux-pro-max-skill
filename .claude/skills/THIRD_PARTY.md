@@ -1,0 +1,13 @@
+# Third-party skills
+
+Installed in this repo after reading their code (no network calls except where noted). Each folder keeps its own LICENSE.
+
+| Skill | Source | License |
+|---|---|---|
+| frontend-design, webapp-testing | github.com/anthropics/skills | Apache-2.0 |
+| hallmark | github.com/Nutlope/hallmark (scripts/imagegen.mjs removed: it calls a paid external API) | MIT |
+| jlcpcb, pcbway, emc | github.com/aklofas/kicad-happy | MIT |
+| esp32s3-cam | github.com/alexex1993/mcu-skills (esp32s3-cam-40pin) | MIT |
+| dfm-review, tolerance-stackup, material-selection, machine-element-sizing, design-review-package | github.com/BaratiLab | MIT |
+
+Own: `vexar-league` (VEXAR league rules, standings, ratings).

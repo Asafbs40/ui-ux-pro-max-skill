@@ -1,0 +1,1182 @@
+{
+  "overall_mm": {
+    "length": 104.0,
+    "width": 45.0,
+    "height": 32.0
+  },
+  "wheelbase": 61.5,
+  "wheelbase_range": [
+    59.0,
+    66.0
+  ],
+  "track": [
+    33.0,
+    37.0
+  ],
+  "ratio": 10.0,
+  "motor_z": 12.0,
+  "ackermann_arm": [
+    6.2,
+    12.05
+  ],
+  "servo_stroke_at_25deg": 2.62,
+  "parts": [
+    {
+      "part": "pcb_chassis",
+      "note": "1.6 mm FR4 chassis PCB, matte black mask, ENIG",
+      "volume_mm3": 3291.91,
+      "bbox": [
+        -12.4,
+        71.0,
+        -16.0,
+        16.0,
+        3.6,
+        5.2
+      ]
+    },
+    {
+      "part": "pcb_gold_underside",
+      "note": "Exposed immersion-silver copper: eagle + VEXAR lockup, wordmark, S-43, No. 001, wheelbase scale",
+      "volume_mm3": 3.93,
+      "bbox": [
+        -8.68,
+        69.41,
+        -12.5,
+        12.1,
+        3.55,
+        3.6
+      ]
+    },
+    {
+      "part": "pcb_brand_stripes",
+      "note": "Exposed immersion silver: lockup checker streaks, racing stripes (teal = optional post-fab pad print)",
+      "volume_mm3": 1.28,
+      "bbox": [
+        -7.6,
+        52.4,
+        -12.5,
+        12.5,
+        3.57,
+        3.6
+      ]
+    },
+    {
+      "part": "skid_buttons",
+      "note": "5x black POM skid buttons, 0.4 proud, protect the silver",
+      "volume_mm3": 24.59,
+      "bbox": [
+        -12.1,
+        70.9,
+        -10.3,
+        10.3,
+        2.8,
+        3.6
+      ]
+    },
+    {
+      "part": "drv8833",
+      "note": "TI DRV8833 WQFN-16 4x4, bridges paralleled (3 A)",
+      "volume_mm3": 12.8,
+      "bbox": [
+        29.8,
+        33.8,
+        -9.0,
+        -5.0,
+        5.2,
+        6.0
+      ]
+    },
+    {
+      "part": "pcb_passives",
+      "note": "0603 resistors / MLCCs",
+      "volume_mm3": 5.18,
+      "bbox": [
+        24.2,
+        37.2,
+        -12.0,
+        -5.2,
+        5.2,
+        5.65
+      ]
+    },
+    {
+      "part": "screws_ti",
+      "note": "5x M1.4 titanium button-head screws, 0.9 hex",
+      "volume_mm3": 15.24,
+      "bbox": [
+        -5.65,
+        57.45,
+        -9.85,
+        16.45,
+        12.1,
+        15.2
+      ]
+    },
+    {
+      "part": "pcb_caps",
+      "note": "220 uF polymer (motor rail) + 100 uF (ESP rail)",
+      "volume_mm3": 26.81,
+      "bbox": [
+        25.6,
+        29.5,
+        -10.0,
+        -5.2,
+        5.2,
+        7.1
+      ]
+    },
+    {
+      "part": "buckboost",
+      "note": "TPS63802 buck-boost 3.3 V for ESP32 + camera, isolated from the motor rail",
+      "volume_mm3": 9.4,
+      "bbox": [
+        24.8,
+        30.0,
+        -12.6,
+        -10.6,
+        5.2,
+        6.2
+      ]
+    },
+    {
+      "part": "power_switch",
+      "note": "Slide switch at the sill",
+      "volume_mm3": 26.72,
+      "bbox": [
+        28.0,
+        34.7,
+        -16.6,
+        -13.4,
+        5.2,
+        6.7
+      ]
+    },
+    {
+      "part": "battery_pads",
+      "note": "Cell lead pads (soldered, no connector: -0.6 g, -4.4 mm)",
+      "volume_mm3": 0.2,
+      "bbox": [
+        55.8,
+        56.8,
+        2.2,
+        6.2,
+        5.2,
+        5.25
+      ]
+    },
+    {
+      "part": "crash_box",
+      "note": "MJF PA12 front crash box: lamp board + 2 magnets",
+      "volume_mm3": 215.73,
+      "bbox": [
+        -12.4,
+        -6.9,
+        -10.6,
+        10.6,
+        5.2,
+        11.6
+      ]
+    },
+    {
+      "part": "lamp_board_front",
+      "note": "0.8 mm FR4 lamp board",
+      "volume_mm3": 115.2,
+      "bbox": [
+        -12.2,
+        -11.4,
+        -12.0,
+        12.0,
+        5.8,
+        11.8
+      ]
+    },
+    {
+      "part": "leds_front",
+      "note": "2x side-view white LED (0603 class)",
+      "volume_mm3": 1.92,
+      "bbox": [
+        -12.8,
+        -12.2,
+        -11.8,
+        11.8,
+        10.2,
+        11.2
+      ]
+    },
+    {
+      "part": "magnets_front",
+      "note": "2x \u00d83x1.5 N52 magnets",
+      "volume_mm3": 21.21,
+      "bbox": [
+        -10.6,
+        -7.6,
+        -8.1,
+        8.1,
+        15.4,
+        16.9
+      ]
+    },
+    {
+      "part": "mag_studs_front",
+      "note": "2x M2x8 stainless magnet studs, 0.9 hex socket below (height adjust)",
+      "volume_mm3": 44.13,
+      "bbox": [
+        -10.1,
+        -8.1,
+        -7.6,
+        7.6,
+        6.9,
+        14.9
+      ]
+    },
+    {
+      "part": "mag_cups_front",
+      "note": "2x knurled aluminium magnet cups \u00d84.4, teal anodised",
+      "volume_mm3": 36.08,
+      "bbox": [
+        -11.3,
+        -6.9,
+        -8.8,
+        8.8,
+        14.9,
+        16.9
+      ]
+    },
+    {
+      "part": "front_bulkhead",
+      "note": "MJF PA12 kingpin bridge (upper pillar mount)",
+      "volume_mm3": 88.66,
+      "bbox": [
+        -5.4,
+        1.0,
+        -14.3,
+        14.3,
+        5.2,
+        12.1
+      ]
+    },
+    {
+      "part": "kingpins",
+      "note": "2x \u00d81.0 hardened steel kingpins, soldered in PTH fingers",
+      "volume_mm3": 13.35,
+      "bbox": [
+        -0.5,
+        0.5,
+        -13.9,
+        13.9,
+        3.6,
+        12.1
+      ]
+    },
+    {
+      "part": "kingpin_bushes",
+      "note": "2x brass tube 1.0/1.6 in the knuckles",
+      "volume_mm3": 7.88,
+      "bbox": [
+        -0.8,
+        0.8,
+        -14.2,
+        14.2,
+        5.5,
+        8.8
+      ]
+    },
+    {
+      "part": "springs_front",
+      "note": "2x music-wire springs 0.12/OD 1.54, 5 active, k 0.15 N/mm",
+      "volume_mm3": 0.71,
+      "bbox": [
+        -0.77,
+        0.77,
+        -14.17,
+        14.17,
+        8.8,
+        11.1
+      ]
+    },
+    {
+      "part": "bump_stops",
+      "note": "2x brass bump-stop sleeves: front travel 0.75 mm",
+      "volume_mm3": 0.97,
+      "bbox": [
+        -0.6,
+        0.6,
+        -14.0,
+        14.0,
+        9.55,
+        11.1
+      ]
+    },
+    {
+      "part": "knuckle_L",
+      "note": "MJF PA12 knuckle, Ackermann arm",
+      "volume_mm3": 46.75,
+      "bbox": [
+        -1.6,
+        7.5,
+        10.75,
+        15.0,
+        5.5,
+        9.3
+      ]
+    },
+    {
+      "part": "knuckle_R",
+      "note": "MJF PA12 knuckle, Ackermann arm",
+      "volume_mm3": 46.75,
+      "bbox": [
+        -1.6,
+        7.5,
+        -15.0,
+        -10.75,
+        5.5,
+        9.3
+      ]
+    },
+    {
+      "part": "stub_axle_L",
+      "note": "\u00d82 steel stub axle, pressed in the knuckle",
+      "volume_mm3": 12.88,
+      "bbox": [
+        -1.0,
+        1.0,
+        14.2,
+        18.3,
+        6.5,
+        8.5
+      ]
+    },
+    {
+      "part": "stub_axle_R",
+      "note": "\u00d82 steel stub axle, pressed in the knuckle",
+      "volume_mm3": 12.88,
+      "bbox": [
+        -1.0,
+        1.0,
+        -18.3,
+        -14.2,
+        6.5,
+        8.5
+      ]
+    },
+    {
+      "part": "bearings_front_L",
+      "note": "2x 682 (2x5x1.5) in the wheel",
+      "volume_mm3": 49.09,
+      "bbox": [
+        -2.5,
+        2.5,
+        15.1,
+        18.3,
+        5.0,
+        10.0
+      ]
+    },
+    {
+      "part": "bearings_front_R",
+      "note": "2x 682 (2x5x1.5) in the wheel",
+      "volume_mm3": 49.09,
+      "bbox": [
+        -2.5,
+        2.5,
+        -18.3,
+        -15.1,
+        5.0,
+        10.0
+      ]
+    },
+    {
+      "part": "servo",
+      "note": "Spektrum SPMSA2005 linear servo 16x15x8.2, 9.1 mm stroke",
+      "volume_mm3": 1940.96,
+      "bbox": [
+        8.2,
+        23.2,
+        -8.0,
+        8.0,
+        5.2,
+        13.4
+      ]
+    },
+    {
+      "part": "servo_slider",
+      "note": "servo slider",
+      "volume_mm3": 13.06,
+      "bbox": [
+        10.0,
+        13.4,
+        -1.6,
+        1.6,
+        13.0,
+        14.2
+      ]
+    },
+    {
+      "part": "rack_bar",
+      "note": "MJF PA12 rack bar on the servo slider",
+      "volume_mm3": 125.07,
+      "bbox": [
+        5.5,
+        13.8,
+        -7.5,
+        7.5,
+        5.7,
+        15.0
+      ]
+    },
+    {
+      "part": "tie_rods",
+      "note": "2x \u00d80.8 steel tie rods, ball links",
+      "volume_mm3": 8.91,
+      "bbox": [
+        5.55,
+        6.85,
+        -12.7,
+        12.7,
+        5.65,
+        6.95
+      ]
+    },
+    {
+      "part": "battery_pcm",
+      "note": "Cell protection board + tabs under kapton",
+      "volume_mm3": 271.1,
+      "bbox": [
+        23.3,
+        25.7,
+        -3.8,
+        14.1,
+        6.2,
+        12.6
+      ]
+    },
+    {
+      "part": "battery",
+      "note": "1S LiPo ~300 mAh, >=15C RC-rated, 702030 class (31.7x19.9x7.6 incl. swell)",
+      "volume_mm3": 4153.05,
+      "bbox": [
+        25.7,
+        55.0,
+        -4.8,
+        15.1,
+        5.6,
+        13.2
+      ]
+    },
+    {
+      "part": "battery_connector",
+      "note": "2-pin 1.25 mm in-line connector: cell swaps without soldering",
+      "volume_mm3": 21.84,
+      "bbox": [
+        55.3,
+        57.3,
+        2.1,
+        6.3,
+        9.8,
+        12.4
+      ]
+    },
+    {
+      "part": "battery_label",
+      "note": "cell label",
+      "volume_mm3": 22.02,
+      "bbox": [
+        25.3,
+        53.0,
+        -2.8,
+        13.1,
+        13.2,
+        13.25
+      ]
+    },
+    {
+      "part": "cockpit_module",
+      "note": "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine",
+      "volume_mm3": 1166.9,
+      "bbox": [
+        20.8,
+        57.6,
+        -7.6,
+        16.3,
+        5.2,
+        28.45
+      ]
+    },
+    {
+      "part": "xiao_stack",
+      "note": "Seeed XIAO ESP32S3 + Sense boards (21x17.8, stack h ~7.6 est.)",
+      "volume_mm3": 741.0,
+      "bbox": [
+        33.4,
+        54.4,
+        -3.3,
+        14.5,
+        14.5,
+        18.9
+      ]
+    },
+    {
+      "part": "xiao_pads",
+      "note": "XIAO castellated pads (ENIG)",
+      "volume_mm3": 2.8,
+      "bbox": [
+        35.79,
+        52.03,
+        -3.3,
+        14.5,
+        17.9,
+        18.9
+      ]
+    },
+    {
+      "part": "xiao_parts",
+      "note": "B2B connector, BOOT/RESET, U.FL, microSD slot, camera FPC connector",
+      "volume_mm3": 229.25,
+      "bbox": [
+        34.0,
+        54.0,
+        -2.3,
+        13.5,
+        15.5,
+        20.15
+      ]
+    },
+    {
+      "part": "xiao_shield",
+      "note": "ESP32-S3 module shield",
+      "volume_mm3": 304.75,
+      "bbox": [
+        35.8,
+        46.8,
+        -0.7,
+        11.9,
+        18.9,
+        21.1
+      ]
+    },
+    {
+      "part": "xiao_usb",
+      "note": "USB-C (charging + flashing, faces rear)",
+      "volume_mm3": 94.11,
+      "bbox": [
+        47.1,
+        55.0,
+        1.13,
+        10.07,
+        18.9,
+        22.1
+      ]
+    },
+    {
+      "part": "camera",
+      "note": "OV2640 24-pin module, 75 mm flex",
+      "volume_mm3": 332.15,
+      "bbox": [
+        26.4,
+        32.2,
+        -4.25,
+        4.25,
+        21.15,
+        29.65
+      ]
+    },
+    {
+      "part": "camera_lens",
+      "note": "lens",
+      "volume_mm3": 1.53,
+      "bbox": [
+        26.3,
+        26.45,
+        -1.8,
+        1.8,
+        23.6,
+        27.2
+      ]
+    },
+    {
+      "part": "antenna",
+      "note": "2.4 GHz FPC antenna, vertical on the spine",
+      "volume_mm3": 6.2,
+      "bbox": [
+        56.4,
+        69.67,
+        11.7,
+        12.3,
+        15.3,
+        24.65
+      ]
+    },
+    {
+      "part": "pod_grommets",
+      "note": "3x silicone grommets under the pod bosses",
+      "volume_mm3": 7.9,
+      "bbox": [
+        37.9,
+        65.9,
+        -11.0,
+        12.0,
+        5.2,
+        5.8
+      ]
+    },
+    {
+      "part": "pod_screws",
+      "note": "3x M1.4 wafer-head screws from below: loosen, slide the pod, tighten (WB adjust)",
+      "volume_mm3": 9.56,
+      "bbox": [
+        38.0,
+        65.8,
+        -10.9,
+        11.9,
+        3.0,
+        3.6
+      ]
+    },
+    {
+      "part": "pod_housing",
+      "note": "MJF PA12 rear pod gearbox, isolated",
+      "volume_mm3": 1265.33,
+      "bbox": [
+        36.1,
+        76.2,
+        -16.5,
+        16.5,
+        3.4,
+        17.1
+      ]
+    },
+    {
+      "part": "worm_cover",
+      "note": "Worm cover, bolt-on",
+      "volume_mm3": 46.26,
+      "bbox": [
+        51.3,
+        63.4,
+        -13.0,
+        -6.6,
+        16.3,
+        17.1
+      ]
+    },
+    {
+      "part": "motor_8520",
+      "note": "8520 coreless 3.7 V ~53k rpm",
+      "volume_mm3": 1051.68,
+      "bbox": [
+        38.9,
+        64.1,
+        -13.85,
+        -5.35,
+        7.75,
+        16.25
+      ]
+    },
+    {
+      "part": "motor_tabs",
+      "note": "motor terminals",
+      "volume_mm3": 3.84,
+      "bbox": [
+        36.5,
+        37.3,
+        -12.2,
+        -7.0,
+        13.0,
+        15.0
+      ]
+    },
+    {
+      "part": "motor_endbell",
+      "note": "8520 end bell (brush side)",
+      "volume_mm3": 89.89,
+      "bbox": [
+        37.3,
+        38.9,
+        -13.85,
+        -5.35,
+        7.75,
+        16.25
+      ]
+    },
+    {
+      "part": "worm",
+      "note": "m0.3 two-start worm, Swiss-turned",
+      "volume_mm3": 28.29,
+      "bbox": [
+        59.28,
+        63.72,
+        -11.4,
+        -7.8,
+        10.2,
+        13.8
+      ]
+    },
+    {
+      "part": "worm_wheel",
+      "note": "m0.3 20T helical POM worm wheel -> 10:1",
+      "volume_mm3": 49.85,
+      "bbox": [
+        58.2,
+        64.8,
+        -10.6,
+        -8.6,
+        4.2,
+        10.8
+      ]
+    },
+    {
+      "part": "thrust_ball",
+      "note": "\u00d81 steel thrust ball behind the worm",
+      "volume_mm3": 0.52,
+      "bbox": [
+        64.1,
+        65.1,
+        -10.1,
+        -9.1,
+        11.5,
+        12.5
+      ]
+    },
+    {
+      "part": "rear_axle",
+      "note": "\u00d82 steel axle, spool",
+      "volume_mm3": 126.37,
+      "bbox": [
+        60.5,
+        62.5,
+        -20.3,
+        20.3,
+        6.5,
+        8.5
+      ]
+    },
+    {
+      "part": "bearings_rear",
+      "note": "2x MR52ZZ",
+      "volume_mm3": 82.47,
+      "bbox": [
+        59.0,
+        64.0,
+        -16.5,
+        16.5,
+        5.0,
+        10.0
+      ]
+    },
+    {
+      "part": "rear_hubs",
+      "note": "Hex hubs, blue anodised",
+      "volume_mm3": 67.39,
+      "bbox": [
+        59.2,
+        63.8,
+        -19.1,
+        19.1,
+        5.2,
+        9.8
+      ]
+    },
+    {
+      "part": "lamp_board_rear",
+      "note": "0.8 mm FR4 rear lamp board",
+      "volume_mm3": 47.62,
+      "bbox": [
+        76.0,
+        76.8,
+        -12.4,
+        12.4,
+        15.6,
+        18.0
+      ]
+    },
+    {
+      "part": "leds_rear",
+      "note": "2x red LED (tail + brake)",
+      "volume_mm3": 1.92,
+      "bbox": [
+        76.8,
+        77.4,
+        -12.4,
+        12.4,
+        16.2,
+        17.2
+      ]
+    },
+    {
+      "part": "magnets_rear",
+      "note": "2x \u00d83x1.5 N52 magnets",
+      "volume_mm3": 21.21,
+      "bbox": [
+        70.5,
+        73.5,
+        -11.1,
+        11.1,
+        20.9,
+        22.4
+      ]
+    },
+    {
+      "part": "mag_studs_rear",
+      "note": "2x M2x10 stainless magnet studs (height adjust)",
+      "volume_mm3": 55.48,
+      "bbox": [
+        71.0,
+        73.0,
+        -10.6,
+        10.6,
+        10.4,
+        20.4
+      ]
+    },
+    {
+      "part": "mag_cups_rear",
+      "note": "2x knurled aluminium magnet cups \u00d84.4, teal anodised",
+      "volume_mm3": 36.08,
+      "bbox": [
+        69.8,
+        74.2,
+        -11.8,
+        11.8,
+        20.4,
+        22.4
+      ]
+    },
+    {
+      "part": "wire_harness_xiao",
+      "note": "wiring",
+      "volume_mm3": 10.1,
+      "bbox": [
+        36.5,
+        37.5,
+        14.7,
+        16.4,
+        5.8,
+        18.0
+      ]
+    },
+    {
+      "part": "wire_camera_flex",
+      "note": "wiring",
+      "volume_mm3": 23.49,
+      "bbox": [
+        32.65,
+        52.4,
+        -3.0,
+        3.0,
+        16.9,
+        23.4
+      ]
+    },
+    {
+      "part": "wire_antenna_coax",
+      "note": "wiring",
+      "volume_mm3": 13.66,
+      "bbox": [
+        50.2,
+        56.17,
+        9.47,
+        12.57,
+        14.73,
+        23.47
+      ]
+    },
+    {
+      "part": "wire_servo_lead",
+      "note": "wiring",
+      "volume_mm3": 4.28,
+      "bbox": [
+        19.5,
+        20.5,
+        8.08,
+        11.3,
+        5.8,
+        10.58
+      ]
+    },
+    {
+      "part": "wire_motor_leads",
+      "note": "wiring",
+      "volume_mm3": 6.33,
+      "bbox": [
+        32.18,
+        37.02,
+        -12.38,
+        -10.75,
+        5.65,
+        14.45
+      ]
+    },
+    {
+      "part": "wire_rear_lamp_leads",
+      "note": "wiring",
+      "volume_mm3": 28.89,
+      "bbox": [
+        30.41,
+        75.0,
+        -13.2,
+        -5.6,
+        5.45,
+        16.9
+      ]
+    },
+    {
+      "part": "wire_battery_leads",
+      "note": "wiring",
+      "volume_mm3": 3.69,
+      "bbox": [
+        54.8,
+        56.8,
+        3.7,
+        4.7,
+        5.8,
+        11.1
+      ]
+    },
+    {
+      "part": "wire_front_lamp_leads",
+      "note": "wiring",
+      "volume_mm3": 3.06,
+      "bbox": [
+        -11.0,
+        -7.6,
+        -0.4,
+        0.4,
+        5.8,
+        9.8
+      ]
+    },
+    {
+      "part": "rim_front_L",
+      "note": "rally wheel",
+      "volume_mm3": 158.92,
+      "bbox": [
+        -5.5,
+        5.5,
+        13.95,
+        19.05,
+        2.0,
+        13.0
+      ]
+    },
+    {
+      "part": "tyre_front_L",
+      "note": "rally wheel",
+      "volume_mm3": 412.31,
+      "bbox": [
+        -7.5,
+        7.5,
+        13.75,
+        19.25,
+        0.0,
+        15.0
+      ]
+    },
+    {
+      "part": "cap_front_L",
+      "note": "rally wheel",
+      "volume_mm3": 5.26,
+      "bbox": [
+        -1.4,
+        1.4,
+        18.65,
+        19.65,
+        6.1,
+        8.9
+      ]
+    },
+    {
+      "part": "letters_front_L",
+      "note": "rally wheel",
+      "volume_mm3": 0.2,
+      "bbox": [
+        -2.6,
+        2.6,
+        19.25,
+        19.33,
+        0.75,
+        14.19
+      ]
+    },
+    {
+      "part": "rim_rear_L",
+      "note": "rally wheel",
+      "volume_mm3": 177.21,
+      "bbox": [
+        56.0,
+        67.0,
+        15.95,
+        21.05,
+        2.0,
+        13.0
+      ]
+    },
+    {
+      "part": "tyre_rear_L",
+      "note": "rally wheel",
+      "volume_mm3": 412.31,
+      "bbox": [
+        54.0,
+        69.0,
+        15.75,
+        21.25,
+        0.0,
+        15.0
+      ]
+    },
+    {
+      "part": "cap_rear_L",
+      "note": "rally wheel",
+      "volume_mm3": 5.26,
+      "bbox": [
+        60.1,
+        62.9,
+        20.65,
+        21.65,
+        6.1,
+        8.9
+      ]
+    },
+    {
+      "part": "letters_rear_L",
+      "note": "rally wheel",
+      "volume_mm3": 0.2,
+      "bbox": [
+        58.9,
+        64.1,
+        21.25,
+        21.33,
+        0.75,
+        14.19
+      ]
+    },
+    {
+      "part": "rim_front_R",
+      "note": "rally wheel",
+      "volume_mm3": 158.92,
+      "bbox": [
+        -5.5,
+        5.5,
+        -19.05,
+        -13.95,
+        2.0,
+        13.0
+      ]
+    },
+    {
+      "part": "tyre_front_R",
+      "note": "rally wheel",
+      "volume_mm3": 412.31,
+      "bbox": [
+        -7.5,
+        7.5,
+        -19.25,
+        -13.75,
+        0.0,
+        15.0
+      ]
+    },
+    {
+      "part": "cap_front_R",
+      "note": "rally wheel",
+      "volume_mm3": 5.26,
+      "bbox": [
+        -1.4,
+        1.4,
+        -19.65,
+        -18.65,
+        6.1,
+        8.9
+      ]
+    },
+    {
+      "part": "letters_front_R",
+      "note": "rally wheel",
+      "volume_mm3": 0.2,
+      "bbox": [
+        -2.6,
+        2.6,
+        -19.33,
+        -19.25,
+        0.75,
+        14.19
+      ]
+    },
+    {
+      "part": "rim_rear_R",
+      "note": "rally wheel",
+      "volume_mm3": 177.21,
+      "bbox": [
+        56.0,
+        67.0,
+        -21.05,
+        -15.95,
+        2.0,
+        13.0
+      ]
+    },
+    {
+      "part": "tyre_rear_R",
+      "note": "rally wheel",
+      "volume_mm3": 412.31,
+      "bbox": [
+        54.0,
+        69.0,
+        -21.25,
+        -15.75,
+        0.0,
+        15.0
+      ]
+    },
+    {
+      "part": "cap_rear_R",
+      "note": "rally wheel",
+      "volume_mm3": 5.26,
+      "bbox": [
+        60.1,
+        62.9,
+        -21.65,
+        -20.65,
+        6.1,
+        8.9
+      ]
+    },
+    {
+      "part": "letters_rear_R",
+      "note": "rally wheel",
+      "volume_mm3": 0.2,
+      "bbox": [
+        58.9,
+        64.1,
+        -21.33,
+        -21.25,
+        0.75,
+        14.19
+      ]
+    },
+    {
+      "part": "body_ref",
+      "note": "Reference shell V2.stl (fitted, not modified)",
+      "volume_mm3": 14743.47,
+      "bbox": [
+        -20.5,
+        83.45,
+        -22.51,
+        22.51,
+        2.88,
+        31.95
+      ]
+    },
+    {
+      "part": "body_strike_pads",
+      "note": "4x \u00d84.4 x 0.5 steel strike discs bonded in the shell",
+      "volume_mm3": 107.44,
+      "bbox": [
+        -11.3,
+        74.2,
+        -11.8,
+        11.8,
+        16.96,
+        24.09
+      ]
+    }
+  ]
+}

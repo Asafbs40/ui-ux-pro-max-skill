@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEXAR S-43 v2 · שלדת PCB לראלי 1:43</title>
+<meta name="claude:search" content="Interactive 3D engineering page for the VEXAR S-43 v2, a 1:43 FPV rally chassis built on a 1.6 mm FR4 PCB with a VEXAR-branded silver and teal underside, fitted inside the owner's reference WRC hard shell (V2.stl). Worm drive 14:1, sliding-pillar front suspension, linear-servo steering, cockpit module holding the cell, the XIAO ESP32S3, the camera and the antenna. Orbit, ghost or hide the shell, steer ±25°, look underneath, look through the driver camera, explode. Hebrew and English. Clearance checks, part placement, wiring, processes and open items.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: engineering review with a luxury finish - exact numbers, few words, honest about what is not verified.
+IDEA: the chassis as a jewel tray; the PCB underside is the signature.
+COLOUR and TYPE: graphite #0e1013, steel #c9ced4, VEXAR blue #2f6fb8, silver #c9ccd1, brand teal #00959e, signal red #d8282f; Rubik titles, Heebo body.
+LAYOUT: dark stage band with controls, figures strip, spec cards, placement table, checks table, parts table, open items.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f0,#0e1013);--card:light-dark(#ffffff,#16191d);--ink:light-dark(#121418,#e9ebee);--mute:light-dark(#5d646c,#98a0a9);--line:light-dark(#d9dcdf,#262b31);--blue:light-dark(#2f6fb8,#8fb7ea);--red:#d8282f;--gold:light-dark(#00747b,#28a0a8);--stage:#0e1013;--stage2:#1d2229}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.65 Heebo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Heebo,sans-serif;line-height:1.1;text-wrap:balance;margin:0;font-weight:500}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:18px}
+h3{font-size:17px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+b,strong{font-weight:500}
+.band{padding:clamp(28px,4.5vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:radial-gradient(120% 90% at 50% 35%,var(--stage2),var(--stage) 70%);color:#e9ebee;padding-bottom:28px}
+.hero .wrap{display:grid;gap:16px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 30px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:46px;height:44px;flex:none}
+.head h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.01em}
+.head h1 span{color:#8fb7ea}
+.head p{color:#a7afb8;margin:8px 0 0}
+.meta{font:500 15px Rubik,sans-serif;color:#c9ced4;text-align:end}
+.meta strong{display:block;font-size:28px;color:#fff}
+.lang{font:500 14px Rubik,sans-serif;min-height:44px;padding:0 16px;border:1px solid #333a42;background:transparent;color:#e9ebee;border-radius:999px;cursor:pointer}
+.stage{position:relative;height:clamp(380px,60vh,660px);border-radius:14px;overflow:hidden;background:radial-gradient(80% 70% at 50% 60%,#262b33,#0e1013 75%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#98a0a9;font-size:15px}
+#tip{position:absolute;pointer-events:none;background:#f4f5f6;color:#0e1013;font-size:13px;padding:4px 9px;border-radius:4px;display:none;white-space:nowrap;z-index:2}
+#fpv{position:absolute;inset-inline-start:14px;top:12px;font:500 13px Rubik,sans-serif;color:#e9ebee;background:rgba(14,16,19,.7);padding:4px 10px;border-radius:4px;display:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hero button:not(.lang),.ctl{font:400 15px Heebo,sans-serif;min-height:44px;padding:0 15px;border:1px solid #333a42;background:#161a1f;color:#e9ebee;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.hero button[aria-pressed=true]{background:#e9ebee;color:#0e1013;border-color:#e9ebee}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.ctl{flex:1 1 260px;cursor:default}
+.ctl input{flex:1;accent-color:var(--red);min-height:30px}
+.ctl output{width:3.4em;text-align:end;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:1px;background:#262b31;border:1px solid #262b31;border-radius:12px;overflow:hidden}
+.fig{background:#121519;padding:14px 16px}
+.fig b{display:block;font:500 clamp(21px,2.3vw,27px)/1.1 Rubik,sans-serif;color:#fff;white-space:nowrap}
+.fig span{font-size:13px;color:#98a0a9}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.card h3{color:var(--blue)}
+.card.gold h3{color:var(--gold)}
+dl{display:grid;grid-template-columns:auto auto;gap:8px 16px;margin:0}
+dt{color:var(--mute)}dd{margin:0;text-align:end;font-variant-numeric:tabular-nums;font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-weight:500;font-size:14px;color:var(--mute)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;text-align:end}
+.ok{color:#2e9b5f;font-weight:500}.mid{color:#c98a12;font-weight:500}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:7px;vertical-align:-1px;border:1px solid rgba(127,127,127,.4)}
+ul.list{margin:0;padding-inline-start:20px}ul.list li{margin-bottom:8px;max-width:74ch}
+.warn{border-inline-start:3px solid var(--red)}
+code{font-size:14px;background:var(--bg);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.rule{border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:40%;position:relative;text-align:start}.stack td::before{content:attr(data-l);position:absolute;inset-inline-start:0;width:38%;color:var(--mute);font-size:12px}.stack td.n{text-align:start}.meta{text-align:start}}
+</style>
+</head>
+<body>
+<section class="band hero"><div class="wrap">
+  <div class="head">
+    <div>
+      <div class="brand">
+        <svg viewBox="-55 -52 110 104" aria-hidden="true"><polygon fill="#e9ebee" points="-55,-50 -27,-50 -3,12 -9,50"/><polygon fill="#2f6fb8" points="55,-50 9,50 3,12 27,-50"/></svg>
+        <h1><span>VEXAR S‑43</span> <i18n k="h1"></i18n></h1>
+      </div>
+      <p data-k="lede"></p>
+    </div>
+    <div class="tools" style="justify-content:flex-end">
+      <p class="meta"><i18n k="ver"></i18n><strong id="mass">36.9 g</strong><i18n k="massnote"></i18n></p>
+      <button class="lang" id="lang" lang="en">English</button>
+    </div>
+  </div>
+  <div class="stage" id="stage"><div id="load" data-k="loading"></div><div id="tip"></div><div id="fpv" data-k="fpvtag"></div></div>
+  <div class="tools" role="group" id="views">
+    <button data-view="hero" aria-pressed="true" data-k="v_hero"></button>
+    <button data-view="side" aria-pressed="false" data-k="v_side"></button>
+    <button data-view="top" aria-pressed="false" data-k="v_top"></button>
+    <button data-view="under" aria-pressed="false" data-k="v_under"></button>
+    <button data-view="fpv" aria-pressed="false" data-k="v_fpv"></button>
+    <button id="shell" aria-pressed="false"></button>
+    <button id="explode" aria-pressed="false" data-k="explode"></button>
+    <button id="wires" aria-pressed="false" data-k="wires"></button>
+  </div>
+  <div class="tools">
+    <label class="ctl"><i18n k="steer"></i18n> <input id="steer" dir="ltr" type="range" min="-25" max="25" step="1" value="0"><output id="sv">0°</output></label>
+    <label class="ctl"><i18n k="wb"></i18n> <input id="wb" dir="ltr" type="range" min="59" max="66" step="0.5" value="61.5"><output id="wbv">61.5</output></label>
+  </div>
+  <div class="figs">
+    <div class="fig"><b>59–66 mm</b><span data-k="f_wb"></span></div>
+    <div class="fig"><b>10 : 1</b><span data-k="f_gear"></span></div>
+    <div class="fig"><b>±25°</b><span data-k="f_steer"></span></div>
+    <div class="fig"><b>0.49 mm</b><span data-k="f_clear"></span></div>
+    <div class="fig"><b>40 / 60</b><span data-k="f_split"></span></div>
+    <div class="fig"><b>10.3 mm</b><span data-k="f_cog"></span></div>
+    <div class="fig"><b>4.2 → 2.9 m/s</b><span data-k="f_speed"></span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 data-k="h_spec"></h2>
+  <div class="cols" id="spec"></div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2 data-k="h_place"></h2>
+  <p data-k="place_lede"></p>
+  <div class="scroll"><table class="stack" id="place"><thead><tr><th data-k="t_part"></th><th data-k="t_where"></th><th data-k="t_why"></th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band rule"><div class="wrap cols">
+  <div class="card gold"><h3 data-k="h_under"></h3><ul class="list" id="under"></ul></div>
+  <div class="card"><h3 data-k="h_wire"></h3><ul class="list" id="wiring"></ul></div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2 data-k="h_checks"></h2>
+  <p data-k="checks_lede"></p>
+  <div class="scroll"><table class="stack" id="checks"><thead><tr><th data-k="t_check"></th><th data-k="t_result"></th><th data-k="t_min"></th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2 data-k="h_bom"></h2>
+  <div class="scroll"><table class="stack" id="bom"><thead><tr><th data-k="t_part"></th><th data-k="t_qty"></th><th data-k="t_proc"></th><th data-k="t_file"></th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band rule"><div class="wrap cols">
+  <div class="card warn"><h3 data-k="h_open"></h3><ul class="list" id="open"></ul></div>
+  <div class="card"><h3 data-k="h_files"></h3><ul class="list" id="files"></ul></div>
+</div></section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>
+window.T={
+ h1:['· שלדת PCB לראלי 1:43','· 1:43 rally PCB chassis'],
+ lede:['השלדה היא כרטיס ה‑PCB עצמו. היא בנויה בתוך החופה שלך (V2.stl): הנעת worm אמיתית, סרוו ליניארי, מתלה עמוד מחליק, ותחתית במיתוג VEXAR בכסף וטורקיז.','The chassis is the PCB itself, built inside your shell (V2.stl): a real worm drive, a linear servo, sliding-pillar suspension and a VEXAR-branded underside in silver and teal.'],
+ ver:['גרסת תכנון 2.0','Design revision 2.0'],massnote:['שלדה בלי חופה, הערכה','chassis without shell, estimate'],
+ loading:['טוען מודל…','Loading model…'],fpvtag:['מבט מצלמת הנהג (z 25.4)','Driver camera view (z 25.4)'],
+ v_hero:['תצוגה ראשית','Hero'],v_side:['צד','Side'],v_top:['מלמעלה','Top'],v_under:['מלמטה','Underside'],v_fpv:['מבט נהג','Driver cam'],
+ explode:['פירוק','Explode'],wires:['הדגש חיווט','Highlight wiring'],steer:['היגוי','Steering'],wb:['בסיס גלגלים','Wheelbase'],
+ shell_ghost:['חופה שקופה','Shell: ghost'],shell_solid:['חופה מלאה','Shell: solid'],shell_off:['בלי חופה','Shell: off'],
+ f_wb:['בסיס גלגלים מתכוונן, לכמה סוגי חופות','adjustable wheelbase, fits several shells'],f_gear:['worm דו‑התחלתי, גלגל הליקלי','two-start worm, helical wheel'],f_steer:['כולל קפיץ ‎+0.6/‎-0.3','with +0.6/-0.3 travel'],f_clear:['מרווח מינימלי לחופה','minimum clearance to the shell'],
+ f_split:['חלוקת משקל ק/א','front/rear weight split'],f_cog:['גובה מרכז כובד','centre of gravity height'],f_speed:['ללא עומס → מוגבל בקושחה (70%)','no load → firmware cap (70%)'],
+ h_spec:['מפרט','Specification'],h_place:['איפה כל דבר יושב','Where everything sits'],
+ place_lede:['קואורדינטות במ"מ: x מהסרן הקדמי אחורה, y שמאלה, z מהקרקע. כל מיקום נבדק מול החופה.','Coordinates in mm: x rearward from the front axle, y to the left, z from the ground. Every position was checked against the shell.'],
+ t_part:['חלק','Part'],t_where:['מיקום','Position'],t_why:['למה שם','Why there'],t_check:['בדיקה','Check'],t_result:['תוצאה','Result'],t_min:['מרווח מינימלי','Min. clearance'],
+ t_qty:['כמות','Qty'],t_proc:['תהליך וחומר','Process and material'],t_file:['שם בקובץ','Name in file'],
+ h_under:['התחתית: מה רואה מי שהופך את המכונית','The underside: what you see when you flip it'],h_wire:['חיווט','Wiring'],
+ h_checks:['בדיקות התאמה שבוצעו','Fit checks performed'],
+ checks_lede:['בדיקת התנגשות של רשת מול רשת (FCL) על כל זוג חלקים ומול רשת החופה. נפח החפיפה חושב עם manifold. מגעים מתוכננים (לחיצה, מיסב בתושבת, מוט בכדור) לא נספרים כהתנגשות.','Mesh-against-mesh collision (FCL) for every part pair and against the shell mesh, with overlap volume computed by manifold. Designed contacts (press fits, bearing seats, ball links) are not counted.'],
+ h_bom:['חלקים ותהליכי ייצור','Parts and processes'],h_open:['לא אומת עדיין','Not verified yet'],h_files:['קבצים','Files']
+};
+window.SPEC=[
+ [['שלדה','Chassis'],[[['פלטה','Plate'],['FR4 ‏1.6 מ"מ, PCB','1.6 mm FR4 PCB']],[['מסכה','Mask'],['שחור מט','matte black']],[['תחתית','Underside'],['לוגו ופסים בכסף חשוף','silver lockup + stripes, exposed copper']],[['מרווח גחון','Ground clearance'],['3.6 (כפתורי POM ‏2.8)','3.6 (POM skids 2.8)']],[['בסיס גלגלים','Wheelbase'],['59–66 מתכוונן (V2: ‏61.5)','59–66 adjustable (V2: 61.5)']],[['מפשק','Track'],['33 / 37','33 / 37']],[['חופה','Shell'],['V2.stl, ‎+1.0 מ"מ','V2.stl, +1.0 mm']]]],
+ [['הנעה','Drive'],[[['מנוע','Motor'],['Coreless 8520','Coreless 8520']],[['העברה','Reduction'],['worm m0.3 דו‑התחלתי → 20T','m0.3 two-start worm → 20T']],[['worm','Worm'],['פלדה מוקשית, PD 3.0, כדור דחף','hardened steel, PD 3.0, thrust ball']],[['גלגל','Wheel'],['POM+PTFE הליקלי, D‑flat','helical POM+PTFE, D-flat']],[['סרן','Axle'],['Ø2 פלדה, D‑flat, 2×MR52ZZ','Ø2 steel, D-flat, 2×MR52ZZ']],[['דרייבר','Driver'],['DRV8833, הגבלת זרם 1.5A','DRV8833, 1.5 A current limit']]]],
+ [['היגוי ומתלה','Steering and suspension'],[[['סרוו','Servo'],['SPMSA2005 ליניארי','SPMSA2005 linear']],[['מהלך','Stroke'],['±2.62 מ"מ → ±25°','±2.62 mm → ±25°']],[['מתלה','Suspension'],['עמוד מחליק Ø1, מהלך 0.75','sliding pillar Ø1, 0.75 travel']],[['מהלך קפיץ','Travel'],['‎+0.6 / ‎-0.3','+0.6 / -0.3']],[['אקרמן','Ackermann'],['זרוע מכוונת לסרן אחורי','arm aims at rear axle']],[['מיסבים','Bearings'],['2×682 בכל גלגל','2×682 per wheel']]]],
+ [['אלקטרוניקה וקשר','Electronics and RF'],[[['בקר','Controller'],['XIAO ESP32S3 Sense','XIAO ESP32S3 Sense']],[['מצלמה','Camera'],['OV2640 על FPC ‏75 מ"מ','OV2640 on 75 mm FPC']],[['גובה עדשה','Lens height'],['25.4 מ"מ','25.4 mm']],[['אנטנה','Antenna'],['λ/4 על התורן, U.FL','λ/4 on the spine, U.FL']],[['סוללה','Cell'],['LiPo 1S ‏702030, ‏≥15C','1S LiPo 702030, ≥15C']],[['מתח בקר','Logic supply'],['TPS63802 ‏3.3V נפרד','separate TPS63802 3.3 V']],[['חיבור','Mount'],['4 מגנטים N52 ‏Ø3×1.5','4× N52 Ø3×1.5 magnets']]]]
+];
+window.PLACE=[
+ [['XIAO ESP32S3 + Sense','XIAO ESP32S3 + Sense'],'x 33.4–54.4 · y −3.3…14.5 · z 13.8–24.8',['על הדק, מעל הסוללה. ה‑USB‑C פונה אחורה ונגיש כשהחופה מורמת. רחוק מהמנוע ומהסרוו.','On the deck over the cell. USB-C faces rearward and is reachable with the shell off. Away from the motor and servo.']],
+ [['סוללה 702030','702030 cell'],'x 23.3–55.0 · y −4.8…15.1 · z 5.6–12.5',['לאורך, בצד שמאל, נמוך ככל האפשר. הדק כולא אותה, בלי רצועות. מאזנת את המנוע שבצד ימין.','Lengthwise on the left, as low as possible, trapped by the deck with no straps. It balances the motor on the right.']],
+ [['תא אחורי (מחליק)','Rear pod (sliding)'],'סרן ב‑x 59–66 · ‏3 חריצים של 7 מ"מ',['המנוע, ה‑worm, הסרן, לוח הזנב, הפנסים והמגנטים האחוריים הם יחידה אחת שמחליקה לאורך ה‑PCB. בור ה‑worm רץ בתעלה פתוחה ב‑PCB (מוביל צידי), 3 ברגים מלמטה בחריצים. משחררים, מזיזים לפי הסקאלה בכסף, מהדקים.','Motor, worm, axle, tail plate, rear lamps and rear magnets are one unit that slides along the PCB. The worm well runs in an open channel in the PCB (lateral guide), 3 screws from underneath in slots. Loosen, slide to the silver scale, tighten.']],
+ [['מנוע 8520','8520 motor'],'x WB−24.2…WB−4.2 · y −9.6 · z 12.0',['לפני הסרן ובצד ימין. דופן החופה האחורית (x ≈ 78) לא משאירה מקום מאחורי הסרן. הערסל פתוח מלמעלה: המנוע וה‑worm נכנסים יחד, ושימים מתחת לפחית קובעים את המרווח.','Ahead of the axle on the right. The shell rear wall (x ≈ 78) leaves no room behind the axle. The cradle opens upward: motor and worm drop in together, shims under the can set the mesh.']],
+ [['סרוו ליניארי','Linear servo'],'x 8.2–23.2 · y ±8 · z 5.2–13.4',['לרוחב, מאחורי הסרן הקדמי. המחליק דוחף מוט היגוי ישר, בלי זרועות ובלי מנופים.','Across the car behind the front axle. The slider pushes a straight rack bar, no horns or bellcranks.']],
+ [['מצלמה','Camera'],'x 26.3 · y 0 · z 25.4',['מאחורי השמשה, מעל קו מכסה המנוע. רואה את הקרקע מ‑18 ס"מ קדימה, ונשארת 0.95 מ"מ מתחת לגג.','Behind the windscreen, above the cowl line. It sees the ground from 18 cm ahead and stays 0.95 mm under the roof.']],
+ [['אנטנה','Antenna'],'x 56.7→69.6 · y 12 · z 14.4→24.6→21.4',['אנכית על התורן ואחר כך לאורך החלון האחורי. מעל הסוללה, המנוע וה‑PCB, בתוך חופת פלסטיק שלא חוסמת את האות.','Vertical on the spine, then along the rear glass. Above the cell, motor and PCB, inside a plastic shell that does not block RF.']],
+ [['DRV8833','DRV8833'],'x 29.8–33.8 · y −9…−5',['על ה‑PCB, ליד חוטי המנוע וקבל 220µF. לולאת זרם קצרה.','On the PCB next to the motor leads and the 220 µF cap. Short current loop.']],
+ [['TPS63802','TPS63802'],'x 24.8–30 · y −12.6…−10.6',['ממיר buck‑boost ל‑3.3V ל‑ESP32 ולמצלמה, מבודד מקו המנוע. מונע איפוס כשהמנוע מושך זרם.','Buck-boost 3.3 V for the ESP32 and camera, isolated from the motor rail. Prevents brown-out resets under motor surge.']],
+ [['מתג הפעלה','Power switch'],'x 28–34.7 · y −16.6',['בסף הימני, נגיש מתחת לחופה.','At the right sill, reachable under the shell.']],
+ [['מגנטים בגובה מתכוונן','Height-adjustable magnets'],'קדמי 13.6–19.6 · אחורי 17.6–25.6 · ב‑V2: ‏16.8 / 22.4',['כל מגנט יושב בכוס אלומיניום מחורצת (טורקיז מאולגן) על בורג M2 מנירוסטה. הבורג מתברג לבוס ב‑PA12, ‏0.4 מ"מ לכל סיבוב. מכוונים עם החופה עליה, מלמטה, עם מפתח אלן 0.9: מקדימה דרך חור ב‑PCB, מאחור ישר מתחת ללוח הזנב. מסובבים עד שהמגנט נוגע בדסקית הפלדה בחופה. כך שלדה אחת מתאימה לחופות בגבהים שונים.','Each magnet sits in a knurled aluminium cup (teal anodised) on an M2 stainless stud. The stud runs in a PA12 boss, 0.4 mm per turn. Set it with the shell on, from underneath, with a 0.9 hex key: at the front through a PCB hole, at the rear straight up under the tail plate. Turn until the magnet meets the steel disc in the shell. One chassis fits shells of different heights.']],
+];
+window.UNDER=[
+ ['במרכז: הלוגו הרשמי, הנשר ו‑VEXAR, ברוחב 25 מ"מ בכסף על מסכה שחורה מט. זו נחושת אמיתית של הכרטיס בגימור כסף (immersion silver) מתחת ללכה שקופה, מבודדת חשמלית, לא מדבקה.','In the middle: the official lockup, eagle and VEXAR, 25 mm wide in silver on matte black mask. It is the board\'s real copper in an immersion-silver finish under a clear coat, electrically floating, not a sticker.'],
+ ['פסי השחמט של הלוגו ושני פסי מירוץ לכל צד בכסף חשוף. למפעלי PCB אין דיו טורקיז, לכן טורקיז הוא הדפסת טמפון אופציונלית אחרי הייצור.','The lockup\'s checker streaks and two racing stripes per side in exposed silver. PCB houses have no teal ink, so teal is an optional pad print after fab.'],
+ ['S‑43 ו‑No. 001 מאחורי הלוגו, עם מספר סידורי לכל שלדה. ENGINEERED IN ISRAEL לפני הסרן האחורי, ו‑VEXAR RACING בקדמה.','S-43 and No. 001 behind the lockup, a serial number per chassis. ENGINEERED IN ISRAEL ahead of the rear axle, VEXAR RACING at the nose.'],
+ ['שישה כפתורי POM שחורים בולטים 0.8 מ"מ. המסלול נוגע בהם, לא בכסף ולא בראשי הברגים.','Six black POM buttons stand 0.8 mm proud. The track touches them, never the silver or the screw heads.'],
+ ['סקאלת WHEELBASE בכסף ליד החריץ האחורי השמאלי: קו כל 0.5 מ"מ, מספרים 60–66, וסימן V2 ב‑61.5. ראש הבורג הוא המחוג.','A silver WHEELBASE scale beside the left rear slot: a tick every 0.5 mm, numbers 60–66, and a V2 mark at 61.5. The screw head is the pointer.']
+];
+window.WIRES=[
+ ['XIAO ← PCB: ‏8 חוטים (BAT+,‏ GND,‏ D0–D5) יורדים בצד שמאל דרך חריץ בדק לפדים ב‑x 37.','XIAO → PCB: 8 wires (BAT+, GND, D0–D5) drop down the left side through a deck notch to pads at x 37.'],
+ ['סרוו: 3 חוטים מהצד השמאלי שלו לפדים ב‑x 20.','Servo: 3 wires from its left flank to pads at x 20.'],
+ ['מנוע: 2 חוטים מהקצה הקדמי שלו ישר ל‑DRV8833.','Motor: 2 wires from its front end straight to the DRV8833.'],
+ ['סוללה: מחבר 2 פינים 1.25 מ"מ מעל קצה התא, מעל הסרן. החלפה בלי הלחמה: מורידים את הדק (4 ברגים).','Cell: 2-pin 1.25 mm in-line connector behind it. Swap without soldering: lift the deck (4 screws).'],
+ ['מצלמה: FPC ‏75 מ"מ מעל ה‑XIAO למחבר של לוח ה‑Sense. אנטנה: coax ‏Ø1.13 מה‑U.FL לתורן.','Camera: 75 mm FPC over the XIAO to the Sense connector. Antenna: Ø1.13 coax from the U.FL to the spine.'],
+ ['פנסים: לוח קדמי עם זוג חוטים לפדים. חוטי הפנס האחורי רצים על התא האחורי, מעל המנוע, ויורדים ל‑PCB לצד חוטי המנוע: לולאה רפויה אחת, כך שהתא מחליק 7 מ"מ בלי לנתק חוט. כל החוטים סיליקון 30 AWG.','Lamps: the front board has one pair of wires to pads. The rear lamp leads ride on the pod, over the motor, and drop to the PCB beside the motor leads: one slack loop, so the pod slides 7 mm without unplugging anything. All wires are 30 AWG silicone.']
+];
+window.CHECKS=[
+ [['כל זוגות החלקים, היגוי 0°','All part pairs, steering 0°'],['ok',['אין התנגשות','no interference']],'—'],
+ [['כל החלקים מול החופה','All parts vs the shell'],['ok',['אין מגע','no contact']],'0.49 (LED קדמי)'],
+ [['היגוי ±25° עם דחיסה 0.6','Steering ±25° with 0.6 bump'],['ok',['אין מגע','no contact']],'0.79 (צמיג/קשת)'],
+ [['היגוי ±25° עם שחרור 0.3','Steering ±25° with 0.3 droop'],['ok',['אין מגע','no contact']],'0.96'],
+ [['זרוע עליונה מול חישוק בכל המצבים','Upper arm vs rim, all states'],['ok',['אין חפיפה','zero overlap']],'—'],
+ [['שדה הראייה של המצלמה','Camera line of sight'],['ok',['קרקע גלויה מ‑18 ס"מ','ground visible from 18 cm']],'—'],
+ [['מפשק 35 (גרסה קודמת)','Track 35 (previous)'],['mid',['נגע בקשת בנעילה. תוקן ל‑33','touched the arch at lock, fixed to 33']],'0.00'],
+ [['worm מול גלגל, אחרי כיוון פאזה','Worm vs wheel, phased'],['ok',['מגע שיניים בלבד','tooth contact only']],'0.01 mm³'],
+ [['בסיס 59 ו‑66, היגוי 0°/±25°, דחיסה/שחרור','Wheelbase 59 and 66, steering 0°/±25°, bump/droop'],['ok',['אין התנגשות פנימית','no internal interference']],'—'],
+ [['החופה V2 בבסיס 59 / 66','V2 shell at 59 / 66'],['mid',['לא מתאימה, כצפוי: V2 בנויה ל‑61.5','does not fit, as expected: V2 is built for 61.5']],'0.00']
+];
+window.BOM=[
+ ['שלדת PCB עם תחתית ממותגת','PCB chassis with branded underside',1,'#16181b',['FR4 ‏1.6, ‏2 שכבות, מסכה שחורה מט, לוגו VEXAR ופסי מירוץ בכסף חשוף בתחתית; קינגפינים מולחמים ב‑PTH','FR4 1.6, 2 layers, matte black mask, silver VEXAR lockup and racing stripes in exposed copper underneath; kingpins soldered in PTH'],'pcb_chassis, pcb_gold_underside, pcb_brand_stripes'],
+ ['כפתורי החלקה','Skid buttons',6,'#d9d6cf',['POM, נלחצים לחורים','POM, press-fit'],'skid_buttons'],
+ ['תיבת התרסקות, מחיצה, פרקים, מוט היגוי','Crash box, bulkhead, knuckles, rack bar',5,'#2a2d31',['MJF PA12, צבוע שחור','MJF PA12, dyed black'],'crash_box, front_bulkhead, knuckle_*, rack_bar'],
+ ['מודול קוקפיט','Cockpit module',1,'#2a2d31',['MJF PA12, חלק אחד','MJF PA12, one piece'],'cockpit_module'],
+ ['תא אחורי ומכסה worm','Rear pod and worm cover',2,'#2a2d31',['MJF PA12; ‏3 גרומטים סיליקון, ברגי M1.4 עם ראש שטוח מלמטה (כיוון בסיס)','MJF PA12; 3 silicone grommets, M1.4 wafer-head screws from below (wheelbase adjust)'],'pod_housing, worm_cover, pod_grommets'],
+ ['worm, גלגל worm, כדור דחף','Worm, worm wheel, thrust ball',3,'#d9b45a',['worm דו‑התחלתי מחרטה שוויצרית / ‏POM+PTFE ‏20T הליקלי, כרסום או הזרקה / כדור פלדה Ø1','Swiss-turned two-start worm / 20T helical POM+PTFE, hobbed or moulded / Ø1 steel ball'],'worm, worm_wheel, thrust_ball'],
+ ['קינגפינים, צירים, מוטות היגוי, סרן','Kingpins, stub axles, tie rods, axle',7,'#b9b4aa',['פלדה מוקשית','hardened steel'],'kingpins, stub_axle_*, tie_rods, rear_axle'],
+ ['קפיצים','Springs',2,'#d0d3d6',['חוט פסנתר 0.12, ‏OD 1.54, ‏5 כריכות פעילות, k 0.15 N/mm','music wire 0.12, OD 1.54, 5 active coils, k 0.15 N/mm'],'springs_front'],
+ ['עוצרי מהלך','Bump stops',2,'#c9a24a',['שרוול פליז 1.2/1.02 על הקינגפין, עוצר ב‑0.75 מ"מ','brass sleeve 1.2/1.02 on the kingpin, stops at 0.75 mm'],'bump_stops'],
+ ['מיסבים, תותבי פליז','Bearings, brass bushes',8,'#e6e6e6',['4× 682 ‏(2×5×1.5), ‏2× MR52ZZ, ‏2× צינור פליז 1.0/1.6','4× 682 (2×5×1.5), 2× MR52ZZ, 2× brass tube 1.0/1.6'],'bearings_*, kingpin_bushes'],
+ ['רכזות משושה','Hex hubs',2,'#2f6fb8',['אלומיניום, אנודייז כחול','aluminium, blue anodised'],'rear_hubs'],
+ ['חישוקים, צמיגים, מכסים','Rims, tyres, caps',12,'#4a5058',['אלומיניום CNC, גומי, טיטניום','CNC aluminium, rubber, titanium'],'rim_*, tyre_*, cap_*'],
+ ['לוחות פנסים','Lamp boards',2,'#16181b',['FR4 ‏0.8, ‏LED לבן/אדום','FR4 0.8, white/red LEDs'],'lamp_board_*, leds_*'],
+ ['מגנטים, ברגי כיוון ודסקיות','Magnets, adjuster studs, discs',8,'#00959e',['N52 ‏Ø3×1.5, כוס אלומיניום Ø4.4, בורג M2, דסקית פלדה 0.5','N52 Ø3×1.5, Ø4.4 alu cup, M2 stud, 0.5 steel disc'],'magnets_*, mag_studs_*, mag_cups_*, body_strike_pads'],
+ ['רכיבים קנויים','Bought-in parts',7,'#8d939b',['8520, ‏SPMSA2005, ‏702030 ‏≥15C, ‏XIAO Sense, ‏DRV8833, ‏TPS63802, מחבר 1.25','8520, SPMSA2005, 702030 ≥15C, XIAO Sense, DRV8833, TPS63802, 1.25 mm connector'],'motor_8520, servo, battery, xiao_stack, drv8833, buckboost, battery_connector']
+];
+window.OPEN=[
+ ['גובה ערימת XIAO + Sense בלי המצלמה (הנחתי 11 מ"מ). למדוד על הכרטיס שלך.','XIAO + Sense stack height without the camera (assumed 11 mm). Measure on your board.'],
+ ['מצלמת OV2640 על FPC ‏75 מ"מ: התאמת פינים למחבר של Sense לא אומתה.','OV2640 on a 75 mm FPC: pin compatibility with the Sense connector is not verified.'],
+ ['קצב אות SPMSA2005 לא מתועד. כנראה 1.5ms מרכז ו‑50Hz עובד; לבדוק 50/100/200Hz על ספסל. קצב גבוה = פחות השהיה.','SPMSA2005 frame rate is undocumented. Likely 1.5 ms centre and 50 Hz works; bench-test 50/100/200 Hz. Faster = less latency.'],
+ ['אורך האנטנה: יש מקום ל‑26 מ"מ, λ/4 באוויר הוא 30.6. לכוונן לפי RSSI.','Antenna length: 26 mm fits, λ/4 in air is 30.6. Tune by RSSI.'],
+ ['מהלך המתלה הקדמי קטן (‎+0.6/‎-0.3) כי קשתות החופה צמודות. החופה מורמת 1 מ"מ.','Front travel is small (+0.6/-0.3) because the shell arches are tight. The shell is raised 1 mm.'],
+ ['המשקל והמהירות הם חישוב. אין עדיין אב‑טיפוס.','Mass and speed are calculations. No prototype yet.'],
+ ['בבסיס 59 נשארים 0.65 מ"מ בין הסוללה לצמיג האחורי ו‑0.6 בין הסוללה לבית המיסב. ההרכבה חייבת להיות מדויקת.','At wheelbase 59 there is 0.65 mm between the cell and the rear tyre, and 0.6 between the cell and the bearing housing. Assembly must be precise.'],
+ ['לכל חופה אחרת צריך למדוד בסיס ואורך זנב (REAR_OH). את גובה המגנטים המודל מחשב לבד מקובץ ה‑STL (בטווח הכיוון), ובודק אותו.','Each other shell needs its wheelbase and tail length (REAR_OH) measured. The model works out the magnet heights from the shell STL (within the adjuster range) and checks it.'],
+ ['סט worm m0.3 לא נמצא מוכן מהמדף. מתכננים ייצור מותאם (מחרטה שוויצרית + כרסום).','No off-the-shelf m0.3 worm set found. Plan custom parts (Swiss-turned worm, hobbed wheel).'],
+ ['מצלמת OV2640 הופסקה. לוחות Sense חדשים מגיעים עם OV3660, להתאים את העריסה.','OV2640 is discontinued; new Sense boards ship OV3660. Adapt the cradle.'],
+ ['הגבלת זרם ב‑DRV8833 (נגדי xISEN) חייבת להיבדק על ספסל: בלי זה, OCP מגמגם בכל זינוק.','DRV8833 current limit (xISEN resistors) must be bench-tested: without it, OCP stutters on every launch.']
+];
+window.FILES=[
+ ['<code>vexar-s43/cad/s43v2.py</code> – המודל הפרמטרי. ‏<code>python s43v2.py out_v2</code>','<code>vexar-s43/cad/s43v2.py</code> – the parametric model. <code>python s43v2.py out_v2</code>'],
+ ['<code>vexar-s43/cad/ref/V2.stl</code> – החופה שלך, כרפרנס בלבד, לא שונתה.','<code>vexar-s43/cad/ref/V2.stl</code> – your shell, reference only, unmodified.'],
+ ['<code>out_v2/VEXAR_S43_v2_chassis.step</code> – הרכבת השלדה. ‏<code>VEXAR_S43_v2.glb</code> – כולל חופה.','<code>out_v2/VEXAR_S43_v2_chassis.step</code> – chassis assembly. <code>VEXAR_S43_v2.glb</code> – with the shell.'],
+ ['<code>out_v2/report.json</code>, <code>mass.json</code>, <code>checks.txt</code> – מידות, משקל, בדיקות.','<code>out_v2/report.json</code>, <code>mass.json</code>, <code>checks.txt</code> – sizes, mass, checks.']
+];
+window.NAMES={buckboost:['TPS63802 ‏3.3V','TPS63802 3.3 V'],battery_connector:['מחבר סוללה','Cell connector'],thrust_ball:['כדור דחף','Thrust ball'],kingpin_bushes:['תותבי פליז','Brass bushes'],bump_stops:['עוצרי מהלך','Bump stops'],pcb_chassis:['שלדת PCB','PCB chassis'],pcb_gold_underside:['לוגו VEXAR בכסף','Silver VEXAR lockup'],pcb_brand_stripes:['פסי מירוץ בכסף','Silver racing stripes'],mag_studs_front:['ברגי כיוון M2','M2 adjuster studs'],mag_studs_rear:['ברגי כיוון M2','M2 adjuster studs'],mag_cups_front:['כוסות מגנט','Magnet cups'],mag_cups_rear:['כוסות מגנט','Magnet cups'],screws_ti:['ברגי טיטניום M1.4','M1.4 titanium screws'],xiao_pads:['פדים של XIAO','XIAO pads'],xiao_parts:['מחברים ולחצנים','Connectors and buttons'],battery_pcm:['לוח הגנה','Protection board'],motor_endbell:['מכסה מנוע','Motor end bell'],pcb_passives:['רכיבי SMD','SMD parts'],skid_buttons:['כפתורי POM שחורים','Black POM skids'],drv8833:['DRV8833','DRV8833'],pcb_caps:['קבלים','Caps'],power_switch:['מתג','Switch'],battery_pads:['פדי סוללה','Cell pads'],crash_box:['תיבת התרסקות','Crash box'],lamp_board_front:['לוח פנסים קדמי','Front lamp board'],leds_front:['LED קדמי','Front LEDs'],magnets_front:['מגנטים קדמיים','Front magnets'],front_bulkhead:['מחיצה קדמית','Front bulkhead'],kingpins:['קינגפינים Ø1','Ø1 kingpins'],springs_front:['קפיצים','Springs'],knuckle_L:['פרק היגוי','Knuckle'],knuckle_R:['פרק היגוי','Knuckle'],stub_axle_L:['ציר Ø2','Ø2 stub axle'],stub_axle_R:['ציר Ø2','Ø2 stub axle'],bearings_front_L:['682','682'],bearings_front_R:['682','682'],servo:['סרוו ליניארי SPMSA2005','SPMSA2005 linear servo'],servo_slider:['מחליק סרוו','Servo slider'],rack_bar:['מוט היגוי','Rack bar'],tie_rods:['מוטות היגוי Ø0.8','Ø0.8 tie rods'],battery:['LiPo 702030','LiPo 702030'],battery_label:['LiPo 702030','LiPo 702030'],cockpit_module:['מודול קוקפיט PA12','PA12 cockpit module'],xiao_stack:['XIAO ESP32S3 Sense','XIAO ESP32S3 Sense'],xiao_shield:['ESP32‑S3','ESP32-S3'],xiao_usb:['USB‑C','USB-C'],camera:['מצלמה OV2640','OV2640 camera'],camera_lens:['עדשה','Lens'],antenna:['אנטנה λ/4','λ/4 antenna'],pod_grommets:['גרומטים','Grommets'],pod_screws:['ברגי כיוון בסיס','Wheelbase screws'],pod_housing:['תא אחורי PA12','PA12 rear pod'],worm_cover:['מכסה worm','Worm cover'],motor_8520:['מנוע 8520','8520 motor'],motor_tabs:['הדקי מנוע','Motor terminals'],worm:['worm דו‑התחלתי m0.3','m0.3 two-start worm'],worm_wheel:['גלגל worm ‏20T','20T worm wheel'],rear_axle:['סרן Ø2','Ø2 axle'],bearings_rear:['MR52ZZ','MR52ZZ'],rear_hubs:['רכזות משושה','Hex hubs'],lamp_board_rear:['לוח פנסים אחורי','Rear lamp board'],leds_rear:['LED אדום','Red LEDs'],magnets_rear:['מגנטים אחוריים','Rear magnets'],body_ref:['החופה שלך (V2.stl)','Your shell (V2.stl)'],body_strike_pads:['פלטות פלדה','Strike plates']};
+</script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sw=c=>`<span class="sw" style="background:${c}"></span>`;
+window.LANG=localStorage.getItem('vexar_lang')==='en'?1:0;
+window.render=function(){
+  const L=LANG,t=k=>T[k][L];
+  document.documentElement.lang=L?'en':'he';document.documentElement.dir=L?'ltr':'rtl';
+  document.title=L?'VEXAR S-43 v2 · 1:43 rally PCB chassis':'VEXAR S-43 v2 · שלדת PCB לראלי 1:43';
+  document.querySelectorAll('[data-k]').forEach(e=>{if(e.id!=='load'||e.isConnected)e.textContent=t(e.dataset.k)});
+  document.querySelectorAll('i18n').forEach(e=>e.textContent=t(e.getAttribute('k')));
+  const lb=document.getElementById('lang');lb.textContent=L?'עברית':'English';lb.lang=L?'he':'en';
+  document.getElementById('mass').textContent=L?'36.9 g':'36.9 גרם';
+  document.getElementById('views').setAttribute('aria-label',L?'View':'תצוגה');
+  document.getElementById('steer').setAttribute('aria-label',L?'Steering angle':'זווית היגוי');document.getElementById('wb').setAttribute('aria-label',L?'Wheelbase, mm':'בסיס גלגלים, מ"מ');
+  document.getElementById('spec').innerHTML=SPEC.map(c=>`<div class="card"><h3>${esc(c[0][L])}</h3><dl>${c[1].map(r=>`<dt>${esc(r[0][L])}</dt><dd>${esc(r[1][L])}</dd>`).join('')}</dl></div>`).join('');
+  document.querySelector('#place tbody').innerHTML=PLACE.map(r=>`<tr><td>${esc(r[0][L])}</td><td class="n">${esc(r[1])}</td><td>${esc(r[2][L])}</td></tr>`).join('');
+  document.getElementById('under').innerHTML=UNDER.map(s=>`<li>${esc(s[L])}</li>`).join('');
+  document.getElementById('wiring').innerHTML=WIRES.map(s=>`<li>${esc(s[L])}</li>`).join('');
+  document.querySelector('#checks tbody').innerHTML=CHECKS.map(r=>`<tr><td>${esc(r[0][L])}</td><td class="${r[1][0]}">${esc(r[1][1][L])}</td><td class="n">${esc(L?r[2].replace('LED קדמי','front LED').replace('צמיג/קשת','tyre/arch'):r[2])}</td></tr>`).join('');
+  document.querySelector('#bom tbody').innerHTML=BOM.map(r=>`<tr><td>${sw(r[3])}${esc(r[L])}</td><td class="n">${r[2]}</td><td>${esc(r[4][L])}</td><td><code>${esc(r[5])}</code></td></tr>`).join('');
+  document.getElementById('open').innerHTML=OPEN.map(s=>`<li>${esc(s[L])}</li>`).join('');
+  document.getElementById('files').innerHTML=FILES.map(s=>`<li>${s[L]}</li>`).join('');
+  for(const tb of document.querySelectorAll('.stack')){const hd=[...tb.rows[0].cells].map(c=>c.textContent);for(const tr of tb.tBodies[0].rows)[...tr.cells].forEach((c,i)=>c.dataset.l=hd[i])}
+  if(window.onLang)window.onLang();
+};
+render();
+document.getElementById('lang').addEventListener('click',()=>{LANG=1-LANG;localStorage.setItem('vexar_lang',LANG?'en':'he');render()});
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+{
+const KP_Y=13.4,ARM_X=6.2,WB=61.5,ARM_Y=KP_Y*(1-ARM_X/WB);
+const STEERED=/^(knuckle_|stub_axle_|bearings_front_|rim_front_|tyre_front_|cap_front_|letters_front_)/;
+const SHIFTED=/^(rack_bar|servo_slider|tie_rods)$/;
+const BODY=/^body_/;
+const WIRE=/^wire_|^antenna$/;
+const METAL=/bump_stops|mag_studs|mag_cups|screws_ti|xiao_pads|kingpin|axle|tie_rods|bearings|magnets|rim_|^cap_|motor_8520|worm$|hubs|strike|springs|xiao_shield|xiao_usb|battery$/;
+const stage=document.getElementById('stage'),tip=document.getElementById('tip'),fpvTag=document.getElementById('fpv');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(28,1,0.5,3000);
+const ctl=new OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.minDistance=40;ctl.maxDistance=420;
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(-60,140,90);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-80,right:80,top:80,bottom:-80,near:10,far:400});scene.add(key);
+const rimL=new THREE.DirectionalLight(0x9cc2ff,1.1);rimL.position.set(90,40,-90);scene.add(rimL);
+const under=new THREE.DirectionalLight(0xfff2dc,0);under.position.set(20,-120,30);scene.add(under);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(170,64),new THREE.ShadowMaterial({opacity:.45}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const grp=new THREE.Group();scene.add(grp);
+const OFF=-31;
+const VIEWS={hero:[-96,48,90],side:[0,12,138],top:[0,150,0.01],under:[-70,-110,70]};
+let cur='hero',ex=0,exT=0,shell=1,wiresOn=false,ready=false;const parts={};
+function setView(k){cur=k;const fpv=k==='fpv',un=k==='under';fpvTag.style.display=fpv?'block':'none';floor.visible=!un;under.intensity=un?2.4:0;
+  ctl.maxPolarAngle=un?Math.PI:Math.PI*0.49;
+  if(fpv){cam.fov=60;ctl.minDistance=0.1;ctl.enableZoom=false;ctl.enablePan=false;cam.position.set(26.0+OFF,25.4,0);ctl.target.set(-60+OFF,16,0)}
+  else{cam.fov=28;ctl.minDistance=40;ctl.enableZoom=true;ctl.enablePan=true;const v=VIEWS[k],f=Math.max(1,1.45/cam.aspect)*(exT?1.4:1);cam.position.set(v[0]*f,v[1]*f,v[2]*f);ctl.target.set(0,un?4:10,0)}
+  cam.updateProjectionMatrix();ctl.update();applyShell();
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===k))}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(ready)setView(cur)}
+function b64buf(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+function onModel(g){
+  const root=g.scene;root.position.set(OFF,0,0);grp.add(root);
+  for(const c of (root.children[0]?root.children[0].children:[]))parts[c.name]=c;
+  root.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&!(p.name in parts))p=p.parent;const n=p?p.name:'';o.userData.part=n;
+    o.castShadow=!BODY.test(n);o.receiveShadow=true;
+    const m=new THREE.MeshPhysicalMaterial({color:o.material.color,side:THREE.DoubleSide});
+    if(/tyre|letters/.test(n)){m.roughness=.85;m.metalness=0}
+    else if(n==='body_ref'){m.color.setHex(0xe9e4da);m.roughness=.3;m.metalness=0;m.clearcoat=1;m.clearcoatRoughness=.05;m.transparent=true;m.depthWrite=false}
+    else if(n==='pcb_gold_underside'){m.color.setHex(0xd4d4d8);m.metalness=1;m.roughness=.2}
+    else if(n==='pcb_brand_stripes'){m.color.setHex(0xd8dde2);m.metalness=1;m.roughness=.22}
+    else if(n==='pcb_chassis'||/lamp_board/.test(n)){m.color.setHex(0x15171a);m.roughness=.75;m.metalness=0}
+    else if(/^wire_/.test(n)){m.roughness=.45;m.metalness=0}
+    else if(/leds_front/.test(n)){m.emissive=new THREE.Color(0xffffff);m.emissiveIntensity=1.6}
+    else if(/leds_rear/.test(n)){m.emissive=new THREE.Color(0xe0242b);m.emissiveIntensity=1.6}
+    else if(METAL.test(n)){m.metalness=.9;m.roughness=.25}
+    else{m.roughness=/cockpit|pod_|crash|bulkhead|knuckle|rack|worm_cover/.test(n)?.62:.5;m.metalness=.05}
+    m.userData.base=m.color.clone();o.material=m});
+  for(const [n,o] of Object.entries(parts)){o.updateMatrix();o.userData.base=o.matrix.clone();
+    const d=new THREE.Vector3();
+    if(BODY.test(n))d.set(0,0,46);
+    else if(/cockpit|xiao|camera|antenna|wire_antenna|wire_camera|wire_harness/.test(n))d.set(0,0,24);
+    else if(/battery$|battery_label/.test(n))d.set(0,0,13);
+    else if(/servo|rack_bar|tie_rods/.test(n))d.set(0,0,9);
+    else if(/pod_|worm|motor|rear_axle|bearings_rear|rear_hubs|lamp_board_rear|leds_rear|magnets_rear|mag_studs_rear|mag_cups_rear|wire_rear|wire_motor/.test(n))d.set(16,0,/pod_grommets/.test(n)?2:9);
+    else if(/rim_rear|tyre_rear|cap_rear|letters_rear/.test(n))d.set(16,/_L$/.test(n)?10:-10,9);
+    else if(/rim_front|tyre_front|cap_front|letters_front|bearings_front|stub_axle/.test(n))d.set(0,/_L$/.test(n)?12:-12,2);
+    else if(/crash_box|lamp_board_front|leds_front|magnets_front|mag_studs_front|mag_cups_front/.test(n))d.set(-12,0,4);
+    else if(/bulkhead|kingpins|springs|bump_stops|knuckle/.test(n))d.set(0,0,5);
+    o.userData.ex=d}
+  ready=true;document.getElementById('load').remove();size();apply();applyShell()}
+const ms=document.createElement('script');ms.src='model.js';
+ms.onload=()=>new GLTFLoader().parse(b64buf(window.VEXAR_GLB),'',onModel,()=>{const l=document.getElementById('load');if(l)l.textContent=LANG?'Could not load the model.':'לא ניתן לטעון את המודל.'});
+ms.onerror=()=>{const l=document.getElementById('load');if(l)l.textContent=LANG?'Could not load the model.':'לא ניתן לטעון את המודל.'};
+document.body.appendChild(ms);
+const steer=document.getElementById('steer'),sv=document.getElementById('sv'),wbIn=document.getElementById('wb'),wbv=document.getElementById('wbv');
+const POD=/^(pod_|worm|motor|thrust_ball|rear_axle|bearings_rear|rear_hubs|lamp_board_rear|leds_rear|magnets_rear|mag_studs_rear|mag_cups_rear|rim_rear|tyre_rear|cap_rear|letters_rear|wire_rear_lamp|wire_motor)/;
+function steerState(deg){const a=deg*Math.PI/180,b={};for(const s of [1,-1]){const dx=ARM_X,dy=s*ARM_Y-s*KP_Y;b[s]=[dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a)+s*KP_Y]}return (b[1][1]-ARM_Y+b[-1][1]+ARM_Y)/2}
+function apply(){if(!ready)return;const deg=+steer.value,a=deg*Math.PI/180,sh=steerState(deg);sv.textContent=deg+'°';const dwb=+wbIn.value-61.5;wbv.textContent=(+wbIn.value).toFixed(1)+' mm';
+  for(const [n,o] of Object.entries(parts)){const M=o.userData.base.clone();
+    if(STEERED.test(n)){const ky=(/_L$/.test(n)?1:-1)*KP_Y;M.premultiply(new THREE.Matrix4().makeTranslation(0,-ky,0)).premultiply(new THREE.Matrix4().makeRotationZ(a)).premultiply(new THREE.Matrix4().makeTranslation(0,ky,0))}
+    if(SHIFTED.test(n))M.premultiply(new THREE.Matrix4().makeTranslation(0,sh,0));
+    if(POD.test(n))M.premultiply(new THREE.Matrix4().makeTranslation(dwb,0,0));
+    const e=o.userData.ex;M.premultiply(new THREE.Matrix4().makeTranslation(e.x*ex,e.y*ex,e.z*ex));
+    o.matrixAutoUpdate=false;o.matrix.copy(M);o.matrixWorldNeedsUpdate=true}}
+function applyShell(){const b=parts.body_ref,p=parts.body_strike_pads,fpv=cur==='fpv';
+  const mode=fpv?Math.min(shell,1):shell;
+  for(const o of [b,p])if(o)o.visible=mode!==2;
+  if(b)b.traverse(o=>{if(o.isMesh){o.material.opacity=mode===0?1:(fpv?.5:.2);o.material.depthWrite=mode===0;o.material.needsUpdate=true}});
+  const k=['shell_solid','shell_ghost','shell_off'][shell];const btn=document.getElementById('shell');btn.textContent=T[k][LANG];btn.setAttribute('aria-pressed',shell!==1)}
+document.getElementById('shell').addEventListener('click',()=>{shell=(shell+1)%3;applyShell()});
+window.onLang=()=>{applyShell();if(hot)tip.textContent=(NAMES[hot.userData.part]||[hot.userData.part,hot.userData.part])[LANG]};
+steer.addEventListener('input',apply);wbIn.addEventListener('input',()=>{apply();if(+wbIn.value!==61.5&&shell!==2){shell=2;applyShell()}});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const exBtn=document.getElementById('explode');
+exBtn.addEventListener('click',()=>{exT=exT?0:1;exBtn.setAttribute('aria-pressed',!!exT);if(cur==='fpv')cur='hero';setView(cur);if(rm){ex=exT;apply()}});
+const wBtn=document.getElementById('wires');
+wBtn.addEventListener('click',()=>{wiresOn=!wiresOn;wBtn.setAttribute('aria-pressed',wiresOn);
+  grp.traverse(o=>{if(!o.isMesh)return;const n=o.userData.part,isW=WIRE.test(n)||n==='wire_camera_flex';
+    o.material.color.copy(o.material.userData.base);o.material.emissive&&o.material.emissive.setHex(/leds_/.test(n)?o.material.emissive.getHex():0);
+    if(wiresOn){if(isW){o.material.emissive.setHex(0x0a3a8a)}else if(!BODY.test(n))o.material.color.multiplyScalar(.35)}})});
+new ResizeObserver(size).observe(stage);
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let hot=null;
+renderer.domElement.addEventListener('pointermove',e=>{const r=renderer.domElement.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mp,cam);
+  const hit=ray.intersectObjects(grp.children,true).find(h=>{let o=h.object;if(BODY.test(o.userData.part)&&shell!==0)return false;while(o){if(!o.visible)return false;o=o.parent}return true});
+  hot=hit?hit.object:null;
+  if(hot){tip.style.display='block';tip.textContent=(NAMES[hot.userData.part]||[hot.userData.part,hot.userData.part])[LANG];tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px'}else tip.style.display='none'});
+renderer.domElement.addEventListener('pointerleave',()=>{tip.style.display='none'});
+renderer.setAnimationLoop(()=>{if(Math.abs(ex-exT)>.001){ex+=(exT-ex)*.09;apply()}ctl.update();renderer.render(scene,cam)});
+}
+</script>
+</body>
+</html>

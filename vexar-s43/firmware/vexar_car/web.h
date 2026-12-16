@@ -1,0 +1,140 @@
+// Phone driver page, served from the car at http://192.168.4.1
+#pragma once
+static const char INDEX_HTML[] = R"HTML(<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>VEXAR</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;background:#0b0c0e;color:#e6e3dc;font:14px system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:none}
+#v{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#flash{position:fixed;inset:0;background:#fff;display:none;z-index:9}
+.hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:#0b0c0ecc;padding:6px 12px;border-radius:8px;font:12px ui-monospace,monospace;z-index:3;white-space:nowrap}
+.hud b{color:#2f6fb8}.bad{color:#d8282f!important}
+.pad{position:fixed;bottom:0;top:52px;width:38%;z-index:2}
+#steer{left:0}#thr{right:0}
+.knob{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;border:2px solid #2f6fb8;background:#2f6fb833;display:none;pointer-events:none}
+.lab{position:absolute;bottom:14px;width:100%;text-align:center;color:#e6e3dc66;font-size:12px}
+.bar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
+button,select{background:#16181c;color:#e6e3dc;border:1px solid #2a2d33;border-radius:8px;padding:8px 12px;font:inherit;min-height:40px}
+button.on{background:#2f6fb8;border-color:#2f6fb8}
+#panel{position:fixed;inset:52px 20% 64px;background:#0b0c0ef2;border:1px solid #2a2d33;border-radius:10px;padding:14px;display:none;z-index:5;overflow:auto;line-height:1.6}
+#panel h3{color:#2f6fb8;margin-bottom:6px}
+#res{font:13px ui-monospace,monospace;margin-top:8px;direction:ltr;text-align:left}
+input[type=range]{width:100%}
+#rot{position:fixed;inset:0;background:#0b0c0e;display:none;align-items:center;justify-content:center;text-align:center;z-index:20;padding:20px;font-size:18px}
+@media (orientation:portrait){#rot{display:flex}}
+</style></head><body>
+<canvas id="v"></canvas><div id="flash"></div>
+<div id="rot"><div><b style="color:#2f6fb8">VEXAR</b><br><span data-he="סובבו את הטלפון לרוחב" data-en="Rotate your phone to landscape"></span></div></div>
+<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span style="color:#e6e3dc66">v0.3</span><span id="st">…</span></div>
+<div class="pad" id="steer"><div class="knob"></div><div class="lab" data-he="היגוי" data-en="Steer"></div></div>
+<div class="pad" id="thr"><div class="knob"></div><div class="lab" data-he="גז / אחורה" data-en="Throttle"></div></div>
+<div class="bar">
+<button id="lights" data-he="אורות" data-en="Lights"></button>
+<button id="lat" data-he="בדיקת השהיה" data-en="Latency test"></button>
+<button id="lang">EN</button>
+</div>
+<div id="panel">
+<h3 data-he="Gate 0: בדיקת השהיה" data-en="Gate 0: latency test"></h3>
+<p data-he="1. הפנו את מצלמת הרכב אל מסך הטלפון, 5-10 ס״מ. 2. לחצו התחל. המסך יהבהב לבן 15 פעמים ונמדוד מתי ההבהוב חוזר בווידאו." data-en="1. Point the car camera at this phone screen, 5-10 cm away. 2. Press Start. The screen flashes white 15 times and we time when the flash returns in the video."></p>
+<p><span data-he="השהיה מלאכותית (ms):" data-en="Added delay (ms):"></span> <b id="dlv">0</b><input id="dl" type="range" min="0" max="250" step="10" value="0"></p>
+<p><span data-he="איכות וידאו:" data-en="Video:"></span>
+<select id="fs"><option value="5">QVGA 320×240</option><option value="7">HVGA 480×320</option><option value="8">VGA 640×480</option></select></p>
+<p style="margin-top:8px"><button id="go" data-he="התחל" data-en="Start"></button> <button id="close" data-he="סגור" data-en="Close"></button></p>
+<div id="res"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let lang='he';
+function tr(){document.documentElement.lang=lang;document.documentElement.dir=lang=='he'?'rtl':'ltr';
+document.querySelectorAll('[data-he]').forEach(e=>e.textContent=e.dataset[lang]);$('lang').textContent=lang=='he'?'EN':'עב';}
+$('lang').onclick=()=>{lang=lang=='he'?'en':'he';tr()};tr();
+
+const host=location.hostname||'192.168.4.1';
+let steer=0,thr=0,lights=false,seq=0,delay=0,ctl=null,vid=null,lastRx=0;
+const sendQ=[];
+function connectCtl(){
+ ctl=new WebSocket('ws://'+host+'/ctl');ctl.binaryType='arraybuffer';
+ ctl.onopen=()=>{$('st').textContent='LIVE';$('st').className=''};
+ ctl.onclose=()=>{$('st').textContent='OFFLINE';$('st').className='bad';setTimeout(connectCtl,700)};
+ ctl.onmessage=e=>{
+  if(typeof e.data=='string'){const t=JSON.parse(e.data);
+   $('bat').textContent=t.bat>2?t.bat.toFixed(2)+'V':'-';$('bat').className=t.bat>2&&t.bat<3.5?'bad':'';
+   $('rssi').textContent=t.rssi||'-';$('rssi').className=t.rssi&&t.rssi<-75?'bad':'';
+   $('cam').textContent=t.fps.toFixed(0)+(t.cr?' R'+t.cr:'');$('cam').className=t.fps<5?'bad':'';$('st').textContent=t.fs?'STOP':'LIVE';$('st').className=t.fs?'bad':'';return;}
+  const b=new DataView(e.data);if(b.getUint8(0)==2){const rtt=performance.now()-b.getFloat64(1,true);pings.push(rtt);if(pings.length>20)pings.shift();
+   const s=[...pings].sort((a,b)=>a-b);$('ping').textContent=s[s.length>>1].toFixed(0)+'ms';}
+ };
+}
+const pings=[];
+function raw(buf){if(ctl&&ctl.readyState==1)ctl.send(buf)}
+function send(buf){if(delay)setTimeout(()=>raw(buf),delay);else raw(buf)}
+setInterval(()=>{const b=new Uint8Array(6);seq=(seq+1)&65535;b[0]=1;b[1]=seq&255;b[2]=seq>>8;
+ b[3]=Math.round(steer*100)&255;b[4]=Math.round(thr*100)&255;b[5]=lights?1:0;send(b.buffer)},20);
+setInterval(()=>{const b=new ArrayBuffer(9),d=new DataView(b);d.setUint8(0,2);d.setFloat64(1,performance.now(),true);send(b)},250);
+connectCtl();
+
+// video
+const cv=$('v'),cx=cv.getContext('2d');
+const probe=document.createElement('canvas');probe.width=32;probe.height=24;const px=probe.getContext('2d',{willReadFrequently:true});
+let frames=0,onFrame=null,lastFrame=0;
+function connectVid(){
+ vid=new WebSocket('ws://'+host+':81/video');vid.binaryType='arraybuffer';
+ vid.onclose=()=>setTimeout(connectVid,700);
+ vid.onmessage=e=>{const t=performance.now();
+  const show=()=>createImageBitmap(new Blob([e.data],{type:'image/jpeg'})).then(bm=>{
+   if(cv.width!=bm.width){cv.width=bm.width;cv.height=bm.height}
+   cx.drawImage(bm,0,0);frames++;lastFrame=performance.now();
+   if(onFrame){px.drawImage(bm,0,0,32,24);const d=px.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];onFrame(s/(d.length/4*3),t)}
+   bm.close();}).catch(()=>{});
+  if(delay)setTimeout(show,delay);else show();
+ };
+}
+connectVid();
+// video watchdog: no frame for 1.5 s while connected -> reconnect the video socket
+setInterval(()=>{if(vid&&vid.readyState==1&&performance.now()-lastFrame>1500){lastFrame=performance.now();try{vid.close()}catch(e){}}},500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vid&&vid.readyState!=1){try{vid.close()}catch(e){}}});
+setInterval(()=>{$('fps').textContent=frames;frames=0},1000);
+
+// touch pads: left = steer (x), right = throttle (y). Spring back on release.
+function pad(el,fn){const k=el.querySelector('.knob');let id=null,ox=0,oy=0;
+ el.addEventListener('pointerdown',e=>{id=e.pointerId;el.setPointerCapture(id);const r=el.getBoundingClientRect();ox=e.clientX;oy=e.clientY;
+  k.style.left=(ox-r.left)+'px';k.style.top=(oy-r.top)+'px';k.style.display='block';fn(0,0)});
+ el.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const R=70;
+  fn(Math.max(-1,Math.min(1,(e.clientX-ox)/R)),Math.max(-1,Math.min(1,(oy-e.clientY)/R)))});
+ const up=e=>{if(e.pointerId!==id)return;id=null;k.style.display='none';fn(0,0)};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);}
+pad($('steer'),(x)=>steer=x);
+pad($('thr'),(x,y)=>thr=y);
+$('lights').onclick=()=>{lights=!lights;$('lights').classList.toggle('on',lights)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){steer=0;thr=0}});
+
+// latency test
+$('lat').onclick=()=>$('panel').style.display='block';
+$('close').onclick=()=>$('panel').style.display='none';
+$('dl').oninput=e=>{delay=+e.target.value;$('dlv').textContent=delay};
+$('fs').onchange=e=>{const q=+e.target.value==5?14:(+e.target.value==7?16:18);raw(new Uint8Array([3,+e.target.value,q]).buffer)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function pct(a,p){const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))]}
+$('go').onclick=async()=>{
+ const res=$('res'),fl=$('flash'),out=[];res.textContent='…';
+ let base=0,n=0;onFrame=b=>{base+=b;n++};await sleep(1000);base/=Math.max(1,n);
+ for(let i=0;i<15;i++){
+  let t0=0,got=null;
+  const p=new Promise(r=>{onFrame=(b,t)=>{if(t0&&b>base+40){r(t)}};setTimeout(()=>r(null),1500)});
+  fl.style.display='block';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>{t0=performance.now();r()})));
+  got=await p;fl.style.display='none';
+  if(got)out.push(got-t0);
+  res.textContent=(i+1)+'/15  '+(got?(got-t0).toFixed(0)+' ms':'miss');
+  await sleep(600+Math.random()*400);
+ }
+ onFrame=null;
+ if(out.length<5){res.textContent=lang=='he'?'לא זוהו מספיק הבהובים. קרבו את המצלמה למסך.':'Not enough flashes detected. Move the camera closer.';return}
+ const pp=pings.length?pct(pings,.5)/2:0;
+ res.innerHTML='VIDEO glass-to-glass p50 <b>'+pct(out,.5).toFixed(0)+'</b> ms · p95 <b>'+pct(out,.95).toFixed(0)+'</b> ms ('+out.length+'/15)<br>'+
+  'CONTROL one-way ≈ <b>'+pp.toFixed(0)+'</b> ms (ping/2)<br>'+
+  'TOTAL loop ≈ <b>'+(pct(out,.5)+pp).toFixed(0)+'</b> ms · added delay '+delay+' ms';
+};
+</script></body></html>
+)HTML";
