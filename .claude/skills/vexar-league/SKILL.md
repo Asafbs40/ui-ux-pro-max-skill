@@ -21,6 +21,7 @@ The league races 1:43 FPV cars (VEXAR S-43), each driven from the driver's own p
 
 ## How to use
 - Plans (free drive vs $19/month Racer), slot rules, cash-prize legal gate: `references/access.md`; day slot allocation: `python3 scripts/slots.py day.json`
+- Free-drive incentives (licence ladder, weekly challenge, sector owners, Wildcard, Hall of Fame plate): `references/incentives.md`; `python3 scripts/progress.py laps.json`
 - Formats, points and tie-breaks: `references/formats.md`
 - Race control, flags, penalties and the latency fairness rule: `references/race-control.md`
 - Tech inspection checklist for the S-43: `references/tech.md`

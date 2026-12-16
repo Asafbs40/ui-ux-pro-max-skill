@@ -18,7 +18,7 @@
   --chrome:#cfcfd2; --teal:#00959e; --teal2:#28a0a8; --teal3:#186068; --steel:#918c8e;
   --green:#22d36b; --red:#ff2a3a; --yellow:#ffd21f; --purple:#b04dff; --blue:#2f8cff; --orange:#ff7a1a;
   --line:rgba(237,237,238,.13); --black:#000; --white:#fff; --panel:#121417; --panel2:#181b1f;
-  --on-yellow:#231c00; --on-green:#06210f; --on-purple:#14001f; --red-lo:#3a0609; --green-lo:#06301a;
+  --on-yellow:#231c00; --bronze:#c27a3a; --gold:#e0b84f; --pa12:#5d6269; --on-green:#06210f; --on-purple:#14001f; --red-lo:#3a0609; --green-lo:#06301a;
   --num:ui-monospace,"SF Mono","Roboto Mono",Menlo,monospace;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Heebo",Arial,sans-serif;
   --cut:10px;
@@ -244,6 +244,36 @@ nav button:active{transform:scale(.92)}
 .prog{height:10px;background:var(--faint);direction:ltr}.prog i{display:block;height:100%;background:var(--teal);transition:width 1s linear}
 .prog.low i{background:var(--yellow)}
 .toggle{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);padding:10px 0}
+/* incentives */
+.lic{padding:16px;display:grid;gap:12px}
+.lic-top{display:flex;align-items:center;gap:14px}
+.badge{display:inline-block;transform:skewX(-14deg);padding:8px 16px;font:italic 900 20px var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--black)}
+.badge>span{display:inline-block;transform:skewX(14deg)}
+.badge.Rookie{background:var(--steel)}.badge.Bronze{background:var(--bronze)}.badge.Silver{background:var(--chrome)}.badge.Gold{background:var(--gold)}.badge.Pro{background:var(--purple);color:var(--white)}
+.req{display:grid;gap:8px}
+.req div{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px;align-items:center}
+.req .prog{grid-column:1/-1;height:6px}
+.req .ok{color:var(--green)}
+.perk{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+.perk b{color:var(--ink)}
+.chal{padding:16px;display:grid;gap:8px;position:relative;overflow:hidden}
+.chal::after{content:"";position:absolute;inset:0 0 auto auto;width:90px;height:100%;background:conic-gradient(var(--ink) 25%,transparent 0 50%,var(--ink) 0 75%,transparent 0) 0 0/12px 12px;opacity:.08}
+[dir=rtl] .chal::after{inset:0 auto auto 0}
+.chal .tw{font:italic 900 24px var(--sans);text-transform:uppercase;color:var(--yellow)}
+[lang=he] .chal .tw{font-style:normal}
+.kv2{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.kv2 b{display:block;font:900 20px var(--num);color:var(--ink)}
+.owners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.own{background:var(--purple);color:var(--on-purple);padding:10px;display:grid;gap:2px}
+.own .s{font:900 12px var(--sans);letter-spacing:.12em}.own .no{font:italic 900 22px var(--num)}.own .t{font:700 12px var(--num)}
+.own .nm{font-weight:700;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk li{grid-template-columns:44px 6px 1fr auto 70px}
+.wild{font:900 10px var(--sans);letter-spacing:.12em;background:var(--yellow);color:var(--on-yellow);padding:2px 6px;text-transform:uppercase}
+.plate{margin-top:4px;background:linear-gradient(180deg,#686d74,var(--pa12) 40%,#50555b);padding:16px 14px;text-align:center;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -2px 4px rgba(0,0,0,.35)}
+.plate .e{font:800 14px var(--num);letter-spacing:.28em;color:#2e3136;text-shadow:0 1px 0 rgba(255,255,255,.18);direction:ltr;unicode-bidi:isolate}
+.plate .e.sm{font-size:11px;letter-spacing:.2em;margin-top:6px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.sum b{display:block;font:900 22px var(--num)}.sum span{font-size:11px;color:var(--mute)}
+.levelup{background:var(--teal);color:var(--black);font-weight:900;padding:10px 12px;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:1ms!important}}
 </style>
 </head>
@@ -290,11 +320,21 @@ nav button:active{transform:scale(.92)}
     <div>
       <div class="panel chamf dhead" id="dhead"></div>
       <div class="panel chamf sess" id="sess" hidden></div>
+      <h2 data-k="licTitle"></h2>
+      <div class="panel chamf lic" id="lic"></div>
       <h2><span data-k="today"></span> · <span class="n" id="dnow"></span></h2>
       <div class="slotgrid" id="slotgrid"></div>
       <p class="err" id="dmsg" role="status" style="margin-top:10px"></p>
     </div>
     <div>
+      <h2 data-k="chalTitle"></h2>
+      <div class="panel chamf chal" id="chal"></div>
+      <h2 data-k="ownTitle"></h2>
+      <div class="owners" id="owners"></div>
+      <h2 data-k="wkTitle"></h2>
+      <ol class="tower panel wk" id="wk"></ol>
+      <h2 data-k="hofTitle"></h2>
+      <div class="panel chamf" style="padding:14px 16px"><p style="font-size:13px;color:var(--mute)" data-k="hofText"></p><div class="plate"><div class="e" id="hof1"></div><div class="e sm" id="hof2"></div></div></div>
       <h2 data-k="driveRules"></h2>
       <div class="panel chamf" style="padding:12px 16px;font-size:14px;line-height:1.6" id="drules"></div>
     </div>
@@ -410,7 +450,13 @@ const T={
  he:{season:'עונת פיילוט 2027',demo:'הדגמה',nextEvent:'האירוע הבא',free:'השתתפות ללא תשלום',toLights:'עד הזינוק',myHeat:'המקצה שלי',principles:'עקרונות הליגה',schedule:'לוח זמנים',
   tEvent:'אירוע',tDrive:'נהיגה',tHeats:'מקצים',tStand:'טבלה',tRc:'בקרה',tReg:'חשבון',
   today:'נסיעה חופשית היום',driveRules:'איך זה עובד',sessToday:'נסיעות היום',planFree:'חינם',planRacer:'Racer',open:'פנוי',mine:'שלך',taken:'תפוס',
-  take:'לקחת',moreSlots:'כל הסלוטים היום',less:'רק 90 הדקות הקרובות',book:'להזמין',dTook:'הסלוט שלך: ',dCap:'הגעת למכסת הנסיעות היומית.',dFuture:'בתוכנית החינמית לוקחים רק סלוט פנוי שמתחיל ב‑15 הדקות הקרובות. Racer יכול להזמין מראש.',dNoCons:'מתחת לגיל 18 נדרש אישור הורה כדי לנהוג.',dSame:'כבר יש לך נסיעה בשעה הזו.',
+  take:'לקחת',licTitle:'הרישיון שלך',chalTitle:'אתגר השבוע',ownTitle:'בעלי הסקטורים',wkTitle:'טבלת השבוע · נסיעה חופשית',hofTitle:'לוחית היכל התהילה',
+  hofText:'הזמן הנקי המהיר של החודש נחרט בלייזר על לוחית AEQUITAS של מכונית מסלול.',
+  lic:{Rookie:'טירון',Bronze:'ארד',Silver:'כסף',Gold:'זהב',Pro:'מקצוען'},nextLic:'לרישיון ',reqClean:'הקפות נקיות',reqPace:'קצב (ממוצע 3 הטובות)',reqRate:'אחוז נקי',maxLic:'הגעת לרמה הגבוהה. רישיון לא יורד לעולם.',
+  perks:{Rookie:'רוח של השיא השבועי ב‑HUD',Bronze:'רוח של השיא שלך + הפרשי סקטורים',Silver:'+1 נסיעה ביום',Gold:'עדיפות בהמתנה + סלוטי שעת הזהב (19:00–20:00)',Pro:'זכאות ל‑Wildcard, וקביעת האתגר השבועי'},
+  perkNext:'מה נפתח: ',perkNow:'ההטבה שלך: ',chalName:'30% כוח',chalDesc:'מגבלת כוח 30%: מי ששומר מהירות בפניות מנצח, לא מי שלוחץ גז.',yourBest:'הטוב שלך',leader:'מוביל',daysLeft:'ימים לסיום',
+  wildcard:'Wildcard',wildNote:'הנהג החינמי (כסף ומעלה) המהיר בשבוע מקבל כניסה חינם לסיבוב הליגה הבא וחודש Racer במתנה.',
+  sumLaps:'הקפות',sumClean:'נקיות',sumBest:'הטובה',ghost:'מול הרוח',levelUp:'עלית לרישיון ',moreSlots:'כל הסלוטים היום',less:'רק 90 הדקות הקרובות',book:'להזמין',dTook:'הסלוט שלך: ',dCap:'הגעת למכסת הנסיעות היומית.',dFuture:'בתוכנית החינמית לוקחים רק סלוט פנוי שמתחיל ב‑15 הדקות הקרובות. Racer יכול להזמין מראש.',dNoCons:'מתחת לגיל 18 נדרש אישור הורה כדי לנהוג.',dSame:'כבר יש לך נסיעה בשעה הזו.',
   sessNext:'הנסיעה הבאה שלך',sessLive:'בנסיעה',startNow:'התחלת נסיעה',endNow:'סיום',sessDone:'הנסיעה הסתיימה. הסוללה מוחלפת, והמכונית חוזרת לפיט.',car:'מכונית',
   drules:['<b>5 דקות לנסיעה</b> + 3 דקות להחלפת סוללה. הסוללה מחזיקה 8–10 דקות, וכך היא לא נחלשת באמצע (סוללה חלשה = השהיה גבוהה).','<b>חינם:</b> עד 2 נסיעות ביום, רק על סלוט פנוי עכשיו.','<b>Racer:</b> עד 4 ביום, הזמנה עד 24 שעות מראש, וקדימות על סלוטים מוזמנים.','לא הגעת תוך 60 שניות? הסלוט משתחרר. תקלה טכנית לא נספרת במכסה.'],
   plans:'מסלולים',curPlan:'המסלול שלך',perMonth:'לחודש',choose:'הצטרפות ל‑Racer',chosen:'פעיל',
@@ -440,7 +486,13 @@ const T={
  en:{season:'Pilot season 2027',demo:'DEMO',nextEvent:'Next event',free:'Free entry',toLights:'to lights out',myHeat:'My heat',principles:'League principles',schedule:'Schedule',
   tEvent:'Event',tDrive:'Drive',tHeats:'Heats',tStand:'Standings',tRc:'Control',tReg:'Account',
   today:'Free drive today',driveRules:'How it works',sessToday:'Sessions today',planFree:'Free',planRacer:'Racer',open:'Open',mine:'Yours',taken:'Taken',
-  take:'Take',moreSlots:'All slots today',less:'Next 90 minutes only',book:'Book',dTook:'Your slot: ',dCap:'You have used today\'s sessions.',dFuture:'On Free you take an open slot that starts within 15 minutes. Racer can book ahead.',dNoCons:'Under 18 needs a guardian\'s consent to drive.',dSame:'You already drive at that time.',
+  take:'Take',licTitle:'Your licence',chalTitle:'Challenge of the week',ownTitle:'Sector owners',wkTitle:'This week · free drive',hofTitle:'Hall of Fame plate',
+  hofText:'The month\'s fastest clean lap is laser-marked on the AEQUITAS plate of a track car.',
+  lic:{Rookie:'Rookie',Bronze:'Bronze',Silver:'Silver',Gold:'Gold',Pro:'Pro'},nextLic:'To ',reqClean:'Clean laps',reqPace:'Pace (avg of best 3)',reqRate:'Clean rate',maxLic:'Top level. A licence never goes down.',
+  perks:{Rookie:'Ghost of the weekly best in the HUD',Bronze:'Ghost of your own best + sector deltas',Silver:'+1 session a day',Gold:'Standby priority + golden-hour slots (19:00–20:00)',Pro:'Wildcard-eligible, sets the weekly challenge'},
+  perkNext:'Unlocks: ',perkNow:'Your perk: ',chalName:'30% power',chalDesc:'Power capped at 30%: carrying speed through the corners wins, not throttle.',yourBest:'Your best',leader:'Leader',daysLeft:'days left',
+  wildcard:'Wildcard',wildNote:'The fastest Free driver of the week (Silver+) gets a free entry to the next league round and a month of Racer.',
+  sumLaps:'Laps',sumClean:'Clean',sumBest:'Best',ghost:'vs ghost',levelUp:'Licence up: ',moreSlots:'All slots today',less:'Next 90 minutes only',book:'Book',dTook:'Your slot: ',dCap:'You have used today\'s sessions.',dFuture:'On Free you take an open slot that starts within 15 minutes. Racer can book ahead.',dNoCons:'Under 18 needs a guardian\'s consent to drive.',dSame:'You already drive at that time.',
   sessNext:'Your next session',sessLive:'Driving',startNow:'Start session',endNow:'End',sessDone:'Session over. Battery swap, the car goes back to the pit.',car:'Car',
   drules:['<b>5 minutes per session</b> + 3 for a battery swap. The pack lasts 8–10 min, so it never sags mid-session (a weak pack = higher latency).','<b>Free:</b> up to 2 sessions a day, open slots only, right now.','<b>Racer:</b> up to 4 a day, book up to 24 h ahead, booked slots come first.','Not there within 60 s? The slot is released. A technical fault does not count.'],
   plans:'Plans',curPlan:'Your plan',perMonth:'/ month',choose:'Join Racer',chosen:'Active',
@@ -541,15 +593,33 @@ const DEMO_NOW=toM('16:26'); // demo clock inside opening hours
 const myPlan=()=>S.myPlan;
 const canDrive=()=>S.myAge>=18||!!S.myConsent;
 const usedToday=()=>S.day.filter(s=>s.user===S.me).length;
+const capToday=()=>CAP[myPlan()]+(['Silver','Gold','Pro'].includes(licence(myLaps()).lv)?1:0);
 function takeSlot(s){const plan=myPlan(),m=toM(s.at);
   if(!canDrive())return t('dNoCons');
-  if(usedToday()>=CAP[plan])return t('dCap');
+  if(usedToday()>=capToday())return t('dCap');
   if(s.user||m<DEMO_NOW)return t('taken');
   if(S.day.some(x=>x.user===S.me&&x.at===s.at))return t('dSame');
   if(plan==='free'&&m>DEMO_NOW+15)return t('dFuture');
   s.user=S.me;s.kind=plan==='racer'&&m>DEMO_NOW+15?'booked':'standby';save();return ''}
+/* ---------- incentives: mirrors scripts/progress.py ---------- */
+const REF=14000,LADDER=[['Rookie',null,0,0],['Bronze',1.2,10,0],['Silver',1.1,30,.7],['Gold',1.05,60,.8],['Pro',1.02,100,.85]];
+const lapValid=l=>l.ping<=LAT_MAX&&l.s.length===3,lapClean=l=>lapValid(l)&&!l.reset&&!l.cut;
+function licence(laps){const v=laps.filter(lapValid),c=v.filter(lapClean),rec=v.slice(-50),rate=rec.length?rec.filter(lapClean).length/rec.length:0;
+  const b3=c.map(l=>l.t).sort((a,b)=>a-b).slice(0,3),pace=b3.length===3?b3.reduce((a,b)=>a+b,0)/3/REF:null;let lv='Rookie';
+  for(const [n,p,k,r] of LADDER.slice(1))if(pace!==null&&pace<=p&&c.length>=k&&rate>=r)lv=n;
+  const i=LADDER.findIndex(x=>x[0]===lv);return {lv,clean:c.length,rate,pace,next:LADDER[i+1]||null}}
+function weeklyBoard(){const best={};for(const l of S.laps)if(lapClean(l)){const b=best[l.d];if(!b||l.t<b.t||(l.t===b.t&&l.ts<b.ts))best[l.d]=l}
+  const rank=Object.values(best).sort((a,b)=>a.t-b.t||a.ts-b.ts),cl=S.laps.filter(lapClean);
+  const owners=[0,1,2].map(i=>cl.reduce((w,l)=>!w||l.s[i]<w.s[i]||(l.s[i]===w.s[i]&&l.ts<w.ts)?l:w,null));return {rank,owners}}
+function rng(seed){return ()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
+function demoLaps(){const r=rng(43),laps=[];let ts=0;
+  const prof={VXR_MAX:[13900,140,.92,'racer'],HAM_32:[13950,90,.9,'racer'],VXR_01:[14700,27,.9,'free'],NOA_7:[14350,70,.85,'free'],YAEL_9:[14250,80,.84,'free'],ALO_FPV:[14500,40,.7,'racer'],ROI_11:[14900,35,.66,'free']};
+  for(const [d,[base,n,cr,plan]] of Object.entries(prof))for(let i=0;i<n;i++){const t=Math.round(base+r()*900*(1-i/n*0.5)),a=Math.round(t*(.32+r()*.02)),b=Math.round(t*(.35+r()*.02));
+    laps.push({d,t,s:[a,b,t-a-b],ping:r()<.04?72:Math.round(32+r()*20),reset:r()>cr,cut:false,ts:ts++,plan})}
+  return laps}
+function myLaps(){return S.laps.filter(l=>l.d===S.me)}
 function raceEligible(){return myPlan()==='racer'&&canDrive()}
-if(!S.day)S.day=demoDay();if(!S.myPlan)S.myPlan='free';if(S.myAge==null)S.myAge=34;
+if(!S.day)S.day=demoDay();if(!S.laps)S.laps=demoLaps();if(!S.myPlan)S.myPlan='free';if(S.myAge==null)S.myAge=34;
 const byId=id=>S.drivers.find(d=>d.id===id);
 const team=id=>TEAMS.find(x=>x.id===id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -604,7 +674,7 @@ function renderReg(){$('#rTeam').innerHTML=`<option value="">${t('none')}</optio
   $('#entry').innerHTML=[...S.drivers].sort((a,b)=>a.no-b.no).map(d=>{const tm=team(d.team);return `<li><span class="ps" style="background:var(--panel2);color:var(--ink)">#${d.no}</span><span class="tm" style="background:${tm?tm.c:'var(--faint)'}"></span><span class="no"></span><span class="who">${esc(d.name)}<small>${tm?esc(tm.name):t('none')}</small></span><span></span><span class="gap n">${d.latency_ms!=null?d.latency_ms+' ms':'—'}</span></li>`}).join('')}
 let SHOWALL=false;
 function renderDrive(){const plan=myPlan(),used=usedToday();
-  $('#dhead').innerHTML=`<span><span class="cap">${t('curPlan')}</span><br><b style="font-size:20px">${plan==='racer'?t('planRacer'):t('planFree')}</b></span><span style="text-align:end"><span class="cap">${t('sessToday')}</span><br><span class="big n">${used}/${CAP[plan]}</span></span>`;
+  $('#dhead').innerHTML=`<span><span class="cap">${t('curPlan')}</span><br><b style="font-size:20px">${plan==='racer'?t('planRacer'):t('planFree')}</b></span><span style="text-align:end"><span class="cap">${t('sessToday')}</span><br><span class="big n">${used}/${capToday()}</span></span>`;
   $('#dnow').textContent=toH(DEMO_NOW);
   $('#drules').innerHTML=t('drules').map(x=>'<div style="margin-bottom:6px">'+x+'</div>').join('');
   const g=$('#slotgrid');g.style.setProperty('--cars',CARS.length);
@@ -617,13 +687,22 @@ function renderDrive(){const plan=myPlan(),used=usedToday();
     else{const soon=toM(at)<=DEMO_NOW+15;h+=`<button type="button" class="sl open" data-i="${i}">${soon||plan==='racer'?(soon?t('take'):t('book')):t('open')}</button>`}}}
   if(times.length<all.length||SHOWALL)h+=`<button type="button" class="cta sec more" id="more">${SHOWALL?t('less'):t('moreSlots')+' ('+all.length+')'}</button>`;
   g.innerHTML=h;const mb=$('#more');if(mb)mb.onclick=()=>{SHOWALL=!SHOWALL;renderDrive()};renderSess()}
-let TICK=null;
+let TICK=null,SUMMARY=null;
+function endSession(){const before=licence(myLaps()).lv,r=rng(Date.now()%100000),ghost=weeklyBoard().rank[0],n=3;let ts=Math.max(...S.laps.map(l=>l.ts))+1;const add=[];
+  for(let i=0;i<n;i++){const t=Math.round(14300+r()*700),a=Math.round(t*.33),b=Math.round(t*.36);add.push({d:S.me,t,s:[a,b,t-a-b],ping:Math.round(34+r()*14),reset:i===1&&r()<.5,cut:false,ts:ts++,plan:myPlan()})}
+  S.laps.push(...add);S.session=null;const after=licence(myLaps()).lv,cl=add.filter(lapClean),best=cl.length?Math.min(...cl.map(l=>l.t)):null;
+  SUMMARY={n,clean:cl.length,best,ghost:best&&ghost?best-ghost.t:null,up:after!==before?after:null};save();renderAll()}
+const lt3=ms=>ms==null?'—':(ms/1000).toFixed(2);
 function renderSess(){const box=$('#sess'),mine=S.day.filter(s=>s.user===S.me&&toM(s.at)+SESSION>DEMO_NOW).sort((a,b)=>toM(a.at)-toM(b.at))[0];
   if(S.session){const left=Math.max(0,Math.round((S.session.end-Date.now())/1000)),pct=left/(SESSION*60)*100;box.hidden=false;
     box.innerHTML=`<span class="cap">${t('sessLive')} · ${t('car')} ${S.session.car}</span><span class="clock n">${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}</span><div class="prog ${left<60?'low':''}"><i style="width:${pct}%"></i></div><button class="cta sec" type="button" id="endS">${t('endNow')}</button>`;
-    $('#endS').onclick=()=>{S.session=null;save();$('#dmsg').style.color='var(--mute)';$('#dmsg').textContent=t('sessDone');renderSess()};
-    if(left===0){S.session=null;save();$('#dmsg').textContent=t('sessDone')}
+    $('#endS').onclick=()=>endSession();
+    if(left===0)endSession();
     if(!TICK)TICK=setInterval(()=>{if(S.session)renderSess();else{clearInterval(TICK);TICK=null}},1000);return}
+  if(SUMMARY){box.hidden=false;const S2=SUMMARY;box.innerHTML=`<span class="cap">${t('sessDone')}</span>${S2.up?`<div class="levelup">${t('levelUp')}${t('lic')[S2.up]}</div>`:''}
+    <div class="sum"><div><b>${S2.n}</b><span>${t('sumLaps')}</span></div><div><b>${S2.clean}</b><span>${t('sumClean')}</span></div><div><b class="n">${lt3(S2.best)}</b><span>${t('sumBest')}</span></div></div>
+    ${S2.ghost!=null?`<div class="kv2"><span>${t('ghost')} <b class="n" style="color:${S2.ghost<=0?'var(--purple)':'var(--yellow)'}">${S2.ghost>0?'+':''}${(S2.ghost/1000).toFixed(2)}</b></span></div>`:''}
+    <button class="cta sec" type="button" id="okSum">OK</button>`;$('#okSum').onclick=()=>{SUMMARY=null;renderSess()};return}
   if(!mine){box.hidden=true;return}
   box.hidden=false;box.innerHTML=`<span class="cap">${t('sessNext')}</span><span style="display:flex;align-items:baseline;gap:12px"><span class="clock n">${mine.at}</span><span class="chip ch">${t('car')} ${mine.car}</span></span><button class="cta" type="button" id="startS">${t('startNow')}</button>`;
   $('#startS').onclick=()=>{S.session={car:mine.car,end:Date.now()+SESSION*60e3};save();renderSess()}}
@@ -633,7 +712,20 @@ function renderPlans(){const plan=myPlan();const li=(a,no)=>a.map(x=>`<li${no?' 
    <button class="cta" type="button" id="join">${t('choose')}</button><p class="err" id="joinMsg" role="status"></p></div>`;
   $('#join').onclick=()=>{$('#joinMsg').style.color='var(--yellow)';$('#joinMsg').textContent=t('payOff')};
   $('#demoRacer').checked=plan==='racer'}
-function renderAll(){ALLOC=allocate(S.drivers.filter(d=>d.id!==S.me||raceEligible()));renderDrive();renderPlans();renderEvent();renderHeats();renderStand();renderRC();renderReg()}
+function renderIncent(){const L1=licence(myLaps()),lic=t('lic'),pk=t('perks');
+  let req='';if(L1.next){const [n,p,k,r]=L1.next,pc=L1.pace?L1.pace*100:null;
+    const row=(lab,val,tgt,pct,ok)=>`<div><span>${lab}</span><span class="n ${ok?'ok':''}">${val} / ${tgt}</span><span class="prog"><i style="width:${Math.max(4,Math.min(100,pct))}%"></i></span></div>`;
+    req=`<span class="cap">${t('nextLic')}${lic[n]}</span><div class="req">${row(t('reqClean'),L1.clean,k,L1.clean/k*100,L1.clean>=k)}${row(t('reqPace'),pc?pc.toFixed(1)+'%':'—','≤'+(p*100).toFixed(0)+'%',pc?Math.min(100,(p*100)/pc*100):0,pc&&pc<=p*100)}${r?row(t('reqRate'),Math.round(L1.rate*100)+'%','≥'+r*100+'%',L1.rate/r*100,L1.rate>=r):''}</div>
+     <div class="perk">${t('perkNow')}<b>${pk[L1.lv]}</b><br>${t('perkNext')}<b>${pk[n]}</b></div>`}else req=`<div class="perk">${t('maxLic')}<br>${t('perkNow')}<b>${pk[L1.lv]}</b></div>`;
+  $('#lic').innerHTML=`<div class="lic-top"><span class="badge ${L1.lv}"><span>${lic[L1.lv]}</span></span><span class="n" style="color:var(--mute);font-size:13px">${L1.clean} ${t('reqClean')}</span></div>${req}`;
+  const W=weeklyBoard(),meBest=W.rank.find(l=>l.d===S.me);
+  $('#chal').innerHTML=`<span class="cap">${t('chalTitle')}</span><span class="tw">${t('chalName')}</span><p style="font-size:14px">${t('chalDesc')}</p><div class="kv2"><span>${t('yourBest')}<b class="n">${meBest?lt3(meBest.t):'—'}</b></span><span>${t('leader')}<b class="n">${W.rank[0]?lt3(W.rank[0].t):'—'}</b></span><span>${t('daysLeft')}<b class="n">3</b></span></div>`;
+  $('#owners').innerHTML=W.owners.map((l,i)=>{if(!l)return '';const d=byId(l.d);return `<div class="own"><span class="s">S${i+1}</span><span class="no">#${d.no}</span><span class="nm">${esc(d.name)}</span><span class="t">${lt3(l.s[i])}</span></div>`}).join('');
+  const lic2={};S.drivers.forEach(d=>lic2[d.id]=licence(S.laps.filter(l=>l.d===d.id)).lv);
+  const wild=W.rank.find(l=>l.plan==='free'&&['Silver','Gold','Pro'].includes(lic2[l.d]));
+  $('#wk').innerHTML=W.rank.slice(0,6).map((l,i)=>{const d=byId(l.d),tm=team(d.team);return `<li${l.d===S.me?' style="outline:1px solid var(--teal)"':''}><span class="ps">${i+1}</span><span class="tm" style="background:${tm?tm.c:'var(--faint)'}"></span><span class="who">#${d.no} ${esc(d.name)}<small>${lic[lic2[d.id]]}</small></span><span>${wild&&wild.d===l.d?`<span class="wild">${t('wildcard')}</span>`:''}</span><span class="pts n" style="font-size:16px">${lt3(l.t)}</span></li>`}).join('')+`<li style="display:block;height:auto;padding:10px 12px;font-size:12px;color:var(--mute)">${t('wildNote')}</li>`;
+  const top=W.rank[0],td=top&&byId(top.d);$('#hof1').textContent=td?`AEQUITAS · #${td.no} ${td.name.toUpperCase()}`:'AEQUITAS';$('#hof2').textContent=td?`${lt3(top.t)} · 03/2027 · VEXAR`:''}
+function renderAll(){ALLOC=allocate(S.drivers.filter(d=>d.id!==S.me||raceEligible()));renderDrive();renderIncent();renderPlans();renderEvent();renderHeats();renderStand();renderRC();renderReg()}
 
 /* ---------- interactions ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
@@ -663,7 +755,7 @@ $('#reg').addEventListener('submit',e=>{e.preventDefault();const name=$('#rName'
   S.drivers.push({id,name,no,team:$('#rTeam').value||null,latency_ms:null,qual_ms:null,serial:ser,phone:$('#rPhone').value.trim(),birth_year:yr,guardian_consent:$('#rConsent').checked,contact_private:$('#rContact').value.trim()});
   save();$('#rErr').textContent='';$('#reg').reset();$('#consentRow').hidden=true;renderAll();$('#rOk').textContent=t('okReg')+no+t('okReg2')});
 $('#rYear').addEventListener('input',()=>{const yr=parseInt($('#rYear').value,10);$('#consentRow').hidden=!(yr>1900&&new Date().getFullYear()-yr<18)});
-$('#reset').addEventListener('click',()=>{S=seed();S.day=demoDay();save();renderAll()});
+$('#reset').addEventListener('click',()=>{S=seed();S.day=demoDay();S.laps=demoLaps();save();renderAll()});
 $('#slotgrid').addEventListener('click',e=>{const b=e.target.closest('.sl.open');if(!b)return;const s=S.day[+b.dataset.i],m=takeSlot(s);
   $('#dmsg').style.color=m?'var(--red)':'var(--green)';$('#dmsg').textContent=m||t('dTook')+s.at+' · '+t('car')+' '+s.car;renderDrive()});
 $('#demoRacer').addEventListener('change',e=>{S.myPlan=e.target.checked?'racer':'free';save();renderAll()});
@@ -672,7 +764,7 @@ function cd(){let s=Math.max(0,Math.round((CD_T-Date.now())/1000));$('#cd').text
 setInterval(cd,1000);
 applyLang();
 const v0=new URLSearchParams(location.search).get('view');if(v0)show(v0);
-window.VX={allocate,standings,teamStandings,schedule,makeSlots,takeSlot};
+window.VX={allocate,standings,teamStandings,schedule,makeSlots,takeSlot,licence,weeklyBoard,state:()=>S};
 </script>
 </body>
 </html>
