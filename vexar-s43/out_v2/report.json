@@ -13,7 +13,7 @@
     33.0,
     37.0
   ],
-  "ratio": 10.0,
+  "ratio": 20.0,
   "motor_z": 12.0,
   "ackermann_arm": [
     6.2,
@@ -62,14 +62,14 @@
     },
     {
       "part": "skid_buttons",
-      "note": "5x black POM skid buttons, 0.4 proud, protect the silver",
-      "volume_mm3": 24.59,
+      "note": "6x printed PA12 skid buttons, 1.3 proud, replaceable: protect the silver",
+      "volume_mm3": 40.51,
       "bbox": [
         -12.1,
         70.9,
         -10.3,
         10.3,
-        2.8,
+        2.3,
         3.6
       ]
     },
@@ -101,15 +101,15 @@
     },
     {
       "part": "screws_ti",
-      "note": "5x M1.4 titanium button-head screws, 0.9 hex",
-      "volume_mm3": 15.24,
+      "note": "5x DIN 912 M1.4 A2 socket cap screws, polished (stock)",
+      "volume_mm3": 28.25,
       "bbox": [
         -5.65,
         57.45,
         -9.85,
         16.45,
-        12.1,
-        15.2
+        11.9,
+        15.9
       ]
     },
     {
@@ -218,59 +218,72 @@
     },
     {
       "part": "mag_studs_front",
-      "note": "2x M2x8 stainless magnet studs, 0.9 hex socket below (height adjust)",
+      "note": "2x DIN 913 M2x8 set screws, 45H black oxide, 0.9 hex below (height adjust, stock)",
       "volume_mm3": 44.13,
       "bbox": [
         -10.1,
         -8.1,
         -7.6,
         7.6,
-        6.9,
-        14.9
+        5.8,
+        13.8
       ]
     },
     {
-      "part": "mag_cups_front",
-      "note": "2x knurled aluminium magnet cups \u00d84.4, teal anodised",
-      "volume_mm3": 36.08,
+      "part": "mag_nuts_front",
+      "note": "2x DIN 934 M2 A2 nuts: magnet seat (stock)",
+      "volume_mm3": 43.27,
       "bbox": [
-        -11.3,
-        -6.9,
-        -8.8,
-        8.8,
-        14.9,
-        16.9
+        -11.41,
+        -6.79,
+        -8.6,
+        8.6,
+        13.8,
+        15.4
       ]
     },
     {
       "part": "front_bulkhead",
-      "note": "MJF PA12 kingpin bridge (upper pillar mount)",
-      "volume_mm3": 88.66,
+      "note": "MJF PA12 legs under the bridge plate",
+      "volume_mm3": 20.01,
       "bbox": [
         -5.4,
+        -3.4,
+        -9.6,
+        9.6,
+        5.2,
+        10.9
+      ]
+    },
+    {
+      "part": "bridge_plate",
+      "note": "6061-T6 1.0 aluminium bridge plate from stock sheet, brushed: kingpin tops + engraving field No. 001",
+      "volume_mm3": 98.08,
+      "bbox": [
+        -6.6,
         1.0,
         -14.3,
         14.3,
-        5.2,
-        12.1
+        10.9,
+        11.9
       ]
     },
     {
       "part": "kingpins",
-      "note": "2x \u00d81.0 hardened steel kingpins, soldered in PTH fingers",
-      "volume_mm3": 13.35,
+      "note": "2x \u00d81.0 silver-steel rod (stock), cut, soldered in PTH fingers, pressed in the plate",
+      "volume_mm3": 13.04,
       "bbox": [
         -0.5,
         0.5,
         -13.9,
         13.9,
         3.6,
-        12.1
+        11.9
       ]
     },
     {
       "part": "kingpin_bushes",
-      "note": "2x brass tube 1.0/1.6 in the knuckles",
+      "note": "2x stock brass tube 1.6 x 0.3 wall, cut, in the knuckles",
       "volume_mm3": 7.88,
       "bbox": [
         -0.8,
@@ -283,28 +296,28 @@
     },
     {
       "part": "springs_front",
-      "note": "2x music-wire springs 0.12/OD 1.54, 5 active, k 0.15 N/mm",
-      "volume_mm3": 0.71,
+      "note": "2x stock Lee CID010ZL03S stainless springs (OD 1.30, wire 0.10), trimmed to 6 coils",
+      "volume_mm3": 0.36,
       "bbox": [
-        -0.77,
-        0.77,
-        -14.17,
-        14.17,
+        -0.65,
+        0.65,
+        -14.05,
+        14.05,
         8.8,
-        11.1
+        10.6
       ]
     },
     {
-      "part": "bump_stops",
-      "note": "2x brass bump-stop sleeves: front travel 0.75 mm",
-      "volume_mm3": 0.97,
+      "part": "bump_collars",
+      "note": "2x printed PA12 top-hat collars: spring seat + bump stop, front travel 0.75 mm",
+      "volume_mm3": 9.33,
       "bbox": [
-        -0.6,
-        0.6,
-        -14.0,
-        14.0,
-        9.55,
-        11.1
+        -1.5,
+        1.5,
+        -14.9,
+        14.9,
+        10.05,
+        10.9
       ]
     },
     {
@@ -335,7 +348,7 @@
     },
     {
       "part": "stub_axle_L",
-      "note": "\u00d82 steel stub axle, pressed in the knuckle",
+      "note": "\u00d82 silver-steel rod (stock), cut, pressed in the knuckle",
       "volume_mm3": 12.88,
       "bbox": [
         -1.0,
@@ -348,7 +361,7 @@
     },
     {
       "part": "stub_axle_R",
-      "note": "\u00d82 steel stub axle, pressed in the knuckle",
+      "note": "\u00d82 silver-steel rod (stock), cut, pressed in the knuckle",
       "volume_mm3": 12.88,
       "bbox": [
         -1.0,
@@ -426,15 +439,15 @@
     },
     {
       "part": "tie_rods",
-      "note": "2x \u00d80.8 steel tie rods, ball links",
-      "volume_mm3": 8.91,
+      "note": "2x \u00d80.8 music wire (stock), Z-bend ends",
+      "volume_mm3": 7.42,
       "bbox": [
-        5.55,
-        6.85,
-        -12.7,
-        12.7,
-        5.65,
-        6.95
+        5.8,
+        6.6,
+        -12.45,
+        12.45,
+        5.3,
+        6.7
       ]
     },
     {
@@ -492,7 +505,7 @@
     {
       "part": "cockpit_module",
       "note": "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine",
-      "volume_mm3": 1166.9,
+      "volume_mm3": 1167.36,
       "bbox": [
         20.8,
         57.6,
@@ -500,6 +513,19 @@
         16.3,
         5.2,
         28.45
+      ]
+    },
+    {
+      "part": "deck_badge",
+      "note": "6061 0.5 aluminium badge from stock sheet, brushed: eagle engraving field",
+      "volume_mm3": 37.45,
+      "bbox": [
+        23.8,
+        32.2,
+        6.2,
+        15.4,
+        14.5,
+        15.0
       ]
     },
     {
@@ -608,7 +634,7 @@
     },
     {
       "part": "pod_grommets",
-      "note": "3x silicone grommets under the pod bosses",
+      "note": "3x printed TPU 85A isolator washers under the pod bosses",
       "volume_mm3": 7.9,
       "bbox": [
         37.9,
@@ -621,21 +647,21 @@
     },
     {
       "part": "pod_screws",
-      "note": "3x M1.4 wafer-head screws from below: loosen, slide the pod, tighten (WB adjust)",
-      "volume_mm3": 9.56,
+      "note": "3x DIN 7985 M1.4 A2 pan-head screws from below (stock): loosen, slide the pod, tighten (WB adjust)",
+      "volume_mm3": 19.83,
       "bbox": [
-        38.0,
-        65.8,
-        -10.9,
-        11.9,
-        3.0,
+        37.9,
+        65.9,
+        -11.0,
+        12.0,
+        2.5,
         3.6
       ]
     },
     {
       "part": "pod_housing",
       "note": "MJF PA12 rear pod gearbox, isolated",
-      "volume_mm3": 1265.33,
+      "volume_mm3": 1265.42,
       "bbox": [
         36.1,
         76.2,
@@ -647,7 +673,7 @@
     },
     {
       "part": "worm_cover",
-      "note": "Worm cover, bolt-on",
+      "note": "6061 0.8 aluminium worm cover from stock sheet, brushed, S-43 engraving",
       "volume_mm3": 46.26,
       "bbox": [
         51.3,
@@ -699,7 +725,7 @@
     },
     {
       "part": "worm",
-      "note": "m0.3 two-start worm, Swiss-turned",
+      "note": "stock m0.3 single-start brass worm, 1.0 bore (micro-gearmotor spare)",
       "volume_mm3": 28.29,
       "bbox": [
         59.28,
@@ -712,20 +738,20 @@
     },
     {
       "part": "worm_wheel",
-      "note": "m0.3 20T helical POM worm wheel -> 10:1",
+      "note": "stock m0.3 20T POM worm wheel -> 20:1, flat filed on the axle",
       "volume_mm3": 49.85,
       "bbox": [
-        58.2,
-        64.8,
+        58.21,
+        64.79,
         -10.6,
         -8.6,
-        4.2,
-        10.8
+        4.21,
+        10.79
       ]
     },
     {
       "part": "thrust_ball",
-      "note": "\u00d81 steel thrust ball behind the worm",
+      "note": "\u00d81 G10 bearing ball (stock) behind the worm",
       "volume_mm3": 0.52,
       "bbox": [
         64.1,
@@ -738,7 +764,7 @@
     },
     {
       "part": "rear_axle",
-      "note": "\u00d82 steel axle, spool",
+      "note": "\u00d82 silver-steel rod (stock), cut, flat filed, spool",
       "volume_mm3": 126.37,
       "bbox": [
         60.5,
@@ -764,15 +790,15 @@
     },
     {
       "part": "rear_hubs",
-      "note": "Hex hubs, blue anodised",
-      "volume_mm3": 67.39,
+      "note": "2x stock brass M2 hex standoffs s4, drilled \u00d82, bonded: drive the rims",
+      "volume_mm3": 53.57,
       "bbox": [
-        59.2,
-        63.8,
+        59.19,
+        63.81,
         -19.1,
         19.1,
-        5.2,
-        9.8
+        5.5,
+        9.5
       ]
     },
     {
@@ -816,28 +842,41 @@
     },
     {
       "part": "mag_studs_rear",
-      "note": "2x M2x10 stainless magnet studs (height adjust)",
+      "note": "2x DIN 913 M2x10 set screws, 45H black oxide (height adjust, stock)",
       "volume_mm3": 55.48,
       "bbox": [
         71.0,
         73.0,
         -10.6,
         10.6,
-        10.4,
-        20.4
+        9.3,
+        19.3
       ]
     },
     {
-      "part": "mag_cups_rear",
-      "note": "2x knurled aluminium magnet cups \u00d84.4, teal anodised",
-      "volume_mm3": 36.08,
+      "part": "mag_nuts_rear",
+      "note": "2x DIN 934 M2 A2 nuts: magnet seat (stock)",
+      "volume_mm3": 43.27,
       "bbox": [
-        69.8,
-        74.2,
-        -11.8,
-        11.8,
-        20.4,
-        22.4
+        69.69,
+        74.31,
+        -11.6,
+        11.6,
+        19.3,
+        20.9
+      ]
+    },
+    {
+      "part": "tail_badge",
+      "note": "6061 0.5 aluminium badge from stock sheet, brushed: AEQUITAS engraving field",
+      "volume_mm3": 70.65,
+      "bbox": [
+        65.6,
+        75.9,
+        -12.6,
+        12.6,
+        15.6,
+        16.1
       ]
     },
     {
@@ -908,14 +947,14 @@
     {
       "part": "wire_rear_lamp_leads",
       "note": "wiring",
-      "volume_mm3": 28.89,
+      "volume_mm3": 29.1,
       "bbox": [
         30.41,
-        75.0,
+        75.4,
         -13.2,
         -5.6,
         5.45,
-        16.9
+        17.0
       ]
     },
     {
