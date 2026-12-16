@@ -944,7 +944,7 @@ def bearings_front(steer=0.0, sides=(1, -1)):
 BODY_STL = os.environ.get("VEXAR_BODY_STL", os.path.join(os.path.dirname(__file__), "ref", "V2.stl"))
 
 
-BODY_DZ = 1.0     # gravel ride height: shell sits 1.0 mm (43 mm full scale) above its STL ground plane
+BODY_DZ = float(os.environ.get("VEXAR_BODY_DZ", "0.5"))     # ride height: 0.5 mm (21 mm full scale) above the STL ground plane; v2.3 was 1.0. Tightest shell clearance 0.33 (front LEDs), tyre at 25 deg + full bump 0.42
 
 
 def body_mesh():

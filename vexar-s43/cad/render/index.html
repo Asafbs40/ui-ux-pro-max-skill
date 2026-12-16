@@ -119,8 +119,48 @@ const studio=new THREE.Group();studio.visible=false;scene.add(studio);
  const glass=new THREE.Mesh(new THREE.PlaneGeometry(146,68.5),new THREE.MeshPhysicalMaterial({color:0x000000,roughness:.02,metalness:0,transparent:true,opacity:.18,clearcoat:1}));glass.position.z=4.12;ph.add(glass);
  ph.position.set(70,44,-165);ph.rotation.set(-0.2,-0.12,0);studio.add(ph);window.phone=ph}
 const POD=/^(pod_|worm|motor|thrust_ball|rear_axle|bearings_rear|rear_hubs|lamp_board_rear|leds_rear|magnets_rear|mag_studs_rear|mag_nuts_rear|tail_badge|rim_rear|tyre_rear|cap_rear|letters_rear|wire_rear_lamp|wire_motor)/;
+
+// exploded view: offsets in CAD mm (x rearward, y left, z up): parts live in the CAD frame under the GLB root
+function EXPL(n){const s=/_L$/.test(n)?1:/_R$/.test(n)?-1:0,R=24,F=-16;
+  if(/^body_/.test(n))return[0,0,80];
+  if(/^(antenna|wire_antenna)/.test(n))return[0,0,50];
+  if(/^camera|wire_camera/.test(n))return[0,0,46];
+  if(/^xiao/.test(n))return[0,0,38];
+  if(/wire_harness_xiao/.test(n))return[0,0,33];
+  if(/deck_badge/.test(n))return[0,0,31];
+  if(/cockpit_module/.test(n))return[0,0,26];
+  if(/^battery|wire_battery/.test(n))return[0,0,15];
+  if(/^servo|rack_bar|tie_rods|wire_servo/.test(n))return[0,0,9];
+  if(/bridge_plate/.test(n))return[0,0,19];
+  if(/kingpins/.test(n))return[0,0,15];
+  if(/springs_front|bump_collars/.test(n))return[0,0,11];
+  if(/kingpin_bushes/.test(n))return[0,0,7];
+  if(/front_bulkhead/.test(n))return[0,0,4];
+  if(/^knuckle/.test(n))return[0,9*s,4];
+  if(/stub_axle/.test(n))return[0,15*s,4];
+  if(/bearings_front/.test(n))return[0,19*s,4];
+  if(/(rim|tyre|cap|letters)_front/.test(n))return[0,26*s,4];
+  if(/magnets_front/.test(n))return[F,0,16];
+  if(/mag_nuts_front/.test(n))return[F,0,12];
+  if(/mag_studs_front/.test(n))return[F,0,8];
+  if(/crash_box/.test(n))return[F,0,2];
+  if(/lamp_board_front|leds_front|wire_front_lamp/.test(n))return[F-8,0,2];
+  if(/skid_buttons/.test(n))return[0,0,-7];
+  if(/worm_cover/.test(n))return[R,0,20];
+  if(/pod_screws/.test(n))return[R,0,26];
+  if(/^motor|^worm$|wire_motor/.test(n))return[R+12,0,12];
+  if(/pod_housing|pod_grommets|worm_wheel|thrust_ball|rear_axle|rear_hubs/.test(n))return[R,0,5];
+  if(/bearings_rear/.test(n))return[R,0,5];
+  if(/(rim|tyre|cap|letters)_rear/.test(n))return[R,26*s,5];
+  if(/magnets_rear/.test(n))return[R,0,34];
+  if(/mag_nuts_rear/.test(n))return[R,0,31];
+  if(/mag_studs_rear/.test(n))return[R,0,28];
+  if(/tail_badge/.test(n))return[R+10,0,14];
+  if(/lamp_board_rear|leds_rear|wire_rear_lamp/.test(n))return[R+14,0,5];
+  return[0,0,0]}
 window.shot=(v)=>{
-  for(const [n,o] of Object.entries(parts)){if(o.userData.x0===undefined)o.userData.x0=o.position.x;o.position.x=o.userData.x0+(POD.test(n)?(v.dwb||0):0)}
+  for(const [n,o] of Object.entries(parts)){if(o.userData.p0===undefined)o.userData.p0=o.position.clone();const e=v.ex?EXPL(n):[0,0,0],k=v.ex||0;
+    o.position.set(o.userData.p0.x+(POD.test(n)?(v.dwb||0):0)+e[0]*k,o.userData.p0.y+e[1]*k,o.userData.p0.z+e[2]*k)}
   (window.bodies||[]).forEach(o=>{o.visible=!!v.body;o.material=v.livery?o.userData.livMat:o.userData.blackMat;const g=v.ghost||0;o.material.transparent=g>0;o.material.opacity=g?g:1;o.material.depthWrite=!g;o.castShadow=!g;o.material.needsUpdate=true});
   grp.rotation.set(0,0,0);grp.position.set(0,0,0);
   ao.visible=!v.noao;studio.visible=!!v.studio;rim.intensity=v.studio?0.5:2.0;mirror.visible=dim.visible=!v.studio;if(v.phone)Object.assign(window.phone.position,{x:v.phone[0],y:v.phone[1],z:v.phone[2]}),window.phone.rotation.set(v.phone[3],v.phone[4],0);if(v.flip){grp.rotation.x=Math.PI;grp.rotation.y=v.ry||0;grp.position.y=25.6}
