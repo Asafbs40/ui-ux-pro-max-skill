@@ -116,7 +116,7 @@ const studio=new THREE.Group();studio.visible=false;scene.add(studio);
 const POD=/^(pod_|worm|motor|thrust_ball|rear_axle|bearings_rear|rear_hubs|lamp_board_rear|leds_rear|magnets_rear|mag_studs_rear|mag_nuts_rear|tail_badge|rim_rear|tyre_rear|cap_rear|letters_rear|wire_rear_lamp|wire_motor)/;
 window.shot=(v)=>{
   for(const [n,o] of Object.entries(parts)){if(o.userData.x0===undefined)o.userData.x0=o.position.x;o.position.x=o.userData.x0+(POD.test(n)?(v.dwb||0):0)}
-  (window.bodies||[]).forEach(o=>o.visible=!!v.body);
+  (window.bodies||[]).forEach(o=>{o.visible=!!v.body;const g=v.ghost||0;o.material.transparent=g>0;o.material.opacity=g?g:1;o.material.depthWrite=!g;o.castShadow=!g;o.material.needsUpdate=true});
   grp.rotation.set(0,0,0);grp.position.set(0,0,0);
   ao.visible=!v.noao;studio.visible=!!v.studio;rim.intensity=v.studio?0.5:2.0;mirror.visible=dim.visible=!v.studio;if(v.phone)Object.assign(window.phone.position,{x:v.phone[0],y:v.phone[1],z:v.phone[2]}),window.phone.rotation.set(v.phone[3],v.phone[4],0);if(v.flip){grp.rotation.x=Math.PI;grp.rotation.y=v.ry||0;grp.position.y=25.6}
   cam.fov=v.fov||24;cam.up.set(...(v.up||[0,1,0]));cam.position.set(...v.p);cam.lookAt(...v.t);cam.updateProjectionMatrix();
