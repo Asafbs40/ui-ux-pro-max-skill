@@ -22,3 +22,20 @@
 | Abuse toward a person | black flag |
 
 Stewards: 2 people who are not racing in that heat. Appeals go to the event director within 15 min, and their decision is final.
+
+## Decisions log (every flag and penalty, kept by race control)
+One line per decision. It is shown to drivers in the app after the session, in Hebrew and English.
+
+| Field | Example |
+|---|---|
+| time | 11:04:32 |
+| session | heat_2 |
+| lap | 7 |
+| type | flag / penalty / technical_yellow / no_action |
+| drivers | car numbers only |
+| decision | +5 s, overtaking under yellow in S2 |
+| evidence | race-control camera clip id, telemetry window |
+| stewards | 2 steward ids |
+| appeal | none / lodged 11:15 / upheld / rejected |
+
+Rule: a decision with no evidence field filled is a "no action". Telemetry decides technical yellows automatically (PING > 120 ms or FPS < 15 for > 2 s), and they never become penalties.

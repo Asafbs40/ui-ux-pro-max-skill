@@ -15,3 +15,12 @@
 | Tyres | spec compound, no additives | smell/touch test; a spare set is issued at random events |
 
 Free setup: wheelbase, magnet height, toe/camber shims supplied in the kit. Anything else is not allowed.
+
+## Pre-heat check (before **every** heat, 60 s per car, in the dummy grid)
+Done by the grid marshal, recorded in `precheck`. A car that fails does not start that heat. Fix it, then join the next one.
+1. Seal intact: motor/worm, battery label.
+2. Battery ≥ 3.9 V at rest (the app shows it), no swelling.
+3. Wheelbase scale and magnet height are the same as at tech inspection (only the free setup items may change, and each change is written down).
+4. The firmware hash in the app equals the event release.
+5. The video channel matches the heat sheet, and the picture is clean on the race-control monitor.
+6. Control check: full lock left/right and throttle/brake respond. Live PING ≤ 60 ms in the HUD.

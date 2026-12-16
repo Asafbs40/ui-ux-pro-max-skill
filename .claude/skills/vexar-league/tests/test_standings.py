@@ -1,6 +1,6 @@
 import os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
-from standings import standings, event_points, elo
+from standings import standings, event_points, elo, team_standings
 
 
 def fa(*rows):
@@ -29,6 +29,12 @@ class T(unittest.TestCase):
         evs = [{"final_a": fa(("a", "fin", False))} for _ in range(5)] + [{"final_a": fa(("b", "fin", False))}]
         rows = standings({"events": evs})
         self.assertEqual({r["driver"]: r["points"] for r in rows}["a"], 125)
+
+    def test_team_best_two(self):
+        ev = {"final_a": fa(("a", "fin", False), ("b", "fin", False), ("c", "fin", False))}
+        rows = standings({"events": [ev]})
+        t = team_standings(rows, {"a": "T", "b": "T", "c": "T"})
+        self.assertEqual(t, [{"team": "T", "points": 43}])
 
     def test_elo_zero_sum(self):
         r = elo(["a", "b", "c"], {})

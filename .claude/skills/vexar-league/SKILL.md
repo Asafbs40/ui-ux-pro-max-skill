@@ -1,6 +1,6 @@
 ---
 name: vexar-league
-description: Run and design the VEXAR 1:43 FPV phone-driven racing league - race formats, points, race control, latency fairness, tech inspection of S-43 cars, driver registration and ratings, standings. Use for anything about VEXAR events, rules, scoring, scrutineering, driver/player management or the league data model.
+description: Run and design the VEXAR 1:43 FPV phone-driven racing league - race schedule, heat allocation, formats, points, teams, race control, latency fairness, tech inspection of S-43 cars, driver registration and ratings, standings. Use for anything about VEXAR events, rules, scoring, scrutineering, driver/player management or the league data model.
 ---
 
 # VEXAR League
@@ -24,6 +24,9 @@ The league races 1:43 FPV cars (VEXAR S-43), each driven from the driver's own p
 - Race control, flags, penalties and the latency fairness rule: `references/race-control.md`
 - Tech inspection checklist for the S-43: `references/tech.md`
 - Registration, ratings and the data model: `references/drivers.md`
-- Standings from results: `python3 scripts/standings.py results.json` (format in the script docstring). Test it with `python3 tests/test_standings.py`.
+- Event day plan + heat allocation (≤6 per heat, snake from qualifying, latency band ≤20 ms, team-mates apart, channels): `python3 scripts/heats.py event.json`
+- Driver and team standings: `python3 scripts/standings.py results.json` (formats in the script docstrings)
+- Pre-heat check before every heat: `references/tech.md`. Decisions log: `references/race-control.md`
+- Tests: `python3 tests/test_heats.py && python3 tests/test_standings.py`
 
 When you write rules, keep each rule one sentence with a number. When a rule changes, bump `RULES_VERSION` in `scripts/standings.py` and note it in the change log in `references/formats.md`.

@@ -51,6 +51,20 @@ def standings(data):
     return rows
 
 
+def team_standings(rows, teams):
+    """teams: {driver: team}. Best 2 drivers per team per round count (a team has 2-3 drivers)."""
+    by = {}
+    for r in rows:
+        t = teams.get(r["driver"])
+        if t:
+            by.setdefault(t, []).append(r["rounds"])
+    out = []
+    for t, lists in by.items():
+        total = sum(sum(sorted(col, reverse=True)[:2]) for col in zip(*lists))
+        out.append({"team": t, "points": total})
+    return sorted(out, key=lambda x: (-x["points"], x["team"]))
+
+
 def pts_of(ev):
     return event_points(ev)[1]
 
@@ -83,3 +97,7 @@ if __name__ == "__main__":
         print(f"VEXAR standings (rules {RULES_VERSION})")
         for i, r in enumerate(rows, 1):
             print(f"{i:>2}  {r['driver']:<12} {r['points']:>4}  {r['rounds']}")
+        if data.get("teams"):
+            print("\nTeams")
+            for i, t in enumerate(team_standings(rows, data["teams"]), 1):
+                print(f"{i:>2}  {t['team']:<12} {t['points']:>4}")
