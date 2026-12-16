@@ -26,3 +26,7 @@
   - The camera feed is an SVG placeholder.
   - The HUD is not wired to firmware v0.3.
   - Lap, position and standings assume league timing gates that do not exist yet.
+
+## league.html: league screens (concept)
+Event (schedule + my heat + lights), Heats (starting grids, latency band, channels), Standings (timing tower, drivers/teams), Control (LED flags, start sequence, pre-heat check, decisions log), Register (minimal data, guardian consent under 18). Hebrew/English, mirrored in Hebrew.
+Logic mirrors `.claude/skills/vexar-league/scripts` (heat allocation checked identical on the demo event). Data: this device's localStorage, fictional demo seed. No network, no payments, nothing sent or published. Not yet: accounts/roles (anyone can open Control), shared backend, real timing gates.
