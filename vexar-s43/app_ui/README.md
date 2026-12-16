@@ -30,3 +30,21 @@
 ## league.html: league screens (concept)
 Event (schedule + my heat + lights; race entry locked without the Racer plan), Drive (free-drive slot board per car: 5 min + 3 turnaround, Free 2/day standby only, Racer 4/day + book ahead, live session timer, lap summary vs ghost; licence ladder Rookie→Pro with real perks, weekly challenge, purple sector owners, weekly board + Wildcard, Hall of Fame plate), Heats (starting grids, latency band, channels), Standings (timing tower, drivers/teams), Control (LED flags, start sequence, pre-heat check, decisions log), Account (registration, Free vs Racer $19/month plan cards; Join charges nothing: paymentsLive=false; cash prizes shown as pending legal review, 18+ only). Hebrew/English, mirrored in Hebrew.
 Logic mirrors `.claude/skills/vexar-league/scripts` (heat allocation checked identical on the demo event). Data: this device's localStorage, fictional demo seed. No network, no payments, nothing sent or published. Not yet: accounts/roles (anyone can open Control), shared backend, real timing gates.
+
+## shop.html: VEXAR Store (pilot)
+
+The main product is the **S‑43 Atelier home race kit for $199**, sold as one kit:
+- assembled, tuned chassis with an engraved number
+- 2×2 m home track mat (4 m²)
+- branded jersey (sizes XS–XXL)
+- carry case with foam insert
+- USB‑C charger and cable
+- spares kit (tyres, springs, screws, hex keys)
+- certificate of authenticity
+
+How the page works:
+- `paymentsLive=false`: "Reserve a kit" saves the reservation in localStorage only, with `paid:false`, and shows "payments not live".
+- No network requests. Images are in `img/`: the chassis render, the jersey from the owner's video, the case from the owner's image. The mat, charger, spares and certificate are drawn as SVG.
+- A "Before launch" list covers: N52 magnets (age 14+), LiPo shipping (UN38.3), 14-day cancellation for distance sales, 2.4 GHz approval, shipping price and VAT. All of these are for the attorney.
+- Linked from the bag icon in the `league.html` header.
+- Screenshots: `shots/shop_{he,en}.png`, `shots/shop_full_{he,en}.png`.

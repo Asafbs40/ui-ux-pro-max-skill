@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0e">
+<title>VEXAR Store</title>
+<!--
+  VEXAR store (pilot UI). Single file plus ./img. No network, no payment provider.
+  paymentsLive=false: "Reserve" stores a reservation in this device's localStorage only.
+  Prices: the bundle price ($199) comes from the owner. Shipping is "calculated at checkout" (not set yet).
+-->
+<style>
+:root{
+  --bg:#0b0c0e; --ink:#ededee; --mute:rgba(237,237,238,.6); --faint:rgba(237,237,238,.12);
+  --chrome:#cfcfd2; --teal:#00959e; --teal2:#28a0a8; --teal3:#186068; --steel:#918c8e;
+  --yellow:#ffd21f; --red:#ff2a3a; --green:#22d36b;
+  --line:rgba(237,237,238,.13); --black:#000; --white:#fff; --panel:#121417; --panel2:#181b1f;
+  --num:ui-monospace,"SF Mono","Roboto Mono",Menlo,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Heebo",Arial,sans-serif;
+  --cut:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom));
+  background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--white) 2.2%,transparent) 0 2px,transparent 2px 6px),
+  radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--teal) 16%,transparent),transparent 60%),var(--bg)}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--teal2);outline-offset:2px}
+img{display:block;max-width:100%}
+.n{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.02em;direction:ltr;unicode-bidi:isolate}
+.cap{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:700}
+[lang=he] .cap{letter-spacing:.02em;text-transform:none;font-size:12px}
+.chamf{clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.checker{height:8px;background:conic-gradient(var(--ink) 25%,var(--black) 0 50%,var(--ink) 0 75%,var(--black) 0) 0 0/8px 8px;opacity:.85}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1200px;margin:0 auto}
+.logo{height:34px;width:auto}
+.ttl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ttl b{font-size:15px;font-weight:800;white-space:nowrap}
+.sp{flex:1}
+.btn-o{background:transparent;border:1px solid var(--line);height:36px;min-width:44px;padding:0 12px;font-weight:700;color:var(--mute);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.btn-o:active{transform:scale(.95);color:var(--teal2);border-color:var(--teal)}
+@media (max-width:420px){.logo{height:28px}.bar{gap:8px;padding:10px 12px}.btn-o{padding:0 9px}}
+main{max-width:1200px;margin:0 auto;padding:16px}
+h1{font-size:30px;font-weight:900;font-style:italic;line-height:1.02;text-transform:uppercase;letter-spacing:-.01em}
+[lang=he] h1{font-style:normal;text-transform:none}
+h2{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:28px 0 12px;display:flex;align-items:center;gap:10px}
+[lang=he] h2{letter-spacing:.02em;text-transform:none;font-size:15px}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--teal),transparent)}
+[dir=rtl] h2::after{background:linear-gradient(270deg,var(--teal),transparent)}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line)}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}.grid2>*{min-width:0}
+@media (min-width:900px){.grid2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+
+/* gallery */
+.stage{position:relative;aspect-ratio:4/3;overflow:hidden;background:#07080a}
+.stage img,.stage svg{width:100%;height:100%;object-fit:cover}
+.stage .no{position:absolute;inset-block-start:12px;inset-inline-start:12px;background:var(--black);border:1px solid var(--line);padding:6px 10px;font-weight:800;font-size:13px}
+.stage .no em{font-style:normal;color:var(--teal2)}
+.thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.thumbs button{aspect-ratio:1;border:1px solid var(--line);background:#07080a;padding:0;cursor:pointer;overflow:hidden;position:relative}
+.thumbs button img,.thumbs button svg{width:100%;height:100%;object-fit:cover}
+.thumbs button[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}
+.thumbs button:active{transform:scale(.96)}
+
+/* buy box */
+.buy{padding:18px 16px;position:relative}
+.buy::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--teal)}
+[dir=rtl] .buy::before{inset:0 0 0 auto}
+.kick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:12px;font-weight:800;padding:4px 10px;background:var(--faint);letter-spacing:.04em}
+.tag.t{background:var(--teal);color:var(--black)}
+.lede{color:var(--mute);margin-top:10px;line-height:1.55;max-width:60ch}
+.price{display:flex;align-items:baseline;gap:10px;margin-top:16px}
+.price .n{font-size:48px;font-weight:900;font-style:italic;line-height:1}
+.price small{color:var(--mute);font-size:13px}
+.opts{display:grid;gap:12px;margin-top:16px}
+.opt .cap{display:block;margin-bottom:6px}
+.sizes{display:flex;flex-wrap:wrap;gap:6px}
+.sizes button{min-width:48px;height:44px;border:1px solid var(--line);background:transparent;font-weight:800;cursor:pointer}
+.sizes button[aria-pressed=true]{background:var(--ink);color:var(--black);border-color:var(--ink)}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line)}
+.qty button{width:44px;height:44px;background:transparent;border:0;font-size:20px;font-weight:800;cursor:pointer}
+.qty output{min-width:40px;text-align:center;font-weight:800}
+.cta{margin-top:18px;width:100%;height:56px;border:0;background:var(--teal);color:var(--black);font-weight:900;font-size:17px;letter-spacing:.04em;cursor:pointer;text-transform:uppercase}
+[lang=he] .cta{text-transform:none;letter-spacing:0}
+.cta:active{transform:scale(.98);background:var(--teal2)}
+.msg{min-height:22px;margin-top:10px;font-weight:700;font-size:14px}
+.fine{color:var(--mute);font-size:13px;margin-top:8px;line-height:1.5}
+.sum{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;font-size:14px}
+.sum div{display:flex;justify-content:space-between;gap:10px}
+.sum div:last-child{font-weight:900;font-size:16px}
+
+/* in the box */
+.box{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.item{display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+.item .pic{aspect-ratio:16/10;background:#07080a;overflow:hidden;position:relative}
+.item .pic img,.item .pic svg{width:100%;height:100%;object-fit:cover}
+.item .pic .q{position:absolute;inset-block-end:8px;inset-inline-end:8px;background:var(--black);font-weight:900;padding:3px 8px;font-size:13px}
+.item .tx{padding:12px 14px 14px}
+.item b{display:block;font-size:16px}
+.item p{color:var(--mute);font-size:14px;margin-top:4px;line-height:1.45}
+.item.hero .pic{border-bottom:3px solid var(--teal)}
+
+/* specs */
+.specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.specs div{background:var(--panel);padding:12px 14px}
+.specs .v{font-weight:800;margin-top:4px}
+.note{padding:14px 16px;border-inline-start:4px solid var(--yellow);margin-top:12px}
+.note ul{margin:6px 0 0;padding-inline-start:18px;display:grid;gap:6px;color:var(--mute);font-size:14px;line-height:1.45}
+.note b{color:var(--ink)}
+
+/* sticky mobile buy bar */
+.dock{position:fixed;inset:auto 0 0 0;z-index:6;background:color-mix(in srgb,var(--black) 94%,transparent);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+.dock .n{font-size:26px;font-weight:900;font-style:italic}
+.dock .cta{margin:0;width:auto;flex:1;height:48px;font-size:15px}
+@media (min-width:900px){.dock{display:none}body{padding-bottom:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="checker" aria-hidden="true"></div>
+<header>
+  <div class="bar">
+    <img class="logo" alt="VEXAR" src="data:image/png;base64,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">
+    <div class="ttl"><span class="cap" data-k="kStore"></span><b data-k="kTitle"></b></div>
+    <div class="sp"></div>
+    <a class="btn-o" href="league.html" data-k="kLeague"></a>
+    <button class="btn-o" id="lang" type="button">EN</button>
+  </div>
+</header>
+
+<main>
+  <div class="grid2">
+    <div>
+      <div class="stage panel chamf" id="stage" aria-live="polite"></div>
+      <div class="thumbs" role="group" id="thumbs"></div>
+    </div>
+
+    <div class="buy panel" id="buyBox">
+      <div class="kick"><span class="tag t" data-k="tagNew"></span><span class="tag" data-k="tagBuilt"></span><span class="tag" data-k="tagNo"></span></div>
+      <h1 data-k="pName"></h1>
+      <p class="lede" data-k="pLede"></p>
+      <div class="price"><span class="n">$199</span><small data-k="pPer"></small></div>
+
+      <div class="opts">
+        <div class="opt"><span class="cap" id="szL" data-k="oSize"></span>
+          <div class="sizes" role="group" aria-labelledby="szL" id="sizes"></div></div>
+        <div class="opt"><span class="cap" id="qL" data-k="oQty"></span>
+          <div class="qty" role="group" aria-labelledby="qL"><button type="button" id="qm" aria-label="-">−</button><output id="q" class="n">1</output><button type="button" id="qp" aria-label="+">+</button></div></div>
+      </div>
+
+      <div class="sum">
+        <div><span data-k="sKit"></span><span class="n" id="sKit">$199</span></div>
+        <div><span data-k="sShip"></span><span data-k="sShipV"></span></div>
+        <div><span data-k="sTot"></span><span class="n" id="sTot">$199</span></div>
+      </div>
+      <button class="cta chamf" type="button" id="reserve" data-k="ctaReserve"></button>
+      <div class="msg" id="msg" role="status"></div>
+      <p class="fine" data-k="fine"></p>
+    </div>
+  </div>
+
+  <h2 data-k="hBox"></h2>
+  <div class="box" id="box"></div>
+
+  <h2 data-k="hSpec"></h2>
+  <div class="specs" id="specs"></div>
+
+  <div class="note panel">
+    <b data-k="nTitle"></b>
+    <ul id="notes"></ul>
+  </div>
+</main>
+
+<div class="dock" aria-hidden="false">
+  <span class="n">$199</span>
+  <button class="cta chamf" type="button" id="reserve2" data-k="ctaReserve"></button>
+</div>
+
+<script>
+const paymentsLive = false;              // pilot: no charge, no payment provider connected
+const PRICE = 199;                       // owner-set bundle price, USD
+const NEXT_NO = 2;                       // next chassis number to engrave (demo)
+const KEY = 'vexar_shop_v1';
+const $ = s => document.querySelector(s);
+
+/* home track mat preview: 2 x 2 m = 4 m² (drawn, not a photo) */
+const MAT = `<svg viewBox="0 0 400 400" role="img" aria-label="mat"><rect width="400" height="400" fill="#16181c"/>
+<g opacity=".06" stroke="#fff">${Array.from({length:19},(_,i)=>`<path d="M${(i+1)*20} 0V400M0 ${(i+1)*20}H400"/>`).join('')}</g>
+<path d="M70 300 C70 340 110 350 150 340 L250 300 C290 285 340 300 340 250 L340 110 C340 60 290 50 260 75 L200 130 C180 150 150 150 140 120 L120 80 C100 45 60 55 60 95 Z" fill="none" stroke="#2b2f36" stroke-width="56" stroke-linejoin="round"/>
+<path d="M70 300 C70 340 110 350 150 340 L250 300 C290 285 340 300 340 250 L340 110 C340 60 290 50 260 75 L200 130 C180 150 150 150 140 120 L120 80 C100 45 60 55 60 95 Z" fill="none" stroke="#00959e" stroke-width="3" stroke-dasharray="14 10"/>
+<path d="M70 300 C70 340 110 350 150 340 L250 300 C290 285 340 300 340 250 L340 110 C340 60 290 50 260 75 L200 130 C180 150 150 150 140 120 L120 80 C100 45 60 55 60 95 Z" fill="none" stroke="#ededee" stroke-width="60" stroke-opacity=".08"/>
+<g transform="translate(36 200)">${Array.from({length:12},(_,i)=>`<rect x="${(i%6)*12}" y="${Math.floor(i/6)*8}" width="12" height="8" fill="${(i+Math.floor(i/6))%2?'#000':'#ededee'}"/>`).join('')}</g>
+<text x="200" y="232" fill="#ededee" fill-opacity=".85" font-family="system-ui,Arial" font-weight="900" font-style="italic" font-size="34" text-anchor="middle">VEXAR</text>
+<text x="200" y="256" fill="#00959e" font-family="ui-monospace,monospace" font-weight="700" font-size="13" text-anchor="middle">2.0 × 2.0 m · 4 m²</text></svg>`;
+const CHARGER = `<svg viewBox="0 0 400 250" role="img" aria-label="charger"><rect width="400" height="250" fill="#101215"/>
+<rect x="70" y="70" width="110" height="110" rx="18" fill="#1d2025" stroke="#3a3f46"/><rect x="104" y="40" width="10" height="34" rx="2" fill="#9aa0a7"/><rect x="136" y="40" width="10" height="34" rx="2" fill="#9aa0a7"/>
+<rect x="112" y="140" width="26" height="9" rx="4" fill="#07080a"/><text x="125" y="120" fill="#00959e" font-family="system-ui" font-weight="900" font-size="16" text-anchor="middle">5V 2A</text>
+<path d="M125 180 C125 230 230 230 250 170 S320 110 330 125" fill="none" stroke="#2a2d32" stroke-width="9" stroke-linecap="round"/>
+<rect x="318" y="112" width="34" height="18" rx="6" fill="#c9ccd1"/><rect x="326" y="118" width="18" height="6" rx="3" fill="#07080a"/></svg>`;
+const KIT = `<svg viewBox="0 0 400 250" role="img" aria-label="kit"><rect width="400" height="250" fill="#101215"/>
+${[0,1,2,3].map(i=>`<g transform="translate(${60+i*48} 70)"><circle r="20" fill="#1a1b1e" stroke="#2c2f34" stroke-width="6"/><circle r="8" fill="#3a3f46"/></g>`).join('')}
+<path d="M70 160h120l10 10" stroke="#9aa0a7" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M70 185h90l10 10" stroke="#c9a24a" stroke-width="5" fill="none" stroke-linecap="round"/>
+${[0,1,2,3,4].map(i=>`<g transform="translate(${250+i*22} 170)"><rect x="-4" y="0" width="8" height="18" fill="#c4c8ce"/><rect x="-7" y="-6" width="14" height="7" rx="2" fill="#d6d8db"/></g>`).join('')}
+${[0,1].map(i=>`<path d="M${270+i*40} 70 ${Array.from({length:6},(_,k)=>`l8 6 l-8 6`).join(' ')}" stroke="#d0d3d6" stroke-width="2.4" fill="none"/>`).join('')}</svg>`;
+const CERT = `<svg viewBox="0 0 400 250" role="img" aria-label="certificate"><rect width="400" height="250" fill="#101215"/>
+<rect x="60" y="40" width="280" height="170" fill="#16181c" stroke="#00959e"/><rect x="68" y="48" width="264" height="154" fill="none" stroke="#2b2f36"/>
+<text x="200" y="95" fill="#ededee" font-family="system-ui" font-weight="900" font-style="italic" font-size="26" text-anchor="middle">S-43 ATELIER</text>
+<text x="200" y="125" fill="#918c8e" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">CERTIFICATE · AEQUITAS</text>
+<text x="200" y="170" fill="#00959e" font-family="ui-monospace,monospace" font-weight="700" font-size="30" text-anchor="middle">No. 00${NEXT_NO}</text></svg>`;
+
+const IMG = {
+  chassis:'<img src="img/chassis.jpg" alt="" loading="eager">',
+  case:'<img src="img/case.jpg" alt="" loading="lazy">',
+  jf:'<img src="img/jersey_front.jpg" alt="" loading="lazy">',
+  jb:'<img src="img/jersey_back.jpg" alt="" loading="lazy">',
+  mat:MAT, charger:CHARGER, kit:KIT, cert:CERT
+};
+const GALLERY = ['chassis','case','jf','jb','mat'];
+const SIZES = ['XS','S','M','L','XL','XXL'];
+
+const T = {
+he:{kStore:'VEXAR · חנות',kTitle:'S‑43 Atelier',kLeague:'ליגה',
+ tagNew:'סדרה ראשונה',tagBuilt:'מורכב ומכויל אצלנו',tagNo:'מספר שלדה חרוט',
+ pName:'S‑43 Atelier · ערכת מרוץ ביתית',
+ pLede:'שלדת FPV ‏1:43 מורכבת בבית המלאכה שלנו: אלומיניום מוברש, PA12 שחור סאטן, חומרה מלוטשת. כל שלדה נחרטת ביד במספר משלה. בקופסה כל מה שצריך כדי לנהוג בבית מהטלפון ולהצטרף לליגה.',
+ pPer:'לערכה, כולל הכול',oSize:'מידת חולצה',oQty:'כמות',
+ sKit:'ערכה',sShip:'משלוח',sShipV:'יחושב בקופה',sTot:'סה"כ (לפני משלוח)',
+ ctaReserve:'שריון ערכה',
+ fine:'פיילוט: התשלומים עוד לא פעילים ולא נגבה כסף. השריון נשמר רק במכשיר הזה. החופה לא כלולה: השלדה מתאימה לחופות 1:43 עם בסיס גלגלים 59–66 מ"מ.',
+ msgOff:'התשלומים עוד לא פעילים (פיילוט). לא נגבה כסף. שמרנו את השריון במכשיר הזה.',msgSaved:n=>`שריון נשמר: ${n} ערכות.`,
+ hBox:'מה בקופסה',hSpec:'מפרט השלדה',nTitle:'לפני השקה (לבדיקה)',
+ items:{
+  chassis:['S‑43 Atelier, מורכב ומכויל','שלדה מורכבת, נבדקה על מסלול, מספר No. חרוט על הגשר הקדמי. מצלמה, ESP32‑S3, סוללה 1S.'],
+  mat:['שטיח מסלול ביתי, 4 מ"ר','‏2.0×2.0 מ׳, מתגלגל. מסלול מודפס עם שפות טורקיז וקו זינוק. מצויר כאן כהמחשה.'],
+  jf:['חולצת מרוץ ממותגת','העיצוב של VEXAR, בחירת מידה XS–XXL.'],
+  case:['תיק נשיאה','קשיח, ציפוי דמוי אלקנטרה, ריפוד קצף חתוך לשלדה, לאביזרים ולמטען.'],
+  charger:['מטען USB‑C','מטען 5V 2A וכבל USB‑C. טעינה דרך שקע ה‑USB‑C של הרכב.'],
+  kit:['ערכת חלקי חילוף','4 צמיגים, 2 קפיצים קדמיים, ברגי M1.4, מפתחות אלן 0.9 ו‑1.3.'],
+  cert:['תעודת מקוריות','כרטיס עם מספר השלדה, מדבקות VEXAR.']},
+ spec:[['קנה מידה','1:43'],['בסיס גלגלים','59–66 מ"מ, מתכוונן'],['הנעה','8520, ‏worm ‏20:1'],['היגוי','סרוו ליניארי ±25°'],['מתלה קדמי','עמוד מחליק, 0.75 מ"מ'],['שליטה ווידאו','XIAO ESP32‑S3 + OV2640'],['סוללה','LiPo 1S ‏~300mAh'],['חומרים','6061, ‏PA12, נירוסטה, פליז']],
+ notes:['<b>מגנטים N52:</b> אזהרת בליעה. מגיל 14 ומעלה, ולכתוב את זה על האריזה.','<b>LiPo במשלוח:</b> סוללה מותקנת בציוד (UN38.3, כללי חברת השילוח). לבדוק עם השילוח לפני המכירה.','<b>חוק הגנת הצרכן:</b> מכר מרחוק, ביטול תוך 14 יום, מדיניות החזרות ואחריות. לעו"ד.','<b>תדר 2.4GHz:</b> אישור ייבוא/תקינה לרכב עם Wi‑Fi לפני מכירה בישראל.','<b>מחיר משלוח ומע"מ:</b> עוד לא נקבעו.']},
+en:{kStore:'VEXAR · Store',kTitle:'S‑43 Atelier',kLeague:'League',
+ tagNew:'First series',tagBuilt:'Assembled & tuned in-house',tagNo:'Engraved chassis No.',
+ pName:'S‑43 Atelier · Home Race Kit',
+ pLede:'A 1:43 FPV chassis assembled in our own workshop: brushed aluminium, satin-black PA12, polished hardware. Every chassis is hand-engraved with its own number. The box has everything you need to drive at home from your phone and join the league.',
+ pPer:'per kit, everything included',oSize:'Jersey size',oQty:'Quantity',
+ sKit:'Kit',sShip:'Shipping',sShipV:'At checkout',sTot:'Total (before shipping)',
+ ctaReserve:'Reserve a kit',
+ fine:'Pilot: payments are not live and nothing is charged. The reservation is stored on this device only. Shell not included: the chassis fits 1:43 shells with a 59–66 mm wheelbase.',
+ msgOff:'Payments are not live yet (pilot). Nothing was charged. Reservation saved on this device.',msgSaved:n=>`Reservation saved: ${n} kit(s).`,
+ hBox:"What's in the box",hSpec:'Chassis spec',nTitle:'Before launch (to review)',
+ items:{
+  chassis:['S‑43 Atelier, assembled & tuned','Assembled chassis, track-tested, No. engraved on the front bridge. Camera, ESP32‑S3, 1S cell.'],
+  mat:['Home track mat, 4 m²','2.0 × 2.0 m, rolls up. Printed circuit with teal kerbs and a start line. Drawn here as an illustration.'],
+  jf:['Branded race jersey','The VEXAR design, sizes XS–XXL.'],
+  case:['Carry case','Hard shell, Alcantara-look cover, foam cut for the chassis, spares and charger.'],
+  charger:['USB‑C charger','5 V 2 A charger and USB‑C cable. Charges through the car’s USB‑C port.'],
+  kit:['Spares kit','4 tyres, 2 front springs, M1.4 screws, 0.9 and 1.3 hex keys.'],
+  cert:['Certificate of authenticity','Card with the chassis number, VEXAR stickers.']},
+ spec:[['Scale','1:43'],['Wheelbase','59–66 mm, adjustable'],['Drive','8520, worm 20:1'],['Steering','Linear servo ±25°'],['Front suspension','Sliding pillar, 0.75 mm'],['Control & video','XIAO ESP32‑S3 + OV2640'],['Battery','LiPo 1S ~300 mAh'],['Materials','6061, PA12, stainless, brass']],
+ notes:['<b>N52 magnets:</b> swallowing hazard. Age 14+, stated on the box.','<b>LiPo shipping:</b> cell installed in equipment (UN38.3, carrier rules). Confirm with the carrier before selling.','<b>Consumer law:</b> distance sale, 14-day cancellation, returns and warranty policy. For the attorney.','<b>2.4 GHz radio:</b> import/type approval for a Wi‑Fi device before selling in Israel.','<b>Shipping price and VAT:</b> not set yet.']}
+};
+
+let lang = (new URLSearchParams(location.search).get('lang')) || localStorage.getItem('vexar_lang') || 'he';
+const st = Object.assign({size:'M',qty:1,view:'chassis'}, JSON.parse(localStorage.getItem(KEY)||'{}').draft||{});
+const t = k => T[lang][k];
+const usd = v => '$' + v.toLocaleString('en-US');
+
+function render(){
+  document.documentElement.lang = lang; document.documentElement.dir = lang==='he'?'rtl':'ltr';
+  $('#lang').textContent = lang==='he'?'EN':'עב';
+  document.querySelectorAll('[data-k]').forEach(e=>{const v=t(e.dataset.k); if(typeof v==='string') e.textContent=v});
+  $('#stage').innerHTML = IMG[st.view] + (st.view==='chassis'?`<span class="no n">No. <em>00${NEXT_NO}</em></span>`:'');
+  $('#thumbs').setAttribute('aria-label', lang==='he'?'תמונות':'Images');
+  $('#thumbs').innerHTML = GALLERY.map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===st.view}" aria-label="${g}">${IMG[g]}</button>`).join('');
+  $('#sizes').innerHTML = SIZES.map(s=>`<button type="button" data-s="${s}" aria-pressed="${s===st.size}">${s}</button>`).join('');
+  $('#q').textContent = st.qty;
+  $('#sKit').textContent = `${st.qty} × ${usd(PRICE)}`; $('#sTot').textContent = usd(PRICE*st.qty);
+  const it = t('items');
+  const order = [['chassis','chassis',1],['mat','mat',1],['jf','jf',1],['case','case',1],['charger','charger',1],['kit','kit',1],['cert','cert',1]];
+  $('#box').innerHTML = order.map(([k,img,q],i)=>`<article class="item panel${i===0?' hero':''}"><div class="pic">${IMG[img]}<span class="q n">×${q}</span></div><div class="tx"><b>${it[k][0]}</b><p>${it[k][1]}</p></div></article>`).join('');
+  $('#specs').innerHTML = t('spec').map(([a,b])=>`<div><span class="cap">${a}</span><div class="v">${b}</div></div>`).join('');
+  $('#notes').innerHTML = t('notes').map(x=>`<li>${x}</li>`).join('');
+  save();
+}
+function save(){const d=JSON.parse(localStorage.getItem(KEY)||'{}');d.draft={size:st.size,qty:st.qty,view:st.view};localStorage.setItem(KEY,JSON.stringify(d))}
+function reserve(){
+  const d = JSON.parse(localStorage.getItem(KEY)||'{}');
+  d.reservations = (d.reservations||[]).concat([{at:new Date().toISOString(),qty:st.qty,size:st.size,price:PRICE,paid:false}]);
+  localStorage.setItem(KEY, JSON.stringify(d));
+  const m=$('#msg'); m.style.color='var(--yellow)';
+  m.textContent = paymentsLive ? t('msgSaved')(st.qty) : t('msgOff');
+  if(window.innerWidth<900) $('#buyBox').scrollIntoView({behavior:'smooth',block:'end'});
+}
+$('#thumbs').onclick = e=>{const b=e.target.closest('[data-g]'); if(b){st.view=b.dataset.g; render()}};
+$('#sizes').onclick = e=>{const b=e.target.closest('[data-s]'); if(b){st.size=b.dataset.s; render()}};
+$('#qm').onclick = ()=>{st.qty=Math.max(1,st.qty-1); render()};
+$('#qp').onclick = ()=>{st.qty=Math.min(3,st.qty+1); render()};
+$('#reserve').onclick = reserve; $('#reserve2').onclick = reserve;
+$('#lang').onclick = ()=>{lang = lang==='he'?'en':'he'; localStorage.setItem('vexar_lang',lang); render()};
+window.SHOP = {state:()=>JSON.parse(localStorage.getItem(KEY)||'{}'), paymentsLive};
+render();
+</script>
+</body>
+</html>
