@@ -272,3 +272,33 @@ The tyre-to-shell gap is the tightest on the car.
 - Bench candidate for lower latency: GS-1502 (Goteck), 1.5 g, digital, coreless.
   - Seller data puts it at about 21.4 × 15.2 × 6.0 mm and 0.11–0.12 s.
   - There is no datasheet and no stroke figure, so it must be measured before any CAD change.
+
+## v2.8: metal-printed silver rims
+
+The four rims are now metal-printed (SLM/DMLS) in **Ti-6Al-4V**, with the spokes bead-blasted and the outer lip polished to silver. The geometry is unchanged.
+
+**Masses (from CAD volume):**
+
+| Material | Front rim | Rear rim | 4 rims |
+|---|---|---|---|
+| Ti-6Al-4V (chosen) | 0.66 g | 0.79 g | **2.9 g** |
+| 316L steel | 1.20 g | 1.41 g | 5.2 g |
+| AlSi10Mg | 0.40 g | 0.47 g | 1.7 g |
+
+**Why titanium.**
+- 316L is the cheapest silver metal, but it is 2.3 g heavier and adds rotating mass on every corner.
+- AlSi10Mg is the lightest, but it prints matte grey, and most services want walls of at least 0.8–1.0 mm in aluminium.
+- Our walls are 0.5–0.7 mm. Ti-6Al-4V prints thin walls well, polishes to silver, and does not corrode.
+
+**Weight.** Printed polymer rims weigh about 0.6 g for four. The car gets about +2.3 g heavier, roughly 42.8 g without the shell. That is about 0.8 g over the 42 g budget in IMPROVEMENTS_v3.md, so it has to be found elsewhere.
+
+**After printing:**
+- remove supports
+- ream the front MR52 seats to Ø5.0 H7
+- size the rear hex bore to the brass standoff
+- bead-blast, then polish the lip
+
+**Not verified:**
+- the service's minimum-wall rule against our 0.5 mm lip and spoke sections (ask for a DFM check before ordering)
+- the price
+- whether the tyre bead holds on a polished metal seat (CA or a light knurl may be needed)

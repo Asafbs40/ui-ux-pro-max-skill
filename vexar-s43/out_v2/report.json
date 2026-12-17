@@ -998,7 +998,7 @@
     },
     {
       "part": "rim_front_L",
-      "note": "rally wheel",
+      "note": "metal-printed Ti-6Al-4V rim (SLM), polished silver",
       "volume_mm3": 149.86,
       "bbox": [
         -5.28,
@@ -1050,7 +1050,7 @@
     },
     {
       "part": "rim_rear_L",
-      "note": "rally wheel",
+      "note": "metal-printed Ti-6Al-4V rim (SLM), polished silver",
       "volume_mm3": 177.21,
       "bbox": [
         56.0,
@@ -1102,7 +1102,7 @@
     },
     {
       "part": "rim_front_R",
-      "note": "rally wheel",
+      "note": "metal-printed Ti-6Al-4V rim (SLM), polished silver",
       "volume_mm3": 149.86,
       "bbox": [
         -5.28,
@@ -1154,7 +1154,7 @@
     },
     {
       "part": "rim_rear_R",
-      "note": "rally wheel",
+      "note": "metal-printed Ti-6Al-4V rim (SLM), polished silver",
       "volume_mm3": 177.21,
       "bbox": [
         56.0,

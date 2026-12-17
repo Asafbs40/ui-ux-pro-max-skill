@@ -1223,8 +1223,8 @@ def build(with_body=True, steer=0.0):
         col = "#c08a2d" if name == "camera_flex" else ("#e6e3dc" if name == "antenna_coax" else "#2a6fd6")
         parts.append((f"wire_{name}", solid, col, "wiring"))
     for name, solid in wheels(steer):
-        col = {"rim": "#1d1e21", "tyre": "#1b1c1e", "cap": TEAL, "letters": TEAL}[name.split("_")[0]]
-        parts.append((name, solid, col, "rally wheel"))
+        col = {"rim": "#d9dce0", "tyre": "#1b1c1e", "cap": TEAL, "letters": TEAL}[name.split("_")[0]]
+        parts.append((name, solid, col, "metal-printed Ti-6Al-4V rim (SLM), polished silver" if name.startswith("rim") else "rally wheel"))
     if with_body:
         parts += body_parts()
     return parts

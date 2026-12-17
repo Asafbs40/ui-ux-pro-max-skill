@@ -59,7 +59,7 @@ function mat(n,c){
   else if(n==='pcb_passives') set(0x8a7b62,.45,0);
   else if(/tyre/.test(n)) set(0x121212,.88,0,{sheen:.4,sheenRoughness:.8,sheenColor:new THREE.Color(0x333333)});
   else if(/letters/.test(n)) set(0x19c6cf,.45,0,{emissive:new THREE.Color(0x00959e),emissiveIntensity:.25});
-  else if(/^rim_/.test(n)) set(0x23272e,.32,.85);                                                                     // anodised rims
+  else if(/^rim_/.test(n)) set(0xd9dce0,.2,1,{clearcoat:.3,clearcoatRoughness:.15});                                // v2.8: metal-printed Ti rims, polished silver
   else if(/^cap_/.test(n)) set(0x00959e,.22,.75,{clearcoat:1,clearcoatRoughness:.1});
   else if(/bearings/.test(n)) set(0xdfe2e6,.1,1);
   else if(/kingpins|axle|tie_rods|thrust_ball|springs/.test(n)) set(0xc4c8ce,.2,1);
