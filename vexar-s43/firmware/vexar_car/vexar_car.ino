@@ -55,7 +55,7 @@
 // Classes are set by race control only (packet 0x04 + PIN), never from the driver's screen.
 // cap: top speed in mm/s (0 = no cap). aSafe: lateral limit for the steering assist in
 // hundredths of g (0 = off). slew: throttle rise limit above 60 % in %/s (0 = off).
-// Rollover of the S-43 with the RALLY01 shell starts near 1.2 g (CG 12.2 mm), so aSafe stays below 1 g.
+// Rollover of the S-43 with the V2 or SB01 shell starts near 1.25 g (CG 11.6 mm), so aSafe stays below 1 g.
 struct SpeedClass { const char *name; uint16_t cap; uint16_t aSafe; uint16_t slew; };
 static const SpeedClass CLASSES[] = {
   {"ROOKIE",  900, 75, 250},     // 0.90 m/s = 139 km/h scale

@@ -303,54 +303,59 @@ The four rims are now metal-printed (SLM/DMLS) in **Ti-6Al-4V**, with the spokes
 - the price
 - whether the tyre bead holds on a polished metal seat (CA or a light knurl may be needed)
 
-## v2.9: RALLY01 shell from the RALLY PROTO 01 illustration, and speed classes
+## v2.9: speed classes (firmware v0.4)
 
-**Shell.** `cad/shell_rally.py` builds `ref/RALLY01.stl` from Asaf's illustration `ref/RALLY_PROTO_01.png`.
-- The side and top views are traced in pixels: outline, arches, belt line, plan, greenhouse, and every feature. The tables keep the pixel values.
-- Scale: the arch centres are 616.2 px apart, which is the 61.5 mm wheelbase.
-- Built as a voxel solid at 0.25 mm, rounded, hollowed to a 1.0 mm wall with an open bottom, with the openings cut. Then marching cubes, Taubin smoothing and 120k faces.
-- The traced tables are smoothed along x so the pixel knots leave no creases.
-- Features: open windscreen and side windows, hood scoop and louvres, roof pod, mirrors, grille and intakes, fender and door vents, diffuser, raised lamp lenses, and a rear wing on two stalks with endplates.
-- Badges and the number-plate emblem are left off; the branding is the livery.
-- Size: 102.4 x 45.5 x 35.4 mm with the wing. About 8.1 g in PA12.
-
-**Camera not moved** (lens x 26.3, z 24.8). The shell sits 0.8 mm lower than the picture's arch centre, and the rear of the hood drops 1.6 mm toward the windscreen. Those are the only deviations from the illustration.
-
-| View at hfov 55 | V2 ground / occluded | RALLY01 ground / occluded |
-|---|---|---|
-| tilt 5° | 22.1 % / 39.6 % | **22.9 % / 38.8 %** |
-| tilt 8° | 22.6 % / 45.8 % | **28.2 % / 40.1 %** |
-
-**Clearances (WB 61.5).** No shell contact at 0/0, ±25° with bump −0.3 and +0.75.
-
-| Part | Smallest gap to the shell |
-|---|---|
-| rear LEDs | 0.38 mm (tight) |
-| front magnets | 0.73 mm |
-| rear magnets | 0.76 mm (auto-fitted studs) |
-| rear lamp board | 0.86 mm |
-| tyres | ≥ 1.0 mm |
-
-Like V2, the arches are built for 61.5: at WB 59 the rear tyres have 0.35 mm, and at 66 they touch.
-
-**GLB.** The shell goes into the GLB as one indexed mesh (`glb_add_mesh_part`). The GLB dropped from 77 MB to 14.5 MB, and the surface renders smooth.
-
-**Livery** (`render/livery.js`) is laid out in millimetres on this shell:
-- front-door teal slash with VEXAR
-- number 001 on the rear door and the roof
-- THE BRIDGE on the black side skirt
-- GLANCE on the front fender and LYXO on the rear quarter
-- eagle on the hood and VEXAR on a teal wing
-- red rear light bar and black pillars
-
-Renders: `out_v2/renders/rally_hero.png`, `rally_side.png`, `rally_rear.png`, `rally_top.png`.
-
-**Speed classes (firmware v0.4).** See `firmware/SPEED.md`.
+See `firmware/SPEED.md`.
 - ROOKIE 0.90, PRO 1.25 (main class) and RACE 1.50 m/s.
 - The cap is battery-compensated, set by race control only (packet 0x04 with PIN), and calibrated per car.
-- A speed-sensitive steering assist keeps lateral acceleration under 0.75–0.95 g. Rollover is about 1.35 g static with the shell.
+- A speed-sensitive steering assist keeps lateral acceleration under 0.75–0.95 g. Static rollover is about 1.42 g with either shell (CG 11.6 mm).
+- The RALLY01 shell built in v2.9 was **withdrawn** at Asaf's request (it is in git history, commit `85aea2a`). `ref/RALLY_PROTO_01.png` stays as a reference.
+
+## v2.10: GT-R shell back as the default, Subaru shell SB01 added
+
+**Default: `ref/V2.stl` (GT-R), unchanged.** The livery is the old bbox-fraction `render/livery.js`. The shell still goes into the GLB as one indexed mesh (`glb_add_mesh_part`): GLB 11.9 MB.
+
+**SB01: `cad/shell_sb.py` builds `ref/SB01.stl` from Asaf's `ref/sarubaru_Gen2.stl`.** Build with `VEXAR_BODY_STL=ref/SB01.stl python s43v2.py out`.
+- **Scale 1.790:** the source arches (y −17.75 / 16.6) land on our 61.5 wheelbase.
+- **Height:** an unscaled height would put the cowl at 25.3, above the lens. So z is squashed 0.92 about the axle and dropped 2.0 (roof ~35, cowl ~22).
+- **Outer skin only, 1.1 mm.** Voxels at 0.25 mm. The body is filled column by column, and only air reachable from outside counts. Skin deeper than 2.6 mm under each x-slice's convex hull is dropped, which removes the source's inner tunnel and nose block. Below z 2.4 is open. A one-voxel opening removes sheets under ~0.75 mm, so glass remnants do not print as lace.
+- **Openings:** our arches (R 9.5), windscreen, and front and rear side windows, with 2.0 mm pillars.
+- **Camera sightline. The camera was not moved** (lens x 26.3, z 24.8):
+  - The hood drops up to 3.0 mm at x < 6, fading to 0 at x 11, the cockpit front.
+  - The cowl lip at 2 < x < 11.5, between the pillars, is trimmed under a plane falling 10° from the lens.
+  - The hood scoop is kept whole.
+- **Keep-out:** the shell is cleared ≥ 1.6 mm (voxel centres) from the real cockpit module; the mesh has 2.1 mm.
+- **Mesh:** smoothed with Taubin on the marching-cubes mesh, then decimated to 120k faces. Taubin after decimation had slid vertices up to 20 mm.
+- **Size:** 108.2 × 47.1 × 35.3 mm. About **7.7 g** in PA12 (V2: about 12 g). One body, no open edges.
+- **Dropped:** the side mirrors. They are thinner than 0.75 mm and would not print in MJF.
+
+**Camera view (shell only, ray-cast), ground / occluded:**
+
+| View | V2 GT-R | SB01 |
+|---|---|---|
+| hfov 55, tilt 5° | 22.1 % / 39.6 % | **25.5 % / 36.1 %** |
+| hfov 55, tilt 8° | 22.6 % / 45.8 % | **32.4 % / 35.9 %** |
+| hfov 90, tilt 5° | 32.4 % / 22.6 % | **37.7 % / 17.3 %** |
+| hfov 120, tilt 5° | 26.4 % / 27.0 % | **30.5 % / 23.3 %** |
+
+**SB01 clearances (WB 61.5).** No contact at 0/0, at ±25° with bump +0.75, or at 25° with −0.3.
+
+| Part | Smallest gap to SB01 |
+|---|---|
+| front tyres, full lock + bump | 0.70 mm |
+| rear magnets | 0.74 mm (auto-fitted studs) |
+| front magnets | 0.81 mm (auto-fitted, top 15.4) |
+| cockpit module | 2.1 mm |
+
+At WB 59 there is no contact. At WB 66 the rear pod, lamp board and LEDs touch, the same as V2: both shells are built for 61.5.
+
+**Renders:**
+- GT-R: `out_v2/renders/gtr_hero.png`, `gtr_side.png`, `gtr_rear.png`
+- SB01: `out_v2/renders/sb01_hero.png`, `sb01_side.png`, `sb01_rear.png`
 
 **Not verified:**
-- The print itself: 1.0 mm walls and the thin wing stalks in PA12 MJF or resin.
-- Lamp alignment. The headlight lenses sit at z 14–18, but the front LEDs are at z 10.7 and shine through the lower intake. The tail lamps are at z 18–23, the rear LEDs at z 16.7. The lamp boards need moving, or light pipes.
-- **Trade dress:** the illustration's face, hood scoop, lamps and wing read strongly as one production rally sedan. An attorney should check design rights before the shell is sold.
+- **The livery on SB01.** It is the GT-R livery laid out by bbox fractions. On SB01, GLANCE is cut at the A-pillar and the eagle lands on the hood scoop. A livery laid out for this shell is still to do.
+- **The print:** 1.1 mm walls and the wing in PA12 MJF.
+- **Lamp alignment on SB01:** the front and rear LEDs are not aligned to its lamp shapes.
+- **A small crease across the nose**, from the source mesh.
+- **Rights.** `sarubaru_Gen2.stl` is a downloaded model, and its licence is unknown. The shape reads as one production rally car (Subaru trade dress). Before any shell is sold, confirm the STL licence and have an attorney check the design rights. The same applies to the GT-R reference V2.stl.
