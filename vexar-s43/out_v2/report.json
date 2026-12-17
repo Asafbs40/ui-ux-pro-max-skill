@@ -24,7 +24,7 @@
     {
       "part": "pcb_chassis",
       "note": "1.6 mm FR4 chassis PCB, matte black mask, ENIG",
-      "volume_mm3": 3276.04,
+      "volume_mm3": 3276.86,
       "bbox": [
         -12.4,
         71.0,
@@ -258,7 +258,7 @@
     {
       "part": "bridge_plate",
       "note": "6061-T6 1.0 aluminium bridge plate from stock sheet, brushed: kingpin tops + engraving field No. 001",
-      "volume_mm3": 96.5,
+      "volume_mm3": 96.58,
       "bbox": [
         -6.6,
         1.0,
@@ -271,10 +271,10 @@
     {
       "part": "kingpins",
       "note": "2x \u00d81.0 silver-steel rod (stock), cut, soldered in PTH fingers, pressed in the plate",
-      "volume_mm3": 13.04,
+      "volume_mm3": 13.07,
       "bbox": [
-        -0.5,
-        0.5,
+        -0.56,
+        1.03,
         -13.9,
         13.9,
         3.6,
@@ -286,12 +286,12 @@
       "note": "2x stock brass tube 1.6 x 0.3 wall, cut, in the knuckles",
       "volume_mm3": 7.88,
       "bbox": [
-        -0.8,
-        0.8,
+        -0.72,
+        1.1,
         -14.2,
         14.2,
-        5.5,
-        8.8
+        5.44,
+        8.85
       ]
     },
     {
@@ -299,51 +299,64 @@
       "note": "2x stock Lee CID010ZL03S stainless springs (OD 1.30, wire 0.10), trimmed to 6 coils",
       "volume_mm3": 0.36,
       "bbox": [
-        -0.65,
-        0.65,
+        -0.33,
+        1.08,
         -14.05,
         14.05,
-        8.8,
-        10.6
+        8.75,
+        10.54
       ]
     },
     {
       "part": "bump_collars",
-      "note": "2x printed PA12 top-hat collars: spring seat + bump stop, front travel 0.75 mm",
-      "volume_mm3": 9.33,
+      "note": "2x printed PA12 top-hat collars: spring seat + O-ring seat + hard stop, wedge top 4 deg",
+      "volume_mm3": 6.35,
       "bbox": [
-        -1.5,
-        1.5,
+        -1.08,
+        1.94,
         -14.9,
         14.9,
-        10.05,
+        10.23,
         10.9
+      ]
+    },
+    {
+      "part": "bump_orings",
+      "note": "2x stock NBR O-ring 1.5 x 0.5: progressive bump stop, last 0.2 mm",
+      "volume_mm3": 2.47,
+      "bbox": [
+        -0.85,
+        1.65,
+        -14.65,
+        14.65,
+        9.77,
+        10.41
       ]
     },
     {
       "part": "knuckle_L",
       "note": "MJF PA12 knuckle, Ackermann arm",
-      "volume_mm3": 46.75,
+      "volume_mm3": 47.2,
       "bbox": [
-        -1.6,
-        7.5,
+        -1.52,
+        7.7,
         10.75,
         15.0,
         5.5,
-        9.3
+        9.39
       ]
     },
     {
       "part": "knuckle_R",
       "note": "MJF PA12 knuckle, Ackermann arm",
-      "volume_mm3": 46.75,
+      "volume_mm3": 47.2,
       "bbox": [
-        -1.6,
-        7.5,
+        -1.52,
+        7.7,
         -15.0,
         -10.75,
         5.5,
-        9.3
+        9.39
       ]
     },
     {
@@ -351,12 +364,12 @@
       "note": "\u00d82 silver-steel rod (stock), cut, pressed in the knuckle",
       "volume_mm3": 12.88,
       "bbox": [
-        -1.0,
-        1.0,
+        -0.78,
+        1.22,
         14.2,
         18.3,
-        6.5,
-        8.5
+        6.49,
+        8.49
       ]
     },
     {
@@ -364,12 +377,12 @@
       "note": "\u00d82 silver-steel rod (stock), cut, pressed in the knuckle",
       "volume_mm3": 12.88,
       "bbox": [
-        -1.0,
-        1.0,
+        -0.78,
+        1.22,
         -18.3,
         -14.2,
-        6.5,
-        8.5
+        6.49,
+        8.49
       ]
     },
     {
@@ -377,12 +390,12 @@
       "note": "2x 682 (2x5x1.5) in the wheel",
       "volume_mm3": 49.09,
       "bbox": [
-        -2.5,
-        2.5,
+        -2.28,
+        2.72,
         15.1,
         18.3,
-        5.0,
-        10.0
+        4.99,
+        9.99
       ]
     },
     {
@@ -390,12 +403,12 @@
       "note": "2x 682 (2x5x1.5) in the wheel",
       "volume_mm3": 49.09,
       "bbox": [
-        -2.5,
-        2.5,
+        -2.28,
+        2.72,
         -18.3,
         -15.1,
-        5.0,
-        10.0
+        4.99,
+        9.99
       ]
     },
     {
@@ -443,7 +456,7 @@
       "volume_mm3": 7.42,
       "bbox": [
         5.8,
-        6.6,
+        6.75,
         -12.45,
         12.45,
         5.3,
@@ -988,12 +1001,12 @@
       "note": "rally wheel",
       "volume_mm3": 149.86,
       "bbox": [
-        -5.5,
-        5.5,
+        -5.28,
+        5.72,
         14.35,
         19.05,
-        2.0,
-        13.0
+        1.99,
+        12.99
       ]
     },
     {
@@ -1001,12 +1014,12 @@
       "note": "rally wheel",
       "volume_mm3": 412.31,
       "bbox": [
-        -7.5,
-        7.5,
+        -7.28,
+        7.72,
         13.75,
         19.25,
-        0.0,
-        15.0
+        -0.01,
+        14.99
       ]
     },
     {
@@ -1014,12 +1027,12 @@
       "note": "rally wheel",
       "volume_mm3": 5.26,
       "bbox": [
-        -1.4,
-        1.4,
+        -1.18,
+        1.62,
         18.65,
         19.65,
-        6.1,
-        8.9
+        6.09,
+        8.89
       ]
     },
     {
@@ -1027,12 +1040,12 @@
       "note": "rally wheel",
       "volume_mm3": 0.2,
       "bbox": [
-        -2.6,
-        2.6,
+        -2.54,
+        3.28,
         19.25,
         19.33,
-        0.75,
-        14.19
+        0.6,
+        14.33
       ]
     },
     {
@@ -1092,12 +1105,12 @@
       "note": "rally wheel",
       "volume_mm3": 149.86,
       "bbox": [
-        -5.5,
-        5.5,
+        -5.28,
+        5.72,
         -19.05,
         -14.35,
-        2.0,
-        13.0
+        1.99,
+        12.99
       ]
     },
     {
@@ -1105,12 +1118,12 @@
       "note": "rally wheel",
       "volume_mm3": 412.31,
       "bbox": [
-        -7.5,
-        7.5,
+        -7.28,
+        7.72,
         -19.25,
         -13.75,
-        0.0,
-        15.0
+        -0.01,
+        14.99
       ]
     },
     {
@@ -1118,12 +1131,12 @@
       "note": "rally wheel",
       "volume_mm3": 5.26,
       "bbox": [
-        -1.4,
-        1.4,
+        -1.18,
+        1.62,
         -19.65,
         -18.65,
-        6.1,
-        8.9
+        6.09,
+        8.89
       ]
     },
     {
@@ -1131,12 +1144,12 @@
       "note": "rally wheel",
       "volume_mm3": 0.2,
       "bbox": [
-        -2.6,
-        2.6,
+        -2.58,
+        3.24,
         -19.33,
         -19.25,
-        0.75,
-        14.19
+        0.6,
+        14.35
       ]
     },
     {

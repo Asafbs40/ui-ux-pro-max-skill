@@ -92,7 +92,7 @@ TYRE_W = 5.5
 PCB_Z0, PCB_T = 3.6, 1.6
 PCB_Z1 = PCB_Z0 + PCB_T
 KP_Y = TRACK_F / 2 - 3.1        # 13.4: kingpin inside the wheel, scrub radius 3.1
-_KP_TAB_ARC = [(-0.7 * math.cos(math.radians(a)), 13.4 + 0.7 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
+_KP_TAB_ARC = [(-0.85 * math.cos(math.radians(a)), 13.4 + 0.85 * math.sin(math.radians(a))) for a in range(0, 181, 15)]   # v2.7: R0.85 (Ø1.15 hole for the 4 deg caster pin)
 PCB_HALF = [                    # outline, left half, front to rear
     (-12.4, 0.0), (-12.4, 8.0), (-11.0, 10.6), (-8.4, 10.6), (-6.0, 10.6),
     (-2.2, 10.6), (-2.0, 12.4), *_KP_TAB_ARC, (2.0, 12.4), (2.2, 10.6),     # v2.5: round tab end (rim lip clears it at lock + bump)
@@ -108,6 +108,21 @@ POD_SLOTS = [(WB_RANGE[0] + dx, WB_RANGE[1] + dx, y) for dx, y in POD_REL]
 PCB_HOLES = [(-11.0, 3.2), (-11.0, -3.2), (-4.4, 8.6), (-4.4, -8.6),          # crash box / bulkhead
              (22.0, 15.2), (24.6, -6.4), (56.2, 11.6), (56.2, -2.6)]          # cockpit legs
 KP_HOLES = [(0.0, KP_Y), (0.0, -KP_Y)]
+KP_PTH_D = 1.15                 # Ø1.0 pin at 4 deg through 1.6 FR4 needs 1.0/cos + 1.6 tan = 1.11
+CASTER = 4.0                    # v2.7: kingpin top leans rearward (+X). Trail = (AZ) tan = 0.52 mm at the contact patch:
+                                # self-centring, fewer driver corrections (each one costs a video+command round trip)
+KP_PIVOT_Z = 4.4                # the lean is about the PCB mid-plane, so the board's hole does not move
+
+
+def caster(shape, s):
+    """Lean a front-corner solid (built about a vertical kingpin) back by CASTER about the PCB mid-plane."""
+    return shape.rotate((0, s * KP_Y, KP_PIVOT_Z), (0, s * KP_Y + 1, KP_PIVOT_Z), CASTER)
+
+
+def caster_pt(p, s):
+    c, sn = math.cos(math.radians(CASTER)), math.sin(math.radians(CASTER))
+    x, y, z = p; dz = z - KP_PIVOT_Z
+    return (x * c + dz * sn, y, -x * sn + dz * c + KP_PIVOT_Z)
 
 
 def sym(half):
@@ -152,8 +167,8 @@ def pcb():
                   .extrude(PCB_T + 2).translate((0, 0, PCB_Z0 - 1)))
     for x, y in PCB_HOLES:
         p = p.cut(cyl_z(1.5, PCB_Z0 - 1, PCB_Z1 + 1, x, y))
-    for x, y in KP_HOLES:
-        p = p.cut(cyl_z(1.0, PCB_Z0 - 1, PCB_Z1 + 1, x, y))
+    for x, y in KP_HOLES:                       # v2.7: Ø1.15 PTH, square to the board; the 4 deg caster pin is soldered in a jig
+        p = p.cut(cyl_z(KP_PTH_D, PCB_Z0 - 1, PCB_Z1 + 1, x, y))
     for y in (6.6, -6.6):                                                         # front magnet studs: hex-key access
         p = p.cut(cyl_z(2.3, PCB_Z0 - 1, PCB_Z1 + 1, MAG_F_X, y))
     return p
@@ -217,7 +232,7 @@ def _underside_lines_2d():
     voids = [sbox(WB_RANGE[0] - 4.7, MOTOR_Y - 3.8, 80, MOTOR_Y + 3.4)]
     voids += [LineString([(x0 - 0.0, y), (x1 + 0.0, y)]).buffer(0.75) for x0, x1, y in POD_SLOTS]
     voids += [Point(x, y).buffer(0.75) for x, y in PCB_HOLES]
-    voids += [Point(x, y).buffer(0.5) for x, y in KP_HOLES]
+    voids += [Point(x, y).buffer(KP_PTH_D / 2) for x, y in KP_HOLES]
     voids += [Point(MAG_F_X, y).buffer(1.15) for y in (6.6, -6.6)]
     board = o.difference(unary_union(voids))
     edge = board.buffer(-0.40, join_style=2).difference(board.buffer(-0.65, join_style=2))
@@ -449,7 +464,7 @@ def bridge_plate():
     bridge = box(-5.4, -3.4, -9.6, 9.6, zt - KP_ARM_T, zt)
     b = field.union(bridge).union(union_all(arms))
     for s in (1, -1):
-        b = b.cut(cyl_z(1.0, zt - 2, zt + 1, 0.0, s * KP_Y))
+        b = b.cut(caster(cyl_z(1.0, zt - 3, zt + 2, 0.0, s * KP_Y), s))        # v2.7: hole on the leaned pin (+0.52 mm in X)
         b = b.cut(cyl_z(1.5, zt - 2, zt + 1, -4.4, s * 8.6))
     b = _brk(b, 0.15)                                                           # polished edge break
     b = b.cut(text_solid("No. 001", (-5.6, 0.0, zt), (0, 1, 0), (0, 0, 1), 1.1, LASER_D))   # engraving guide
@@ -471,6 +486,8 @@ SEAT_Z, SEAT_R = 8.8, 0.85       # spring pocket in the knuckle top (bush top = 
 SPRING = dict(d=0.10, D=1.20, Na=4, L0=2.30)
 BUMP = 0.75
 COLLAR_Z = (KN_Z[1] + BUMP, KP_TOP - KP_ARM_T)       # printed collar under the plate: bump stop
+COLLAR_D = 3.0                   # Ø3.6 would hit the front bearing at full bump
+ORING = dict(cs=0.5, OD=2.5, proud=0.2)  # stock NBR 1.5 x 0.5 bonded under the collar: met at 0.55 bump, 40 % squeeze at 0.75
 SPRING_Z = (SEAT_Z, COLLAR_Z[1] - 0.3)
 ARM_X, ARM_Z = 6.2, 6.3          # steering arm ball, behind the axle (rear-steer)
 ARM_Y = KP_Y * (1 - ARM_X / WB_NOM)  # Ackermann aimed at the nominal axle (±3.5 mm WB: <0.4 deg error)
@@ -478,12 +495,13 @@ STEER_MAX = 25.0
 
 
 def kingpins():
-    return union_all(cyl_z(1.0, PCB_Z0, KP_TOP, 0.0, s * KP_Y) for s in (1, -1))
+    return union_all(caster(cyl_z(1.0, PCB_Z0 - 0.3, KP_TOP + 0.3, 0.0, s * KP_Y), s)
+                     .intersect(box(-3, 3, s * KP_Y - 3, s * KP_Y + 3, PCB_Z0, KP_TOP)) for s in (1, -1))
 
 
 def kingpin_bushes():
     """Stock metric brass tube OD 1.6 x 0.3 wall, cut to length, pressed in the knuckle."""
-    return union_all(cyl_z(1.6, KN_Z[0], SEAT_Z, 0.0, s * KP_Y).cut(cyl_z(1.02, 0, 20, 0.0, s * KP_Y)) for s in (1, -1))
+    return union_all(caster(cyl_z(1.6, KN_Z[0], SEAT_Z, 0.0, s * KP_Y).cut(cyl_z(1.02, 0, 20, 0.0, s * KP_Y)), s) for s in (1, -1))
 
 
 def knuckle(side, steer=0.0):
@@ -492,20 +510,24 @@ def knuckle(side, steer=0.0):
     s = side
     k = box(-1.6, 1.6, s * KP_Y - 1.5, s * KP_Y + 1.5, KN_Z[0], KN_Z[1])          # around a 1.0/1.6 brass bush
     k = k.union(cyl_y(3.0, *sorted((s * (KP_Y + 0.8), s * (KP_Y + 1.6))), 0.0, AZ))  # stub-axle boss
-    arm = rod((0.0, s * KP_Y, ARM_Z), (ARM_X, s * ARM_Y, ARM_Z), 2.0)
-    arm = arm.union(cyl_z(2.6, ARM_Z - 0.8, ARM_Z + 0.8, ARM_X, s * ARM_Y))
-    k = k.union(arm.intersect(box(-2, ARM_X + 2, -30, 30, KN_Z[0], ARM_Z + 0.8)))
+    az = ARM_Z + ARM_X * math.tan(math.radians(CASTER))      # v2.7: ball set up 0.43 so the lean brings it back to ARM_Z
+    arm = rod((0.0, s * KP_Y, az), (ARM_X, s * ARM_Y, az), 2.0)
+    arm = arm.union(cyl_z(2.6, az - 0.8, az + 0.8, ARM_X, s * ARM_Y))
+    k = k.union(arm.intersect(box(-2, ARM_X + 2, -30, 30, KN_Z[0], az + 0.8)))
+    flat = box(-4, ARM_X + 4, s * KP_Y - 12, s * KP_Y + 12, KN_Z[0], 30).rotate(
+        (0, s * KP_Y, KP_PIVOT_Z), (0, s * KP_Y + 1, KP_PIVOT_Z), -CASTER)          # bottom stays parallel to the PCB (droop stop)
+    k = k.intersect(flat)
     k = k.cut(cyl_z(1.6, 0, 20, 0.0, s * KP_Y))                                      # bush bore
     k = k.cut(cyl_z(2 * SEAT_R, SEAT_Z, 20, 0.0, s * KP_Y))                            # spring pocket
-    k = k.cut(cyl_z(0.8, 0, 20, ARM_X, s * ARM_Y))
-    return k.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer)
+    k = k.cut(cyl_z(0.8, 0, 20, ARM_X, s * ARM_Y))                                   # tie-rod Z-bend hole
+    return caster(k.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer), s)
 
 
 def stub_axles(steer=0.0, sides=(1, -1)):
     out = []
     for s in sides:
         a = cyl_y(2.0, *sorted((s * (KP_Y + 0.8), s * (TRACK_F / 2 + 1.8))), 0.0, AZ)
-        out.append(a.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer))
+        out.append(caster(a.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer), s))
     return union_all(out)
 
 
@@ -524,16 +546,27 @@ def bump_collars():
     z0, z1 = COLLAR_Z
     out = []
     for s in (1, -1):
-        c = cyl_z(3.0, z0, z1, 0.0, s * KP_Y)
-        c = c.cut(cyl_z(1.5, z0 - 1, z1 - 0.3, 0.0, s * KP_Y)).cut(cyl_z(1.05, 0, 20, 0.0, s * KP_Y))
+        zb = z0 + ORING["cs"] - ORING["proud"]                                   # v2.7: collar 0.3 shorter, O-ring under it
+        c = cyl_z(COLLAR_D, zb, z1 + 0.4, 0.0, s * KP_Y)
+        c = c.cut(cyl_z(1.5, zb - 1, z1 - 0.3, 0.0, s * KP_Y)).cut(cyl_z(1.05, 0, 20, 0.0, s * KP_Y))
+        c = caster(c, s).intersect(box(-4, 4, s * KP_Y - 4, s * KP_Y + 4, 0, z1))             # 4 deg wedge top, flat on the plate
         out.append(c)
     return union_all(out)
+
+
+def bump_orings():
+    """v2.7: stock NBR O-ring 1.5 x 0.5 (OD 2.5) bonded (CA) under each collar, round the spring:
+    the knuckle meets it at BUMP - proud = 0.55 and has squeezed it 0.2 (40 %) at BUMP; past that it stiffens
+    fast (solid ~0.35). Replaces the hard PA12-on-PA12 hit."""
+    z0 = COLLAR_Z[0]; r = (1.5 + ORING["cs"]) / 2; zc = z0 - ORING["proud"] + ORING["cs"] / 2
+    return union_all(caster(cq.Workplane("XY").add(cq.Solid.makeTorus(r, ORING["cs"] / 2, cq.Vector(0, s * KP_Y, zc), cq.Vector(0, 0, 1))), s)
+                     for s in (1, -1))
 
 
 def springs_front():
     """Stock stainless springs over the kingpins (SPRING), drawn at the installed length (droop)."""
     z0, z1 = SPRING_Z
-    return union_all(coil(0.0, s * KP_Y, z0, z1, SPRING["D"], SPRING["d"], SPRING["Na"] + 2) for s in (1, -1))
+    return union_all(caster(coil(0.0, s * KP_Y, z0, z1, SPRING["D"], SPRING["d"], SPRING["Na"] + 2), s) for s in (1, -1))
 
 
 # ---------------------------------------------------------------- linear-servo steering
@@ -587,8 +620,8 @@ def tie_rods(steer=0.0):
     out = []
     for s in (1, -1):
         bx, by = balls[s]
-        a, b = (RACK_X, s * RACK_Y + shift, ARM_Z), (bx, by, ARM_Z)
-        legs = [rod((p[0], p[1], ARM_Z - 1.0), (p[0], p[1], ARM_Z), 0.8) for p in (a, b)]   # Z-bends down
+        a, b = (RACK_X, s * RACK_Y + shift, ARM_Z), caster_pt((bx, by, ARM_Z + ARM_X * math.tan(math.radians(CASTER))), s)
+        legs = [rod((p[0], p[1], p[2] - 1.0), p, 0.8) for p in (a, b)]   # Z-bends down
         out.append(rod(a, b, 0.8).union(sphere(a, 0.8)).union(sphere(b, 0.8)).union(union_all(legs)))
     return union_all(out)
 
@@ -1016,6 +1049,7 @@ def wheels(steer=0.0):
                 if steer:
                     piv = ((0, side * KP_Y, 0), (0, side * KP_Y, 1))
                     r, t, c, l = (q.rotate(*piv, steer) for q in (r, t, c, l))
+                r, t, c, l = (caster(q, side) for q in (r, t, c, l))
             out += [(f"rim_{pos}_{s}", r), (f"tyre_{pos}_{s}", t), (f"cap_{pos}_{s}", c), (f"letters_{pos}_{s}", l)]
     return out
 
@@ -1028,7 +1062,7 @@ def bearings_front(steer=0.0, sides=(1, -1)):
             b = cyl_y(5.0, yy - 0.75, yy + 0.75, 0.0, AZ).cut(cyl_y(2.0, -30, 30, 0.0, AZ))
             b = b.cut(cyl_y(4.3, yy - 1, yy + 1, 0.0, AZ).cut(cyl_y(4.0, yy - 2, yy + 2, 0.0, AZ)).cut(
                 cyl_y(4.3, yy - 0.7, yy + 0.7, 0.0, AZ)))                         # shield seam
-            out.append(b.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer))
+            out.append(caster(b.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer), s))
     return union_all(out)
 
 
@@ -1132,7 +1166,8 @@ def build(with_body=True, steer=0.0):
         ("kingpins", kingpins(), TITAN, "2x Ø1.0 silver-steel rod (stock), cut, soldered in PTH fingers, pressed in the plate"),
         ("kingpin_bushes", kingpin_bushes(), BRASS, "2x stock brass tube 1.6 x 0.3 wall, cut, in the knuckles"),
         ("springs_front", springs_front(), "#d0d3d6", "2x stock Lee CID010ZL03S stainless springs (OD 1.30, wire 0.10), trimmed to 6 coils"),
-        ("bump_collars", bump_collars(), PA12, "2x printed PA12 top-hat collars: spring seat + bump stop, front travel 0.75 mm"),
+        ("bump_collars", bump_collars(), PA12, "2x printed PA12 top-hat collars: spring seat + O-ring seat + hard stop, wedge top 4 deg"),
+        ("bump_orings", bump_orings(), "#0b0b0c", "2x stock NBR O-ring 1.5 x 0.5: progressive bump stop, last 0.2 mm"),
         ("knuckle_L", knuckle(1, steer), PA12, "MJF PA12 knuckle, Ackermann arm"),
         ("knuckle_R", knuckle(-1, steer), PA12, "MJF PA12 knuckle, Ackermann arm"),
         ("stub_axle_L", stub_axles(steer, (1,)), TITAN, "Ø2 silver-steel rod (stock), cut, pressed in the knuckle"),

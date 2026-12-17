@@ -230,3 +230,45 @@ X=0 בסרן הקדמי, חיובי לאחור. Y חיובי לשמאל. Z=0 ב�
   - שדה הראייה של המצלמה. חישבתי לפי OV2640 עם כ-66° אלכסוני, וב-XIAO Sense שנמכר היום יכולה להגיע OV3660 עם שדה ראייה אחר.
   - נשאר חריץ צר של כמה פיקסלים בין שפת המכסה לדשבורד.
   - צריך לבדוק במצלמה אמיתית על הרכב: אור, חשיפה, ומה בדיוק נראה בטלפון.
+
+## v2.7: caster 4°, O-ring bump stops, and servo choice
+
+**Caster 4° (trail 0.52 mm).** The kingpin tilts back about a pivot at z 4.4.
+- The PCB hole is a PTH, Ø1.15. The pin is soldered in a 4° jig.
+- The bridge-plate hole moves +0.52 mm in X.
+- The knuckle, stub axle, bearings, spring, bush, wheel and tie-rod ball all follow the same axis.
+- The knuckle arm is raised by `ARM_X*tan(4°)` and keeps a flat bottom parallel to the PCB, which acts as the droop stop.
+- The self-centring is mechanical. It adds no latency or software.
+
+**Bump stops.** A stock NBR O-ring, 1.5 × 0.5, is bonded with CA under each collar.
+- It starts at about 0.55 mm of bump and reaches about 40% squeeze at 0.75, so the stop is progressive instead of a hard knock.
+- Collar Ø3.0 with a 4° wedge top. Ø3.6 hit the bearing.
+
+**Checks run:**
+- collide at 0/0, ±25/0.75, ±25/−0.3 and 0/0.75
+- rimlock at ±25/±28 with bump −0.3, 0 and 0.75
+
+**Results:**
+
+| Pair | Result |
+|---|---|
+| tie rods – PCB | 0.1 mm |
+| tyre – PCB | ≥0.40 mm at ±28°, ≥0.50 mm at ±25° |
+| knuckle – PCB at droop | 0.03 mm³, negligible |
+| O-ring – knuckle at full bump | squeezed, as intended |
+| tyre – shell at full lock + full bump | 0.22 mm (was 0.35) |
+
+The tyre-to-shell gap is the tightest on the car.
+
+**Not verified:**
+- the O-ring SKU
+- that the pillar slides without binding on a tilted pin
+- the soldering jig
+- the 0.22 mm tyre-to-shell gap on a printed shell
+
+**Servo.** The CAD stays on the Spektrum **SPMSA2005** (A2005, 1.8 g, 16.0 × 15.0 × 8.2 mm, throw 9.1 mm, 0.14 s, 3.2–4.2 V, JST-SHR).
+- The SPMAS2000L Long Throw is 22.0 × 16.9 × 8.2 mm. It does not fit without moving the battery PCM, notching the deck and moving the front leg.
+- It has the same electrical specs and speed, it is listed as discontinued at one retailer, and its extra throw is unused: we use ±2.62 mm.
+- Bench candidate for lower latency: GS-1502 (Goteck), 1.5 g, digital, coreless.
+  - Seller data puts it at about 21.4 × 15.2 × 6.0 mm and 0.11–0.12 s.
+  - There is no datasheet and no stroke figure, so it must be measured before any CAD change.
