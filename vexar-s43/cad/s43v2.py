@@ -92,9 +92,10 @@ TYRE_W = 5.5
 PCB_Z0, PCB_T = 3.6, 1.6
 PCB_Z1 = PCB_Z0 + PCB_T
 KP_Y = TRACK_F / 2 - 3.1        # 13.4: kingpin inside the wheel, scrub radius 3.1
+_KP_TAB_ARC = [(-0.7 * math.cos(math.radians(a)), 13.4 + 0.7 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
 PCB_HALF = [                    # outline, left half, front to rear
     (-12.4, 0.0), (-12.4, 8.0), (-11.0, 10.6), (-8.4, 10.6), (-6.0, 10.6),
-    (-2.2, 10.6), (-2.0, 12.6), (-1.5, 14.1), (1.5, 14.1), (2.0, 12.6), (2.2, 10.6),
+    (-2.2, 10.6), (-2.0, 12.4), *_KP_TAB_ARC, (2.0, 12.4), (2.2, 10.6),     # v2.5: round tab end (rim lip clears it at lock + bump)
     (8.6, 10.6), (9.6, 12.2), (21.6, 12.2), (22.6, 16.0), (49.6, 16.0), (50.4, 12.8),
     (71.0, 12.8), (71.0, 0.0),
 ]
@@ -114,8 +115,36 @@ def sym(half):
     return half + [(x, -y) for x, y in reversed(half)][1:-1]
 
 
+STEER_MAX = 28.0                # servo overtravel margin over the 25 deg firmware limit
+TYRE_RELIEF = 0.8               # board edge kept this far from the swept tyre (plan view)
+
+
+def board_poly():
+    """PCB outline (shapely) with steering reliefs: the plan-view sweep of each front tyre about its
+    kingpin over +-STEER_MAX (tyre section at the board's top face, worst case at full droop),
+    grown by TYRE_RELIEF, is cut out of PCB_HALF. v2.5: at 25 deg the tyre heel/toe passed
+    0.07-0.10 mm from the board edge at x = +-6.6."""
+    from shapely.geometry import Polygon, box as sbox
+    from shapely import affinity
+    from shapely.ops import unary_union
+    o = Polygon(sym(PCB_HALF))
+    hx = math.sqrt(AZ ** 2 - (AZ - 0.3 - PCB_Z1) ** 2)                   # tyre half-length at z = PCB top, droop 0.3
+    yin = TRACK_F / 2 - TYRE_W / 2
+    sweep = []
+    for sgn in (1, -1):
+        t = sbox(-hx, min(sgn * yin, sgn * (yin + TYRE_W)), hx, max(sgn * yin, sgn * (yin + TYRE_W)))
+        for k in range(0, 57):
+            a = -STEER_MAX + k * STEER_MAX / 28
+            sweep.append(affinity.rotate(t, a, origin=(0.0, sgn * KP_Y)))
+    cut = unary_union(sweep).buffer(TYRE_RELIEF).difference(sbox(-2.3, -30, 2.3, 30))   # keep the kingpin tabs: they sit in the rim dish, under no tyre
+    b = o.difference(cut)
+    if b.geom_type != "Polygon":
+        b = max(b.geoms, key=lambda g: g.area)
+    return b.simplify(0.01)
+
+
 def pcb():
-    p = poly_plate(sym(PCB_HALF), PCB_Z0, PCB_Z1)
+    p = poly_plate(list(board_poly().exterior.coords)[:-1], PCB_Z0, PCB_Z1)
     # gear-well channel, open at the rear: the pod's worm well runs in it (lateral guide)
     p = p.cut(box(WB_RANGE[0] - 4.7, 80, MOTOR_Y - 3.8, MOTOR_Y + 3.4, PCB_Z0 - 1, PCB_Z1 + 1))
     for x0, x1, y in POD_SLOTS:
@@ -184,7 +213,7 @@ def _underside_lines_2d():
     so it costs nothing: no part, no mass, no height. Returns a shapely geometry (x, y)."""
     from shapely.geometry import Polygon, Point, box as sbox, LineString
     from shapely.ops import unary_union
-    o = Polygon(sym(PCB_HALF))
+    o = board_poly()
     voids = [sbox(WB_RANGE[0] - 4.7, MOTOR_Y - 3.8, 80, MOTOR_Y + 3.4)]
     voids += [LineString([(x0 - 0.0, y), (x1 + 0.0, y)]).buffer(0.75) for x0, x1, y in POD_SLOTS]
     voids += [Point(x, y).buffer(0.75) for x, y in PCB_HOLES]
@@ -413,8 +442,8 @@ def bridge_plate():
     zt = KP_TOP
     arms = []
     for s in (1, -1):
-        pts = [(-5.4, s * 7.8), (-5.4, s * 9.6), (-1.0, s * (KP_Y - 1.0)), (-1.0, s * (KP_Y + 0.9)),
-               (1.0, s * (KP_Y + 0.9)), (1.0, s * (KP_Y - 1.2)), (-3.4, s * 7.8)]
+        arc = [(-0.9 * math.cos(math.radians(a)), s * (KP_Y + 0.8 * math.sin(math.radians(a)))) for a in range(0, 181, 15)]
+        pts = [(-5.4, s * 7.8), (-5.4, s * 9.6), (-1.0, s * (KP_Y - 1.0))] + arc + [(1.0, s * (KP_Y - 1.2)), (-3.4, s * 7.8)]   # v2.5: round arm end
         arms.append(poly_plate(pts, zt - KP_ARM_T, zt))
     field = box(-6.6, -2.2, -7.9, 7.9, zt - KP_ARM_T, zt).edges("|Z").fillet(0.8)
     bridge = box(-5.4, -3.4, -9.6, 9.6, zt - KP_ARM_T, zt)
@@ -956,6 +985,10 @@ def wheels(steer=0.0):
             if pos == "front":
                 yc = side * tr / 2
                 r = r.cut(cyl_y(5.0, yc - 2.4, yc + 2.4, x, AZ))
+                yi = yc - side * TYRE_W / 2                       # inner face; v2.5: rim back lip set 0.6 in (was 0.2),
+                rd = v1.P["rim_d"]                                # so at full bump it passes outside the PCB kingpin tab (y 14.1)
+                lip = cyl_y(rd + 1.0, *sorted((yi - side * 1.0, yi + side * 0.6)), x, AZ).cut(cyl_y(5.2, yi - 3, yi + 3, x, AZ))
+                r = r.cut(lip)
                 if steer:
                     piv = ((0, side * KP_Y, 0), (0, side * KP_Y, 1))
                     r, t, c, l = (q.rotate(*piv, steer) for q in (r, t, c, l))

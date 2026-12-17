@@ -24,7 +24,7 @@
     {
       "part": "pcb_chassis",
       "note": "1.6 mm FR4 chassis PCB, matte black mask, ENIG",
-      "volume_mm3": 3291.91,
+      "volume_mm3": 3276.04,
       "bbox": [
         -12.4,
         71.0,
@@ -50,7 +50,7 @@
     {
       "part": "pcb_brand_stripes",
       "note": "Exposed immersion silver: lockup checker streaks, diamond-cut edge line, pocket outlines (isolated B.Cu, no net)",
-      "volume_mm3": 4.39,
+      "volume_mm3": 4.36,
       "bbox": [
         -12.0,
         70.6,
@@ -258,12 +258,12 @@
     {
       "part": "bridge_plate",
       "note": "6061-T6 1.0 aluminium bridge plate from stock sheet, brushed: kingpin tops + engraving field No. 001",
-      "volume_mm3": 98.08,
+      "volume_mm3": 96.5,
       "bbox": [
         -6.6,
         1.0,
-        -14.3,
-        14.3,
+        -14.2,
+        14.2,
         10.9,
         11.9
       ]
@@ -986,11 +986,11 @@
     {
       "part": "rim_front_L",
       "note": "rally wheel",
-      "volume_mm3": 158.92,
+      "volume_mm3": 149.86,
       "bbox": [
         -5.5,
         5.5,
-        13.95,
+        14.35,
         19.05,
         2.0,
         13.0
@@ -1090,12 +1090,12 @@
     {
       "part": "rim_front_R",
       "note": "rally wheel",
-      "volume_mm3": 158.92,
+      "volume_mm3": 149.86,
       "bbox": [
         -5.5,
         5.5,
         -19.05,
-        -13.95,
+        -14.35,
         2.0,
         13.0
       ]
