@@ -115,13 +115,13 @@ def sym(half):
     return half + [(x, -y) for x, y in reversed(half)][1:-1]
 
 
-STEER_MAX = 28.0                # servo overtravel margin over the 25 deg firmware limit
+RELIEF_STEER = 25.0             # relief swept over the 25 deg firmware limit; TYRE_RELIEF covers servo overtravel (28 deg: 0.42 mm measured)
 TYRE_RELIEF = 0.8               # board edge kept this far from the swept tyre (plan view)
 
 
 def board_poly():
     """PCB outline (shapely) with steering reliefs: the plan-view sweep of each front tyre about its
-    kingpin over +-STEER_MAX (tyre section at the board's top face, worst case at full droop),
+    kingpin over +-RELIEF_STEER (tyre section at the board's top face, worst case at full droop),
     grown by TYRE_RELIEF, is cut out of PCB_HALF. v2.5: at 25 deg the tyre heel/toe passed
     0.07-0.10 mm from the board edge at x = +-6.6."""
     from shapely.geometry import Polygon, box as sbox
@@ -134,7 +134,7 @@ def board_poly():
     for sgn in (1, -1):
         t = sbox(-hx, min(sgn * yin, sgn * (yin + TYRE_W)), hx, max(sgn * yin, sgn * (yin + TYRE_W)))
         for k in range(0, 57):
-            a = -STEER_MAX + k * STEER_MAX / 28
+            a = -RELIEF_STEER + k * RELIEF_STEER / 28
             sweep.append(affinity.rotate(t, a, origin=(0.0, sgn * KP_Y)))
     cut = unary_union(sweep).buffer(TYRE_RELIEF).difference(sbox(-2.3, -30, 2.3, 30))   # keep the kingpin tabs: they sit in the rim dish, under no tyre
     b = o.difference(cut)
@@ -1173,7 +1173,7 @@ def build(with_body=True, steer=0.0):
 
 def main(out_dir):
     os.makedirs(out_dir, exist_ok=True)
-    parts = build()
+    parts = build(steer=float(os.environ.get("VEXAR_STEER", "0")))   # display pose only
     assy = cq.Assembly(name="VEXAR_S43_v2")
     report = []
     for name, wp, colour, note in parts:
