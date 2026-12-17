@@ -602,7 +602,17 @@ BATT = dict(x0=23.3, l=31.7, y0=-4.8, w=19.9, h=7.6)   # 1S 702030 RC cell, 31.7
 DECK_Z = PCB_Z1 + 0.4 + BATT["h"] + 0.4                # 12.9: deck over the cell
 DECK_T = 0.9
 XIAO = dict(x0=33.4, l=21.0, yc=5.6, w=17.8, h=7.6)    # XIAO S3 on the Sense board, camera relocated (stack 1+2.4+1+3.2, est.)
-CAM = dict(x0=27.0, d=5.2, s=8.5, zc=25.4)             # OV2640 24-pin module on 75 mm flex, lens over the cowl
+CAM = dict(x0=27.0, d=5.2, s=8.5, zc=24.8)             # OV2640/OV3660 24-pin module on 75 mm flex, lens over the cowl (v2.6: 0.6 lower for the tilt)
+CAM_TILT = 6.0      # deg, nose down (v2.6). The app shows the frame object-fit:cover, so a landscape phone sees only the
+                    # middle ~62 % of the rows: at 0 deg half of that was ceiling. 6 deg centres the 100-1000 mm track band
+                    # (ground at -1.5..-12.6 deg from the lens) and keeps the hood edge in view. No effect on latency.
+LENS = (CAM["x0"] - 0.7, 0.0, CAM["zc"])
+
+
+def cam_tilt(shape):
+    """Pitch a camera-frame solid nose-down by CAM_TILT about the lens centre."""
+    return shape.rotate(LENS, (LENS[0], 1.0, LENS[2]), -CAM_TILT)
+DASH_Z = 20.85      # dash top: >=0.35 under the hood lip it tucks under (21.1-21.5), 1.5 under the sight line to the hood edge
 SPINE = dict(x0=56.2, x1=57.2, y0=10.8, y1=13.2, z1=25.0)
 LEGS = [(22.0, 15.2), (24.6, -6.4), (56.2, 11.6), (56.2, -2.6)]   # rear legs clear the axle at WB 59
 
@@ -650,6 +660,20 @@ def cockpit_module():
     shelf = box(c["x0"] + 0.6, c["x0"] + c["d"] + 0.4, -c["s"] / 2 - 0.9, c["s"] / 2 + 0.9, zd, cz0)
     shelf = shelf.cut(box(c["x0"] + 1.6, c["x0"] + c["d"] - 0.6, -2.6, 2.6, zd + DECK_T + 0.8, cz0 - 0.8)
                       .edges("|X").fillet(0.6))                                   # window, saves 40 %
+    # v2.6: the cradle's top (seat + cheeks) is pitched with the camera; the pedestal below stays square to the deck
+    seat = cam_tilt(cheeks.union(box(c["x0"] + 0.6, c["x0"] + c["d"] + 0.4, -c["s"] / 2 - 0.9, c["s"] / 2 + 0.9, cz0 - 1.4, cz0)))
+    seat = seat.intersect(box(c["x0"] - 2, c["x0"] + c["d"] + 0.4, -10, 10, cz0 - 2.2, 40))
+    cheeks = seat.union(box(c["x0"] + 0.6, c["x0"] + c["d"] + 0.4, -c["s"] / 2 - 0.9, c["s"] / 2 + 0.9, zd, cz0 - 1.0))
+    shelf = shelf.intersect(box(0, 99, -20, 20, zd - 1, cz0 - 1.0))
+    # v2.6 dash: the shell has no glazing and no cowl, so below the hood edge the lens looked down into the
+    # front suspension. A 0.9 mm matte-black dash closes the windshield opening under the sight line to the
+    # hood's rear edge (x 12.5, z 22.4): the driver sees track, hood, dash, like a real in-car camera.
+    half = [(11.0, 5.5), (12.0, 6.0), (12.0, 10.3), (14.6, 10.8), (15.4, 12.2), (25.0, 12.2), (26.0, 5.4), (c["x0"] + 0.8, 5.4)]
+    dpts = [(x, -y) for x, y in half] + [(x, y) for x, y in reversed(half)]     # front edge tucked 1.5 under the hood lip
+    dash = poly_plate(dpts, DASH_Z - 0.9, DASH_Z).edges("|Z").fillet(0.4)
+    dash = dash.union(box(11.6, c["x0"] + 1.0, -0.5, 0.5, DASH_Z - 2.2, DASH_Z - 0.5))            # spine rib under it
+    dash = dash.union(box(23.4, 24.6, -0.6, 0.6, zd, DASH_Z - 0.5))                               # post to the deck
+    cheeks = cheeks.union(dash)
     sp = SPINE
     spine = box(sp["x0"], sp["x1"], sp["y0"], sp["y1"], zd, sp["z1"]).edges("|X").fillet(0.8)
     spine = spine.cut(_path([(55.0, 12.0, ANT_PTS[0][2])] + ANT_PTS[:2], 1.25))   # coax + element groove
@@ -709,7 +733,7 @@ def camera():
     holder = box(c["x0"] + 0.4, c["x0"] + 1.6, -3.2, 3.2, c["zc"] - 3.2, c["zc"] + 3.2)
     barrel = cyl_x(5.4, c["x0"] - 0.6, c["x0"] + 0.4, 0.0, c["zc"])
     lens = cyl_x(3.6, c["x0"] - 0.7, c["x0"] - 0.55, 0.0, c["zc"])
-    return mod.union(holder).union(barrel), lens
+    return cam_tilt(mod.union(holder).union(barrel)), cam_tilt(lens)
 
 
 ANT_PTS = [(56.7, 12.0, 15.3), (56.7, 12.0, 24.6), (69.6, 12.0, 21.4)]
@@ -751,8 +775,8 @@ def wiring():
     c = CAM
     zf = zx + 2.4                                      # between the Sense board's SD slot and the XIAO board
     w["camera_flex"] = union_all([
-        box(c["x0"] + c["d"] + 0.45, c["x0"] + c["d"] + 0.6, -3.0, 3.0, zf, c["zc"] - 2.0),     # behind the camera shelf
-        box(c["x0"] + c["d"] + 0.45, xi["x0"] + xi["l"] - 2.0, -3.0, 3.0, zf, zf + 0.15)])
+        box(c["x0"] + c["d"] + 0.85, c["x0"] + c["d"] + 1.0, -3.0, 3.0, zf, c["zc"] - 2.0),     # behind the camera shelf
+        box(c["x0"] + c["d"] + 0.85, xi["x0"] + xi["l"] - 2.0, -3.0, 3.0, zf, zf + 0.15)])
     # antenna coax Ø1.13 from the XIAO U.FL to the spine
     sp = SPINE
     w["antenna_coax"] = _path([(xi["x0"] + 17.0, 10.0, zx + xi["h"] + 0.8), (55.6, 12.0, zx + xi["h"] + 0.8),
