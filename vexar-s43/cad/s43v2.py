@@ -176,15 +176,50 @@ def underside_gold():
     return union_all(items)
 
 
+def _underside_lines_2d():
+    """Atelier underside (v2.4), after the machined-alloy look of premium 1:43 chassis: a bright
+    'diamond-cut' line inset along every edge of the board (outline, gear-well channel, pod slots,
+    holes), four lengthwise pockets ahead of the cockpit and two trapezoid side pockets.
+    All of it is exposed immersion-silver copper on B.Cu with a B.Mask opening, isolated (no net),
+    so it costs nothing: no part, no mass, no height. Returns a shapely geometry (x, y)."""
+    from shapely.geometry import Polygon, Point, box as sbox, LineString
+    from shapely.ops import unary_union
+    o = Polygon(sym(PCB_HALF))
+    voids = [sbox(WB_RANGE[0] - 4.7, MOTOR_Y - 3.8, 80, MOTOR_Y + 3.4)]
+    voids += [LineString([(x0 - 0.0, y), (x1 + 0.0, y)]).buffer(0.75) for x0, x1, y in POD_SLOTS]
+    voids += [Point(x, y).buffer(0.75) for x, y in PCB_HOLES]
+    voids += [Point(x, y).buffer(0.5) for x, y in KP_HOLES]
+    voids += [Point(MAG_F_X, y).buffer(1.15) for y in (6.6, -6.6)]
+    board = o.difference(unary_union(voids))
+    edge = board.buffer(-0.40, join_style=2).difference(board.buffer(-0.65, join_style=2))
+    def outline(poly, w=0.28, r=0.6):
+        p = poly.buffer(-r).buffer(r)                    # rounded corners
+        return p.difference(p.buffer(-w))
+    pockets = []
+    for yc, hw, x0, x1 in ((2.3, 1.35, 3.0, 14.6), (6.3, 1.15, 4.2, 13.2)):
+        for s_ in (1, -1):
+            pockets.append(outline(sbox(x0, s_ * yc - hw, x1, s_ * yc + hw)))
+    for s_ in (1, -1):
+        pockets.append(outline(Polygon([(38.0, s_ * 14.6), (48.6, s_ * 14.6), (48.6, s_ * 11.6), (41.0, s_ * 11.6)])))
+    keep_out = unary_union([Point(x, y).buffer(1.6) for x, y in SKIDS])      # PA12 buttons sit on the mask
+    return unary_union([edge] + pockets).difference(keep_out)
+
+
 def underside_teal():
-    """Exposed immersion silver (fab baseline): the lockup's checker streaks and two racing stripes.
-    Teal is an optional post-fab pad print over the same shapes; the board house cannot print teal."""
+    """Exposed immersion silver (fab baseline): the lockup's checker streaks plus the Atelier
+    edge line and pocket outlines (_underside_lines_2d). Teal is an optional post-fab pad print
+    over the checker streaks only; the board house cannot print teal."""
     z = PCB_Z0
     items = [brand_solid("lockup_checks", _lockup_origin(), (0, 1, 0), (0, 0, -1), LOCKUP_W, -TEAL_T)]
-    for y in (12.2, -12.2):
-        items.append(box(37.0, 52.4, y - 0.3, y + 0.3, z - TEAL_T, z))
-    for y in (6.4, -6.4):
-        items.append(box(-7.6, 1.0, y - 0.2, y + 0.2, z - TEAL_T, z))
+    g = _underside_lines_2d()
+    polys = list(g.geoms) if hasattr(g, "geoms") else [g]
+    for p in polys:
+        if p.area < 1e-3:
+            continue
+        w = cq.Workplane("XY").polyline(list(p.exterior.coords)[:-1]).close()
+        for h in p.interiors:
+            w = w.polyline(list(h.coords)[:-1]).close()
+        items.append(w.extrude(TEAL_T).translate((0, 0, z - TEAL_T)))
     return union_all(items)
 
 
@@ -1020,7 +1055,7 @@ def build(with_body=True, steer=0.0):
     parts = [
         ("pcb_chassis", pcb(), BLACK, "1.6 mm FR4 chassis PCB, matte black mask, ENIG"),
         ("pcb_gold_underside", underside_gold(), SILVER, "Exposed immersion-silver copper: eagle + VEXAR lockup, wordmark, S-43, No. 001, wheelbase scale"),
-        ("pcb_brand_stripes", underside_teal(), SILVER, "Exposed immersion silver: lockup checker streaks, racing stripes (teal = optional post-fab pad print)"),
+        ("pcb_brand_stripes", underside_teal(), SILVER, "Exposed immersion silver: lockup checker streaks, diamond-cut edge line, pocket outlines (isolated B.Cu, no net)"),
         ("skid_buttons", skid_buttons(), "#1a1b1d", "6x printed PA12 skid buttons, 1.3 proud, replaceable: protect the silver"),
         ("drv8833", comps["drv8833"], "#0b0c0d", "TI DRV8833 WQFN-16 4x4, bridges paralleled (3 A)"),
         ("pcb_passives", pcb_passives(), "#8a6d3b", "0603 resistors / MLCCs"),

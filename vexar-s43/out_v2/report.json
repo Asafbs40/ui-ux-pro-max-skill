@@ -49,13 +49,13 @@
     },
     {
       "part": "pcb_brand_stripes",
-      "note": "Exposed immersion silver: lockup checker streaks, racing stripes (teal = optional post-fab pad print)",
-      "volume_mm3": 1.28,
+      "note": "Exposed immersion silver: lockup checker streaks, diamond-cut edge line, pocket outlines (isolated B.Cu, no net)",
+      "volume_mm3": 4.39,
       "bbox": [
-        -7.6,
-        52.4,
-        -12.5,
-        12.5,
+        -12.0,
+        70.6,
+        -15.6,
+        15.6,
         3.57,
         3.6
       ]
