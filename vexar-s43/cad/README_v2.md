@@ -266,7 +266,7 @@ The tyre-to-shell gap is the tightest on the car.
 - the soldering jig
 - the 0.22 mm tyre-to-shell gap on a printed shell
 
-**Servo.** The CAD stays on the Spektrum **SPMSA2005** (A2005, 1.8 g, 16.0 × 15.0 × 8.2 mm, throw 9.1 mm, 0.14 s, 3.2–4.2 V, JST-SHR).
+**Servo: decided.** The car uses the Spektrum **SPMSA2005** (A2005, 1.8 g, 16.0 × 15.0 × 8.2 mm, throw 9.1 mm, 0.14 s, 3.2–4.2 V, JST-SHR).
 - The SPMAS2000L Long Throw is 22.0 × 16.9 × 8.2 mm. It does not fit without moving the battery PCM, notching the deck and moving the front leg.
 - It has the same electrical specs and speed, it is listed as discontinued at one retailer, and its extra throw is unused: we use ±2.62 mm.
 - Bench candidate for lower latency: GS-1502 (Goteck), 1.5 g, digital, coreless.
