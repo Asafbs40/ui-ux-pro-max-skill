@@ -302,3 +302,55 @@ The four rims are now metal-printed (SLM/DMLS) in **Ti-6Al-4V**, with the spokes
 - the service's minimum-wall rule against our 0.5 mm lip and spoke sections (ask for a DFM check before ordering)
 - the price
 - whether the tyre bead holds on a polished metal seat (CA or a light knurl may be needed)
+
+## v2.9: RALLY01 shell from the RALLY PROTO 01 illustration, and speed classes
+
+**Shell.** `cad/shell_rally.py` builds `ref/RALLY01.stl` from Asaf's illustration `ref/RALLY_PROTO_01.png`.
+- The side and top views are traced in pixels: outline, arches, belt line, plan, greenhouse, and every feature. The tables keep the pixel values.
+- Scale: the arch centres are 616.2 px apart, which is the 61.5 mm wheelbase.
+- Built as a voxel solid at 0.25 mm, rounded, hollowed to a 1.0 mm wall with an open bottom, with the openings cut. Then marching cubes, Taubin smoothing and 120k faces.
+- The traced tables are smoothed along x so the pixel knots leave no creases.
+- Features: open windscreen and side windows, hood scoop and louvres, roof pod, mirrors, grille and intakes, fender and door vents, diffuser, raised lamp lenses, and a rear wing on two stalks with endplates.
+- Badges and the number-plate emblem are left off; the branding is the livery.
+- Size: 102.4 x 45.5 x 35.4 mm with the wing. About 8.1 g in PA12.
+
+**Camera not moved** (lens x 26.3, z 24.8). The shell sits 0.8 mm lower than the picture's arch centre, and the rear of the hood drops 1.6 mm toward the windscreen. Those are the only deviations from the illustration.
+
+| View at hfov 55 | V2 ground / occluded | RALLY01 ground / occluded |
+|---|---|---|
+| tilt 5° | 22.1 % / 39.6 % | **22.9 % / 38.8 %** |
+| tilt 8° | 22.6 % / 45.8 % | **28.2 % / 40.1 %** |
+
+**Clearances (WB 61.5).** No shell contact at 0/0, ±25° with bump −0.3 and +0.75.
+
+| Part | Smallest gap to the shell |
+|---|---|
+| rear LEDs | 0.38 mm (tight) |
+| front magnets | 0.73 mm |
+| rear magnets | 0.76 mm (auto-fitted studs) |
+| rear lamp board | 0.86 mm |
+| tyres | ≥ 1.0 mm |
+
+Like V2, the arches are built for 61.5: at WB 59 the rear tyres have 0.35 mm, and at 66 they touch.
+
+**GLB.** The shell goes into the GLB as one indexed mesh (`glb_add_mesh_part`). The GLB dropped from 77 MB to 14.5 MB, and the surface renders smooth.
+
+**Livery** (`render/livery.js`) is laid out in millimetres on this shell:
+- front-door teal slash with VEXAR
+- number 001 on the rear door and the roof
+- THE BRIDGE on the black side skirt
+- GLANCE on the front fender and LYXO on the rear quarter
+- eagle on the hood and VEXAR on a teal wing
+- red rear light bar and black pillars
+
+Renders: `out_v2/renders/rally_hero.png`, `rally_side.png`, `rally_rear.png`, `rally_top.png`.
+
+**Speed classes (firmware v0.4).** See `firmware/SPEED.md`.
+- ROOKIE 0.90, PRO 1.25 (main class) and RACE 1.50 m/s.
+- The cap is battery-compensated, set by race control only (packet 0x04 with PIN), and calibrated per car.
+- A speed-sensitive steering assist keeps lateral acceleration under 0.75–0.95 g. Rollover is about 1.35 g static with the shell.
+
+**Not verified:**
+- The print itself: 1.0 mm walls and the thin wing stalks in PA12 MJF or resin.
+- Lamp alignment. The headlight lenses sit at z 14–18, but the front LEDs are at z 10.7 and shine through the lower intake. The tail lamps are at z 18–23, the rear LEDs at z 16.7. The lamp boards need moving, or light pipes.
+- **Trade dress:** the illustration's face, hood scoop, lamps and wing read strongly as one production rally sedan. An attorney should check design rights before the shell is sold.

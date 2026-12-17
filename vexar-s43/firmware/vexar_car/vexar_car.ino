@@ -12,6 +12,8 @@
  *   - Control is applied the moment a packet arrives, in the receive handler.
  *   - Camera grabs the LATEST frame and drops old ones; small frames (QVGA) by default.
  *   - Failsafe: no command for FAILSAFE_MS -> motor off, wheels straight.
+ *   - Speed control (v0.4) runs on the car, inside the same receive handler: it adds
+ *     no transport delay. See SPEED.md for the physics behind the numbers below.
  *
  * Wiring (XIAO pin -> part):
  *   D0  (GPIO1) -> front lights (white LEDs, 220R each)
@@ -28,10 +30,11 @@
 #include <esp_wifi.h>
 #include <esp_camera.h>
 #include <esp_http_server.h>
+#include <Preferences.h>
 #include "web.h"
 
 // ------------------------------------------------------------------ config
-#define FW_VERSION    "0.3"
+#define FW_VERSION    "0.4"
 #define CAR_ID        "001"
 #define AP_SSID       "VEXAR-" CAR_ID
 #define AP_PASS       "vexar2026"        // 8+ chars; change per car
@@ -41,12 +44,35 @@
 #define STA_PASS      ""
 
 #define FAILSAFE_MS   250                 // no command for this long -> stop
-#define THROTTLE_MAX  70                  // % cap while testing; raise later
+#define THROTTLE_MAX  100                 // hard ceiling in %; the speed class (below) is the real cap
 #define SERVO_CENTER_US 1500
 #define SERVO_RANGE_US  450               // +/- from centre at full lock
 #define SERVO_TRIM_US   0                 // fine centre trim
 #define SERVO_REVERSE   false
 #define MOTOR_REVERSE   false
+
+// ------------------------------------------------------------------ speed control (v0.4)
+// Classes are set by race control only (packet 0x04 + PIN), never from the driver's screen.
+// cap: top speed in mm/s (0 = no cap). aSafe: lateral limit for the steering assist in
+// hundredths of g (0 = off). slew: throttle rise limit above 60 % in %/s (0 = off).
+// Rollover of the S-43 with the RALLY01 shell starts near 1.2 g (CG 12.2 mm), so aSafe stays below 1 g.
+struct SpeedClass { const char *name; uint16_t cap; uint16_t aSafe; uint16_t slew; };
+static const SpeedClass CLASSES[] = {
+  {"ROOKIE",  900, 75, 250},     // 0.90 m/s = 139 km/h scale
+  {"PRO",    1250, 85,   0},     // 1.25 m/s = 194 km/h scale
+  {"RACE",   1500, 95,   0},     // 1.50 m/s = 232 km/h scale
+  {"OPEN",      0,  0,   0},     // bench and calibration only
+};
+#define N_CLASSES       (sizeof(CLASSES) / sizeof(CLASSES[0]))
+#define DEFAULT_CLASS   0                 // a new car boots as ROOKIE
+#define RC_PIN          4343              // race-control PIN; change per car / event
+#define CAL_DEFAULT     420               // mm/s of top speed per volt across the motor; measure per car
+#define REVERSE_SHARE   0.6f              // reverse cap as a share of the forward cap
+#define VBAT_ASSUME     4.2f              // no divider fitted: assume a full cell (never exceeds the cap)
+#define WB_M            0.0615f           // wheelbase (nominal)
+#define LOCK_DEG        25.0f             // steering angle at 100 %
+#define VEST_TAU_UP     0.30f             // s, speed model rise (measure: 0 -> 63 % of top speed)
+#define VEST_TAU_DN     0.15f             // s, speed model fall / brake
 
 // ------------------------------------------------------------------ pins
 #define PIN_LIGHT_F   1
@@ -113,6 +139,21 @@ static volatile bool failsafe = true;
 static volatile uint32_t brakeUntilMs = 0;
 static int8_t prevThrottle = 0;
 
+// speed control state (written by the control handler and by loop(): guarded by driveMux)
+static portMUX_TYPE driveMux = portMUX_INITIALIZER_UNLOCKED;
+static volatile uint8_t speedClass = DEFAULT_CLASS;
+static volatile uint16_t calMmsPerV = CAL_DEFAULT;
+static volatile float vbat = VBAT_ASSUME;      // filtered battery volts used for the cap
+static volatile bool vbatMeasured = false;
+static float vEst = 0;                          // model speed, mm/s, signed
+static float thrOut = 0;                        // throttle after the slew limit, %
+static uint32_t driveMs = 0;
+static volatile int steerPct = 100;             // steering available after the assist, % (telemetry)
+static volatile bool nvsDirty = false;
+static volatile uint8_t rcBad = 0;
+static volatile uint32_t rcLockUntil = 0;
+static Preferences prefs;
+
 static httpd_handle_t ctlServer = nullptr, vidServer = nullptr;
 static volatile int ctlFd = -1, vidFd = -1;
 static volatile uint32_t framesSent = 0, lastFrameBytes = 0;
@@ -129,21 +170,66 @@ static void setSteer(int8_t s) {               // -100..100, + = right
   pwmWrite(PIN_SERVO, CH_SERVO, duty);
 }
 
-static void setThrottle(int8_t t) {            // -100..100, + = forward
-  if (MOTOR_REVERSE) t = -t;
-  int v = constrain((int)t, -100, 100) * THROTTLE_MAX / 100;
+static void setMotor(float d) {                 // -1..1 of full duty, + = forward
+  if (MOTOR_REVERSE) d = -d;
+  d = constrain(d, -1.0f, 1.0f);
   uint32_t full = (1u << MOTOR_BITS) - 1;
-  uint32_t duty = (uint32_t)abs(v) * full / 100;
-  if (v > 0) {        // DRV8833: IN1 PWM, IN2 low = forward, fast decay
+  uint32_t duty = (uint32_t)(fabsf(d) * full + 0.5f);
+  if (duty > 0 && d > 0) {        // DRV8833: IN1 PWM, IN2 low = forward, fast decay
     pwmWrite(PIN_MOTOR_A, CH_MOTOR_A, duty);
     pwmWrite(PIN_MOTOR_B, CH_MOTOR_B, 0);
-  } else if (v < 0) {
+  } else if (duty > 0) {
     pwmWrite(PIN_MOTOR_A, CH_MOTOR_A, 0);
     pwmWrite(PIN_MOTOR_B, CH_MOTOR_B, duty);
   } else {            // both high = brake
     pwmWrite(PIN_MOTOR_A, CH_MOTOR_A, full);
     pwmWrite(PIN_MOTOR_B, CH_MOTOR_B, full);
   }
+}
+
+// Highest duty (0..1) at full throttle for the current class: the class cap turned into a
+// motor voltage and divided by the battery voltage, so a full and a tired cell give the
+// same top speed. The motor never goes faster than the cap; under load it is a bit slower.
+static float dutyLimit() {
+  float lim = THROTTLE_MAX / 100.0f;
+  const SpeedClass &c = CLASSES[speedClass];
+  if (c.cap) lim = fminf(lim, (c.cap / (float)calMmsPerV) / fmaxf(vbat, 2.8f));
+  return lim;
+}
+
+// Steering available at the model speed: keeps v^2 * tan(delta) / WB under aSafe.
+static float steerLimit(float vMms) {
+  const SpeedClass &c = CLASSES[speedClass];
+  float v = fabsf(vMms) / 1000.0f;
+  if (!c.aSafe || v < 0.3f) return 1.0f;
+  float dMax = atanf(c.aSafe * 0.0981f * WB_M / (v * v)) * 57.2958f;
+  return fminf(1.0f, dMax / LOCK_DEG);
+}
+
+// Turns the driver's command into outputs. Called at once by the control handler (no
+// added delay) and every 5 ms by loop() so the model, the slew and the assist keep up.
+static void driveUpdate(uint32_t now) {
+  float duty, steerFrac;
+  int8_t s;
+  taskENTER_CRITICAL(&driveMux);
+  float dt = driveMs ? (now - driveMs) / 1000.0f : 0;
+  if (dt > 0.1f) dt = 0.1f;
+  driveMs = now;
+  const SpeedClass &c = CLASSES[speedClass];
+  float want = failsafe ? 0 : (float)cmdThrottle;
+  if (c.slew && want > 60 && want > thrOut) thrOut = fminf(want, fmaxf(thrOut, 60.0f) + c.slew * dt);
+  else thrOut = want;
+  float lim = dutyLimit();
+  duty = thrOut / 100.0f * lim * (thrOut < 0 ? REVERSE_SHARE : 1.0f);
+  float target = duty * vbat * calMmsPerV;                   // steady speed this duty gives, mm/s
+  float tau = (fabsf(target) > fabsf(vEst) && target * vEst >= 0) ? VEST_TAU_UP : VEST_TAU_DN;
+  if (dt > 0) vEst += (target - vEst) * fminf(1.0f, dt / tau);
+  steerFrac = steerLimit(vEst);
+  s = failsafe ? 0 : cmdSteer;
+  taskEXIT_CRITICAL(&driveMux);
+  steerPct = (int)(steerFrac * 100);
+  setSteer((int8_t)lroundf(s * steerFrac));
+  setMotor(duty);
 }
 
 static void updateLights(uint32_t now) {
@@ -162,16 +248,15 @@ static void applyCommand(int8_t steer, int8_t throttle, bool lights) {
   lightsOn = lights;
   lastCmdMs = now;
   failsafe = false;
-  setSteer(steer);
-  setThrottle(throttle);
+  driveUpdate(now);
   updateLights(now);
 }
 
 static void enterFailsafe() {
   failsafe = true;
   cmdThrottle = 0;
-  setThrottle(0);
-  setSteer(0);
+  cmdSteer = 0;
+  driveUpdate(millis());
   updateLights(millis());
 }
 
@@ -259,6 +344,32 @@ static esp_err_t indexHandler(httpd_req_t *req) {
 //   0x01 seqLo seqHi steer(int8) throttle(int8) flags  -> drive (flags bit0 = lights)
 //   0x02 + 8 bytes                                      -> ping, echoed back unchanged
 //   0x03 framesize quality                               -> video settings
+//   0x04 pinLo pinHi op a b                              -> race control (v0.4)
+//        op 1: speed class a (0 ROOKIE, 1 PRO, 2 RACE, 3 OPEN)
+//        op 2: calibration a|b<<8 = mm/s per volt (200..1500)
+//        5 wrong PINs lock race control for 60 s. Settings are kept in NVS.
+static void raceControl(httpd_req_t *req, const uint8_t *b) {
+  uint32_t now = millis();
+  const char *res = "bad";
+  if ((int32_t)(rcLockUntil - now) > 0) res = "locked";
+  else if ((uint16_t)(b[1] | b[2] << 8) != RC_PIN) {
+    if (++rcBad >= 5) { rcBad = 0; rcLockUntil = now + 60000; }
+    res = "pin";
+  } else {
+    rcBad = 0;
+    uint16_t val = b[4] | b[5] << 8;
+    if (b[3] == 1 && b[4] < N_CLASSES) { speedClass = b[4]; res = "ok"; }
+    else if (b[3] == 2 && val >= 200 && val <= 1500) { calMmsPerV = val; res = "ok"; }
+    if (res[0] == 'o') nvsDirty = true;             // written from loop(), never in this handler
+  }
+  char msg[96];
+  int n = snprintf(msg, sizeof(msg), "{\"rc\":\"%s\",\"cls\":\"%s\",\"cal\":%u}", res,
+                   CLASSES[speedClass].name, (unsigned)calMmsPerV);
+  httpd_ws_frame_t r = {};
+  r.type = HTTPD_WS_TYPE_TEXT; r.payload = (uint8_t *)msg; r.len = n;
+  httpd_ws_send_frame(req, &r);
+}
+
 static esp_err_t ctlHandler(httpd_req_t *req) {
   if (req->method == HTTP_GET) { ctlFd = httpd_req_to_sockfd(req); return ESP_OK; }
   uint8_t buf[16];
@@ -285,6 +396,9 @@ static esp_err_t ctlHandler(httpd_req_t *req) {
         if (fs == FRAMESIZE_QVGA || fs == FRAMESIZE_HVGA || fs == FRAMESIZE_VGA) wantSize = (framesize_t)fs;
         wantQuality = constrain((int)buf[2], 8, 40);
       }
+      break;
+    case 0x04:
+      if (f.len >= 6) raceControl(req, buf);
       break;
   }
   return ESP_OK;
@@ -341,6 +455,15 @@ static float batteryVolts() {
   return mv * 2 / 1000.0f;                        // 100k/100k divider
 }
 
+// Filtered cell voltage for the speed cap. Under 2.5 V means no divider is fitted: then
+// the cap assumes a full cell, so the car can only be slower than the cap, never faster.
+static void sampleBattery() {
+  float v = batteryVolts();
+  if (v < 2.5f || v > 4.5f) { vbatMeasured = false; vbat = VBAT_ASSUME; return; }
+  vbat = vbatMeasured ? vbat + (v - vbat) * 0.05f : v;
+  vbatMeasured = true;
+}
+
 static void sendTelemetry() {
   static uint32_t lastFrames = 0, lastMs = 0;
   uint32_t now = millis();
@@ -354,11 +477,13 @@ static void sendTelemetry() {
     wifi_sta_list_t list;
     if (esp_wifi_ap_get_sta_list(&list) == ESP_OK && list.num > 0) rssi = list.sta[0].rssi;
   }
-  char msg[200];
+  char msg[280];
   int n = snprintf(msg, sizeof(msg),
-      "{\"fps\":%.1f,\"kb\":%u,\"bat\":%.2f,\"rssi\":%d,\"fs\":%d,\"heap\":%u,\"cam\":%u,\"tx\":%u,\"cr\":%u}",
-      fps, (unsigned)(lastFrameBytes / 1024), batteryVolts(), rssi, failsafe ? 1 : 0,
-      (unsigned)(ESP.getFreeHeap() / 1024), (unsigned)camErrors, (unsigned)sendErrors, (unsigned)camResets);
+      "{\"fps\":%.1f,\"kb\":%u,\"bat\":%.2f,\"rssi\":%d,\"fs\":%d,\"heap\":%u,\"cam\":%u,\"tx\":%u,\"cr\":%u,"
+      "\"cls\":\"%s\",\"cap\":%u,\"v\":%d,\"st\":%d,\"cal\":%u}",
+      fps, (unsigned)(lastFrameBytes / 1024), vbatMeasured ? (float)vbat : 0.0f, rssi, failsafe ? 1 : 0,
+      (unsigned)(ESP.getFreeHeap() / 1024), (unsigned)camErrors, (unsigned)sendErrors, (unsigned)camResets,
+      CLASSES[speedClass].name, (unsigned)CLASSES[speedClass].cap, (int)vEst, (int)steerPct, (unsigned)calMmsPerV);
   httpd_ws_frame_t f = {};
   f.type = HTTPD_WS_TYPE_TEXT; f.payload = (uint8_t *)msg; f.len = n;
   if (httpd_ws_send_frame_async(ctlServer, fd, &f) != ESP_OK) ctlFd = -1;
@@ -372,8 +497,13 @@ void setup() {
   pwmInit(PIN_SERVO, CH_SERVO, SERVO_HZ, SERVO_BITS);
   pwmInit(PIN_LIGHT_F, CH_LIGHT_F, LIGHT_HZ, LIGHT_BITS);
   pwmInit(PIN_LIGHT_R, CH_LIGHT_R, LIGHT_HZ, LIGHT_BITS);
-  enterFailsafe();
+  prefs.begin("vexar", false);
+  speedClass = prefs.getUChar("cls", DEFAULT_CLASS);
+  if (speedClass >= N_CLASSES) speedClass = DEFAULT_CLASS;
+  calMmsPerV = prefs.getUShort("cal", CAL_DEFAULT);
   analogSetPinAttenuation(PIN_BATT, ADC_11db);
+  sampleBattery();
+  enterFailsafe();
 
   bool camOk = cameraInit();
 
@@ -392,15 +522,19 @@ void setup() {
   startServers();
   if (camOk) xTaskCreatePinnedToCore(videoTask, "video", 6144, nullptr, 3, nullptr, 0);
 
-  Serial.printf("VEXAR v" FW_VERSION " %s ready. Camera %s. Open http://%s\n", CAR_ID, camOk ? "OK" : "FAILED",
+  Serial.printf("VEXAR v" FW_VERSION " %s ready. Class %s. Camera %s. Open http://%s\n", CAR_ID,
+                CLASSES[speedClass].name, camOk ? "OK" : "FAILED",
                 (WiFi.getMode() & WIFI_MODE_STA) ? WiFi.localIP().toString().c_str()
                                                  : WiFi.softAPIP().toString().c_str());
 }
 
 void loop() {
-  static uint32_t lastTel = 0;
+  static uint32_t lastTel = 0, lastBat = 0;
   uint32_t now = millis();
   if (!failsafe && now - lastCmdMs > FAILSAFE_MS) enterFailsafe();
+  driveUpdate(now);                               // speed model, slew and steering assist
+  if (now - lastBat >= 100) { lastBat = now; sampleBattery(); }
+  if (nvsDirty) { nvsDirty = false; prefs.putUChar("cls", speedClass); prefs.putUShort("cal", calMmsPerV); }
   if (now - lastTel >= 500) { lastTel = now; sendTelemetry(); }
   updateLights(now);
   delay(5);

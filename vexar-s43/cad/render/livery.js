@@ -1,4 +1,4 @@
-// VEXAR race livery for the reference shell: canvas atlas + planar projection by face normal.
+// VEXAR race livery for the RALLY01 shell (cad/shell_rally.py): canvas atlas + planar projection by face normal.
 // Atlas 2048 x 2048: [0..512) left side, [512..1024) right side, [1024..2048) top view.
 // Sponsor names are set in our own type (no third-party logo artwork): placeholders until each
 // sponsor approves its mark.
@@ -7,74 +7,75 @@
   const SPONSORS = ['LYXO', 'GLANCE', 'THE BRIDGE'];
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
+  // Layout in CAD millimetres on the RALLY01 shell (bounding box of ref/RALLY01_view.stl):
+  // x from the front axle (+ rearward), z up. The UV projection maps that box onto the atlas.
+  const BX0 = -21.57, BL = 102.09, BZ0 = 2.54, BH = 32.66, BW = 45.22;
+  const KX = C / BL, KYS = 512 / BH, KYT = 1024 / BW;          // px per mm: length, side height, top width
+  const RED = '#b0141c', SMOKE = '#22272e';
+
   function side(c, y0, front) {        // front: 'left' | 'right' (where the nose is in this strip)
-    const W = C, H = 512, X = p => front === 'left' ? p * W : (1 - p) * W, s = front === 'left' ? 1 : -1;
+    const W = C, H = 512;
+    const X = x => { const u = (x - BX0) / BL; return front === 'left' ? u * W : (1 - u) * W; };
+    const Y = z => y0 + (1 - (z - BZ0) / BH) * H;
+    const box = (x0, x1, z0, z1, col) => { c.fillStyle = col; const a = X(x0), b = X(x1); c.fillRect(Math.min(a, b), Y(z1), Math.abs(b - a), Y(z0) - Y(z1)); };
+    const poly = (pts, col) => { c.fillStyle = col; c.beginPath(); pts.forEach(([x, z], i) => i ? c.lineTo(X(x), Y(z)) : c.moveTo(X(x), Y(z))); c.closePath(); c.fill(); };
+    const text = (t, x, z, hmm, font, col) => {    // hmm: cap height in mm, drawn undistorted on the body
+      c.save(); c.translate(X(x), Y(z)); c.scale(1, KYS / KX);
+      c.font = font.replace('#', Math.round(hmm * KX * 1.35) + 'px'); c.fillStyle = col;
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, 0, 0); c.restore();
+    };
     c.save(); c.beginPath(); c.rect(0, y0, W, H); c.clip();
     c.fillStyle = PEARL; c.fillRect(0, y0, W, H);
-    // up = fraction of body height (0 ground .. 1 roof); canvas y for it:
-    const Y = up => y0 + (1 - up) * H;
-    // checkered fade on the rear quarter (the jersey's sleeves)
-    for (let i = 0; i < 16; i++) for (let j = 0; j < 7; j++) {
-      const p = 0.80 + i * 0.0125, a = Math.max(0, (i - 2) / 13);
-      if ((i + j) % 2) continue;
-      c.fillStyle = `rgba(13,14,16,${(a * 0.9).toFixed(2)})`;
-      c.fillRect(Math.min(X(p), X(p + .0125)), Y(.62 - j * .055), Math.abs(X(p + .0125) - X(p)), H * .055);
-    }
-    // teal slash with VEXAR (jersey back)
-    c.fillStyle = TEAL; c.beginPath();
-    c.moveTo(X(.30), Y(.22)); c.lineTo(X(.47), Y(.22)); c.lineTo(X(.70), Y(.60)); c.lineTo(X(.53), Y(.60)); c.closePath(); c.fill();
-    c.fillStyle = GREY; c.beginPath();
-    c.moveTo(X(.48), Y(.22)); c.lineTo(X(.51), Y(.22)); c.lineTo(X(.74), Y(.60)); c.lineTo(X(.71), Y(.60)); c.closePath(); c.fill();
-    c.fillStyle = INK; c.beginPath();
-    c.moveTo(X(.255), Y(.22)); c.lineTo(X(.275), Y(.22)); c.lineTo(X(.505), Y(.60)); c.lineTo(X(.485), Y(.60)); c.closePath(); c.fill();
-    c.save(); c.translate(X(.50), Y(.41)); c.rotate(-s * 0.0);
-    c.font = 'italic 900 118px system-ui,Arial'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = '#ffffff'; c.fillText('VEXAR', 0, 4); c.restore();
-    // number roundel on the door
-    c.fillStyle = INK; c.beginPath(); c.arc(X(.315), Y(.40), 62, 0, 7); c.fill();
-    c.strokeStyle = TEAL2; c.lineWidth = 8; c.stroke();
-    c.fillStyle = '#fff'; c.font = '800 64px ui-monospace,monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText("001", X(.315), Y(.40) + 3);
-    // black sill with sponsor
-    c.fillStyle = INK; c.fillRect(0, Y(.22), W, H * .22 + 1);
-    c.fillStyle = TEAL; c.fillRect(0, Y(.22), W, 8);
-    c.fillStyle = '#fff'; c.font = '800 46px system-ui,Arial'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(SPONSORS[2], X(.50), Y(.13));
-    // sponsor stickers: front fender + rear quarter
-    const sticker = (txt, p, up, w) => {
-      c.fillStyle = INK; c.fillRect(X(p) - w / 2, Y(up) - 30, w, 60);
-      c.fillStyle = '#fff'; c.font = '900 italic 40px system-ui,Arial'; c.fillText(txt, X(p), Y(up) + 2);
-    };
-    sticker(SPONSORS[1], .335, .56, 210);
-    sticker(SPONSORS[0], .775, .635, 160);
-    c.fillStyle = INK; c.font = '700 26px ui-monospace,monospace'; c.fillText('AEQUITAS · S-43', X(.64), Y(.27));
-    // dark greenhouse (pillars / window frames)
-    c.fillStyle = INK; c.fillRect(0, y0, W, H * .30);
-    c.fillStyle = TEAL; c.fillRect(0, Y(.70), W, 6);
+    // greenhouse: black pillars and frames between windscreen base and C-pillar foot, teal belt line
+    box(8.4, 67.5, 22.4, 40, INK); box(8.4, 67.5, 21.9, 22.4, TEAL);
+    // rear wing endplates teal
+    box(66.5, 85, 25.5, 40, TEAL);
+    // teal slash with VEXAR over the front door, grey and black accent lines
+    poly([[12.5, 7.2], [33, 7.2], [45, 21.9], [24.5, 21.9]], TEAL);
+    poly([[33.8, 7.2], [35.6, 7.2], [47.6, 21.9], [45.8, 21.9]], GREY);
+    poly([[10.4, 7.2], [11.6, 7.2], [23.6, 21.9], [22.4, 21.9]], INK);
+    text('VEXAR', 27.8, 14.6, 3.9, 'italic 900 # system-ui,Arial', '#ffffff');
+    // black side skirt with teal edge and title sponsor
+    box(-30, 90, 0, 6.8, INK); box(-30, 90, 6.8, 7.3, TEAL);
+    text(SPONSORS[2], 31, 4.7, 2.2, '800 # system-ui,Arial', '#ffffff');
+    // rear-door number (an ellipse on the atlas is a circle on the car)
+    c.save(); c.translate(X(41.6), Y(15.2)); c.scale(1, KYS / KX);
+    c.fillStyle = INK; c.beginPath(); c.arc(0, 0, 3.9 * KX, 0, 7); c.fill(); c.strokeStyle = TEAL2; c.lineWidth = 0.5 * KX; c.stroke();
+    c.fillStyle = '#fff'; c.font = '800 ' + Math.round(3.1 * KX) + 'px ui-monospace,monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('001', 0, 0.3 * KX);
+    c.restore();
+    text('AEQUITAS · S-43', 41.6, 9.2, 0.85, '700 # ui-monospace,monospace', INK);
+    // sponsor stickers: front fender over the arch, rear quarter behind the slash
+    const sticker = (t, x, z, w) => { box(x - w / 2, x + w / 2, z - 1.6, z + 1.6, INK); text(t, x, z, 1.7, 'italic 900 # system-ui,Arial', '#ffffff'); };
+    sticker(SPONSORS[1], 4.5, 19.2, 14);
+    sticker(SPONSORS[0], 71.5, 15.2, 10);
+    // lamps: smoked headlights with a white bar, red tail lamps
+    poly([[-17.8, 14.1], [-7.8, 14.1], [-9.6, 17.8], [-17.8, 17.8]], SMOKE);
+    box(-16.5, -10.5, 15.6, 16.3, '#e9eef2');
+    box(69.6, 85, 18.3, 22.8, RED);
     c.restore();
   }
 
   function top(c, img) {
-    const y0 = 1024, W = C, H = 1024;
+    const y0 = 1024, W = C, H = 1024, cy = y0 + H / 2;
+    const U = x => (x - BX0) / BL * W;
     c.fillStyle = PEARL; c.fillRect(0, y0, W, H);
-    // twin teal stripes + grey pinstripes along the centre line (u = length, v = width)
-    const cy = y0 + H / 2;
-    c.fillStyle = TEAL; c.fillRect(0, cy - 120, W, 90); c.fillRect(0, cy + 30, W, 90);
-    c.fillStyle = GREY; c.fillRect(0, cy - 140, W, 10); c.fillRect(0, cy + 130, W, 10);
-    // hood eagle (front = left of the strip)
-    if (img.eagle) { const w = 330, h = w * img.eagle.height / img.eagle.width;
-      c.save(); c.translate(W * .14, cy); c.rotate(Math.PI / 2); c.drawImage(img.eagle, -w / 2, -h / 2, w, h); c.restore(); }
+    // twin teal stripes with grey pinstripes, nose to tail
+    c.fillStyle = TEAL; c.fillRect(0, cy - 5.6 * KYT, W, 4.0 * KYT); c.fillRect(0, cy + 1.6 * KYT, W, 4.0 * KYT);
+    c.fillStyle = GREY; c.fillRect(0, cy - 6.4 * KYT, W, 0.45 * KYT); c.fillRect(0, cy + 5.95 * KYT, W, 0.45 * KYT);
+    // black A-pillar / windscreen frame band and black rear-window frame
+    c.fillStyle = INK; c.fillRect(U(8.4), y0, U(21.5) - U(8.4), H); c.fillRect(U(57.5), y0, U(66) - U(57.5), H);
+    // hood eagle, between the scoop and the windscreen
+    if (img.eagle) { const w = 10.5 * KYT, h = w * img.eagle.height / img.eagle.width;
+      c.save(); c.translate(U(3.2), cy); c.rotate(Math.PI / 2); c.drawImage(img.eagle, -w / 2, -h / 2, w, h); c.restore(); }
     // roof number
-    c.save(); c.translate(W * .585, cy); c.rotate(Math.PI / 2);
-    c.fillStyle = INK; c.beginPath(); c.arc(0, 0, 112, 0, 7); c.fill(); c.strokeStyle = TEAL2; c.lineWidth = 14; c.stroke();
-    c.fillStyle = '#fff'; c.font = '800 112px ui-monospace,monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('001', 0, 8);
+    c.save(); c.translate(U(47), cy); c.rotate(Math.PI / 2); c.scale(1, KX / KYT);
+    c.fillStyle = INK; c.beginPath(); c.arc(0, 0, 5.6 * KYT, 0, 7); c.fill(); c.strokeStyle = TEAL2; c.lineWidth = 0.6 * KYT; c.stroke();
+    c.fillStyle = '#fff'; c.font = '800 ' + Math.round(4.4 * KYT) + 'px ui-monospace,monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('001', 0, 0.3 * KYT);
     c.restore();
-    // roof-front banner (the reference shell has open window apertures)
-    c.save(); c.translate(W * .465, cy); c.rotate(Math.PI / 2);
-    c.fillStyle = INK; c.fillRect(-270, -36, 540, 72); c.fillStyle = '#fff'; c.font = 'italic 900 54px system-ui,Arial';
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('VEXAR RACING', 0, 4); c.restore();
-    // rear deck: VRC
-    if (img.vrc) { const w = 300, h = w * img.vrc.height / img.vrc.width;
-      c.save(); c.translate(W * .86, cy); c.rotate(Math.PI / 2); c.drawImage(img.vrc, -w / 2, -h / 2, w, h); c.restore(); }
+    // rear wing: teal blade with VEXAR across the span
+    c.fillStyle = TEAL; c.fillRect(U(65.8), y0, W - U(65.8), H);
+    c.save(); c.translate(U(73.5), cy); c.rotate(Math.PI / 2); c.fillStyle = '#fff';
+    c.font = 'italic 900 ' + Math.round(6.2 * KX * 1.35) + 'px system-ui,Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('VEXAR', 0, 0); c.restore();
   }
 
   window.makeLivery = async function () {

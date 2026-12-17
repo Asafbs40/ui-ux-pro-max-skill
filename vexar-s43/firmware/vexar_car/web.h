@@ -27,7 +27,7 @@ input[type=range]{width:100%}
 </style></head><body>
 <canvas id="v"></canvas><div id="flash"></div>
 <div id="rot"><div><b style="color:#2f6fb8">VEXAR</b><br><span data-he="סובבו את הטלפון לרוחב" data-en="Rotate your phone to landscape"></span></div></div>
-<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span style="color:#e6e3dc66">v0.3</span><span id="st">…</span></div>
+<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span style="color:#e6e3dc66">v0.4</span><span id="st">…</span></div>
 <div class="pad" id="steer"><div class="knob"></div><div class="lab" data-he="היגוי" data-en="Steer"></div></div>
 <div class="pad" id="thr"><div class="knob"></div><div class="lab" data-he="גז / אחורה" data-en="Throttle"></div></div>
 <div class="bar">
@@ -59,10 +59,10 @@ function connectCtl(){
  ctl.onopen=()=>{$('st').textContent='LIVE';$('st').className=''};
  ctl.onclose=()=>{$('st').textContent='OFFLINE';$('st').className='bad';setTimeout(connectCtl,700)};
  ctl.onmessage=e=>{
-  if(typeof e.data=='string'){const t=JSON.parse(e.data);
+  if(typeof e.data=='string'){const t=JSON.parse(e.data);if(t.rc){console.log('race control',t);return}
    $('bat').textContent=t.bat>2?t.bat.toFixed(2)+'V':'-';$('bat').className=t.bat>2&&t.bat<3.5?'bad':'';
    $('rssi').textContent=t.rssi||'-';$('rssi').className=t.rssi&&t.rssi<-75?'bad':'';
-   $('cam').textContent=t.fps.toFixed(0)+(t.cr?' R'+t.cr:'');$('cam').className=t.fps<5?'bad':'';$('st').textContent=t.fs?'STOP':'LIVE';$('st').className=t.fs?'bad':'';return;}
+   $('cam').textContent=t.fps.toFixed(0)+(t.cr?' R'+t.cr:'');$('cam').className=t.fps<5?'bad':'';if(t.cls)$('cls').textContent=t.cls+(t.cap?' '+(t.cap/1000).toFixed(2):'')+(t.st<100?' ◆'+t.st+'%':'');$('st').textContent=t.fs?'STOP':'LIVE';$('st').className=t.fs?'bad':'';return;}
   const b=new DataView(e.data);if(b.getUint8(0)==2){const rtt=performance.now()-b.getFloat64(1,true);pings.push(rtt);if(pings.length>20)pings.shift();
    const s=[...pings].sort((a,b)=>a-b);$('ping').textContent=s[s.length>>1].toFixed(0)+'ms';}
  };

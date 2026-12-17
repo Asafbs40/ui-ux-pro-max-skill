@@ -1067,7 +1067,7 @@ def bearings_front(steer=0.0, sides=(1, -1)):
 
 
 # ---------------------------------------------------------------- reference body (V2.stl from Asaf)
-BODY_STL = os.environ.get("VEXAR_BODY_STL", os.path.join(os.path.dirname(__file__), "ref", "V2.stl"))
+BODY_STL = os.environ.get("VEXAR_BODY_STL", os.path.join(os.path.dirname(__file__), "ref", "RALLY01.stl"))   # v2.9: RALLY PROTO 01 (shell_rally.py); V2.stl still fits
 
 
 BODY_DZ = float(os.environ.get("VEXAR_BODY_DZ", "0.5"))     # ride height: 0.5 mm (21 mm full scale) above the STL ground plane; v2.3 was 1.0. Tightest shell clearance 0.33 (front LEDs), tyre at 25 deg + full bump 0.42
@@ -1089,7 +1089,8 @@ def body_shape():
     from OCP.StlAPI import StlAPI_Reader
     from OCP.TopoDS import TopoDS_Shape
     sh = TopoDS_Shape()
-    StlAPI_Reader().Read(sh, BODY_STL)
+    view = BODY_STL[:-4] + "_view.stl"          # lighter display mesh (RALLY01: 30k faces) keeps the GLB small
+    StlAPI_Reader().Read(sh, view if os.path.exists(view) else BODY_STL)
     s = cq.Shape.cast(sh)
     s = s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), -90).translate(cq.Vector(-YF_STL, 0, BODY_DZ))
     return cq.Workplane("XY").add(s)
@@ -1111,7 +1112,7 @@ def strike_pads():
 
 
 def body_parts():
-    return [("body_ref", body_shape(), "#e6e3dc", "Reference shell V2.stl (fitted, not modified)"),
+    return [("body_ref", body_shape(), "#e6e3dc", f"Shell {os.path.basename(BODY_STL)} (RALLY01: from the RALLY PROTO 01 illustration, shell_rally.py)"),
             ("body_strike_pads", strike_pads(), "#cfd3d6", "4x Ø4.4 x 0.5 steel strike discs bonded in the shell")]
 
 
@@ -1230,6 +1231,47 @@ def build(with_body=True, steer=0.0):
     return parts
 
 
+def glb_add_mesh_part(path, name, colour, stl=None):
+    """Adds the shell to the GLB as ONE indexed, smooth-normal mesh in the CAD frame (the root node
+    already turns Z-up into glTF Y-up). An OCC shape made from an STL exports one face per triangle,
+    which made the GLB heavy and the shell look faceted."""
+    import numpy as np
+    import pygltflib, trimesh
+    m = trimesh.load(stl or BODY_STL)
+    v = m.vertices
+    V = np.c_[v[:, 1] - YF_STL, -v[:, 0], v[:, 2] + BODY_DZ].astype(np.float32)
+    F = m.faces.astype(np.uint32)
+    if np.linalg.det(np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1]])) < 0:
+        F = F[:, ::-1]
+    N = trimesh.Trimesh(V, F, process=False).vertex_normals.astype(np.float32)
+    g = pygltflib.GLTF2().load(path)
+    blob = bytearray(g.binary_blob() or b"")
+    def add(arr, target, comp, typ, mm=False):
+        while len(blob) % 4:
+            blob.append(0)
+        off = len(blob); data = arr.tobytes(); blob.extend(data)
+        g.bufferViews.append(pygltflib.BufferView(buffer=0, byteOffset=off, byteLength=len(data), target=target))
+        acc = pygltflib.Accessor(bufferView=len(g.bufferViews) - 1, componentType=comp,
+                                 count=int(arr.shape[0] if typ != "SCALAR" else arr.size), type=typ)
+        if mm:
+            acc.min = arr.min(0).tolist(); acc.max = arr.max(0).tolist()
+        g.accessors.append(acc)
+        return len(g.accessors) - 1
+    ip = add(V, pygltflib.ARRAY_BUFFER, pygltflib.FLOAT, "VEC3", True)
+    inn = add(N, pygltflib.ARRAY_BUFFER, pygltflib.FLOAT, "VEC3")
+    ii = add(F.reshape(-1), pygltflib.ELEMENT_ARRAY_BUFFER, pygltflib.UNSIGNED_INT, "SCALAR")
+    c = colour.lstrip("#")
+    g.materials.append(pygltflib.Material(name="mat_" + name, doubleSided=True, pbrMetallicRoughness=pygltflib.PbrMetallicRoughness(
+        baseColorFactor=[int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)] + [1.0], metallicFactor=0.0, roughnessFactor=0.5)))
+    g.meshes.append(pygltflib.Mesh(name=name, primitives=[pygltflib.Primitive(
+        attributes=pygltflib.Attributes(POSITION=ip, NORMAL=inn), indices=ii, material=len(g.materials) - 1)]))
+    g.nodes.append(pygltflib.Node(name=name, mesh=len(g.meshes) - 1))
+    g.nodes[g.scenes[0].nodes[0]].children.append(len(g.nodes) - 1)
+    g.buffers[0].byteLength = len(blob)
+    g.set_binary_blob(bytes(blob))
+    g.save_binary(path)
+
+
 def main(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     parts = build(steer=float(os.environ.get("VEXAR_STEER", "0")))   # display pose only
@@ -1238,17 +1280,23 @@ def main(out_dir):
     for name, wp, colour, note in parts:
         shape = wp.val() if len(wp.vals()) == 1 else cq.Compound.makeCompound(wp.vals())
         c = colour.lstrip("#")
-        assy.add(wp, name=name, color=cq.Color(*(int(c[i:i + 2], 16) / 255 for i in (0, 2, 4))))
+        if name != "body_ref":                  # the shell mesh is added to the GLB below
+            assy.add(wp, name=name, color=cq.Color(*(int(c[i:i + 2], 16) / 255 for i in (0, 2, 4))))
         bb = shape.BoundingBox()
         report.append(dict(part=name, note=note, volume_mm3=round(shape.Volume(), 2),
                            bbox=[round(v, 2) for v in (bb.xmin, bb.xmax, bb.ymin, bb.ymax, bb.zmin, bb.zmax)]))
     assy.export(os.path.join(out_dir, "VEXAR_S43_v2.glb"), tolerance=0.04, angularTolerance=0.3)
+    body = [p for p in parts if p[0] == "body_ref"]
+    if body:
+        glb_add_mesh_part(os.path.join(out_dir, "VEXAR_S43_v2.glb"), "body_ref", body[0][2])
     chassis = cq.Assembly(name="VEXAR_S43_v2_chassis")          # STEP without the reference shell (mesh)
     for name, wp, colour, note in parts:
         if not name.startswith("body_"):
             chassis.add(wp, name=name)
     chassis.export(os.path.join(out_dir, "VEXAR_S43_v2_chassis.step"))
     bb = assy.toCompound().BoundingBox()
+    if body:
+        bb = bb.add(body[0][1].val().BoundingBox())
     summary = dict(overall_mm=dict(length=round(bb.xlen, 1), width=round(bb.ylen, 1), height=round(bb.zlen, 1)),
                    wheelbase=WB, wheelbase_range=WB_RANGE, track=(TRACK_F, TRACK_R), ratio=RATIO, motor_z=MOTOR_Z, ackermann_arm=(ARM_X, round(ARM_Y, 2)),
                    servo_stroke_at_25deg=round(servo_stroke_for(STEER_MAX), 2), parts=report)
