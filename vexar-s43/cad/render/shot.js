@@ -9,5 +9,5 @@ await p.route('**/*',r=>{const u=r.request().url();
  return r.abort()});
 await p.goto('http://local/index.html');await p.waitForFunction(()=>window.ready,null,{timeout:180000});
 const shots=JSON.parse(process.argv[2]);
-for(const [n,v] of Object.entries(shots)){const d=await p.evaluate(v=>window.shot(v),v);fs.writeFileSync(path.join(D,n+'.png'),Buffer.from(d.split(',')[1],'base64'));console.log('ok',n)}
+for(const [n,v] of Object.entries(shots)){if(v.gt)await p.evaluate(g=>window.ground(g),v.gt);const d=await p.evaluate(v=>window.shot(v),v);fs.writeFileSync(path.join(D,n+'.png'),Buffer.from(d.split(',')[1],'base64'));console.log('ok',n)}
 console.log(errs);await b.close()})();

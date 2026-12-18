@@ -12,7 +12,7 @@
  *   - Control is applied the moment a packet arrives, in the receive handler.
  *   - Camera grabs the LATEST frame and drops old ones; small frames (QVGA) by default.
  *   - Failsafe: no command for FAILSAFE_MS -> motor off, wheels straight.
- *   - Speed control (v0.4) runs on the car, inside the same receive handler: it adds
+ *   - Speed control (v0.4, steering expo and angle cap v0.5) runs on the car, inside the same receive handler: it adds
  *     no transport delay. See SPEED.md for the physics behind the numbers below.
  *
  * Wiring (XIAO pin -> part):
@@ -34,7 +34,7 @@
 #include "web.h"
 
 // ------------------------------------------------------------------ config
-#define FW_VERSION    "0.4"
+#define FW_VERSION    "0.5"
 #define CAR_ID        "001"
 #define AP_SSID       "VEXAR-" CAR_ID
 #define AP_PASS       "vexar2026"        // 8+ chars; change per car
@@ -51,17 +51,20 @@
 #define SERVO_REVERSE   false
 #define MOTOR_REVERSE   false
 
-// ------------------------------------------------------------------ speed control (v0.4)
+// ------------------------------------------------------------------ speed control (v0.4 / v0.5)
 // Classes are set by race control only (packet 0x04 + PIN), never from the driver's screen.
 // cap: top speed in mm/s (0 = no cap). aSafe: lateral limit for the steering assist in
 // hundredths of g (0 = off). slew: throttle rise limit above 60 % in %/s (0 = off).
-// Rollover of the S-43 with the V2 or SB01 shell starts near 1.25 g (CG 11.6 mm), so aSafe stays below 1 g.
-struct SpeedClass { const char *name; uint16_t cap; uint16_t aSafe; uint16_t slew; };
+// expo: steering curve in hundredths, out = (1-e)x + e x^3: softer round centre, full lock kept.
+// v0.5 (firmware/tools/drive_sim.py): expo and the ROOKIE cap 0.75 cut offs per lap for new
+// drivers from ~10 to ~1.3, and the assist now caps the angle instead of scaling every input.
+// Rollover of the S-43 with the V2 GT-R shell starts near 1.25 g (CG 11.6 mm), so aSafe stays below 1 g.
+struct SpeedClass { const char *name; uint16_t cap; uint16_t aSafe; uint16_t slew; uint8_t expo; };
 static const SpeedClass CLASSES[] = {
-  {"ROOKIE",  900, 75, 250},     // 0.90 m/s = 139 km/h scale
-  {"PRO",    1250, 85,   0},     // 1.25 m/s = 194 km/h scale
-  {"RACE",   1500, 95,   0},     // 1.50 m/s = 232 km/h scale
-  {"OPEN",      0,  0,   0},     // bench and calibration only
+  {"ROOKIE",  750, 75, 250, 70},     // 0.75 m/s = 116 km/h scale
+  {"PRO",    1250, 85,   0, 50},     // 1.25 m/s = 194 km/h scale
+  {"RACE",   1500, 95,   0, 50},     // 1.50 m/s = 232 km/h scale
+  {"OPEN",      0,  0,   0,  0},     // bench and calibration only
 };
 #define N_CLASSES       (sizeof(CLASSES) / sizeof(CLASSES[0]))
 #define DEFAULT_CLASS   0                 // a new car boots as ROOKIE
@@ -197,7 +200,9 @@ static float dutyLimit() {
   return lim;
 }
 
-// Steering available at the model speed: keeps v^2 * tan(delta) / WB under aSafe.
+// Steering available at the model speed: keeps v^2 * tan(delta) / WB under aSafe. It is a
+// ceiling on the angle (v0.5); v0.4 scaled every input by it, which changed the steering
+// gain with speed and made drivers weave (drive_sim: 4.2 -> 0.2 offs per lap for a pro in PRO).
 static float steerLimit(float vMms) {
   const SpeedClass &c = CLASSES[speedClass];
   float v = fabsf(vMms) / 1000.0f;
@@ -226,9 +231,13 @@ static void driveUpdate(uint32_t now) {
   if (dt > 0) vEst += (target - vEst) * fminf(1.0f, dt / tau);
   steerFrac = steerLimit(vEst);
   s = failsafe ? 0 : cmdSteer;
+  float e = c.expo / 100.0f;
   taskEXIT_CRITICAL(&driveMux);
   steerPct = (int)(steerFrac * 100);
-  setSteer((int8_t)lroundf(s * steerFrac));
+  float x = s / 100.0f;
+  x = (1.0f - e) * x + e * x * x * x;                         // expo
+  x = fmaxf(-steerFrac, fminf(steerFrac, x));                  // assist: cap the angle, 1:1 below it
+  setSteer((int8_t)lroundf(x * 100.0f));
   setMotor(duty);
 }
 

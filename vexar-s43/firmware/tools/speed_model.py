@@ -2,7 +2,7 @@
 
 Point-mass lap on the VEXAR Circuit centre line (track/track_plan.py): v(s) = min(cap, sqrt(mu*g*R)),
 forward pass with the traction-limited acceleration, backward pass with braking. The car numbers
-come from the S-43 v2 CAD (track, wheelbase, CG with the V2 GT-R or SB01 shell). Everything marked
+come from the S-43 v2 CAD (track, wheelbase, CG with the V2 GT-R shell). Everything marked
 "assumed" has to be measured on the first cars (tyre mu, acceleration, braking, top speed).
 
     python speed_model.py
@@ -15,7 +15,7 @@ import track_plan as T
 G = 9.81
 WB = 0.0615                 # m
 HALF_TRACK = 0.0165         # front (narrower axle) m
-CG_H = 0.0116               # m, chassis ~42.8 g @ 10.3 + shell (PA12): V2 12.1 g @ 15.9 -> 11.5, SB01 7.7 g @ 18.5 -> 11.5; 11.6 kept as margin
+CG_H = 0.0116               # m, chassis ~42.8 g @ 10.3 + V2 GT-R shell 12.1 g (PA12) @ 15.9 -> 11.5; 11.6 kept as margin
 MU = 0.9                    # assumed: hard TPU tyre on the printed vinyl mat
 ACC = 3.0                   # m/s^2 assumed (8520 + 20:1 worm, 46 g)
 DEC = 4.0                   # m/s^2 assumed (motor brake on the rear axle)

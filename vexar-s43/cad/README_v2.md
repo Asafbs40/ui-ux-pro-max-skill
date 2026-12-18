@@ -308,54 +308,37 @@ The four rims are now metal-printed (SLM/DMLS) in **Ti-6Al-4V**, with the spokes
 See `firmware/SPEED.md`.
 - ROOKIE 0.90, PRO 1.25 (main class) and RACE 1.50 m/s.
 - The cap is battery-compensated, set by race control only (packet 0x04 with PIN), and calibrated per car.
-- A speed-sensitive steering assist keeps lateral acceleration under 0.75–0.95 g. Static rollover is about 1.42 g with either shell (CG 11.6 mm).
+- A speed-sensitive steering assist keeps lateral acceleration under 0.75–0.95 g. Static rollover is about 1.42 g with the GT-R shell (CG 11.6 mm), about 1.25 g in practice.
 - The RALLY01 shell built in v2.9 was **withdrawn** at Asaf's request (it is in git history, commit `85aea2a`). `ref/RALLY_PROTO_01.png` stays as a reference.
 
-## v2.10: GT-R shell back as the default, Subaru shell SB01 added
+## v2.10: GT-R shell only
 
-**Default: `ref/V2.stl` (GT-R), unchanged.** The livery is the old bbox-fraction `render/livery.js`. The shell still goes into the GLB as one indexed mesh (`glb_add_mesh_part`): GLB 11.9 MB.
+At Asaf's request the car stays with the GT-R reference shell `ref/V2.stl` and its livery (`render/livery.js`).
+- The RALLY01 shell (v2.9) and the Subaru shell SB01 are withdrawn. Both are in git history: RALLY01 in commit `85aea2a`, SB01 in commit `bb590be`.
+- The shell goes into the GLB as one indexed mesh (`glb_add_mesh_part`): GLB 11.9 MB.
+- Renders: `out_v2/renders/gtr_hero.png`, `gtr_side.png`, `gtr_rear.png`.
 
-**SB01: `cad/shell_sb.py` builds `ref/SB01.stl` from Asaf's `ref/sarubaru_Gen2.stl`.** Build with `VEXAR_BODY_STL=ref/SB01.stl python s43v2.py out`.
-- **Scale 1.790:** the source arches (y −17.75 / 16.6) land on our 61.5 wheelbase.
-- **Height:** an unscaled height would put the cowl at 25.3, above the lens. So z is squashed 0.92 about the axle and dropped 2.0 (roof ~35, cowl ~22).
-- **Outer skin only, 1.1 mm.** Voxels at 0.25 mm. The body is filled column by column, and only air reachable from outside counts. Skin deeper than 2.6 mm under each x-slice's convex hull is dropped, which removes the source's inner tunnel and nose block. Below z 2.4 is open. A one-voxel opening removes sheets under ~0.75 mm, so glass remnants do not print as lace.
-- **Openings:** our arches (R 9.5), windscreen, and front and rear side windows, with 2.0 mm pillars.
-- **Camera sightline. The camera was not moved** (lens x 26.3, z 24.8):
-  - The hood drops up to 3.0 mm at x < 6, fading to 0 at x 11, the cockpit front.
-  - The cowl lip at 2 < x < 11.5, between the pillars, is trimmed under a plane falling 10° from the lens.
-  - The hood scoop is kept whole.
-- **Keep-out:** the shell is cleared ≥ 1.6 mm (voxel centres) from the real cockpit module; the mesh has 2.1 mm.
-- **Mesh:** smoothed with Taubin on the marching-cubes mesh, then decimated to 120k faces. Taubin after decimation had slid vertices up to 20 mm.
-- **Size:** 108.2 × 47.1 × 35.3 mm. About **7.7 g** in PA12 (V2: about 12 g). One body, no open edges.
-- **Dropped:** the side mirrors. They are thinner than 0.75 mm and would not print in MJF.
+## v2.11: drive simulation and camera check (firmware v0.5)
 
-**Camera view (shell only, ray-cast), ground / occluded:**
+**Drive simulation** (`firmware/tools/drive_sim.py`, results in `drive_sim_results.json`, details in `firmware/SPEED.md`).
+- The firmware loop runs on the real track with logged video latency, a 250°/s servo and a modelled driver.
+- Found and fixed a bug: the v0.4 steering assist multiplied the command by `steerFrac`, so steering gain changed with speed. In v0.5 it is a cap (1:1 below it), with expo 0.7 (ROOKIE) / 0.5 (PRO, RACE).
+- ROOKIE cap is now 0.75 m/s.
+- Offs per lap, PRO with a pro driver: 4.23 → 0.23. Panic test (full throttle, then full lock) stays at or under 0.95 g in every class but OPEN.
+- Firmware v0.5: `firmware/bin/vexar_v0.5.bin`. It compiles with no warnings but has not run on hardware.
 
-| View | V2 GT-R | SB01 |
-|---|---|---|
-| hfov 55, tilt 5° | 22.1 % / 39.6 % | **25.5 % / 36.1 %** |
-| hfov 55, tilt 8° | 22.6 % / 45.8 % | **32.4 % / 35.9 %** |
-| hfov 90, tilt 5° | 32.4 % / 22.6 % | **37.7 % / 17.3 %** |
-| hfov 120, tilt 5° | 26.4 % / 27.0 % | **30.5 % / 23.3 %** |
+**Ramp check** (`cad/ramp_check.py`, `out_v2/ramp_check.json`).
+- The underside is rolled over a 10% ramp. The GT-R nose lip (x −20.5, z 2.4) is the first contact.
+- A sharp break leaves 0.37 mm and scrapes at +0.75 bump. Spec: every break rounded to R ≥ 1200 mm. That gives 1.68 mm, or 0.68 at full bump (see `track/README.md`).
 
-**SB01 clearances (WB 61.5).** No contact at 0/0, at ±25° with bump +0.75, or at 25° with −0.3.
+**Camera check** (`cad/fpv_check.py`, `out_v2/fpv_check.json`, renders `out_v2/renders/fpv_*_cam.png` / `fpv_*_phone.png`).
+- Rendered from the lens itself (x 26.3, z 24.8, tilt 6°, not moved), OV2640 hfov 55° / vfov 42.7°.
+- The ground is a texture of the real track, placed at poses from the drive sim (straight at top speed, braking, peak lateral g) plus a flat calibration grid.
+- The optical axis meets the ground 236 mm ahead.
+- Horizon: 36.5% from the top of the full frame, 28% on a landscape phone (cover crop keeps rows 19–81%).
+- The hood covers everything below 7.2° down (frame row 53%, phone row 54%). The road is seen from 196 mm ahead of the lens (about 150 mm ahead of the nose) out to the horizon.
+- Pitching ±5.7° (on the ramps) keeps the horizon on the phone screen (rows 7%–49%).
+- Verdict: aimed correctly. The full road band sits inside the phone view with margin; tilting changes only how much sky versus hood is shown, not the road band.
+- The viewer's driver-cam view now uses the real lens pose (it still had z 25.4 / fov 60).
+- **Not verified:** image orientation (`set_vflip(0)`, `set_hmirror(0)`) depends on how the module is mounted, so check it on the first car. OV3660 has a different FOV.
 
-| Part | Smallest gap to SB01 |
-|---|---|
-| front tyres, full lock + bump | 0.70 mm |
-| rear magnets | 0.74 mm (auto-fitted studs) |
-| front magnets | 0.81 mm (auto-fitted, top 15.4) |
-| cockpit module | 2.1 mm |
-
-At WB 59 there is no contact. At WB 66 the rear pod, lamp board and LEDs touch, the same as V2: both shells are built for 61.5.
-
-**Renders:**
-- GT-R: `out_v2/renders/gtr_hero.png`, `gtr_side.png`, `gtr_rear.png`
-- SB01: `out_v2/renders/sb01_hero.png`, `sb01_side.png`, `sb01_rear.png`
-
-**Not verified:**
-- **The livery on SB01.** It is the GT-R livery laid out by bbox fractions. On SB01, GLANCE is cut at the A-pillar and the eagle lands on the hood scoop. A livery laid out for this shell is still to do.
-- **The print:** 1.1 mm walls and the wing in PA12 MJF.
-- **Lamp alignment on SB01:** the front and rear LEDs are not aligned to its lamp shapes.
-- **A small crease across the nose**, from the source mesh.
-- **Rights.** `sarubaru_Gen2.stl` is a downloaded model, and its licence is unknown. The shape reads as one production rally car (Subaru trade dress). Before any shell is sold, confirm the STL licence and have an attorney check the design rights. The same applies to the GT-R reference V2.stl.
