@@ -169,5 +169,13 @@ window.shot=(v)=>{
   grp.rotation.set(0,0,0);grp.position.set(0,0,0);
   ao.visible=!v.noao;studio.visible=!!v.studio;rim.intensity=v.studio?0.5:2.0;mirror.visible=dim.visible=!v.studio;if(window.gnd)window.gnd.visible=!!v.ground;if(v.ground){mirror.visible=dim.visible=sh.visible=false;scene.fog=null}else{sh.visible=true;scene.fog=fogD}if(v.phone)Object.assign(window.phone.position,{x:v.phone[0],y:v.phone[1],z:v.phone[2]}),window.phone.rotation.set(v.phone[3],v.phone[4],0);if(v.flip){grp.rotation.x=Math.PI;grp.rotation.y=v.ry||0;grp.position.y=25.6}
   cam.fov=v.fov||24;cam.near=v.near||1;if(v.mark){if(!window.mk){window.mk=new THREE.Mesh(new THREE.SphereGeometry(0.8),new THREE.MeshBasicMaterial({color:0xff2200}));scene.add(window.mk)}window.mk.visible=true;window.mk.position.set(...v.mark)}else if(window.mk)window.mk.visible=false;cam.up.set(...(v.up||[0,1,0]));cam.position.set(...v.p);cam.lookAt(...v.t);cam.updateProjectionMatrix();
+  if(v.uv){ // UV pass for decals: body pixels -> R,G = 16-bit u (v.uv 1) or v (v.uv 2), B = 1; everything else black
+    const ch=v.uv===1?'vU.x':v.uv===2?'vU.y':v.uv===3?'(vW.x+100.)/300.':'vW.y/60.',U=new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:'varying vec2 vU;varying vec3 vW;void main(){vU=uv;vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}',
+      fragmentShader:'varying vec2 vU;varying vec3 vW;void main(){float q=floor(clamp('+ch+',0.,1.)*65535.+.5);gl_FragColor=vec4(floor(q/256.)/255.,mod(q,256.)/255.,gl_FrontFacing?1.:.5,1.);}'}); // 3: world x, 4: height; B 1 front face, .5 back face
+    const K=new THREE.MeshBasicMaterial({color:0}),B=new Set(window.bodies||[]),keep=[],bg=scene.background,tm=r.toneMapping;
+    scene.traverse(o=>{if(o.isMesh||o.isLight||o.isSprite)keep.push([o,o.visible,o.material])});
+    scene.traverse(o=>{if(o.isMesh){if(B.has(o))o.material=U;else if(grp.getObjectById(o.id))o.material=K;else o.visible=false}});
+    scene.background=new THREE.Color(0);r.toneMapping=THREE.NoToneMapping;r.render(scene,cam);const d=r.domElement.toDataURL('image/png');
+    keep.forEach(([o,vis,m])=>{o.visible=vis;if(o.isMesh)o.material=m});scene.background=bg;r.toneMapping=tm;return d}
   r.render(scene,cam);return r.domElement.toDataURL('image/png')};
 </script></body></html>

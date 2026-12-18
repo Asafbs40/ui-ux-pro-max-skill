@@ -342,3 +342,12 @@ At Asaf's request the car stays with the GT-R reference shell `ref/V2.stl` and i
 - The viewer's driver-cam view now uses the real lens pose (it still had z 25.4 / fov 60).
 - **Not verified:** image orientation (`set_vflip(0)`, `set_hmirror(0)`) depends on how the module is mounted, so check it on the first car. OV3660 has a different FOV.
 
+## v2.12: hood share 30% and a hood ad (firmware v0.6)
+
+- What fills the bottom of the camera image is not the hood. It is the base of the windscreen frame, at CAD x 10–12.7, z 21.6–22.7, only ~14 mm in front of the lens (UV and world-position passes in `render/index.html`, `shot({uv:1..4})`).
+- Its top edge sits at frame row 51.3% at the centre and 53.8% at the sides. The true hood is hidden behind it.
+- The driver page (`firmware/vexar_car/web.h`) now uses `object-fit: cover` with a computed `object-position`. The body takes 30% of the screen on any landscape phone (it was ~46% on 19.5:9). The camera is not moved, and the change is CSS only.
+- Hood ad: a canvas overlay with the same crop. It is clipped to the body edge, 2% below it, and has a sponsor name (`AD`).
+- A physical sticker there would be out of focus. By my estimate (f ≈ 2.5 mm, f/2.8, focus at infinity) the blur is ~0.16 mm on the sensor, about 4% of the frame width. The sponsor's physical decal belongs on the exterior for the broadcast cameras.
+- Screens: `out_v2/renders/hood_ad_phone_*.png` (Chromium, real `web.h`, sim frames).
+

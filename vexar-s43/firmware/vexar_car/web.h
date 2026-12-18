@@ -7,7 +7,8 @@ static const char INDEX_HTML[] = R"HTML(<!DOCTYPE html>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{height:100%;background:#0b0c0e;color:#e6e3dc;font:14px system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:none}
-#v{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#v{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;background:#000}
+#ad{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;pointer-events:none;z-index:1}
 #flash{position:fixed;inset:0;background:#fff;display:none;z-index:9}
 .hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:#0b0c0ecc;padding:6px 12px;border-radius:8px;font:12px ui-monospace,monospace;z-index:3;white-space:nowrap}
 .hud b{color:#2f6fb8}.bad{color:#d8282f!important}
@@ -25,9 +26,9 @@ input[type=range]{width:100%}
 #rot{position:fixed;inset:0;background:#0b0c0e;display:none;align-items:center;justify-content:center;text-align:center;z-index:20;padding:20px;font-size:18px}
 @media (orientation:portrait){#rot{display:flex}}
 </style></head><body>
-<canvas id="v"></canvas><div id="flash"></div>
+<canvas id="v"></canvas><canvas id="ad" width="1280" height="960"></canvas><div id="flash"></div>
 <div id="rot"><div><b style="color:#2f6fb8">VEXAR</b><br><span data-he="סובבו את הטלפון לרוחב" data-en="Rotate your phone to landscape"></span></div></div>
-<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span style="color:#e6e3dc66">v0.4</span><span id="st">…</span></div>
+<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span style="color:#e6e3dc66">v0.6</span><span id="st">…</span></div>
 <div class="pad" id="steer"><div class="knob"></div><div class="lab" data-he="היגוי" data-en="Steer"></div></div>
 <div class="pad" id="thr"><div class="knob"></div><div class="lab" data-he="גז / אחורה" data-en="Throttle"></div></div>
 <div class="bar">
@@ -77,6 +78,26 @@ connectCtl();
 
 // video
 const cv=$('v'),cx=cv.getContext('2d');
+// crop: full width (all 55 deg), rows chosen so the body in front of the lens (its top edge is frame row HOOD at the
+// centre; GT-R shell, lens z 24.8, tilt 6 deg) fills HOOD_SHARE of the screen; the sky goes under the HUD. CSS only: no latency.
+const HOOD=0.513,HOOD_SHARE=0.30,ad=$('ad');
+function crop(){const r=(cv.width/cv.height)||4/3,a=innerWidth/innerHeight;let p='50% 50%';
+ if(a>r){const k=r/a,top=Math.max(0,Math.min(1-k,HOOD-(1-HOOD_SHARE)*k));p='50% '+(100*top/(1-k)).toFixed(1)+'%'}
+ cv.style.objectPosition=ad.style.objectPosition=p;ad.style.display=Math.abs(r-4/3)<.01?'':'none'} // the ad mask is for 4:3 frames
+addEventListener('resize',crop);crop();
+// hood ad: drawn once on an overlay with the same crop as the video, clipped to the body as the lens sees it
+// (cad/hood_ad.py), starting 2% of the frame below the body edge so the edge stays visible and a +-1 deg camera
+// mount still never puts it over the road. The body is ~14 mm from the lens: a real sticker there is out of focus.
+const AD={name:'GLANCE',tag:'VEXAR PARTNER'};
+const EDGE=[.538,.536,.534,.532,.53,.527,.525,.522,.52,.518,.518,.517,.516,.515,.514,.514,.513,.514,.514,.515,.516,.517,.518,.518,.52,.522,.525,.527,.53,.532,.534,.536,.538];
+function drawAd(){const c=ad.getContext('2d'),W=ad.width,H=ad.height,n=EDGE.length-1,o=0.02,P=(i,d)=>[i/n*W,(EDGE[i]+d)*H];
+ c.clearRect(0,0,W,H);c.beginPath();c.moveTo(0,H);for(let i=0;i<=n;i++)c.lineTo(...P(i,o));c.lineTo(W,H);c.closePath();
+ c.fillStyle='#0d0e10';c.fill();c.save();c.clip();
+ c.beginPath();for(let i=0;i<=n;i++)c.lineTo(...P(i,o+.004));c.strokeStyle='#00959e';c.lineWidth=H*.006;c.stroke();
+ c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#ffffff';c.font='italic 900 '+Math.round(H*.05)+'px system-ui,Arial,sans-serif';
+ c.fillText(AD.name,W/2,H*(EDGE[n>>1]+o+.074));
+ c.fillStyle='#918c8e';c.font='700 '+Math.round(H*.016)+'px ui-monospace,monospace';c.fillText(AD.tag,W/2,H*(EDGE[n>>1]+o+.025));c.restore()} // the name ends above the button bar on 16:9 to 20:9 phones
+drawAd();
 const probe=document.createElement('canvas');probe.width=32;probe.height=24;const px=probe.getContext('2d',{willReadFrequently:true});
 let frames=0,onFrame=null,lastFrame=0;
 function connectVid(){
@@ -84,7 +105,7 @@ function connectVid(){
  vid.onclose=()=>setTimeout(connectVid,700);
  vid.onmessage=e=>{const t=performance.now();
   const show=()=>createImageBitmap(new Blob([e.data],{type:'image/jpeg'})).then(bm=>{
-   if(cv.width!=bm.width){cv.width=bm.width;cv.height=bm.height}
+   if(cv.width!=bm.width){cv.width=bm.width;cv.height=bm.height;crop()}
    cx.drawImage(bm,0,0);frames++;lastFrame=performance.now();
    if(onFrame){px.drawImage(bm,0,0,32,24);const d=px.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];onFrame(s/(d.length/4*3),t)}
    bm.close();}).catch(()=>{});

@@ -60,6 +60,7 @@ A 1:43 car drives the VEXAR Circuit (14.73 m figure-8, 280 mm wide, one bridge) 
 | 2026-12 | 4 | Camera fixed at x 26.3 / z 24.8 / 6° | Owner: "אל תעביר את המיקום מצלמה"; aim verified by `cad/fpv_check.py` |
 | 2026-12-18 | 6 | Form locked: GT-R only | Owner: "בוא נשאר רק עם הרכב הזה"; clay renders `out_v2/renders/clay_*.png` |
 | 2026-12-18 | 5 | Firmware v0.5: assist caps the angle, steering expo, ROOKIE 0.75 m/s | Drive sim: PRO/pro offs 4.23 → 0.23 per lap |
+| 2026-12-18 | 7 | Hood 30% of the screen, digital hood ad (sponsor slot) | Owner: use the hood for advertising, without disturbing driving; a sticker 14 mm from the lens is out of focus |
 | 2026-12-18 | 5 | Bridge ramp breaks R ≥ 1200 mm | `cad/ramp_check.py`: a sharp break scrapes the nose |
 
 ---
@@ -78,7 +79,8 @@ A 1:43 car drives the VEXAR Circuit (14.73 m figure-8, 280 mm wide, one bridge) 
 
 - [ ] Image orientation (`set_vflip` / `set_hmirror`) on the first real car
 - [ ] Make the D5 battery divider mandatory on the PCB (fairness)
-- [ ] The hood fills ~47% of the camera frame: accept it, or let the app crop to the road band
+- [x] Hood share: the app crop now gives 30% of the screen, used for a digital hood ad (v0.6)
+- [ ] Calibrate the body edge (`EDGE`/`HOOD` in `web.h`) on the first real car
 - [ ] Weigh the built car (CG 11.6 mm is from CAD)
 - [ ] Measure tyre μ, acceleration, braking and servo speed (the simulation assumes them)
 - [ ] OV2640 is discontinued: check the OV3660 FOV against the 55° used here
