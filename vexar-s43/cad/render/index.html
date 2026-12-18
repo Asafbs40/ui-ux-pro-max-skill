@@ -40,7 +40,7 @@ const cc=document.createElement('canvas');cc.width=cc.height=256;const c2=cc.get
 const ao=new THREE.Mesh(new THREE.PlaneGeometry(120,60),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cc),transparent:true,depthWrite:false}));ao.rotation.x=-Math.PI/2;ao.position.set(0,0.08,0);scene.add(ao);window.ao=ao;
 const cam=new THREE.PerspectiveCamera(24,W/H,1,3000);
 const grp=new THREE.Group();scene.add(grp);
-const OFF=-31;const parts={};
+const OFF=-31;const parts={};window.parts=parts;
 window.ground=g=>new Promise(res=>new THREE.TextureLoader().load(g.url,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=r.capabilities.getMaxAnisotropy();
  if(window.gnd){scene.remove(window.gnd)}const m=new THREE.Mesh(new THREE.PlaneGeometry(g.x1-g.x0,g.y1-g.y0),new THREE.MeshStandardMaterial({map:t,roughness:.85,metalness:0}));
  m.rotation.x=-Math.PI/2;m.position.set((g.x0+g.x1)/2+(g.raw?0:OFF),0.01,-(g.y0+g.y1)/2);m.receiveShadow=true;scene.add(m);window.gnd=m;res(true)}));
@@ -161,11 +161,17 @@ function EXPL(n){const s=/_L$/.test(n)?1:/_R$/.test(n)?-1:0,R=24,F=-16;
   if(/tail_badge/.test(n))return[R+10,0,14];
   if(/lamp_board_rear|leds_rear|wire_rear_lamp/.test(n))return[R+14,0,5];
   return[0,0,0]}
+window.proj=(pts)=>{const P=Object.values(parts)[0].parent;P.updateMatrixWorld(true);cam.updateMatrixWorld(true);
+  return pts.map(p=>{const q=P.localToWorld(new THREE.Vector3(...p)).project(cam);return[(q.x+1)/2,(1-q.y)/2]})};  // CAD mm -> 0..1 screen
 window.shot=(v)=>{
   for(const [n,o] of Object.entries(parts)){if(o.userData.p0===undefined)o.userData.p0=o.position.clone();const e=v.ex?EXPL(n):[0,0,0],k=v.ex||0;
-    o.position.set(o.userData.p0.x+(POD.test(n)?(v.dwb||0):0)+e[0]*k,o.userData.p0.y+e[1]*k,o.userData.p0.z+e[2]*k)}
+    o.position.set(o.userData.p0.x+(POD.test(n)?(v.dwb||0):0)+e[0]*k,o.userData.p0.y+e[1]*k,o.userData.p0.z+e[2]*k);
+    o.visible=!(v.hide&&new RegExp(v.hide).test(n));                                     // hide: regex of part names
+}
   (window.bodies||[]).forEach(o=>{o.visible=!!v.body;o.material=v.livery?o.userData.livMat:o.userData.blackMat;const g=v.ghost||0;o.material.transparent=g>0;o.material.opacity=g?g:1;o.material.depthWrite=!g;o.castShadow=!g;o.material.needsUpdate=true});
   {const B=new Set(window.bodies||[]);window.CLAY=window.CLAY||new THREE.MeshStandardMaterial({color:0x9a9a9a,roughness:.75,metalness:0,side:THREE.DoubleSide});grp.traverse(o=>{if(!o.isMesh)return;if(!B.has(o)){if(!o.userData.m0)o.userData.m0=o.material;o.material=v.clay?window.CLAY:o.userData.m0}else if(v.clay)o.material=window.CLAY})}
+  if(v.xray){const X=new RegExp(v.xray);for(const [n,o] of Object.entries(parts)){if(!X.test(n))continue;   // xray: regex of parts drawn see-through
+    o.traverse(m=>{if(!m.isMesh)return;if(!m.userData.xm){m.userData.xm=m.material.clone();m.userData.xm.transparent=true;m.userData.xm.opacity=.2;m.userData.xm.depthWrite=false}m.material=m.userData.xm})}}
   grp.rotation.set(0,0,0);grp.position.set(0,0,0);
   grp.visible=!v.nocar;if(v.pose){grp.rotation.set(0,v.pose[2],0);grp.position.set(v.pose[0],0,v.pose[1])} // pose: three x, z, yaw (world track mode)
   ao.visible=!v.noao;studio.visible=!!v.studio;rim.intensity=v.studio?0.5:2.0;mirror.visible=dim.visible=!v.studio;if(window.gnd)window.gnd.visible=!!v.ground;if(v.ground){mirror.visible=dim.visible=sh.visible=false;scene.fog=null}else{sh.visible=true;scene.fog=fogD}if(v.phone)Object.assign(window.phone.position,{x:v.phone[0],y:v.phone[1],z:v.phone[2]}),window.phone.rotation.set(v.phone[3],v.phone[4],0);if(v.flip){grp.rotation.x=Math.PI;grp.rotation.y=v.ry||0;grp.position.y=25.6}

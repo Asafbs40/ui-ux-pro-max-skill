@@ -528,7 +528,7 @@ def knuckle(side, steer=0.0):
 def stub_axles(steer=0.0, sides=(1, -1)):
     out = []
     for s in sides:
-        a = cyl_y(2.0, *sorted((s * (KP_Y + 0.8), s * (TRACK_F / 2 + 1.8))), 0.0, AZ)
+        a = cyl_y(2.0, *sorted((s * (KP_Y + 0.8), s * (TRACK_F / 2 + NUT_REACH))), 0.0, AZ)   # v3: M2x0.4 thread on the last 1.6 (wheel nut)
         out.append(caster(a.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer), s))
     return union_all(out)
 
@@ -578,10 +578,23 @@ RACK_Y = 6.6                                        # rack-bar ball, each side
 
 
 def servo():
+    """Spektrum SPMSA2005 linear long-throw servo, drawn to its real envelope: two-shell moulded case
+    (split line), slider track on top, 4 case screws, label recess, lead exit on the rear face."""
     x0, l, w, h = SERVO["x0"], SERVO["l"], SERVO["w"], SERVO["h"]
-    body = box(x0, x0 + l, -w / 2, w / 2, PCB_Z1, PCB_Z1 + h).edges("|X").fillet(0.6)
-    slot = box(x0 + 1.5, x0 + 5.5, -w / 2 + 1.0, w / 2 - 1.0, PCB_Z1 + h - 0.4, PCB_Z1 + h + 0.1)
-    return body.cut(slot)
+    z0 = PCB_Z1
+    body = box(x0, x0 + l, -w / 2, w / 2, z0, z0 + h).edges("|X").fillet(0.6)
+    slot = box(x0 + 1.5, x0 + 5.5, -w / 2 + 1.0, w / 2 - 1.0, z0 + h - 0.4, z0 + h + 0.1)
+    body = body.cut(slot)
+    zs = z0 + h * 0.45                                                              # case split line
+    ring = box(x0 - 1, x0 + l + 1, -w / 2 - 1, w / 2 + 1, zs - 0.08, zs + 0.08).cut(
+        box(x0 + 0.15, x0 + l - 0.15, -w / 2 + 0.15, w / 2 - 0.15, zs - 1, zs + 1))
+    body = body.cut(ring)
+    for xx in (x0 + 7.0, x0 + l - 1.2):                                             # case screws (top)
+        for yy in (-w / 2 + 1.1, w / 2 - 1.1):
+            body = body.cut(cyl_z(0.9, z0 + h - 0.15, z0 + h + 1, xx, yy)).cut(cyl_z(0.4, z0 + h - 0.6, z0 + h + 1, xx, yy))
+    body = body.cut(box(x0 + 7.8, x0 + l - 2.2, -w / 2 + 2.2, w / 2 - 2.2, z0 + h - 0.12, z0 + h + 1))   # label recess
+    body = body.cut(box(x0 + l - 0.6, x0 + l + 1, -1.6, 1.6, z0 + 1.0, z0 + 2.4))    # lead exit grommet pocket
+    return body
 
 
 def servo_slider(shift=0.0):
@@ -825,7 +838,7 @@ def wiring():
     # rear lamp leads: PCB -> over the worm housing -> tail plate
     # rear lamp leads ride on the pod (over the tail plate and the motor can) and join the
     # motor leads at the front: one slack loop to the PCB, so the pod can slide 7 mm
-    w["rear_lamp_leads"] = _path([(REAR_LED_X - 0.6, -6.0, 16.6), (MOTOR_X0 + 1.0, -6.0, 16.6),
+    w["rear_lamp_leads"] = _path([(REAR_LED_X - 0.6, -6.0, 16.75), (MOTOR_X0 + 1.0, -6.0, 16.75),
                                   (MOTOR_X0 - 2.0, -6.0, 16.5), (MOTOR_X0 - 2.6, -12.8, 15.0),
                                   (MOTOR_X0 - 2.6, -12.8, 8.0), (30.6, -12.8, PCB_Z1 + 0.6)], 0.8)
     # battery leads into the JST-PH
@@ -856,12 +869,25 @@ REAR_LED_X = WB + REAR_OH
 
 
 def motor_endbell():
-    """Black plastic end bell of the 8520 (brush holder side), with the two terminal bosses."""
-    return cyl_x(8.5, MOTOR_X0, MOTOR_X0 + 1.6, MOTOR_Y, MOTOR_Z).faces("<X").edges().fillet(0.4)
+    """Black plastic end bell of the 8520 (brush holder side): two terminal bosses, a centre bushing boss
+    and the moulded + mark, as on the real part."""
+    e = cyl_x(8.5, MOTOR_X0, MOTOR_X0 + 1.6, MOTOR_Y, MOTOR_Z).faces("<X").edges().fillet(0.4)
+    e = e.union(cyl_x(2.4, MOTOR_X0 - 0.25, MOTOR_X0 + 0.2, MOTOR_Y, MOTOR_Z))                      # rear bushing boss
+    for s in (1, -1):
+        e = e.union(box(MOTOR_X0 - 0.25, MOTOR_X0 + 0.2, MOTOR_Y + s * 2.0 - 0.9, MOTOR_Y + s * 2.0 + 0.9, MOTOR_Z + 0.6, MOTOR_Z + 3.05))
+    return e.cut(box(MOTOR_X0 - 1, MOTOR_X0 + 0.05, MOTOR_Y + 2.0 - 0.15, MOTOR_Y + 2.0 + 0.15, MOTOR_Z - 2.6, MOTOR_Z - 1.4)).cut(
+        box(MOTOR_X0 - 1, MOTOR_X0 + 0.05, MOTOR_Y + 2.0 - 0.6, MOTOR_Y + 2.0 + 0.6, MOTOR_Z - 2.15, MOTOR_Z - 1.85))   # "+" mark
 
 
 def motor():
+    """8520 coreless (Ø8.5 x 20 steel can, nickel): two crimp rings that hold the end bell, front bushing boss,
+    two kidney vents in the front face, Ø1.0 shaft."""
     can = cyl_x(8.5, MOTOR_X0 + 1.6, MOTOR_X1, MOTOR_Y, MOTOR_Z).faces(">X").edges().fillet(0.5)
+    for xc in (MOTOR_X0 + 2.3, MOTOR_X0 + 2.9):                                      # crimp rings
+        can = can.cut(cyl_x(9.0, xc - 0.1, xc + 0.1, MOTOR_Y, MOTOR_Z).cut(cyl_x(8.3, xc - 1, xc + 1, MOTOR_Y, MOTOR_Z)))
+    for a in (45, 225):                                                              # front vents
+        vy, vz = 2.4 * math.cos(math.radians(a)), 2.4 * math.sin(math.radians(a))
+        can = can.cut(cyl_x(1.1, MOTOR_X1 - 0.2, MOTOR_X1 + 1, MOTOR_Y + vy, MOTOR_Z + vz))
     can = can.union(cyl_x(3.2, MOTOR_X1, MOTOR_X1 + 0.5, MOTOR_Y, MOTOR_Z))          # bearing boss
     shaft = cyl_x(1.0, MOTOR_X1, WB + 2.6, MOTOR_Y, MOTOR_Z)
     tabs = union_all(box(MOTOR_X0 - 0.8, MOTOR_X0, MOTOR_Y + s * 2.0 - 0.6, MOTOR_Y + s * 2.0 + 0.6,
@@ -901,7 +927,7 @@ def thrust_ball():
 
 
 def rear_axle():
-    a = cyl_y(2.0, -TRACK_R / 2 - 1.8, TRACK_R / 2 + 1.8, WB, AZ)
+    a = cyl_y(2.0, -TRACK_R / 2 - NUT_REACH, TRACK_R / 2 + NUT_REACH, WB, AZ)   # v3: M2x0.4 thread both ends (wheel nuts)
     flat = box(WB - 2, WB + 2, MOTOR_Y - 2.5, MOTOR_Y + 1.5, AZ + 0.7, AZ + 2).rotate((WB, 0, AZ), (WB, 1, AZ), WHEEL_PHASE)
     return a.cut(flat)                                                                  # D-flat under the wheel
 
@@ -916,7 +942,7 @@ def rear_hubs():
     (retaining compound) over the D-flat: they drive the rims' hex bores."""
     out = []
     for s in (1, -1):
-        y0, y1 = sorted((s * (BRG_Y[1] + 0.1), s * (TRACK_R / 2 + 0.6)))
+        y0, y1 = sorted((s * (BRG_Y[1] + 0.1), s * (TRACK_R / 2 + HUB_END)))   # v3: into the rim's hex bore (was +0.6: never reached the rim)
         hx = (cq.Workplane("XZ").polygon(6, 4.0 / math.cos(math.pi / 6)).extrude(-(y1 - y0))
               .translate((WB, y0, AZ)))
         out.append(hx.cut(cyl_y(2.0, -30, 30, WB, AZ)))
@@ -1046,15 +1072,49 @@ def brand_cap_letters(x, yc, side):
     return cap, letters
 
 
+# ---------------------------------------------------------------- v3: centre-lock wheel interface (retail swap)
+# One part for all four wheels: a turned Ti-6Al-4V M2x0.4 cap nut, closed face, 2 spanner holes, eagle laser-marked,
+# teal anodised. Front: clamps the outer MR52 inner race (Ø2.8 boss). Rear: clamps the rim's hex face onto the hub.
+NUT_D, NUT_H, NUT_BOSS = 3.8, 1.5, 0.3
+NUT_REACH = 3.6                  # axle end beyond the wheel centre plane (thread engagement 1.3 in the nut)
+HUB_END = 1.6                    # rear hex hub end beyond the wheel centre plane (rim hex bore 0.75..1.6)
+
+
+def nut_seat(yc, side, front):
+    """Wheel-centre plane offset of the nut's clamping face."""
+    return yc + side * (1.8 if front else HUB_END + 0.45)     # rear: on the rim's 0.45 Ti clamp web over the hex bore
+
+
+def wheel_nut(x, yc, side, front):
+    y0 = nut_seat(yc, side, front)
+    yb, yt = y0 + side * NUT_BOSS, y0 + side * (NUT_BOSS + NUT_H)
+    n = cyl_y(2.8, *sorted((y0, yb)), x, AZ).union(cyl_y(NUT_D, *sorted((yb, yt)), x, AZ))
+    n = n.cut(cyl_y(1.6, *sorted((y0 - side, yt - side * 0.25)), x, AZ))                   # blind M2 tap drill, closed face
+    for a in (0, 180):                                                                     # 2-pin spanner holes Ø0.5
+        px, pz = x + 1.3 * math.cos(math.radians(a)), AZ + 1.3 * math.sin(math.radians(a))
+        n = n.cut(cyl_y(0.5, *sorted((yt - side * 0.5, yt + side)), px, pz))
+    return n
+
+
 def wheels(steer=0.0):
     """Reuse the v1 rally wheel; front rims get Ø5 MR52 seats (bearing in the wheel)."""
     out = []
     for side, s in ((1, "L"), (-1, "R")):
         for pos, x, tr in (("front", 0.0, TRACK_F), ("rear", WB, TRACK_R)):
             r, t, c, l = v1.wheel(TYRE_W, x, side * tr / 2, side)
-            c, l = brand_cap_letters(x, side * tr / 2, side)
+            _, l = brand_cap_letters(x, side * tr / 2, side)
+            yc = side * tr / 2
+            c = wheel_nut(x, yc, side, pos == "front")
+            # v3.1 hub tube: the v1 face held the bore only over its 1.4 face depth, so the inboard 682
+            # had no seat and the hex engaged ~1.5 mm. The tube carries both bearings / the full hex.
+            ti = 1.45 if pos == "front" else 1.9
+            r = r.union(cyl_y(6.0, *sorted((yc - side * ti, yc + side * 1.0)), x, AZ))
+            r = r.cut(cyl_y(NUT_D + 0.3, *sorted((nut_seat(yc, side, pos == "front"), yc + side * 4)), x, AZ))  # nut pocket
+            if pos == "rear":                                                              # hex bore on the brass hub (s 4.0 + 0.05)
+                hx = (cq.Workplane("XZ").polygon(6, 4.05 / math.cos(math.pi / 6)).extrude(-(HUB_END + 3.0)).translate((x, yc - 3.0, AZ))
+                      if side > 0 else cq.Workplane("XZ").polygon(6, 4.05 / math.cos(math.pi / 6)).extrude(HUB_END + 3.0).translate((x, yc + 3.0, AZ)))
+                r = r.cut(hx)
             if pos == "front":
-                yc = side * tr / 2
                 r = r.cut(cyl_y(5.0, yc - 2.4, yc + 2.4, x, AZ))
                 yi = yc - side * TYRE_W / 2                       # inner face; v2.5: rim back lip set 0.6 in (was 0.2),
                 rd = v1.P["rim_d"]                                # so at full bump it passes outside the PCB kingpin tab (y 14.1)
@@ -1191,8 +1251,8 @@ def build(with_body=True, steer=0.0):
         ("bump_orings", bump_orings(), "#0b0b0c", "2x stock NBR O-ring 1.5 x 0.5: progressive bump stop, last 0.2 mm"),
         ("knuckle_L", knuckle(1, steer), PA12, "MJF PA12 knuckle, Ackermann arm"),
         ("knuckle_R", knuckle(-1, steer), PA12, "MJF PA12 knuckle, Ackermann arm"),
-        ("stub_axle_L", stub_axles(steer, (1,)), TITAN, "Ø2 silver-steel rod (stock), cut, pressed in the knuckle"),
-        ("stub_axle_R", stub_axles(steer, (-1,)), TITAN, "Ø2 silver-steel rod (stock), cut, pressed in the knuckle"),
+        ("stub_axle_L", stub_axles(steer, (1,)), TITAN, "Ø2 silver-steel rod (stock), cut, pressed in the knuckle, M2x0.4 thread on the end (v3 wheel nut)"),
+        ("stub_axle_R", stub_axles(steer, (-1,)), TITAN, "Ø2 silver-steel rod (stock), cut, pressed in the knuckle, M2x0.4 thread on the end (v3 wheel nut)"),
         ("bearings_front_L", bearings_front(steer, (1,)), "#e6e6e6", "2x 682 (2x5x1.5) in the wheel"),
         ("bearings_front_R", bearings_front(steer, (-1,)), "#e6e6e6", "2x 682 (2x5x1.5) in the wheel"),
         ("servo", servo(), "#1f2328", "Spektrum SPMSA2005 linear servo 16x15x8.2, 9.1 mm stroke"),
@@ -1224,9 +1284,9 @@ def build(with_body=True, steer=0.0):
         ("worm", worm(), BRASS, "stock m0.3 single-start brass worm, 1.0 bore (micro-gearmotor spare)"),
         ("worm_wheel", worm_wheel(), "#f1efe8", "stock m0.3 20T POM worm wheel -> 20:1, flat filed on the axle"),
         ("thrust_ball", thrust_ball(), TITAN, "Ø1 G10 bearing ball (stock) behind the worm"),
-        ("rear_axle", rear_axle(), TITAN, "Ø2 silver-steel rod (stock), cut, flat filed, spool"),
+        ("rear_axle", rear_axle(), TITAN, "Ø2 silver-steel rod (stock), cut, flat filed, spool, M2x0.4 thread both ends (v3 wheel nuts)"),
         ("bearings_rear", bearings_rear(), "#e6e6e6", "2x MR52ZZ"),
-        ("rear_hubs", rear_hubs(), BRASS, "2x stock brass M2 hex standoffs s4, drilled Ø2, bonded: drive the rims"),
+        ("rear_hubs", rear_hubs(), BRASS, "2x stock brass M2 hex standoffs s4, drilled Ø2, bonded: drive the rims' hex bores (v3: reach 1.6 past the wheel plane into the rim)"),
         ("lamp_board_rear", lamp_board_rear(), BLACK, "0.8 mm FR4 rear lamp board"),
         ("leds_rear", leds_rear(), "#e0242b", "2x red LED (tail + brake)"),
         ("magnets_rear", magnets_rear(), "#9aa0a8", "2x Ø3x1.5 N52 magnets"),
@@ -1246,7 +1306,7 @@ def build(with_body=True, steer=0.0):
     for name, solid in wheels(steer):
         col = {"rim": "#d9dce0", "tyre": "#1b1c1e", "cap": TEAL, "letters": TEAL}[name.split("_")[0]]
         parts.append((name, solid, col, {"rim": "metal-printed Ti-6Al-4V rim (SLM), polished silver", "tyre": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
-                                  "cap": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled",
+                                  "cap": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)",
                                   "letters": "pad-printed sidewall wordmark, teal ink (v2.9: not a printed part)"}[name.split("_")[0]]))
     if with_body:
         parts += body_parts()

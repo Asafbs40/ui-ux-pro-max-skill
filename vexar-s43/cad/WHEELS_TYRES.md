@@ -1,0 +1,103 @@
+# VEXAR S-43 wheels and tyres: design spec for interchangeable designs
+
+This spec defines what a new rim or tyre design must keep so it fits any S-43 safely, and what the designer is free to change. Values are measured from `s43v2.py` (CAD v3) in mm.
+
+Section drawing: `out_v2/renders/wheel_sections.png`. Illustrations: `out_v2/renders/illus_front_corner.png` (front wheel, bearings, nut) and `illus_drivetrain_rear.png` (rear hub, nut).
+
+## 1. How a wheel is built
+
+| Part | Front wheel | Rear wheel |
+|---|---|---|
+| Rim | Ti-6Al-4V SLM, Ø11 × 5.1 | same rim face design; different bore |
+| Centre | Ø5 bore, 2 × 682 bearings (2×5×1.5) pressed in | 4.05 AF hex bore on the brass hex hub (drives the wheel) |
+| Axle | Ø2 steel stub fixed in the knuckle, M2×0.4 end | Ø2 spool axle, M2×0.4 end |
+| Retention | Centre-lock Ti M2 nut, 2-pin spanner | same nut (one part for all 4 wheels) |
+| Tyre | TPU 85–88A, Ø15 × 5.5, on the Ø11 rim | same tyre |
+| Mass now | rim 0.75 g · tyre 0.49 g · nut 0.07 g | rim 0.92 g · tyre 0.49 g · nut 0.07 g |
+
+The front wheel spins on its own bearings around a fixed stub. The rear wheel is locked to the axle by the hex. The axle turns in the two MR52ZZ bearings in the gearbox pod.
+
+## 2. Rim: fixed interface (do not change)
+
+| Feature | Value | Why |
+|---|---|---|
+| Tyre seat OD | 11.00 −0.02 | tyre fit and the Ø15 OD the firmware speed calibration assumes |
+| Barrel width | 5.1 (tyre 5.5 overhangs 0.2 per side) | steering sweep and PCB clearance |
+| Barrel wall | 0.7 | stiffness under the tyre |
+| Front bore | Ø5.0 H7, 4.8 deep, reamed after printing | 2 × 682 press fit |
+| Front back lip | inner face set 0.6 mm in, relief Ø12 | clears the PCB kingpin tab at full bump |
+| Rear bore | hex 4.05 AF, from 3.0 inboard to 1.6 outboard of the centre plane | brass hub drive, no slop |
+| Hub tube (v3.1) | Ø6.0 (0.5 wall), from 1.45 (front) / 1.9 (rear) inboard to 1.0 outboard of the centre plane | carries both 682s / the full hex length; without it the inboard bearing had no seat |
+| Rear clamp web | 0.45 Ti, Ø2 hole, outboard of the hex | the nut clamps the rim here |
+| Nut pocket | Ø4.1 from the nut seat outwards | spanner access, the nut sits flush |
+| Outer face | must not stand proud of the barrel edge | the body arch is ~6.5 mm from the nut, but the tyre sidewall is the reference |
+
+## 3. Rim: design zone (free)
+
+- **Zone:** the outer face disc between r 2.05 (nut pocket) and r 4.8 (barrel inside), 1.4 deep plus the 0.6 dish behind it.
+  - Spokes, windows, split spokes, mesh, engraving, logo: all free.
+- **Mass:** ≤ 1.0 g per rim in Ti (current 0.75 front / 0.92 rear). Mass at the rim edge costs acceleration and battery more than mass at the centre.
+- **Balance:** the pattern must be rotationally symmetric (3, 5, 6, 7 or 10 fold) or balanced in CAD to < 0.02 g·mm.
+  - At 2,650 rpm this is not a vibration problem. It does affect camera shake on the rear wheels.
+- **Delivery:** one STEP in the wheel frame: axis Y, origin at the wheel centre plane, outer face towards +Y.
+  - The script mirrors it for the right side and cuts the front or rear bore, nut pocket and lip itself.
+  - A designer draws only the face.
+
+### 3D-print rules by material
+
+| | Ti-6Al-4V SLM (premium, default) | 316L SLM | AlSi10Mg SLM | MJF PA12 (budget) |
+|---|---|---|---|---|
+| Min wall / spoke | 0.5 | 0.5 | 0.8 | 0.8 |
+| Min hole / slot | 0.4 | 0.4 | 0.6 | 0.6 |
+| Engraving | 0.15 deep, 0.2 line | same | 0.2 deep, 0.3 line | 0.3 deep, 0.4 line |
+| Raised detail | 0.3 wide × 0.15 | same | 0.4 × 0.2 | 0.5 × 0.3 |
+| Layer | 30 µm | 30 µm | 30 µm | 80 µm |
+| Overhang | ≥ 45° or self-supporting; no support inside the face | same | same | none needed |
+| Mass of the current rims (front / rear) | 0.75 / 0.92 g | 1.36 / 1.66 g | 0.45 / 0.56 g | 0.17 / 0.21 g |
+| Bore | ream Ø5 H7; hex printed 3.95 and broached to the 4.05 gauge | same | same | bearings bonded (Loctite 638), hex printed to size |
+| Finish | bead blast, polished lip, anodise colour (Ti: gold, blue, purple, bronze without dye) | bead blast, polish, PVD | bead blast, black/colour anodise | dyed black, vapour smoothed |
+
+- **Print orientation:** axis vertical, outer face up. Support only on the back lip, which is machined afterwards.
+- **Post-processing order:** stress relief → support off → ream / broach → bead blast → anodise → press the bearings in last.
+
+## 4. Tyre: fixed interface
+
+| Feature | Value | Why |
+|---|---|---|
+| OD | 15.0 ±0.1 (max 15.1) | ride height (axle 7.5), arch clearance 0.42 at lock + bump, speed calibration |
+| ID | moulded 10.7 on the 11.0 rim (0.3 stretch) | holds without glue for home use; race: bead of CA |
+| Width | 4.5–5.5 | 5.5 max because of the steering sweep and the PCB relief |
+| Carcass under the tread | ≥ 1.2 | tread depth max 0.8 of the 2.0 radial wall |
+
+## 5. Tyre: design zone (free)
+
+- **Tread:** the outer 0.8 radial band.
+  - Current gravel block: 2 × 18 staggered sipes 0.5 wide × 0.6 deep, centre groove 0.4.
+  - Slick, rain grooves, rally blocks and drift (hard compound) are all possible.
+- **Sidewall:** raised lettering up to 0.1 high (current "VEXAR / RALLY" at 0.08), or pad print in colour.
+- **Colour:** black, or a colour band on the sidewall (two-shot cast or pad print).
+
+### Process and material rules
+
+| | MJF / SLS TPU 88A (e.g. Ultrasint) | Cast PU / silicone 30–40A in an SLA mould | FDM TPU 95A |
+|---|---|---|---|
+| Use | default retail tyre | premium "grip" tyre | prototypes only |
+| Min sipe / groove | 0.5 | 0.3 | 0.8 |
+| Min block | 0.6 | 0.4 | 1.0 |
+| Raised text | 0.4 × 0.1 | 0.25 × 0.08 | not readable |
+| Grip μ (estimate) | ~0.9 | 1.1–1.3 | ~0.8 |
+| Note | dyed black, matte | needs a 0.3 bead groove on the rim: rim variant "B" | |
+
+**Safety:** a softer, grippier tyre moves the grip limit closer to the 1.25 g rollover limit. A new compound must be tested on the track and checked with `drive_sim.py` before it is sold.
+
+## 6. League rules (proposal)
+
+- Race class: **one spec tyre compound** (VEXAR SPEC 88A), any approved rim design.
+- Mass limit: per wheel set ±1 g of the reference, plus an overall minimum car weight.
+- Home / display: everything is free, including soft cast tyres and decorative rims.
+- Every design passes the same check before sale:
+  - interface dimensions as above;
+  - `overlap_all.py` at steer 0 / ±25 and bump;
+  - DfAM (`dfam_check.py`);
+  - mass;
+  - one track test.

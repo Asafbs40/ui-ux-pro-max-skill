@@ -361,25 +361,25 @@
     },
     {
       "part": "stub_axle_L",
-      "note": "\u00d82 silver-steel rod (stock), cut, pressed in the knuckle",
-      "volume_mm3": 12.88,
+      "note": "\u00d82 silver-steel rod (stock), cut, pressed in the knuckle, M2x0.4 thread on the end (v3 wheel nut)",
+      "volume_mm3": 18.54,
       "bbox": [
         -0.78,
         1.22,
         14.2,
-        18.3,
+        20.1,
         6.49,
         8.49
       ]
     },
     {
       "part": "stub_axle_R",
-      "note": "\u00d82 silver-steel rod (stock), cut, pressed in the knuckle",
-      "volume_mm3": 12.88,
+      "note": "\u00d82 silver-steel rod (stock), cut, pressed in the knuckle, M2x0.4 thread on the end (v3 wheel nut)",
+      "volume_mm3": 18.54,
       "bbox": [
         -0.78,
         1.22,
-        -18.3,
+        -20.1,
         -14.2,
         6.49,
         8.49
@@ -414,7 +414,7 @@
     {
       "part": "servo",
       "note": "Spektrum SPMSA2005 linear servo 16x15x8.2, 9.1 mm stroke",
-      "volume_mm3": 1940.96,
+      "volume_mm3": 1929.24,
       "bbox": [
         8.2,
         23.2,
@@ -700,7 +700,7 @@
     {
       "part": "motor_8520",
       "note": "8520 coreless 3.7 V ~53k rpm",
-      "volume_mm3": 1051.68,
+      "volume_mm3": 1050.25,
       "bbox": [
         38.9,
         64.1,
@@ -726,9 +726,9 @@
     {
       "part": "motor_endbell",
       "note": "8520 end bell (brush side)",
-      "volume_mm3": 89.89,
+      "volume_mm3": 93.21,
       "bbox": [
-        37.3,
+        37.05,
         38.9,
         -13.85,
         -5.35,
@@ -777,13 +777,13 @@
     },
     {
       "part": "rear_axle",
-      "note": "\u00d82 silver-steel rod (stock), cut, flat filed, spool",
-      "volume_mm3": 126.37,
+      "note": "\u00d82 silver-steel rod (stock), cut, flat filed, spool, M2x0.4 thread both ends (v3 wheel nuts)",
+      "volume_mm3": 137.68,
       "bbox": [
         60.5,
         62.5,
-        -20.3,
-        20.3,
+        -22.1,
+        22.1,
         6.5,
         8.5
       ]
@@ -803,13 +803,13 @@
     },
     {
       "part": "rear_hubs",
-      "note": "2x stock brass M2 hex standoffs s4, drilled \u00d82, bonded: drive the rims",
-      "volume_mm3": 53.57,
+      "note": "2x stock brass M2 hex standoffs s4, drilled \u00d82, bonded: drive the rims' hex bores (v3: reach 1.6 past the wheel plane into the rim)",
+      "volume_mm3": 75.0,
       "bbox": [
         59.19,
         63.81,
-        -19.1,
-        19.1,
+        -20.1,
+        20.1,
         5.5,
         9.5
       ]
@@ -960,14 +960,14 @@
     {
       "part": "wire_rear_lamp_leads",
       "note": "wiring",
-      "volume_mm3": 29.1,
+      "volume_mm3": 29.11,
       "bbox": [
         30.41,
         75.4,
         -13.2,
         -5.6,
         5.45,
-        17.0
+        17.15
       ]
     },
     {
@@ -999,7 +999,7 @@
     {
       "part": "rim_front_L",
       "note": "metal-printed Ti-6Al-4V rim (SLM), polished silver",
-      "volume_mm3": 149.86,
+      "volume_mm3": 170.18,
       "bbox": [
         -5.28,
         5.72,
@@ -1024,15 +1024,15 @@
     },
     {
       "part": "cap_front_L",
-      "note": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled",
-      "volume_mm3": 5.09,
+      "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)",
+      "volume_mm3": 15.55,
       "bbox": [
-        -1.18,
-        1.62,
-        18.65,
-        19.65,
-        6.09,
-        8.89
+        -1.68,
+        2.12,
+        18.3,
+        20.1,
+        5.59,
+        9.39
       ]
     },
     {
@@ -1051,7 +1051,7 @@
     {
       "part": "rim_rear_L",
       "note": "metal-printed Ti-6Al-4V rim (SLM), polished silver",
-      "volume_mm3": 177.21,
+      "volume_mm3": 207.91,
       "bbox": [
         56.0,
         67.0,
@@ -1076,15 +1076,15 @@
     },
     {
       "part": "cap_rear_L",
-      "note": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled",
-      "volume_mm3": 5.09,
+      "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)",
+      "volume_mm3": 15.55,
       "bbox": [
-        60.1,
-        62.9,
-        20.65,
-        21.65,
-        6.1,
-        8.9
+        59.6,
+        63.4,
+        20.55,
+        22.35,
+        5.6,
+        9.4
       ]
     },
     {
@@ -1103,7 +1103,7 @@
     {
       "part": "rim_front_R",
       "note": "metal-printed Ti-6Al-4V rim (SLM), polished silver",
-      "volume_mm3": 149.86,
+      "volume_mm3": 170.18,
       "bbox": [
         -5.28,
         5.72,
@@ -1128,15 +1128,15 @@
     },
     {
       "part": "cap_front_R",
-      "note": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled",
-      "volume_mm3": 5.09,
+      "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)",
+      "volume_mm3": 15.55,
       "bbox": [
-        -1.18,
-        1.62,
-        -19.65,
-        -18.65,
-        6.09,
-        8.89
+        -1.68,
+        2.12,
+        -20.1,
+        -18.3,
+        5.59,
+        9.39
       ]
     },
     {
@@ -1155,7 +1155,7 @@
     {
       "part": "rim_rear_R",
       "note": "metal-printed Ti-6Al-4V rim (SLM), polished silver",
-      "volume_mm3": 177.21,
+      "volume_mm3": 207.91,
       "bbox": [
         56.0,
         67.0,
@@ -1180,15 +1180,15 @@
     },
     {
       "part": "cap_rear_R",
-      "note": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled",
-      "volume_mm3": 5.09,
+      "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)",
+      "volume_mm3": 15.55,
       "bbox": [
-        60.1,
-        62.9,
-        -21.65,
-        -20.65,
-        6.1,
-        8.9
+        59.6,
+        63.4,
+        -22.35,
+        -20.55,
+        5.6,
+        9.4
       ]
     },
     {
