@@ -16,5 +16,12 @@ Installed in this repo after reading their code (no network calls except where n
 | vehicle-design | github.com/omer-metin/skills-for-antigravity @e8dcf4e (frontmatter description shortened to 1024 chars; full text kept at the top of the body) | Apache-2.0 |
 | vibe-industrial-design | github.com/luckiday/vibe-hardware @d2b5031 (same description change; Blender finals need Blender, not installed) | MIT |
 | form-derivation, reduction-methodology, material-intention | github.com/Everyone-Needs-A-Copilot/knowledge-copilot @5f0687c (non-standard frontmatter keys moved under `metadata`, `allowed-tools` removed) | MIT |
+| esp32-camera-pipeline, esp32-dma-cache-psram, esp32-freertos, esp32-multicore-and-ipc, esp32-wifi-reliability, esp32-http-server, esp32-power-integrity, esp32-pwm-and-timing, esp32-memory-and-heap, esp32-field-gotchas, esp32-battery-and-charging, esp32-emc-and-enclosure | github.com/Esmail-sarhadi/esp32-agent-skills @37c9e6b (only the hand-written skills; the ~150 template-generated ones were left out) | MIT |
+| mediamtx-server, ffmpeg-whip, ffmpeg-streaming, obs-websocket | github.com/damionrashford/media-os @5014c1e | MIT |
+| webrtc-realtime-media-streaming | github.com/hamzabellouch/agent-skills @e905af2 | MIT |
+| ad-creative, paid-ads | github.com/alirezarezvani/claude-skills @40b19f3 | MIT |
+| sponsorship-context, price-sponsorship-packages, write-a-sponsorship-prospectus | github.com/rdoyle99/event-sponsorship-skills @ab7be58 (built for B2B conferences and the ConferenceDB connector, which is not connected; its price medians are US conference prices, not motorsport) | MIT |
+| unslop-anything | github.com/erkamyaman/unslop-anything @b132a03 | MIT |
+| ga-input-controls | github.com/HKUDS/Game-Anything @f128196 | MIT |
 
 Own: `vexar-league` (VEXAR league rules, standings, ratings).
