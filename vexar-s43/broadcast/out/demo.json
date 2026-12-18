@@ -1,0 +1,48 @@
+{
+ "frames": 60,
+ "fps": 24,
+ "t0": 21.253,
+ "t1": 23.76,
+ "slots": [
+  {
+   "id": "T_infield_W",
+   "clearance_mm": 653.5,
+   "ok": true
+  },
+  {
+   "id": "T_infield_E",
+   "clearance_mm": 593.0,
+   "ok": true
+  },
+  {
+   "id": "S1_bridge",
+   "clearance_mm": 195.5,
+   "ok": true
+  },
+  {
+   "id": "S2_hairpin",
+   "clearance_mm": 185.9,
+   "ok": true
+  },
+  {
+   "id": "S3_carousel",
+   "clearance_mm": 217.0,
+   "ok": true
+  }
+ ],
+ "cam_C2": {
+  "pos": [
+   4650,
+   1250,
+   1150
+  ],
+  "tgt": [
+   5450,
+   1150,
+   0
+  ],
+  "vfov": 36.0,
+  "W": 1280,
+  "H": 720
+ }
+}
