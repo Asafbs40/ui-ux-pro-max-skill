@@ -36,10 +36,11 @@ Full spec in `WHEELS_TYRES.md`.
 | Antenna | no conductive paint, chrome or metal parts within 15 mm of the antenna spine (x 56–70, z 15–25) |
 | Lamps | front LED board at x −12.2, rear at the tail plate: the windows in the shell line up with them |
 | Wall | ≥ 1.0 (MJF PA12) or polycarbonate 0.5–0.75 (vacuum formed) |
-| Mass | proposal: ≤ 12 g (not measured on a printed shell; race class: fixed spec) |
+| Mass | proposal: ≤ 12 g for the race class (not measured on a printed shell). Display shells may be heavier (SB03: 19.1 g) |
 
 - **Swap:** lift it off (magnets) and put it on. The studs are set once per shell model with a 1.5 hex key.
-- **Fit check before a shell is sold:** clearance at steer 0 / ±25 with bump +0.75 (≥ 0.3 everywhere), magnet reach, camera occlusion, and real proportions (see `SHELLS.md`).
+- **Fit check before a shell is sold:** `python shell_check.py <shell.stl> --wb <wb>`. It checks clearance at steer 0 / ±25 with bump +0.75 (≥ 0.3 everywhere), walls (p5 ≥ 0.8), that the mesh is watertight, magnet reach and camera occlusion, then writes `<shell>_check.json` (exit 1 on any FAIL). Real proportions are a separate review (see `SHELLS.md`).
+- **Gate status today:** SB03 (Impreza) passes, but it is not an FPV shell (the hood hides the road). The GT-R V2 reference fails: it is not watertight, has thin spots, and the front tyre clears by 0.25 at full lock plus bump. See `SHELLS.md`.
 
 ## 4. Spare-parts catalogue (draft SKUs)
 
@@ -56,7 +57,7 @@ Prices and payments are not set (paymentsLive=false). Nothing is published.
 | VX-TOOL-SP | 2-pin spanner + 1.5 hex key | | tool |
 | VX-BRG-682 / VX-BRG-52 | bearing sets | | workshop |
 | VX-SHL-GTR | GT-R shell | liveries | yes |
-| VX-SHL-SB | Impreza shell (once SB02 passes) | | yes |
+| VX-SHL-SB | Impreza shell SB03 (passes the fit gate; display / home kit, not FPV) | | yes |
 | VX-KNK-TI | Ti knuckle pair | | workshop |
 | VX-SKID | skid buttons | | yes |
 | VX-CRASH | crash box | | workshop |
