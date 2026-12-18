@@ -43,7 +43,7 @@ const grp=new THREE.Group();scene.add(grp);
 const OFF=-31;const parts={};
 window.ground=g=>new Promise(res=>new THREE.TextureLoader().load(g.url,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=r.capabilities.getMaxAnisotropy();
  if(window.gnd){scene.remove(window.gnd)}const m=new THREE.Mesh(new THREE.PlaneGeometry(g.x1-g.x0,g.y1-g.y0),new THREE.MeshStandardMaterial({map:t,roughness:.85,metalness:0}));
- m.rotation.x=-Math.PI/2;m.position.set((g.x0+g.x1)/2+OFF,0.01,-(g.y0+g.y1)/2);m.receiveShadow=true;scene.add(m);window.gnd=m;res(true)}));
+ m.rotation.x=-Math.PI/2;m.position.set((g.x0+g.x1)/2+(g.raw?0:OFF),0.01,-(g.y0+g.y1)/2);m.receiveShadow=true;scene.add(m);window.gnd=m;res(true)}));
 function mat(n,c){
   const m=new THREE.MeshPhysicalMaterial({color:c.clone(),side:THREE.DoubleSide,roughness:.5,metalness:0});
   const set=(hex,rough,metal,extra={})=>{m.color.setHex(hex);m.roughness=rough;m.metalness=metal;Object.assign(m,extra)};
@@ -167,6 +167,7 @@ window.shot=(v)=>{
   (window.bodies||[]).forEach(o=>{o.visible=!!v.body;o.material=v.livery?o.userData.livMat:o.userData.blackMat;const g=v.ghost||0;o.material.transparent=g>0;o.material.opacity=g?g:1;o.material.depthWrite=!g;o.castShadow=!g;o.material.needsUpdate=true});
   {const B=new Set(window.bodies||[]);window.CLAY=window.CLAY||new THREE.MeshStandardMaterial({color:0x9a9a9a,roughness:.75,metalness:0,side:THREE.DoubleSide});grp.traverse(o=>{if(!o.isMesh)return;if(!B.has(o)){if(!o.userData.m0)o.userData.m0=o.material;o.material=v.clay?window.CLAY:o.userData.m0}else if(v.clay)o.material=window.CLAY})}
   grp.rotation.set(0,0,0);grp.position.set(0,0,0);
+  grp.visible=!v.nocar;if(v.pose){grp.rotation.set(0,v.pose[2],0);grp.position.set(v.pose[0],0,v.pose[1])} // pose: three x, z, yaw (world track mode)
   ao.visible=!v.noao;studio.visible=!!v.studio;rim.intensity=v.studio?0.5:2.0;mirror.visible=dim.visible=!v.studio;if(window.gnd)window.gnd.visible=!!v.ground;if(v.ground){mirror.visible=dim.visible=sh.visible=false;scene.fog=null}else{sh.visible=true;scene.fog=fogD}if(v.phone)Object.assign(window.phone.position,{x:v.phone[0],y:v.phone[1],z:v.phone[2]}),window.phone.rotation.set(v.phone[3],v.phone[4],0);if(v.flip){grp.rotation.x=Math.PI;grp.rotation.y=v.ry||0;grp.position.y=25.6}
   cam.fov=v.fov||24;cam.near=v.near||1;if(v.mark){if(!window.mk){window.mk=new THREE.Mesh(new THREE.SphereGeometry(0.8),new THREE.MeshBasicMaterial({color:0xff2200}));scene.add(window.mk)}window.mk.visible=true;window.mk.position.set(...v.mark)}else if(window.mk)window.mk.visible=false;cam.up.set(...(v.up||[0,1,0]));cam.position.set(...v.p);cam.lookAt(...v.t);cam.updateProjectionMatrix();
   if(v.uv){ // UV pass for decals: body pixels -> R,G = 16-bit u (v.uv 1) or v (v.uv 2), B = 1; everything else black
@@ -177,5 +178,6 @@ window.shot=(v)=>{
     scene.traverse(o=>{if(o.isMesh){if(B.has(o))o.material=U;else if(grp.getObjectById(o.id))o.material=K;else o.visible=false}});
     scene.background=new THREE.Color(0);r.toneMapping=THREE.NoToneMapping;r.render(scene,cam);const d=r.domElement.toDataURL('image/png');
     keep.forEach(([o,vis,m])=>{o.visible=vis;if(o.isMesh)o.material=m});scene.background=bg;r.toneMapping=tm;return d}
+  if(v.carcam){grp.updateMatrixWorld(true);const P=grp.localToWorld(new THREE.Vector3(...v.p)),T=grp.localToWorld(new THREE.Vector3(...v.t));cam.up.set(0,1,0);cam.position.copy(P);cam.lookAt(T);cam.updateProjectionMatrix()} // camera fixed to the car
   r.render(scene,cam);return r.domElement.toDataURL('image/png')};
 </script></body></html>

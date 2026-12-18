@@ -1,0 +1,31 @@
+{
+ "_doc": "VEXAR virtual advertising inventory. Nothing is built or printed on the track: every sponsor appears only in video. Coordinates in mm on the track plan (track/track_plan.py). Sponsor names are placeholders until each sponsor approves its mark; artwork is set in our own type (no third-party logo files).",
+ "feeds": {
+  "driver_live": "the driver's phone. Car-fixed slots only (hood), drawn on the phone over the video. 0 ms added. No ground logos: they need a live car pose and a misplaced logo in the driver's view is a hazard",
+  "broadcast": "broadcast cameras C1-C9 (fixed or encoded). Ground slots and graphics, composited on the broadcast PC. Adds about one frame to the broadcast only, never to a driver",
+  "onboard": "a car's FPV relayed into the broadcast or a clip. Hood plus ground slots, using the car pose from the C1 tracker",
+  "social": "clips for social media: all of the above in 9:16"
+ },
+ "sponsors": {
+  "TITLE": {"name": "GLANCE", "tag": "VEXAR PARTNER", "ink": [255, 255, 255], "accent": [0, 149, 158]},
+  "S1": {"name": "THE BRIDGE", "ink": [255, 255, 255], "accent": [145, 140, 142]},
+  "S2": {"name": "LYXO", "ink": [255, 255, 255], "accent": [0, 149, 158]},
+  "S3": {"name": "PARTNER 3", "ink": [235, 235, 235], "accent": [145, 140, 142]},
+  "S4": {"name": "PARTNER 4", "ink": [235, 235, 235], "accent": [145, 140, 142]},
+  "S5": {"name": "PARTNER 5", "ink": [235, 235, 235], "accent": [145, 140, 142]},
+  "S6": {"name": "PARTNER 6", "ink": [235, 235, 235], "accent": [145, 140, 142]},
+  "S7": {"name": "PARTNER 7", "ink": [235, 235, 235], "accent": [145, 140, 142]}
+ },
+ "slots": [
+  {"id": "hood", "sponsor": "TITLE", "kind": "hood", "feeds": ["driver_live", "onboard", "social"], "_note": "geometry = EDGE/HOOD in firmware/vexar_car/web.h"},
+  {"id": "T_infield_W", "sponsor": "TITLE", "kind": "ground", "c": [1500, 1250], "size": [620, 190], "rot": 0, "feeds": ["broadcast", "onboard", "social"]},
+  {"id": "T_infield_E", "sponsor": "TITLE", "kind": "ground", "c": [4575, 1250], "size": [620, 190], "rot": 0, "feeds": ["broadcast", "onboard", "social"]},
+  {"id": "S1_bridge", "sponsor": "S1", "kind": "ground", "c": [3000, 2100], "size": [300, 80], "rot": 0, "feeds": ["broadcast", "onboard", "social"]},
+  {"id": "S2_hairpin", "sponsor": "S2", "kind": "ground", "c": [5250,1080], "size": [380, 120], "rot": -90, "feeds": ["broadcast", "onboard", "social"]},
+  {"id": "S3_carousel", "sponsor": "S3", "kind": "ground", "c": [760, 1250], "size": [380, 110], "rot": -90, "feeds": ["broadcast", "onboard", "social"]},
+  {"id": "S5_pit", "sponsor": "S5", "kind": "graphic", "where": "pit-stop panel while a car is in the pit lane", "feeds": ["broadcast", "social"]},
+  {"id": "S6_timing", "sponsor": "S6", "kind": "graphic", "where": "timing strip and fastest-lap card", "feeds": ["broadcast", "social"]},
+  {"id": "S4_chicane", "sponsor": "S4", "kind": "graphic", "where": "sector-2 split card (chicane)", "feeds": ["broadcast", "social"]},
+  {"id": "S7_lower", "sponsor": "S7", "kind": "graphic", "where": "driver lower third and results", "feeds": ["broadcast", "social"]}
+ ]
+}
