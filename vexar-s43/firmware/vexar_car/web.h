@@ -11,24 +11,24 @@ html,body{height:100%;background:#0b0c0e;color:#e6e3dc;font:14px system-ui,-appl
 #ad{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;pointer-events:none;z-index:1}
 #flash{position:fixed;inset:0;background:#fff;display:none;z-index:9}
 .hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:#0b0c0ecc;padding:6px 12px;border-radius:8px;font:12px ui-monospace,monospace;z-index:3;white-space:nowrap}
-.hud b{color:#2f6fb8}.bad{color:#d8282f!important}
+.hud b{color:#00959e}.bad{color:#d8282f!important}
 .pad{position:fixed;bottom:0;top:52px;width:38%;z-index:2}
 #steer{left:0}#thr{right:0}
-.knob{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;border:2px solid #2f6fb8;background:#2f6fb833;display:none;pointer-events:none}
+.knob{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;border:2px solid #00959e;background:#00959e33;display:none;pointer-events:none}
 .lab{position:absolute;bottom:14px;width:100%;text-align:center;color:#e6e3dc66;font-size:12px}
 .bar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
 button,select{background:#16181c;color:#e6e3dc;border:1px solid #2a2d33;border-radius:8px;padding:8px 12px;font:inherit;min-height:40px}
-button.on{background:#2f6fb8;border-color:#2f6fb8}
+button.on{background:#00959e;border-color:#00959e;color:#0b0c0e}
 #panel{position:fixed;inset:52px 20% 64px;background:#0b0c0ef2;border:1px solid #2a2d33;border-radius:10px;padding:14px;display:none;z-index:5;overflow:auto;line-height:1.6}
-#panel h3{color:#2f6fb8;margin-bottom:6px}
+#panel h3{color:#00959e;margin-bottom:6px}
 #res{font:13px ui-monospace,monospace;margin-top:8px;direction:ltr;text-align:left}
 input[type=range]{width:100%}
 #rot{position:fixed;inset:0;background:#0b0c0e;display:none;align-items:center;justify-content:center;text-align:center;z-index:20;padding:20px;font-size:18px}
 @media (orientation:portrait){#rot{display:flex}}
 </style></head><body>
 <canvas id="v"></canvas><canvas id="ad" width="1280" height="960"></canvas><div id="flash"></div>
-<div id="rot"><div><b style="color:#2f6fb8">VEXAR</b><br><span data-he="סובבו את הטלפון לרוחב" data-en="Rotate your phone to landscape"></span></div></div>
-<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span style="color:#e6e3dc66">v0.6</span><span id="st">…</span></div>
+<div id="rot"><div><b style="color:#00959e">VEXAR</b><br><span data-he="סובבו את הטלפון לרוחב" data-en="Rotate your phone to landscape"></span></div></div>
+<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span style="color:#e6e3dc66">v0.7</span><span id="st">…</span></div>
 <div class="pad" id="steer"><div class="knob"></div><div class="lab" data-he="היגוי" data-en="Steer"></div></div>
 <div class="pad" id="thr"><div class="knob"></div><div class="lab" data-he="גז / אחורה" data-en="Throttle"></div></div>
 <div class="bar">
@@ -58,9 +58,10 @@ const sendQ=[];
 function connectCtl(){
  ctl=new WebSocket('ws://'+host+'/ctl');ctl.binaryType='arraybuffer';
  ctl.onopen=()=>{$('st').textContent='LIVE';$('st').className=''};
- ctl.onclose=()=>{$('st').textContent='OFFLINE';$('st').className='bad';setTimeout(connectCtl,700)};
+ ctl.onclose=()=>{steer=0;thr=0;$('st').textContent='OFFLINE';$('st').className='bad';setTimeout(connectCtl,700)};
  ctl.onmessage=e=>{
   if(typeof e.data=='string'){const t=JSON.parse(e.data);if(t.rc){console.log('race control',t);return}
+   if(t.age!=null)$('cam').title='frame age on the car '+t.age+' ms, max '+t.agx;
    $('bat').textContent=t.bat>2?t.bat.toFixed(2)+'V':'-';$('bat').className=t.bat>2&&t.bat<3.5?'bad':'';
    $('rssi').textContent=t.rssi||'-';$('rssi').className=t.rssi&&t.rssi<-75?'bad':'';
    $('cam').textContent=t.fps.toFixed(0)+(t.cr?' R'+t.cr:'');$('cam').className=t.fps<5?'bad':'';if(t.cls)$('cls').textContent=t.cls+(t.cap?' '+(t.cap/1000).toFixed(2):'')+(t.st<100?' ◆'+t.st+'%':'');$('st').textContent=t.fs?'STOP':'LIVE';$('st').className=t.fs?'bad':'';return;}
@@ -71,13 +72,18 @@ function connectCtl(){
 const pings=[];
 function raw(buf){if(ctl&&ctl.readyState==1)ctl.send(buf)}
 function send(buf){if(delay)setTimeout(()=>raw(buf),delay);else raw(buf)}
-setInterval(()=>{const b=new Uint8Array(6);seq=(seq+1)&65535;b[0]=1;b[1]=seq&255;b[2]=seq>>8;
- b[3]=Math.round(steer*100)&255;b[4]=Math.round(thr*100)&255;b[5]=lights?1:0;send(b.buffer)},20);
+// v0.7: a command goes out the moment the finger moves (at most one per 8 ms), not on the next 20 ms tick
+// (that tick added 10 ms on average). The 20 ms tick stays as the heartbeat the car's failsafe expects.
+let lastTx=0,txT=0;
+function cmd(){const b=new Uint8Array(6);seq=(seq+1)&65535;b[0]=1;b[1]=seq&255;b[2]=seq>>8;
+ b[3]=Math.round(steer*100)&255;b[4]=Math.round(thr*100)&255;b[5]=lights?1:0;lastTx=performance.now();send(b.buffer)}
+function cmdNow(){const w=8-(performance.now()-lastTx);if(w<=0){clearTimeout(txT);txT=0;cmd()}else if(!txT)txT=setTimeout(()=>{txT=0;cmd()},w)}
+setInterval(()=>{if(performance.now()-lastTx>=18)cmd()},20);
 setInterval(()=>{const b=new ArrayBuffer(9),d=new DataView(b);d.setUint8(0,2);d.setFloat64(1,performance.now(),true);send(b)},250);
 connectCtl();
 
 // video
-const cv=$('v'),cx=cv.getContext('2d');
+const cv=$('v'),cx=cv.getContext('2d',{alpha:false,desynchronized:true}); // desynchronized: Chrome draws without waiting for the compositor
 // crop: full width (all 55 deg), rows chosen so the body in front of the lens (its top edge is frame row HOOD at the
 // centre; GT-R shell, lens z 24.8, tilt 6 deg) fills HOOD_SHARE of the screen; the sky goes under the HUD. CSS only: no latency.
 const HOOD=0.513,HOOD_SHARE=0.30,ad=$('ad');
@@ -100,15 +106,20 @@ function drawAd(){const c=ad.getContext('2d'),W=ad.width,H=ad.height,n=EDGE.leng
 drawAd();
 const probe=document.createElement('canvas');probe.width=32;probe.height=24;const px=probe.getContext('2d',{willReadFrequently:true});
 let frames=0,onFrame=null,lastFrame=0;
+// v0.7: newest frame wins. One decode at a time; a frame that arrives during a decode replaces the waiting one,
+// so a slow phone drops frames instead of falling behind, and an older frame can never be drawn after a newer one.
+let pending=null,decoding=false;
+function decodeNext(){const f=pending;if(!f){decoding=false;return}pending=null;decoding=true;
+ createImageBitmap(new Blob([f.data],{type:'image/jpeg'})).then(bm=>{
+  if(cv.width!=bm.width){cv.width=bm.width;cv.height=bm.height;crop()}
+  cx.drawImage(bm,0,0);frames++;lastFrame=performance.now();
+  if(onFrame){px.drawImage(bm,0,0,32,24);const d=px.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];onFrame(s/(d.length/4*3),f.t)}
+  bm.close();}).catch(()=>{}).finally(decodeNext)}
 function connectVid(){
  vid=new WebSocket('ws://'+host+':81/video');vid.binaryType='arraybuffer';
  vid.onclose=()=>setTimeout(connectVid,700);
  vid.onmessage=e=>{const t=performance.now();
-  const show=()=>createImageBitmap(new Blob([e.data],{type:'image/jpeg'})).then(bm=>{
-   if(cv.width!=bm.width){cv.width=bm.width;cv.height=bm.height;crop()}
-   cx.drawImage(bm,0,0);frames++;lastFrame=performance.now();
-   if(onFrame){px.drawImage(bm,0,0,32,24);const d=px.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];onFrame(s/(d.length/4*3),t)}
-   bm.close();}).catch(()=>{});
+  const show=()=>{pending={data:e.data,t};if(!decoding)decodeNext()};
   if(delay)setTimeout(show,delay);else show();
  };
 }
@@ -119,17 +130,20 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vid&&vid.
 setInterval(()=>{$('fps').textContent=frames;frames=0},1000);
 
 // touch pads: left = steer (x), right = throttle (y). Spring back on release.
+// small dead zone (5 %) so a resting thumb does not creep the car, rescaled so full lock and full throttle stay reachable
+const DZ=0.05,dz=v=>{v=Math.max(-1,Math.min(1,v));const a=Math.abs(v);return a<DZ?0:Math.sign(v)*(a-DZ)/(1-DZ)};
 function pad(el,fn){const k=el.querySelector('.knob');let id=null,ox=0,oy=0;
  el.addEventListener('pointerdown',e=>{id=e.pointerId;el.setPointerCapture(id);const r=el.getBoundingClientRect();ox=e.clientX;oy=e.clientY;
   k.style.left=(ox-r.left)+'px';k.style.top=(oy-r.top)+'px';k.style.display='block';fn(0,0)});
  el.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const R=70;
-  fn(Math.max(-1,Math.min(1,(e.clientX-ox)/R)),Math.max(-1,Math.min(1,(oy-e.clientY)/R)))});
+  fn(dz((e.clientX-ox)/R),dz((oy-e.clientY)/R))});
  const up=e=>{if(e.pointerId!==id)return;id=null;k.style.display='none';fn(0,0)};
- el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);}
-pad($('steer'),(x)=>steer=x);
-pad($('thr'),(x,y)=>thr=y);
-$('lights').onclick=()=>{lights=!lights;$('lights').classList.toggle('on',lights)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){steer=0;thr=0}});
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);}
+pad($('steer'),(x)=>{steer=x;cmdNow()});
+pad($('thr'),(x,y)=>{thr=y;cmdNow()});
+$('lights').onclick=()=>{lights=!lights;$('lights').classList.toggle('on',lights);cmdNow()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){steer=0;thr=0;cmdNow()}});
+addEventListener('blur',()=>{steer=0;thr=0;cmdNow()}); // a call or a notification: neutral controls at once
 
 // latency test
 $('lat').onclick=()=>$('panel').style.display='block';

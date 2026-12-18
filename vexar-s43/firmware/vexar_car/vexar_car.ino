@@ -14,6 +14,10 @@
  *   - Failsafe: no command for FAILSAFE_MS -> motor off, wheels straight.
  *   - Speed control (v0.4, steering expo and angle cap v0.5) runs on the car, inside the same receive handler: it adds
  *     no transport delay. See SPEED.md for the physics behind the numbers below.
+ *   - v0.7 (LATENCY.md): TCP_NODELAY on every socket (Nagle + the phone's delayed ACK could hold the last
+ *     piece of a frame), video task on core 1 (core 0 is the radio's), telemetry sent from the server's own
+ *     task, flash writes only while the car is stopped, AP at 20 MHz (HT20), night mode off so the camera
+ *     never stretches a frame, and the car measures its own frame age (capture -> sent).
  *
  * Wiring (XIAO pin -> part):
  *   D0  (GPIO1) -> front lights (white LEDs, 220R each)
@@ -31,10 +35,12 @@
 #include <esp_camera.h>
 #include <esp_http_server.h>
 #include <Preferences.h>
+#include <esp_timer.h>
+#include <lwip/sockets.h>
 #include "web.h"
 
 // ------------------------------------------------------------------ config
-#define FW_VERSION    "0.6"
+#define FW_VERSION    "0.7"
 #define CAR_ID        "001"
 #define AP_SSID       "VEXAR-" CAR_ID
 #define AP_PASS       "vexar2026"        // 8+ chars; change per car
@@ -161,6 +167,7 @@ static httpd_handle_t ctlServer = nullptr, vidServer = nullptr;
 static volatile int ctlFd = -1, vidFd = -1;
 static volatile uint32_t framesSent = 0, lastFrameBytes = 0;
 static volatile uint32_t camErrors = 0, sendErrors = 0, camResets = 0;
+static volatile uint32_t ageSumUs = 0, ageN = 0, ageMaxUs = 0;   // capture -> sent, per telemetry window
 static camera_config_t camCfg;
 static volatile framesize_t wantSize = FRAMESIZE_QVGA;
 static volatile int wantQuality = 14;
@@ -291,7 +298,10 @@ static bool cameraInit() {
   esp_err_t err = esp_camera_init(&c);
   if (err != ESP_OK) { Serial.printf("camera init failed 0x%x\n", err); return false; }
   sensor_t *s = esp_camera_sensor_get();
-  if (s) { s->set_vflip(s, 0); s->set_hmirror(s, 0); }
+  if (s) {
+    s->set_vflip(s, 0); s->set_hmirror(s, 0);
+    s->set_aec2(s, 0);      // night mode off: in low light the OV2640 would otherwise lengthen frames (fps and delay)
+  }
   return true;
 }
 
@@ -330,7 +340,13 @@ static void videoTask(void *) {
     f.len = fb->len;
     esp_err_t err = httpd_ws_send_frame_async(vidServer, fd, &f);
     lastFrameBytes = fb->len;
+    // frame age on the car: the driver stamps the frame with esp_timer when it is captured
+    int64_t age = esp_timer_get_time() - ((int64_t)fb->timestamp.tv_sec * 1000000LL + fb->timestamp.tv_usec);
     esp_camera_fb_return(fb);
+    if (err == ESP_OK && age > 0 && age < 2000000) {
+      ageSumUs += (uint32_t)age; ageN++;
+      if ((uint32_t)age > ageMaxUs) ageMaxUs = (uint32_t)age;
+    }
     if (err != ESP_OK) {
       // weak link: drop this viewer cleanly so the phone reconnects at once
       sendErrors++;
@@ -428,6 +444,14 @@ static void onClose(httpd_handle_t, int fd) {
   close(fd);
 }
 
+// Every socket: no Nagle. A video frame is several TCP segments; with Nagle on, the last short segment waits for
+// the ACK of the ones before it, and a phone that delays its ACK (40-200 ms) holds the whole frame that long.
+static esp_err_t onOpen(httpd_handle_t, int fd) {
+  int one = 1;
+  setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
+  return ESP_OK;
+}
+
 static void startServers() {
   httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
   cfg.server_port = 80;
@@ -435,6 +459,7 @@ static void startServers() {
   cfg.max_open_sockets = 4;
   cfg.lru_purge_enable = true;
   cfg.close_fn = onClose;
+  cfg.open_fn = onOpen;
   cfg.task_priority = tskIDLE_PRIORITY + 6;    // control beats video
   if (httpd_start(&ctlServer, &cfg) == ESP_OK) {
     httpd_uri_t idx = {};
@@ -450,6 +475,7 @@ static void startServers() {
   vcfg.max_open_sockets = 2;
   vcfg.lru_purge_enable = true;
   vcfg.close_fn = onClose;
+  vcfg.open_fn = onOpen;
   vcfg.task_priority = tskIDLE_PRIORITY + 4;
   if (httpd_start(&vidServer, &vcfg) == ESP_OK) {
     httpd_uri_t ws = {};
@@ -473,7 +499,13 @@ static void sampleBattery() {
   vbatMeasured = true;
 }
 
+// Runs inside the control server's task (httpd_queue_work), so it never writes to the control socket at the
+// same moment as a reply from the receive handler.
+static void sendTelemetryWork(void *);
 static void sendTelemetry() {
+  if (ctlFd >= 0 && ctlServer) httpd_queue_work(ctlServer, sendTelemetryWork, nullptr);
+}
+static void sendTelemetryWork(void *) {
   static uint32_t lastFrames = 0, lastMs = 0;
   uint32_t now = millis();
   float fps = lastMs ? (framesSent - lastFrames) * 1000.0f / (now - lastMs) : 0;
@@ -486,11 +518,13 @@ static void sendTelemetry() {
     wifi_sta_list_t list;
     if (esp_wifi_ap_get_sta_list(&list) == ESP_OK && list.num > 0) rssi = list.sta[0].rssi;
   }
-  char msg[280];
+  uint32_t an = ageN, aSum = ageSumUs, aMax = ageMaxUs;
+  ageN = 0; ageSumUs = 0; ageMaxUs = 0;
+  char msg[320];
   int n = snprintf(msg, sizeof(msg),
-      "{\"fps\":%.1f,\"kb\":%u,\"bat\":%.2f,\"rssi\":%d,\"fs\":%d,\"heap\":%u,\"cam\":%u,\"tx\":%u,\"cr\":%u,"
+      "{\"age\":%u,\"agx\":%u,\"fps\":%.1f,\"kb\":%u,\"bat\":%.2f,\"rssi\":%d,\"fs\":%d,\"heap\":%u,\"cam\":%u,\"tx\":%u,\"cr\":%u,"
       "\"cls\":\"%s\",\"cap\":%u,\"v\":%d,\"st\":%d,\"cal\":%u}",
-      fps, (unsigned)(lastFrameBytes / 1024), vbatMeasured ? (float)vbat : 0.0f, rssi, failsafe ? 1 : 0,
+      (unsigned)(an ? aSum / an / 1000 : 0), (unsigned)(aMax / 1000), fps, (unsigned)(lastFrameBytes / 1024), vbatMeasured ? (float)vbat : 0.0f, rssi, failsafe ? 1 : 0,
       (unsigned)(ESP.getFreeHeap() / 1024), (unsigned)camErrors, (unsigned)sendErrors, (unsigned)camResets,
       CLASSES[speedClass].name, (unsigned)CLASSES[speedClass].cap, (int)vEst, (int)steerPct, (unsigned)calMmsPerV);
   httpd_ws_frame_t f = {};
@@ -527,9 +561,11 @@ void setup() {
   }
   WiFi.setSleep(false);
   esp_wifi_set_ps(WIFI_PS_NONE);                  // latency: never doze the radio
+  // 20 MHz channel: with several cars in one room, 40 MHz channels overlap each other and retries climb
+  esp_wifi_set_bandwidth((WiFi.getMode() & WIFI_MODE_STA) ? WIFI_IF_STA : WIFI_IF_AP, WIFI_BW_HT20);
 
   startServers();
-  if (camOk) xTaskCreatePinnedToCore(videoTask, "video", 6144, nullptr, 3, nullptr, 0);
+  if (camOk) xTaskCreatePinnedToCore(videoTask, "video", 6144, nullptr, 3, nullptr, 1);   // core 1: core 0 is the radio's
 
   Serial.printf("VEXAR v" FW_VERSION " %s ready. Class %s. Camera %s. Open http://%s\n", CAR_ID,
                 CLASSES[speedClass].name, camOk ? "OK" : "FAILED",
@@ -543,7 +579,8 @@ void loop() {
   if (!failsafe && now - lastCmdMs > FAILSAFE_MS) enterFailsafe();
   driveUpdate(now);                               // speed model, slew and steering assist
   if (now - lastBat >= 100) { lastBat = now; sampleBattery(); }
-  if (nvsDirty) { nvsDirty = false; prefs.putUChar("cls", speedClass); prefs.putUShort("cal", calMmsPerV); }
+  // a flash write stalls the cache on both cores (video and Wi-Fi with it): only while the car is stopped
+  if (nvsDirty && (failsafe || cmdThrottle == 0)) { nvsDirty = false; prefs.putUChar("cls", speedClass); prefs.putUShort("cal", calMmsPerV); }
   if (now - lastTel >= 500) { lastTel = now; sendTelemetry(); }
   updateLights(now);
   delay(5);
