@@ -41,6 +41,12 @@ VEST_TAU_UP, VEST_TAU_DN = 0.30, 0.15
 FW_DT = 0.005
 CLAMP = True                                                  # v0.5 (see FW_V04 / FW_V05 below)
 EXPO = {"ROOKIE": 0.7, "PRO": 0.5, "RACE": 0.5, "OPEN": 0.0}   # steering expo per class (0 = linear)
+# v0.7: lift-off / brake limit. The stock single-start worm (lead 5.7 deg, brass on POM) is self-locking: the
+# wheels cannot back-drive the motor, so the rear wheels slow as fast as the motor does. The firmware keeps the
+# requested deceleration inside the rear axle's friction circle so the rear tyres keep rolling.
+DECEL_LIM = False
+MU_EST = 0.9                       # tyre mu the firmware assumes (SPEED.md: hard TPU, mu <= 0.9)
+REAR_BRAKE_SHARE = 0.44            # 0.6 rear load / (1 + mu*h/L = 1.17) * 0.85 margin
 
 
 def expo(x, e):
@@ -91,6 +97,12 @@ class Firmware:
         lim = self.dutyLimit()
         self.duty = self.thrOut / 100.0 * lim * (REVERSE_SHARE if self.thrOut < 0 else 1.0)
         target = self.duty * self.vbat * self.cal
+        if DECEL_LIM and self.aSafe and target >= 0 and target < self.vEst:
+            v = self.vEst / 1000.0
+            a_lat = v * v * math.tan(math.radians(abs(self.steerOut) / 100.0 * LOCK_DEG)) / WB_M
+            a_max = REAR_BRAKE_SHARE * math.sqrt(max(0.0, (MU_EST * G) ** 2 - a_lat ** 2))
+            target = max(target, self.vEst - a_max * 1000.0 * VEST_TAU_DN)
+            self.duty = target / (self.vbat * self.cal)
         tau = VEST_TAU_UP if (abs(target) > abs(self.vEst) and target * self.vEst >= 0) else VEST_TAU_DN
         if dt > 0:
             self.vEst += (target - self.vEst) * min(1.0, dt / tau)
@@ -163,6 +175,7 @@ def simulate(cls, drv, laps=5, seed=0, vbat_true=3.9, vbat_measured=None, mu=0.9
     lap_times, offs, penalty = [], 0, 0.0
     off_at = []                                             # (s mm, radius, +1 outside of the bend / -1 inside, v, a_lat g)
     slide_t, roll = 0.0, 0
+    lock_t, spins, spin = 0.0, 0, False
     max_alat, max_e, limited_t, top_v = 0.0, 0.0, 0.0, 0.0
     alat_hist = []
     log = []
@@ -252,6 +265,12 @@ def simulate(cls, drv, laps=5, seed=0, vbat_true=3.9, vbat_measured=None, mu=0.9
             a_lat = math.copysign(mu * G, a_lat)
             slide_t += dt
         a_lim = mu * G * CAR["rear_share"] * math.sqrt(max(0.0, 1 - (a_lat / (mu * G)) ** 2))
+        if a_long < -a_lim and v > 100:
+            # the self-locking worm holds the rear wheels to the motor: asking for more deceleration than the rear
+            # tyres can give locks them, and a locked rear tyre has no side grip left. Cornering (> 0.25 g) -> spin.
+            lock_t += dt
+            if abs(a_lat) > 0.25 * G:
+                spin = True
         a_long = max(-a_lim, min(a_lim, a_long))
         v = max(0.0, v + a_long * 1000.0 * dt)
         psi += v * kap * dt
@@ -270,7 +289,9 @@ def simulate(cls, drv, laps=5, seed=0, vbat_true=3.9, vbat_measured=None, mu=0.9
         s_prog += ds
         i_trk = i_new
         max_e = max(max_e, abs(e))
-        if abs(e) > TW / 2 - CAR["half_width"] + 10 or roll:
+        if abs(e) > TW / 2 - CAR["half_width"] + 10 or roll or spin:
+            spins += 1 if spin else 0
+            spin = False
             offs += 1
             penalty += 2.0
             off_at.append((round(float(S[i_trk])), round(float(RAD[i_trk])), int(np.sign(e) * np.sign(K[i_trk])), round(v), round(a_lat / G, 2)))
@@ -291,17 +312,19 @@ def simulate(cls, drv, laps=5, seed=0, vbat_true=3.9, vbat_measured=None, mu=0.9
                offs=offs, offs_per_lap=round(offs / max(1, len(lap_times)), 2),
                slide_pct=round(100 * slide_t / t, 1), max_alat_g=round(max_alat, 2),
                max_offset_mm=round(max_e), assist_limiting_pct=round(100 * limited_t / t, 1),
-               top_speed_mms=round(top_v), off_at=off_at)
+               top_speed_mms=round(top_v), off_at=off_at, spins=spins, rear_lock_pct=round(100 * lock_t / t, 2))
     return res, log
 
 
 FW_V04 = dict(CLAMP=False, EXPO={"ROOKIE": 0.0, "PRO": 0.0, "RACE": 0.0, "OPEN": 0.0}, ROOKIE=(900, 75, 250))
 FW_V05 = dict(CLAMP=True, EXPO={"ROOKIE": 0.7, "PRO": 0.5, "RACE": 0.5, "OPEN": 0.0}, ROOKIE=(750, 75, 250))
+FW_V07 = dict(FW_V05, DECEL=True)          # v0.5-v0.6 drive logic + the lift-off limit
 
 
 def use(fwv):
-    global CLAMP
+    global CLAMP, DECEL_LIM
     CLAMP = fwv["CLAMP"]
+    DECEL_LIM = fwv.get("DECEL", False)
     EXPO.update(fwv["EXPO"])
     CLASSES["ROOKIE"] = fwv["ROOKIE"]
 
@@ -344,7 +367,9 @@ def table(laps, seeds, **kw):
                              slide_pct=round(float(np.mean([r["slide_pct"] for r in rs])), 1),
                              max_alat_g=max(r["max_alat_g"] for r in rs),
                              assist_pct=round(float(np.mean([r["assist_limiting_pct"] for r in rs])), 1),
-                             top_mms=max(r["top_speed_mms"] for r in rs)))
+                             top_mms=max(r["top_speed_mms"] for r in rs),
+                             spins_per_lap=round(float(np.mean([r["spins"] / max(1, r["laps"]) for r in rs])), 2),
+                             rear_lock_pct=round(float(np.mean([r["rear_lock_pct"] for r in rs])), 2)))
     return rows
 
 
@@ -352,13 +377,13 @@ def main():
     laps = int(sys.argv[1]) if len(sys.argv) > 1 else 5
     seeds = int(sys.argv[2]) if len(sys.argv) > 2 else 6
     out = {}
-    for name, fwv in (("v0.4", FW_V04), ("v0.5", FW_V05)):
+    for name, fwv in (("v0.4", FW_V04), ("v0.5", FW_V05), ("v0.7", FW_V07)):
         use(fwv)
         out[name] = table(laps, seeds)
         for r in out[name]:
             print(name, json.dumps(r))
     # sticky surface (mu 1.4): can the car roll? The assist is what keeps a_lat under 1.25 g
-    use(FW_V05)
+    use(FW_V07)
     out["mu1.4"] = []
     for cls in CLASSES:
         rs = [simulate(cls, "pro", 3, sd, mu=1.4)[0] for sd in range(seeds)]

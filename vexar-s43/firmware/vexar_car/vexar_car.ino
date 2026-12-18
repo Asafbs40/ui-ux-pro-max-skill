@@ -18,6 +18,7 @@
  *     piece of a frame), video task on core 1 (core 0 is the radio's), telemetry sent from the server's own
  *     task, flash writes only while the car is stopped, AP at 20 MHz (HT20), night mode off so the camera
  *     never stretches a frame, and the car measures its own frame age (capture -> sent).
+ *     Lift-off limit (MU_EST): the self-locking worm would lock the rear wheels on a hard lift in a corner.
  *
  * Wiring (XIAO pin -> part):
  *   D0  (GPIO1) -> front lights (white LEDs, 220R each)
@@ -82,6 +83,13 @@ static const SpeedClass CLASSES[] = {
 #define LOCK_DEG        25.0f             // steering angle at 100 %
 #define VEST_TAU_UP     0.30f             // s, speed model rise (measure: 0 -> 63 % of top speed)
 #define VEST_TAU_DN     0.15f             // s, speed model fall / brake
+// v0.7 lift-off limit. The stock single-start worm (lead 5.7 deg, brass on POM, friction angle ~9 deg) is
+// self-locking: the wheels cannot back-drive the motor, so on lift-off the rear wheels slow as fast as the motor.
+// Asking for more than the rear tyres can give locks them, and a locked rear tyre has no side grip left (spin).
+// The firmware keeps the requested deceleration inside the rear axle's friction circle (tools/drive_sim.py:
+// RACE rear-lock spins 0.07-0.10 per lap -> 0, lap times unchanged). Classes with an assist only; OPEN is raw.
+#define MU_EST           0.9f              // tyre mu assumed (SPEED.md: hard TPU, mu <= 0.9)
+#define REAR_BRAKE_SHARE 0.44f             // 0.6 rear load / (1 + mu*h/L = 1.17) * 0.85 margin
 
 // ------------------------------------------------------------------ pins
 #define PIN_LIGHT_F   1
@@ -157,6 +165,7 @@ static volatile bool vbatMeasured = false;
 static float vEst = 0;                          // model speed, mm/s, signed
 static float thrOut = 0;                        // throttle after the slew limit, %
 static uint32_t driveMs = 0;
+static float steerOutFrac = 0;                  // last steering output, share of full lock (for the lift-off limit)
 static volatile int steerPct = 100;             // steering available after the assist, % (telemetry)
 static volatile bool nvsDirty = false;
 static volatile uint8_t rcBad = 0;
@@ -234,6 +243,14 @@ static void driveUpdate(uint32_t now) {
   float lim = dutyLimit();
   duty = thrOut / 100.0f * lim * (thrOut < 0 ? REVERSE_SHARE : 1.0f);
   float target = duty * vbat * calMmsPerV;                   // steady speed this duty gives, mm/s
+  if (c.aSafe && !failsafe && target >= 0 && target < vEst) {   // lift-off / brake: stay inside the rear friction circle
+    float v = vEst / 1000.0f;
+    float aLat = v * v * tanf(fabsf(steerOutFrac) * LOCK_DEG * 0.0174533f) / WB_M;
+    float muG = MU_EST * 9.81f;
+    float aMax = REAR_BRAKE_SHARE * sqrtf(fmaxf(0.0f, muG * muG - aLat * aLat));
+    target = fmaxf(target, vEst - aMax * 1000.0f * VEST_TAU_DN);
+    duty = target / (vbat * calMmsPerV);
+  }
   float tau = (fabsf(target) > fabsf(vEst) && target * vEst >= 0) ? VEST_TAU_UP : VEST_TAU_DN;
   if (dt > 0) vEst += (target - vEst) * fminf(1.0f, dt / tau);
   steerFrac = steerLimit(vEst);
@@ -244,6 +261,7 @@ static void driveUpdate(uint32_t now) {
   float x = s / 100.0f;
   x = (1.0f - e) * x + e * x * x * x;                         // expo
   x = fmaxf(-steerFrac, fminf(steerFrac, x));                  // assist: cap the angle, 1:1 below it
+  steerOutFrac = x;
   setSteer((int8_t)lroundf(x * 100.0f));
   setMotor(duty);
 }
@@ -485,6 +503,11 @@ static void startServers() {
 }
 
 // ------------------------------------------------------------------ telemetry
+// Chip temperature (internal sensor, +-few C). The XIAO streams camera + Wi-Fi inside a closed 1:43 shell next to
+// the LiPo: nothing in the design measured heat yet, so the car reports it (skill esp32-emc-and-enclosure).
+static volatile float chipC = 0;
+static void sampleTemp() { chipC = temperatureRead(); }
+
 static float batteryVolts() {
   uint32_t mv = analogReadMilliVolts(PIN_BATT);
   return mv * 2 / 1000.0f;                        // 100k/100k divider
@@ -522,9 +545,9 @@ static void sendTelemetryWork(void *) {
   ageN = 0; ageSumUs = 0; ageMaxUs = 0;
   char msg[320];
   int n = snprintf(msg, sizeof(msg),
-      "{\"age\":%u,\"agx\":%u,\"fps\":%.1f,\"kb\":%u,\"bat\":%.2f,\"rssi\":%d,\"fs\":%d,\"heap\":%u,\"cam\":%u,\"tx\":%u,\"cr\":%u,"
+      "{\"tc\":%.0f,\"age\":%u,\"agx\":%u,\"fps\":%.1f,\"kb\":%u,\"bat\":%.2f,\"rssi\":%d,\"fs\":%d,\"heap\":%u,\"cam\":%u,\"tx\":%u,\"cr\":%u,"
       "\"cls\":\"%s\",\"cap\":%u,\"v\":%d,\"st\":%d,\"cal\":%u}",
-      (unsigned)(an ? aSum / an / 1000 : 0), (unsigned)(aMax / 1000), fps, (unsigned)(lastFrameBytes / 1024), vbatMeasured ? (float)vbat : 0.0f, rssi, failsafe ? 1 : 0,
+      (float)chipC, (unsigned)(an ? aSum / an / 1000 : 0), (unsigned)(aMax / 1000), fps, (unsigned)(lastFrameBytes / 1024), vbatMeasured ? (float)vbat : 0.0f, rssi, failsafe ? 1 : 0,
       (unsigned)(ESP.getFreeHeap() / 1024), (unsigned)camErrors, (unsigned)sendErrors, (unsigned)camResets,
       CLASSES[speedClass].name, (unsigned)CLASSES[speedClass].cap, (int)vEst, (int)steerPct, (unsigned)calMmsPerV);
   httpd_ws_frame_t f = {};
@@ -574,11 +597,12 @@ void setup() {
 }
 
 void loop() {
-  static uint32_t lastTel = 0, lastBat = 0;
+  static uint32_t lastTel = 0, lastBat = 0, lastTemp = 0;
   uint32_t now = millis();
   if (!failsafe && now - lastCmdMs > FAILSAFE_MS) enterFailsafe();
   driveUpdate(now);                               // speed model, slew and steering assist
   if (now - lastBat >= 100) { lastBat = now; sampleBattery(); }
+  if (now - lastTemp >= 2000) { lastTemp = now; sampleTemp(); }
   // a flash write stalls the cache on both cores (video and Wi-Fi with it): only while the car is stopped
   if (nvsDirty && (failsafe || cmdThrottle == 0)) { nvsDirty = false; prefs.putUChar("cls", speedClass); prefs.putUShort("cal", calMmsPerV); }
   if (now - lastTel >= 500) { lastTel = now; sendTelemetry(); }

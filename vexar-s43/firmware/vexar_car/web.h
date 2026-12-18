@@ -28,7 +28,7 @@ input[type=range]{width:100%}
 </style></head><body>
 <canvas id="v"></canvas><canvas id="ad" width="1280" height="960"></canvas><div id="flash"></div>
 <div id="rot"><div><b style="color:#00959e">VEXAR</b><br><span data-he="סובבו את הטלפון לרוחב" data-en="Rotate your phone to landscape"></span></div></div>
-<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span style="color:#e6e3dc66">v0.7</span><span id="st">…</span></div>
+<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span id="hot" class="bad" style="display:none">HOT <b id="tc">-</b>°</span><span style="color:#e6e3dc66">v0.7</span><span id="st">…</span></div>
 <div class="pad" id="steer"><div class="knob"></div><div class="lab" data-he="היגוי" data-en="Steer"></div></div>
 <div class="pad" id="thr"><div class="knob"></div><div class="lab" data-he="גז / אחורה" data-en="Throttle"></div></div>
 <div class="bar">
@@ -61,6 +61,7 @@ function connectCtl(){
  ctl.onclose=()=>{steer=0;thr=0;$('st').textContent='OFFLINE';$('st').className='bad';setTimeout(connectCtl,700)};
  ctl.onmessage=e=>{
   if(typeof e.data=='string'){const t=JSON.parse(e.data);if(t.rc){console.log('race control',t);return}
+   if(t.tc!=null){$('hot').style.display=t.tc>=75?'':'none';$('tc').textContent=t.tc}   // shown only when the chip runs hot
    if(t.age!=null)$('cam').title='frame age on the car '+t.age+' ms, max '+t.agx;
    $('bat').textContent=t.bat>2?t.bat.toFixed(2)+'V':'-';$('bat').className=t.bat>2&&t.bat<3.5?'bad':'';
    $('rssi').textContent=t.rssi||'-';$('rssi').className=t.rssi&&t.rssi<-75?'bad':'';
