@@ -445,7 +445,8 @@ def front_bulkhead():
     """MJF PA12 legs of the kingpin bridge: the aluminium bridge plate sits on them (two
     DIN 912 M1.4 through plate + legs into the PCB)."""
     z0, zt = PCB_Z1, KP_TOP - KP_ARM_T
-    b = union_all(box(-5.4, -3.4, *sorted((s * 7.8, s * 9.6)), z0, zt) for s in (1, -1))
+    # v2.9 DfAM: legs 2.0 x 1.8 -> 3.2 x 3.2 round the Ø1.5 screw hole (walls 0.15-0.25 -> 0.85, MJF min 0.8)
+    b = union_all(box(-6.0, -2.8, *sorted((s * 7.0, s * 10.2)), z0, zt) for s in (1, -1))
     for s in (1, -1):
         b = b.cut(cyl_z(1.5, z0 - 1, zt + 1, -4.4, s * 8.6))
     return b
@@ -927,14 +928,19 @@ def pod_housing():
     behind the axle, the tail plate (rear lamps, rear magnets) and 3 isolated mounts."""
     # cradle open at the top: motor + pressed-on worm drop in from above (no axial load on the
     # armature), shims under the can set the mesh, the worm cover + a front lip hold it.
-    tube = cyl_x(10.2, MOTOR_X0 - 0.4, MOTOR_X1 - 1.0, MOTOR_Y, MOTOR_Z).cut(
+    # v2.9 DfAM: the tube now runs into the worm well (was MOTOR_X1 - 1.0, which left a 1.1 mm gap:
+    # the "one-piece" gearbox printed as two loose bodies).
+    tube = cyl_x(10.2, MOTOR_X0 - 0.4, WB - 3.8, MOTOR_Y, MOTOR_Z).cut(
         cyl_x(8.55, MOTOR_X0 - 1, MOTOR_X1 + 1, MOTOR_Y, MOTOR_Z))
-    tube = tube.cut(box(MOTOR_X0 + 1.0, MOTOR_X1, MOTOR_Y - 3.0, MOTOR_Y + 3.0, MOTOR_Z + 2.0, MOTOR_Z + 6))
+    tube = tube.cut(box(MOTOR_X0 + 1.0, WB - 3.8, MOTOR_Y - 3.0, MOTOR_Y + 3.0, MOTOR_Z + 2.0, MOTOR_Z + 6))
     tube = tube.cut(box(MOTOR_X0 + 2.0, MOTOR_X1 - 2.0, MOTOR_Y + 3.6, MOTOR_Y + 6, MOTOR_Z - 4, MOTOR_Z + 4))  # side window to the cell
     lip = cyl_x(10.2, MOTOR_X0 - 1.2, MOTOR_X0 - 0.4, MOTOR_Y, MOTOR_Z).cut(cyl_x(4.6, MOTOR_X0 - 2, MOTOR_X0, MOTOR_Y, MOTOR_Z))
     lip = lip.cut(box(MOTOR_X0 - 2, MOTOR_X0, MOTOR_Y - 3.0, MOTOR_Y + 3.0, MOTOR_Z + 0.6, MOTOR_Z + 6))   # lead exit
     tube = tube.union(lip)
-    well = box(WB - 4.1, WB + 3.9, MOTOR_Y - 3.4, MOTOR_Y + 3.0, AZ - 4.1, MOTOR_Z + 4.3)
+    # v2.9 DfAM: back wall 0.3 -> 1.2 (it carries the worm thrust ball; the worm is self-locking, so a
+    # rear hit loads it), cell-side wall 0.4 -> 0.8 (MJF minimum).
+    well = box(WB - 4.1, WB + 3.9, MOTOR_Y - 3.4, MOTOR_Y + 3.4, AZ - 4.1, MOTOR_Z + 4.3)
+    well = well.union(box(WB + 3.9, WB + 4.8, MOTOR_Y - 3.4, MOTOR_Y + 3.4, AZ - 4.1, TAIL_Z + 3.3))  # thick back wall, under the tail badge
     zb0 = PCB_Z1 + 0.6                                                     # rubber grommet under each boss
     beam = box(WB + 1.9, WB + 3.9, -13.4, 13.4, zb0, MOTOR_Z + 1.4)
     cheeks = []
@@ -1136,6 +1142,12 @@ def soften(wp, r):
     return out
 
 
+def drop_slivers(wp, min_vol=0.01):
+    """v2.9 DfAM: drop zero-volume debris solids left by booleans (they make the STL non-manifold)."""
+    keep = [so for so in wp.val().Solids() if so.Volume() > min_vol]
+    return cq.Workplane("XY").add(cq.Compound.makeCompound(keep) if len(keep) > 1 else keep[0])
+
+
 def build(with_body=True, steer=0.0):
     sh, _ = steering_state(steer)
     mot, mtabs = motor()
@@ -1177,13 +1189,13 @@ def build(with_body=True, steer=0.0):
         ("bearings_front_R", bearings_front(steer, (-1,)), "#e6e6e6", "2x 682 (2x5x1.5) in the wheel"),
         ("servo", servo(), "#1f2328", "Spektrum SPMSA2005 linear servo 16x15x8.2, 9.1 mm stroke"),
         ("servo_slider", servo_slider(sh), "#3a3f45", "servo slider"),
-        ("rack_bar", rack_bar(sh), PA12, "MJF PA12 rack bar on the servo slider"),
+        ("rack_bar", drop_slivers(rack_bar(sh)), PA12, "MJF PA12 rack bar on the servo slider"),
         ("tie_rods", tie_rods(steer), TITAN, "2x Ø0.8 music wire (stock), Z-bend ends"),
         ("battery_pcm", battery_pcm(), "#d9a21b", "Cell protection board + tabs under kapton"),
         ("battery", battery(), "#b9bec6", "1S LiPo ~300 mAh, >=15C RC-rated, 702030 class (31.7x19.9x7.6 incl. swell)"),
         ("battery_connector", box(55.3, 57.3, 2.1, 6.3, 9.8, 12.4), "#f2efe6", "2-pin 1.25 mm in-line connector: cell swaps without soldering"),
         ("battery_label", battery_label(), "#2f6fb8", "cell label"),
-        ("cockpit_module", cockpit_module(), PA12, "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine"),
+        ("cockpit_module", drop_slivers(cockpit_module()), PA12, "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine"),
         ("deck_badge", deck_badge(), ALU, "6061 0.5 aluminium badge from stock sheet, brushed: eagle engraving field"),
         ("xiao_stack", xpcb, "#1c2333", "Seeed XIAO ESP32S3 + Sense boards (21x17.8, stack h ~7.6 est.)"),
         ("xiao_pads", xpads, GOLD_PLATE, "XIAO castellated pads (ENIG)"),

@@ -37,3 +37,13 @@ Own: `vexar-league` (VEXAR league rules, standings, ratings).
 | motorsport-design-craft | github.com/rishabharidas/whats-happening-at-f1 (F1 timing-screen UI) | not verified |
 | lovable-mcp | github.com/Flo-Wei/Hacktoberfest2026 (Lovable MCP usage) | not verified |
 | lovable-integration | github.com/bg-szy/TOP-SKILLS skills/marketplace/lovable | not verified |
+
+### Added: chassis appearance and 3D printing (plastic, rubber, metal). SKILL.md only, no scripts
+| Skill | Source | Licence |
+|---|---|---|
+| additive-manufacturing, elastomer-design, rubber-engineering, investment-casting | github.com/MP-AI-20/mechanical-engineering-skills | MIT (same repo as above) |
+| prepare-print-model | github.com/pjt222/agent-almanac | MIT (per its frontmatter) |
+| 3d-printing | github.com/TimCodes/claude-skills (its scripts/ were not copied) | not verified |
+| 3d-printing-filaments | github.com/johntrandall/claude-plugin-3d-printing | not verified |
+| automotive-design-engineer | github.com/theneoai/awesome-skills | not verified |
+| mesh-processing | github.com/Abhinavbwj/Claude-skills-for-Computational-Designers | not verified |

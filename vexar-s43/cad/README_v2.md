@@ -351,3 +351,9 @@ At Asaf's request the car stays with the GT-R reference shell `ref/V2.stl` and i
 - A physical sticker there would be out of focus. By my estimate (f ≈ 2.5 mm, f/2.8, focus at infinity) the blur is ~0.16 mm on the sensor, about 4% of the frame width. The sponsor's physical decal belongs on the exterior for the broadcast cameras.
 - Screens: `out_v2/renders/hood_ad_phone_*.png` (Chromium, real `web.h`, sim frames).
 
+
+## v2.9: DfAM for printing
+
+- The gearbox is now **one solid**. Before, the motor tube was a separate body, 1.1 mm from the well.
+- The wall behind the worm thrust ball went from 0.3 to 1.2 mm. The front bulkhead legs went from 0.15–0.25 mm walls to 0.85 mm. Debris solids were removed from the cockpit and the rack bar.
+- Full detail and the open items: [MANUFACTURING_3D.md](MANUFACTURING_3D.md). The check script is `dfam_check.py`.

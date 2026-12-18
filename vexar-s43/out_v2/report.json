@@ -245,12 +245,12 @@
     {
       "part": "front_bulkhead",
       "note": "MJF PA12 legs under the bridge plate",
-      "volume_mm3": 20.01,
+      "volume_mm3": 95.05,
       "bbox": [
-        -5.4,
-        -3.4,
-        -9.6,
-        9.6,
+        -6.0,
+        -2.8,
+        -10.2,
+        10.2,
         5.2,
         10.9
       ]
@@ -674,7 +674,7 @@
     {
       "part": "pod_housing",
       "note": "MJF PA12 rear pod gearbox, isolated",
-      "volume_mm3": 1265.42,
+      "volume_mm3": 1385.41,
       "bbox": [
         36.1,
         76.2,
