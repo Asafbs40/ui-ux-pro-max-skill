@@ -25,3 +25,15 @@ Installed in this repo after reading their code (no network calls except where n
 | ga-input-controls | github.com/HKUDS/Game-Anything @f128196 | MIT |
 
 Own: `vexar-league` (VEXAR league rules, standings, ratings).
+
+### Added: CTO, tournaments, Lovable (instruction-only, no scripts; licence not verified from this session because the GitHub API is limited to the project repo)
+| Skill | Source | Licence |
+|---|---|---|
+| startup-cto | github.com/LeoYeAI/agent-master-skills skills/startup-cto | not verified |
+| staff-review | github.com/c-kick/hnl-agent-skills staff-review | not verified |
+| game-theory-and-matchmaking | github.com/nickgallick/perlantir-fleet (Elo/Glicko-2, brackets) | not verified |
+| riot-esports-manager | github.com/theneoai/awesome-skills (league ops, formats, player welfare) | not verified |
+| motorsport-fundamentals | github.com/Munna93s/opencode-server (SkillDB automotive pack) | not verified |
+| motorsport-design-craft | github.com/rishabharidas/whats-happening-at-f1 (F1 timing-screen UI) | not verified |
+| lovable-mcp | github.com/Flo-Wei/Hacktoberfest2026 (Lovable MCP usage) | not verified |
+| lovable-integration | github.com/bg-szy/TOP-SKILLS skills/marketplace/lovable | not verified |
