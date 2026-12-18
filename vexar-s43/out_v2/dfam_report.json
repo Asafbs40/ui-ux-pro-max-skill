@@ -1,0 +1,302 @@
+[
+ {
+  "part": "skid_buttons",
+  "process": "MJF PA12",
+  "watertight": true,
+  "vol_mm3": 40.5,
+  "bbox": [
+   83.0,
+   20.6,
+   1.3
+  ],
+  "wall_p02": 1.27,
+  "pct_below_min": 0.0,
+  "min_wall_rule": 0.8,
+  "desc": "6x printed PA12 skid buttons, 1.3 proud, replaceable: protect the silver"
+ },
+ {
+  "part": "crash_box",
+  "process": "MJF PA12",
+  "watertight": true,
+  "vol_mm3": 217.3,
+  "bbox": [
+   5.5,
+   21.2,
+   6.4
+  ],
+  "wall_p02": 0.8,
+  "pct_below_min": 0.6,
+  "min_wall_rule": 0.8,
+  "desc": "MJF PA12 front crash box: lamp board + 2 magnets"
+ },
+ {
+  "part": "front_bulkhead",
+  "process": "MJF PA12",
+  "watertight": false,
+  "vol_mm3": 95.1,
+  "bbox": [
+   3.2,
+   20.4,
+   5.7
+  ],
+  "wall_p02": 0.85,
+  "pct_below_min": 0.0,
+  "min_wall_rule": 0.8,
+  "desc": "MJF PA12 legs under the bridge plate"
+ },
+ {
+  "part": "knuckle_L",
+  "process": "MJF PA12",
+  "watertight": true,
+  "vol_mm3": 53.6,
+  "bbox": [
+   9.3,
+   4.4,
+   3.9
+  ],
+  "wall_p02": 0.9,
+  "pct_below_min": 0.0,
+  "min_wall_rule": 0.8,
+  "desc": "MJF PA12 knuckle, Ackermann arm"
+ },
+ {
+  "part": "knuckle_R",
+  "process": "MJF PA12",
+  "watertight": true,
+  "vol_mm3": 53.6,
+  "bbox": [
+   9.3,
+   4.4,
+   3.9
+  ],
+  "wall_p02": 0.9,
+  "pct_below_min": 0.0,
+  "min_wall_rule": 0.8,
+  "desc": "MJF PA12 knuckle, Ackermann arm"
+ },
+ {
+  "part": "rack_bar",
+  "process": "MJF PA12",
+  "watertight": false,
+  "vol_mm3": 142.4,
+  "bbox": [
+   8.8,
+   15.6,
+   9.3
+  ],
+  "wall_p02": 0.8,
+  "pct_below_min": 0.5,
+  "min_wall_rule": 0.8,
+  "desc": "MJF PA12 rack bar on the servo slider"
+ },
+ {
+  "part": "cockpit_module",
+  "process": "MJF PA12",
+  "watertight": true,
+  "vol_mm3": 1675.8,
+  "bbox": [
+   46.9,
+   28.8,
+   23.3
+  ],
+  "wall_p02": 0.85,
+  "pct_below_min": 0.6,
+  "min_wall_rule": 0.8,
+  "desc": "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine"
+ },
+ {
+  "part": "pod_housing",
+  "process": "MJF PA12",
+  "watertight": true,
+  "vol_mm3": 1584.0,
+  "bbox": [
+   40.1,
+   33.0,
+   14.3
+  ],
+  "wall_p02": 0.7,
+  "pct_below_min": 2.4,
+  "min_wall_rule": 0.8,
+  "desc": "MJF PA12 rear pod gearbox, isolated"
+ },
+ {
+  "part": "rim_front_L",
+  "process": "SLM Ti-6Al-4V",
+  "watertight": true,
+  "vol_mm3": 149.8,
+  "bbox": [
+   11.0,
+   4.7,
+   11.0
+  ],
+  "wall_p02": 0.5,
+  "pct_below_min": 0.0,
+  "min_wall_rule": 0.4,
+  "desc": "metal-printed Ti-6Al-4V rim (SLM), polished silver"
+ },
+ {
+  "part": "tyre_front_L",
+  "process": "TPU 85A",
+  "watertight": true,
+  "vol_mm3": 412.2,
+  "bbox": [
+   15.0,
+   5.5,
+   15.0
+  ],
+  "wall_p02": 1.34,
+  "pct_below_min": 0.1,
+  "min_wall_rule": 1.0,
+  "desc": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A"
+ },
+ {
+  "part": "cap_front_L",
+  "process": "resin (SLA)",
+  "watertight": true,
+  "vol_mm3": 5.1,
+  "bbox": [
+   2.8,
+   1.0,
+   2.8
+  ],
+  "wall_p02": 0.08,
+  "pct_below_min": 11.7,
+  "min_wall_rule": 0.3,
+  "desc": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled"
+ },
+ {
+  "part": "rim_rear_L",
+  "process": "SLM Ti-6Al-4V",
+  "watertight": true,
+  "vol_mm3": 177.1,
+  "bbox": [
+   11.0,
+   5.1,
+   11.0
+  ],
+  "wall_p02": 0.5,
+  "pct_below_min": 0.0,
+  "min_wall_rule": 0.4,
+  "desc": "metal-printed Ti-6Al-4V rim (SLM), polished silver"
+ },
+ {
+  "part": "tyre_rear_L",
+  "process": "TPU 85A",
+  "watertight": true,
+  "vol_mm3": 412.2,
+  "bbox": [
+   15.0,
+   5.5,
+   15.0
+  ],
+  "wall_p02": 1.34,
+  "pct_below_min": 0.1,
+  "min_wall_rule": 1.0,
+  "desc": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A"
+ },
+ {
+  "part": "cap_rear_L",
+  "process": "resin (SLA)",
+  "watertight": true,
+  "vol_mm3": 5.1,
+  "bbox": [
+   2.8,
+   1.0,
+   2.8
+  ],
+  "wall_p02": 0.08,
+  "pct_below_min": 11.7,
+  "min_wall_rule": 0.3,
+  "desc": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled"
+ },
+ {
+  "part": "rim_front_R",
+  "process": "SLM Ti-6Al-4V",
+  "watertight": true,
+  "vol_mm3": 149.8,
+  "bbox": [
+   11.0,
+   4.7,
+   11.0
+  ],
+  "wall_p02": 0.5,
+  "pct_below_min": 0.0,
+  "min_wall_rule": 0.4,
+  "desc": "metal-printed Ti-6Al-4V rim (SLM), polished silver"
+ },
+ {
+  "part": "tyre_front_R",
+  "process": "TPU 85A",
+  "watertight": true,
+  "vol_mm3": 412.2,
+  "bbox": [
+   15.0,
+   5.5,
+   15.0
+  ],
+  "wall_p02": 1.34,
+  "pct_below_min": 0.1,
+  "min_wall_rule": 1.0,
+  "desc": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A"
+ },
+ {
+  "part": "cap_front_R",
+  "process": "resin (SLA)",
+  "watertight": true,
+  "vol_mm3": 5.1,
+  "bbox": [
+   2.8,
+   1.0,
+   2.8
+  ],
+  "wall_p02": 0.07,
+  "pct_below_min": 11.1,
+  "min_wall_rule": 0.3,
+  "desc": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled"
+ },
+ {
+  "part": "rim_rear_R",
+  "process": "SLM Ti-6Al-4V",
+  "watertight": true,
+  "vol_mm3": 177.1,
+  "bbox": [
+   11.0,
+   5.1,
+   11.0
+  ],
+  "wall_p02": 0.5,
+  "pct_below_min": 0.0,
+  "min_wall_rule": 0.4,
+  "desc": "metal-printed Ti-6Al-4V rim (SLM), polished silver"
+ },
+ {
+  "part": "tyre_rear_R",
+  "process": "TPU 85A",
+  "watertight": true,
+  "vol_mm3": 412.2,
+  "bbox": [
+   15.0,
+   5.5,
+   15.0
+  ],
+  "wall_p02": 1.34,
+  "pct_below_min": 0.1,
+  "min_wall_rule": 1.0,
+  "desc": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A"
+ },
+ {
+  "part": "cap_rear_R",
+  "process": "resin (SLA)",
+  "watertight": true,
+  "vol_mm3": 5.1,
+  "bbox": [
+   2.8,
+   1.0,
+   2.8
+  ],
+  "wall_p02": 0.07,
+  "pct_below_min": 11.0,
+  "min_wall_rule": 0.3,
+  "desc": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled"
+ }
+]

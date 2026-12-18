@@ -106,7 +106,7 @@ POD_REL = [(-22.2, -9.6), (3.0, -3.6), (3.0, 10.6)]          # (x - WB, y)
 POD_MOUNTS = [(WB + dx, y) for dx, y in POD_REL]
 POD_SLOTS = [(WB_RANGE[0] + dx, WB_RANGE[1] + dx, y) for dx, y in POD_REL]
 PCB_HOLES = [(-11.0, 3.2), (-11.0, -3.2), (-4.4, 8.6), (-4.4, -8.6),          # crash box / bulkhead
-             (22.0, 15.2), (24.6, -6.4), (56.2, 11.6), (56.2, -2.6)]          # cockpit legs
+             (22.0, 15.2), (24.6, -6.4), (56.5, 11.6), (56.5, -2.6)]          # cockpit legs (v2.9: rear pair 56.2 -> 56.5)
 KP_HOLES = [(0.0, KP_Y), (0.0, -KP_Y)]
 KP_PTH_D = 1.15                 # Ø1.0 pin at 4 deg through 1.6 FR4 needs 1.0/cos + 1.6 tan = 1.11
 CASTER = 4.0                    # v2.7: kingpin top leans rearward (+X). Trail = (AZ) tan = 0.52 mm at the contact patch:
@@ -335,7 +335,8 @@ def crash_box():
         cb = cb.cut(cyl_z(2.0, z0 - 1, MAG_F_BOSS + 1, MAG_F_X, y))                   # M2 (thread drawn at major Ø)
     for x, y in [(-11.0, 3.2), (-11.0, -3.2)]:
         cb = cb.cut(cyl_z(1.5, z0 - 1, z0 + 5, x, y))
-    cb = cb.cut(box(LED_X - 0.05, LED_X + 0.85, -12.05, 12.05, z0 + 0.6, z0 + 2))          # lamp-board slot
+    cb = cb.cut(box(LED_X - 0.6, LED_X + 0.85, -12.05, 12.05, z0 + 0.8, z0 + 2))           # lamp-board rabbet, board bonded on it
+    # v2.9 DfAM: was a closed slot with a 0.15 front lip (unprintable) on a 0.6 floor; now an open rabbet, floor 0.8
     cb = cb.cut(brand_solid("wordmark", (-10.4, 0.0, z0 + 1.4), (0, 1, 0), (0, 0, 1), 8.2, LASER_D))        # laser-marked wordmark
     return cb
 
@@ -343,7 +344,7 @@ def crash_box():
 def lamp_board_front():
     """0.8 mm FR4 lamp board standing on the crash box, 2x side-view white LEDs per side,
     behind the body's headlamp lenses (y 9-15.2, z 10-12.2)."""
-    return box(LED_X, LED_X + 0.8, -12.0, 12.0, PCB_Z1 + 0.6, 11.8)
+    return box(LED_X, LED_X + 0.8, -12.0, 12.0, PCB_Z1 + 0.8, 11.8)   # v2.9: sits on the 0.8 rabbet floor
 
 
 def leds_front():
@@ -509,7 +510,7 @@ def knuckle(side, steer=0.0):
     """MJF PA12 knuckle: kingpin bore, Ø2 steel stub axle seat, Ackermann arm.
     Rotates about the kingpin with `steer` (deg, + = left)."""
     s = side
-    k = box(-1.6, 1.6, s * KP_Y - 1.5, s * KP_Y + 1.5, KN_Z[0], KN_Z[1])          # around a 1.0/1.6 brass bush
+    k = box(-1.7, 1.7, s * KP_Y - 1.7, s * KP_Y + 1.7, KN_Z[0], KN_Z[1])          # around a 1.0/1.6 brass bush; v2.9 walls 0.7 -> 0.9 (MJF)
     k = k.union(cyl_y(3.0, *sorted((s * (KP_Y + 0.8), s * (KP_Y + 1.6))), 0.0, AZ))  # stub-axle boss
     az = ARM_Z + ARM_X * math.tan(math.radians(CASTER))      # v2.7: ball set up 0.43 so the lean brings it back to ARM_Z
     arm = rod((0.0, s * KP_Y, az), (ARM_X, s * ARM_Y, az), 2.0)
@@ -548,7 +549,7 @@ def bump_collars():
     out = []
     for s in (1, -1):
         zb = z0 + ORING["cs"] - ORING["proud"]                                   # v2.7: collar 0.3 shorter, O-ring under it
-        c = cyl_z(COLLAR_D, zb, z1 + 0.4, 0.0, s * KP_Y)
+        c = cyl_z(COLLAR_D + 0.2, zb, z1 + 0.4, 0.0, s * KP_Y)                  # v2.9: Ø3.2 turned brass (walls 0.85)
         c = c.cut(cyl_z(1.5, zb - 1, z1 - 0.3, 0.0, s * KP_Y)).cut(cyl_z(1.05, 0, 20, 0.0, s * KP_Y))
         c = caster(c, s).intersect(box(-4, 4, s * KP_Y - 4, s * KP_Y + 4, 0, z1))             # 4 deg wedge top, flat on the plate
         out.append(c)
@@ -595,7 +596,7 @@ def rack_bar(shift=0.0):
     top = box(x0 + 1.4, x0 + 5.6, -2.0, 2.0, zt, zt + 0.8)
     top = top.union(box(x0 - 0.4, x0 + 1.4, -2.0, 2.0, zt, zt + 0.8))
     drop = box(RACK_X - 0.6, x0 - 0.2, -2.0, 2.0, ARM_Z - 0.6, zt + 0.8)               # in front of the servo face
-    bar = box(RACK_X - 0.7, RACK_X + 0.7, -RACK_Y - 0.9, RACK_Y + 0.9, ARM_Z - 0.6, ARM_Z + 0.6)
+    bar = box(RACK_X - 1.2, RACK_X + 1.2, -RACK_Y - 1.2, RACK_Y + 1.2, ARM_Z - 0.6, ARM_Z + 0.6)   # v2.9: 1.4 -> 2.4 wide, wall round the Ø0.8 rod holes 0.3 -> 0.8
     b = top.union(drop).union(bar)
     for s in (1, -1):
         b = b.cut(cyl_z(0.8, 0, 30, RACK_X, s * RACK_Y))
@@ -647,8 +648,8 @@ def cam_tilt(shape):
     """Pitch a camera-frame solid nose-down by CAM_TILT about the lens centre."""
     return shape.rotate(LENS, (LENS[0], 1.0, LENS[2]), -CAM_TILT)
 DASH_Z = 20.85      # dash top: >=0.35 under the hood lip it tucks under (21.1-21.5), 1.5 under the sight line to the hood edge
-SPINE = dict(x0=56.2, x1=57.2, y0=10.8, y1=13.2, z1=25.0)
-LEGS = [(22.0, 15.2), (24.6, -6.4), (56.2, 11.6), (56.2, -2.6)]   # rear legs clear the axle at WB 59
+SPINE = dict(x0=56.2, x1=57.2, y0=10.5, y1=13.5, z1=25.0)   # v2.9: 2.4 -> 3.0 wide, walls beside the Ø1.25 coax groove 0.58 -> 0.88
+LEGS = [(22.0, 15.2), (24.6, -6.4), (56.5, 11.6), (56.5, -2.6)]   # rear legs clear the axle at WB 59; v2.9: x 56.2 -> 56.5 so the Ø2.8 legs keep 0.1 off the battery
 
 
 def battery():
@@ -678,14 +679,14 @@ def cockpit_module():
     """MJF PA12, one part: four legs screwed to the PCB, a deck that traps the cell (no
     straps), the XIAO cradle, the camera cradle and the antenna spine."""
     z0, zd = PCB_Z1, DECK_Z
-    legs = [cyl_z(2.2, z0, zd + DECK_T, x, y) for x, y in LEGS]
+    legs = [cyl_z(2.8, z0, zd + DECK_T, x, y) for x, y in LEGS]          # v2.9: Ø2.2 -> 2.8, wall round the Ø1.1 pilot 0.55 -> 0.85
     deck_pts = [(23.4, -7.6), (23.4, 8.6), (20.8, 8.6), (20.8, 16.0), (53.6, 16.0), (54.6, 15.0),
                 (57.6, 15.0), (57.6, -3.8), (33.0, -3.8), (32.0, -7.6)]       # clears the motor lip at WB 59
     deck = poly_plate(deck_pts, zd, zd + DECK_T)
     deck = deck.cut(box(36.2, 37.8, 15.2, 17, zd - 1, zd + 2))                     # harness notch
     xi = XIAO
     y0, y1 = xi["yc"] - xi["w"] / 2, xi["yc"] + xi["w"] / 2
-    cradle = box(xi["x0"] - 0.8, xi["x0"] + xi["l"] + 0.4, y0 - 0.8, y1 + 0.8, zd, zd + DECK_T + 1.6)
+    cradle = box(xi["x0"] - 0.95, xi["x0"] + xi["l"] + 0.4, y0 - 0.95, y1 + 0.95, zd, zd + DECK_T + 1.6)   # v2.9: walls 0.75 -> 0.9
     cradle = cradle.cut(box(xi["x0"] - 0.05, xi["x0"] + xi["l"] + 0.5, y0 - 0.05, y1 + 0.05, zd + DECK_T, zd + 5))
     c = CAM
     cz0 = c["zc"] - c["s"] / 2
@@ -930,22 +931,26 @@ def pod_housing():
     # armature), shims under the can set the mesh, the worm cover + a front lip hold it.
     # v2.9 DfAM: the tube now runs into the worm well (was MOTOR_X1 - 1.0, which left a 1.1 mm gap:
     # the "one-piece" gearbox printed as two loose bodies).
-    tube = cyl_x(10.2, MOTOR_X0 - 0.4, WB - 3.8, MOTOR_Y, MOTOR_Z).cut(
+    # v2.9: Ø10.8 (bottom wall over the shim pocket 0.53 -> 0.83); ends where the flat face ends (no 0.3 fin)
+    # and still runs 0.1 into the well, which now starts at WB - 4.3.
+    tube = cyl_x(10.8, MOTOR_X0 - 0.4, MOTOR_X1, MOTOR_Y, MOTOR_Z).cut(
         cyl_x(8.55, MOTOR_X0 - 1, MOTOR_X1 + 1, MOTOR_Y, MOTOR_Z))
     tube = tube.cut(box(MOTOR_X0 + 1.0, WB - 3.8, MOTOR_Y - 3.0, MOTOR_Y + 3.0, MOTOR_Z + 2.0, MOTOR_Z + 6))
-    tube = tube.cut(box(MOTOR_X0 + 2.0, MOTOR_X1 - 2.0, MOTOR_Y + 3.6, MOTOR_Y + 6, MOTOR_Z - 4, MOTOR_Z + 4))  # side window to the cell
+    # side window to the cell. v2.9 DfAM: a planar slice at dy 3.6 crossed the bore and left a 0.6 rail and knife
+    # edges; now a 4.3 tall radial window over the whole can, with >= 0.85 lands above and below it.
+    tube = tube.cut(box(MOTOR_X0 - 0.4, MOTOR_X1 + 0.1, MOTOR_Y + 3.0, MOTOR_Y + 6, MOTOR_Z - 2.3, MOTOR_Z + 2.0))
     lip = cyl_x(10.2, MOTOR_X0 - 1.2, MOTOR_X0 - 0.4, MOTOR_Y, MOTOR_Z).cut(cyl_x(4.6, MOTOR_X0 - 2, MOTOR_X0, MOTOR_Y, MOTOR_Z))
     lip = lip.cut(box(MOTOR_X0 - 2, MOTOR_X0, MOTOR_Y - 3.0, MOTOR_Y + 3.0, MOTOR_Z + 0.6, MOTOR_Z + 6))   # lead exit
     tube = tube.union(lip)
     # v2.9 DfAM: back wall 0.3 -> 1.2 (it carries the worm thrust ball; the worm is self-locking, so a
     # rear hit loads it), cell-side wall 0.4 -> 0.8 (MJF minimum).
-    well = box(WB - 4.1, WB + 3.9, MOTOR_Y - 3.4, MOTOR_Y + 3.4, AZ - 4.1, MOTOR_Z + 4.3)
+    well = box(WB - 4.3, WB + 3.9, MOTOR_Y - 3.4, MOTOR_Y + 3.4, AZ - 4.4, MOTOR_Z + 4.3)   # v2.9: floor 0.5 -> 0.8
     well = well.union(box(WB + 3.9, WB + 4.8, MOTOR_Y - 3.4, MOTOR_Y + 3.4, AZ - 4.1, TAIL_Z + 3.3))  # thick back wall, under the tail badge
     zb0 = PCB_Z1 + 0.6                                                     # rubber grommet under each boss
     beam = box(WB + 1.9, WB + 3.9, -13.4, 13.4, zb0, MOTOR_Z + 1.4)
     cheeks = []
     for s in (1, -1):
-        ys = sorted((s * 13.5, s * BRG_Y[1]))
+        ys = sorted((s * 13.1, s * BRG_Y[1]))                               # v2.9: bearing shoulder 0.45 -> 0.85
         disc = cyl_y(6.8, *ys, WB, AZ)                                      # 0.9 wall round the MR52, inside the rim
         web = box(WB, WB + 3.9, *ys, zb0, AZ + 2.2)
         cheeks.append(disc.union(web))
@@ -961,9 +966,10 @@ def pod_housing():
     h = union_all([tube, well, beam, tail, pillar, posts] + cheeks + mounts)
     h = h.cut(cyl_x(8.55, MOTOR_X0 - 0.4, MOTOR_X1 + 0.1, MOTOR_Y, MOTOR_Z))               # can bore
     h = h.cut(cyl_x(8.55, MOTOR_X0 - 0.4, MOTOR_X1 + 0.1, MOTOR_Y, MOTOR_Z - SHIM))        # shim pocket
-    h = h.cut(box(WB - 3.6, WB + 3.6, MOTOR_Y - 2.6, MOTOR_Y + 2.6, AZ - 3.6, MOTOR_Z + 4.4))  # gear + worm well
+    h = h.cut(box(WB - 3.5, WB + 3.6, MOTOR_Y - 2.6, MOTOR_Y + 2.6, AZ - 3.6, AZ + 3.4))      # gear well (wheel: 0.21 clear)
+    h = h.cut(box(WB - 2.9, WB + 3.6, MOTOR_Y - 2.6, MOTOR_Y + 2.6, AZ + 3.4, MOTOR_Z + 4.4))  # worm well; v2.9 front wall above the wheel 1.2
     h = h.cut(cyl_x(3.6, MOTOR_X1 - 0.5, WB + 2.4, MOTOR_Y, MOTOR_Z))                      # shaft / worm tunnel
-    h = h.cut(box(MOTOR_X1 - 0.5, WB - 3.5, MOTOR_Y - 1.8, MOTOR_Y + 1.8, MOTOR_Z, MOTOR_Z + 5))  # open from above
+    h = h.cut(box(MOTOR_X1 - 0.5, WB - 2.9, MOTOR_Y - 1.8, MOTOR_Y + 1.8, MOTOR_Z, MOTOR_Z + 5))  # open from above (to the worm well)
     h = h.cut(cyl_x(1.05, WB + 2.4, WB + 3.6, MOTOR_Y, MOTOR_Z))                           # thrust-ball pocket
     h = h.cut(cyl_y(2.4, -30, 30, WB, AZ))                                                 # axle bore
     for s in (1, -1):                                                                      # MR52 seats
@@ -971,6 +977,8 @@ def pod_housing():
     for x, y in POD_MOUNTS:
         h = h.cut(cyl_z(1.1, 0, zb0 + 2.6, x, y))  # M1.4 thread-forming, from below; drill Ø1.15 after print (MJF min hole 1.5)
     h = h.cut(box(MOTOR_X0 - 2, MOTOR_X1, -4.95, 0, MOTOR_Z - 6, MOTOR_Z + 6))             # flat face toward the cell
+    h = h.cut(box(MOTOR_X1 - 6.0, WB + 2.0, MOTOR_Y - 3.5, MOTOR_Y + 3.0, MOTOR_Z + 4.3, MOTOR_Z + 7))  # v2.9: seat for the worm cover over the Ø10.8 tube
+    h = h.union(box(WB + 3.0, WB + 3.9, MOTOR_Y - 3.4, MOTOR_Y + 3.4, TAIL_Z + 4.5, MOTOR_Z + 4.3))  # v2.9: back wall over the tail plate 0.3 -> 0.9 (worm top is z 13.8)
     for y in MAG_R_Y:
         h = h.cut(cyl_z(2.0, MAG_R_BOSS[0] - 1, MAG_R_BOSS[1] + 1, MAG_R_X, y))
     return h
@@ -1030,7 +1038,7 @@ def brand_cap_letters(x, yc, side):
     cy = sorted((y1 - 0.6, y1 + 0.4)) if side > 0 else sorted((y0 - 0.4, y0 + 0.6))
     cap = cyl_y(2.8, *cy, x, AZ).cut(cyl_y(1.0, y0 - 2, y1 + 2, x, AZ))
     yf = y1 + 0.4 if side > 0 else y0 - 0.4
-    cap = cap.cut(brand_solid("eagle", (x, yf, AZ + 0.55), (-side, 0, 0), (0, side, 0), 2.3, 0.12))
+    cap = cap.cut(brand_solid("eagle", (x, yf, AZ + 0.55), (-side, 0, 0), (0, side, 0), 2.3, 0.3))   # v2.9: 0.3 deep (SLA minimum), paint-filled
     yt = y1 if side > 0 else y0
     r_txt = d / 2 - 1.05
     letters = brand_solid("wordmark", (x, yt, AZ + r_txt), (-side, 0, 0), (0, side, 0), 5.2, -0.08).union(
@@ -1179,7 +1187,7 @@ def build(with_body=True, steer=0.0):
         ("kingpins", kingpins(), TITAN, "2x Ø1.0 silver-steel rod (stock), cut, soldered in PTH fingers, pressed in the plate"),
         ("kingpin_bushes", kingpin_bushes(), BRASS, "2x stock brass tube 1.6 x 0.3 wall, cut, in the knuckles"),
         ("springs_front", springs_front(), "#d0d3d6", "2x stock Lee CID010ZL03S stainless springs (OD 1.30, wire 0.10), trimmed to 6 coils"),
-        ("bump_collars", bump_collars(), PA12, "2x printed PA12 top-hat collars: spring seat + O-ring seat + hard stop, wedge top 4 deg"),
+        ("bump_collars", bump_collars(), BRASS, "2x turned brass top-hat collars from Ø3.2 rod, 4 deg top filed in a jig (v2.9, was MJF PA12: roof 0.2-0.3 and walls below any print minimum; deepening the pocket would change the spring preload): spring seat + O-ring seat + hard stop"),
         ("bump_orings", bump_orings(), "#0b0b0c", "2x stock NBR O-ring 1.5 x 0.5: progressive bump stop, last 0.2 mm"),
         ("knuckle_L", knuckle(1, steer), PA12, "MJF PA12 knuckle, Ackermann arm"),
         ("knuckle_R", knuckle(-1, steer), PA12, "MJF PA12 knuckle, Ackermann arm"),
@@ -1205,7 +1213,7 @@ def build(with_body=True, steer=0.0):
         ("camera", cam, "#16181b", "OV2640 24-pin module, 75 mm flex"),
         ("camera_lens", lens, "#3a5f8f", "lens"),
         ("antenna", antenna(), "#c08a2d", "2.4 GHz FPC antenna, vertical on the spine"),
-        ("pod_grommets", pod_grommets(), "#3a3c40", "3x printed TPU 85A isolator washers under the pod bosses"),
+        ("pod_grommets", pod_grommets(), "#3a3c40", "3x stock silicone washers 40A, 0.6 thick, punched from sheet (v2.9: not printed, below the printed-TPU minimum)"),
         ("pod_screws", union_all(cyl_z(2.8, PCB_Z0 - 1.1, PCB_Z0, x, y).faces("<Z").edges().fillet(0.3) for x, y in POD_MOUNTS), TITAN,
          "3x DIN 7985 M1.4 A2 pan-head screws from below (stock): loosen, slide the pod, tighten (WB adjust)"),
         ("pod_housing", pod_housing(), PA12, "MJF PA12 rear pod gearbox, isolated"),
@@ -1229,15 +1237,17 @@ def build(with_body=True, steer=0.0):
     # soft edges on the printed / moulded parts: MJF holds 0.3-0.4 mm radii; drawn where it
     # does not change a fit (outer edges only; a failed fillet keeps the sharp part)
     SOFT = {"cockpit_module": 0.35, "pod_housing": 0.3, "crash_box": 0.4, "front_bulkhead": 0.3,
-            "worm_cover": 0.3, "rack_bar": 0.2, "knuckle_L": 0.2, "knuckle_R": 0.2, "bump_collars": 0.2}
-    parts = [(n, soften(wp, SOFT[n]) if n in SOFT and os.environ.get("VEXAR_SHARP") is None else wp, c, d)
+            "worm_cover": 0.3, "rack_bar": 0.2, "knuckle_L": 0.2, "knuckle_R": 0.2, "bump_collars": 0.1}
+    parts = [(n, drop_slivers(soften(wp, SOFT[n])) if n in SOFT and os.environ.get("VEXAR_SHARP") is None else wp, c, d)
              for n, wp, c, d in parts]
     for name, solid in wiring().items():
         col = "#c08a2d" if name == "camera_flex" else ("#e6e3dc" if name == "antenna_coax" else "#2a6fd6")
         parts.append((f"wire_{name}", solid, col, "wiring"))
     for name, solid in wheels(steer):
         col = {"rim": "#d9dce0", "tyre": "#1b1c1e", "cap": TEAL, "letters": TEAL}[name.split("_")[0]]
-        parts.append((name, solid, col, "metal-printed Ti-6Al-4V rim (SLM), polished silver" if name.startswith("rim") else "rally wheel"))
+        parts.append((name, solid, col, {"rim": "metal-printed Ti-6Al-4V rim (SLM), polished silver", "tyre": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
+                                  "cap": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled",
+                                  "letters": "pad-printed sidewall wordmark, teal ink (v2.9: not a printed part)"}[name.split("_")[0]]))
     if with_body:
         parts += body_parts()
     return parts

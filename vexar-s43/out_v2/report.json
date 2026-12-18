@@ -105,7 +105,7 @@
       "volume_mm3": 28.25,
       "bbox": [
         -5.65,
-        57.45,
+        57.75,
         -9.85,
         16.45,
         11.9,
@@ -167,7 +167,7 @@
     {
       "part": "crash_box",
       "note": "MJF PA12 front crash box: lamp board + 2 magnets",
-      "volume_mm3": 215.73,
+      "volume_mm3": 217.39,
       "bbox": [
         -12.4,
         -6.9,
@@ -180,13 +180,13 @@
     {
       "part": "lamp_board_front",
       "note": "0.8 mm FR4 lamp board",
-      "volume_mm3": 115.2,
+      "volume_mm3": 111.36,
       "bbox": [
         -12.2,
         -11.4,
         -12.0,
         12.0,
-        5.8,
+        6.0,
         11.8
       ]
     },
@@ -309,14 +309,14 @@
     },
     {
       "part": "bump_collars",
-      "note": "2x printed PA12 top-hat collars: spring seat + O-ring seat + hard stop, wedge top 4 deg",
-      "volume_mm3": 6.35,
+      "note": "2x turned brass top-hat collars from \u00d83.2 rod, 4 deg top filed in a jig (v2.9, was MJF PA12: roof 0.2-0.3 and walls below any print minimum; deepening the pocket would change the spring preload): spring seat + O-ring seat + hard stop",
+      "volume_mm3": 7.61,
       "bbox": [
-        -1.08,
-        1.94,
-        -14.9,
-        14.9,
-        10.23,
+        -1.18,
+        2.05,
+        -15.0,
+        15.0,
+        10.22,
         10.9
       ]
     },
@@ -336,12 +336,12 @@
     {
       "part": "knuckle_L",
       "note": "MJF PA12 knuckle, Ackermann arm",
-      "volume_mm3": 47.2,
+      "volume_mm3": 53.56,
       "bbox": [
-        -1.52,
+        -1.62,
         7.7,
         10.75,
-        15.0,
+        15.1,
         5.5,
         9.39
       ]
@@ -349,11 +349,11 @@
     {
       "part": "knuckle_R",
       "note": "MJF PA12 knuckle, Ackermann arm",
-      "volume_mm3": 47.2,
+      "volume_mm3": 53.56,
       "bbox": [
-        -1.52,
+        -1.62,
         7.7,
-        -15.0,
+        -15.1,
         -10.75,
         5.5,
         9.39
@@ -440,12 +440,12 @@
     {
       "part": "rack_bar",
       "note": "MJF PA12 rack bar on the servo slider",
-      "volume_mm3": 125.07,
+      "volume_mm3": 142.4,
       "bbox": [
-        5.5,
+        5.0,
         13.8,
-        -7.5,
-        7.5,
+        -7.8,
+        7.8,
         5.7,
         15.0
       ]
@@ -518,12 +518,12 @@
     {
       "part": "cockpit_module",
       "note": "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine",
-      "volume_mm3": 1572.47,
+      "volume_mm3": 1675.84,
       "bbox": [
         11.0,
-        57.6,
+        57.9,
         -12.2,
-        16.3,
+        16.6,
         5.2,
         28.46
       ]
@@ -647,7 +647,7 @@
     },
     {
       "part": "pod_grommets",
-      "note": "3x printed TPU 85A isolator washers under the pod bosses",
+      "note": "3x stock silicone washers 40A, 0.6 thick, punched from sheet (v2.9: not printed, below the printed-TPU minimum)",
       "volume_mm3": 7.9,
       "bbox": [
         37.9,
@@ -674,14 +674,14 @@
     {
       "part": "pod_housing",
       "note": "MJF PA12 rear pod gearbox, isolated",
-      "volume_mm3": 1385.41,
+      "volume_mm3": 1584.16,
       "bbox": [
         36.1,
         76.2,
         -16.5,
         16.5,
-        3.4,
-        17.1
+        3.1,
+        17.4
       ]
     },
     {
@@ -1011,7 +1011,7 @@
     },
     {
       "part": "tyre_front_L",
-      "note": "rally wheel",
+      "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
       "volume_mm3": 412.31,
       "bbox": [
         -7.28,
@@ -1024,8 +1024,8 @@
     },
     {
       "part": "cap_front_L",
-      "note": "rally wheel",
-      "volume_mm3": 5.26,
+      "note": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled",
+      "volume_mm3": 5.09,
       "bbox": [
         -1.18,
         1.62,
@@ -1037,7 +1037,7 @@
     },
     {
       "part": "letters_front_L",
-      "note": "rally wheel",
+      "note": "pad-printed sidewall wordmark, teal ink (v2.9: not a printed part)",
       "volume_mm3": 0.2,
       "bbox": [
         -2.54,
@@ -1063,7 +1063,7 @@
     },
     {
       "part": "tyre_rear_L",
-      "note": "rally wheel",
+      "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
       "volume_mm3": 412.31,
       "bbox": [
         54.0,
@@ -1076,8 +1076,8 @@
     },
     {
       "part": "cap_rear_L",
-      "note": "rally wheel",
-      "volume_mm3": 5.26,
+      "note": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled",
+      "volume_mm3": 5.09,
       "bbox": [
         60.1,
         62.9,
@@ -1089,7 +1089,7 @@
     },
     {
       "part": "letters_rear_L",
-      "note": "rally wheel",
+      "note": "pad-printed sidewall wordmark, teal ink (v2.9: not a printed part)",
       "volume_mm3": 0.2,
       "bbox": [
         58.9,
@@ -1115,7 +1115,7 @@
     },
     {
       "part": "tyre_front_R",
-      "note": "rally wheel",
+      "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
       "volume_mm3": 412.31,
       "bbox": [
         -7.28,
@@ -1128,8 +1128,8 @@
     },
     {
       "part": "cap_front_R",
-      "note": "rally wheel",
-      "volume_mm3": 5.26,
+      "note": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled",
+      "volume_mm3": 5.09,
       "bbox": [
         -1.18,
         1.62,
@@ -1141,7 +1141,7 @@
     },
     {
       "part": "letters_front_R",
-      "note": "rally wheel",
+      "note": "pad-printed sidewall wordmark, teal ink (v2.9: not a printed part)",
       "volume_mm3": 0.2,
       "bbox": [
         -2.58,
@@ -1167,7 +1167,7 @@
     },
     {
       "part": "tyre_rear_R",
-      "note": "rally wheel",
+      "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
       "volume_mm3": 412.31,
       "bbox": [
         54.0,
@@ -1180,8 +1180,8 @@
     },
     {
       "part": "cap_rear_R",
-      "note": "rally wheel",
-      "volume_mm3": 5.26,
+      "note": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled",
+      "volume_mm3": 5.09,
       "bbox": [
         60.1,
         62.9,
@@ -1193,7 +1193,7 @@
     },
     {
       "part": "letters_rear_R",
-      "note": "rally wheel",
+      "note": "pad-printed sidewall wordmark, teal ink (v2.9: not a printed part)",
       "volume_mm3": 0.2,
       "bbox": [
         58.9,

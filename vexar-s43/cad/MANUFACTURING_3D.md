@@ -3,14 +3,16 @@
 Done with the skills additive-manufacturing, prepare-print-model, 3d-printing, elastomer-design,
 rubber-engineering, investment-casting, dfm-review, plus our own check script `cad/dfam_check.py`.
 The script builds every printed part from `s43v2.py`, exports an STL, and measures wall thickness by
-casting rays inward from 4,000 points on the surface of each part.
+casting rays inward from 6,000 points per part, sampled in proportion to face area, so the result is
+a **share of surface area** (v2.9b; a plain triangle count over-weighted the finely meshed engraving).
 
 ## Process per part
 
 | Material | Process | Parts | Min wall / min hole (rule) | Finish |
 |---|---|---|---|---|
 | Plastic | **MJF PA12**, dyed black, vapour smoothed | pod_housing, cockpit_module, crash_box, front_bulkhead, knuckles, rack_bar, skid_buttons | 0.8 / 1.5 mm | satin, bead blast before smoothing |
-| Plastic, fine | **SLA tough resin** (teal) | wheel caps + letters, bump collars (recommended, see below) | 0.3 / 0.5 mm | paint, clear coat |
+| Plastic, fine | **SLA tough resin** (teal) | wheel caps (eagle engraved 0.3, paint-filled) | 0.3 / 0.5 mm | paint, clear coat |
+| Not printed | turned brass / stock silicone / pad print | bump collars (brass, Ø3.2 rod), pod isolators (silicone 40A washers), tyre sidewall wordmark (pad-printed) | n/a | n/a |
 | Rubber | **TPU 85A** (SLS/MJF, e.g. Ultrasint 88A) or **cast urethane/silicone** in an SLA mould | tyres, pod isolators | 1.0 / 1.5 mm (printed TPU) | matte |
 | Metal | **SLM/LPBF Ti-6Al-4V** | 4 rims | 0.4 / 0.5 mm | bead blast, polished lip |
 | Metal from stock | cut / filed / lathe | axles, kingpins, plates (6061), brass bushes | n/a | brushed |
@@ -27,14 +29,29 @@ casting rays inward from 4,000 points on the surface of each part.
 
 Mass: +0.2 g (pod +0.12 cm³, legs +0.075 cm³ of PA12). The car is still about 55 g.
 
-## Still open (not fixed in this round)
+## v2.9b: the open items, closed
 
-- **bump_collars:** walls 0.4–0.6 mm, below MJF. Print in SLA tough resin (min 0.3), or turn in brass.
-- **pod_isolators (pod_grommets):** 0.6 mm thick in TPU, below the printed-TPU minimum. Use stock silicone washers, Shore 40–50A, 0.5–0.8 mm, punched from sheet. Do not print them.
-- **knuckles:** 0.70–0.75 mm at the Ackermann arm. Borderline on MJF (HP accepts 0.5–0.7 locally). Order a test print, or thicken to 0.9.
-- **pod_housing:** 0.5 mm at the cheek-to-well join and in the shim pocket (x 58–63). That makes 24% of the sampled points below 0.8. It needs a focused DfAM redesign of the pod, or a move to SLA tough resin.
-- **Caps and letters:** relief 0.04–0.12 mm, below even SLA (0.3). Print raised at least 0.3, or pad-print / laser-mark them. PA12 laser marking is already in the plan.
-- cockpit_module: a sharp edge near the antenna spine (1.5 mm² below 0.05 mm). Negligible, but worth a fillet.
+| Part | Finding | Fix | After |
+|---|---|---|---|
+| bump_collars | walls 0.4–0.6 | **turned brass top-hat collars** from Ø3.2 rod, 4° top filed in a jig (pocket depth unchanged, spring preload unchanged) | not printed |
+| pod_grommets | 0.6 TPU | **stock silicone washers 40A, 0.6**, punched from sheet | not printed |
+| knuckles | 0.70–0.75 at the arm | body 3.4×3.4, walls 0.9 | 0% below 0.8 |
+| pod_housing | side window was a planar slice through the bore: 0.6 rail + knife edges | 4.3 mm tall radial window over the whole can, lands ≥0.85 | |
+| pod_housing | floor 0.5, tube bottom over the shim pocket 0.53, gear-well front 0.6, back wall over the tail plate 0.3, 0.3 fin past the flat face, MR52 shoulder 0.45 | floor 0.8, tube Ø10.8 (0.83), well front 0.8, back wall 0.9, tube ends at the flat face, shoulder 0.85 | 10.8% → **2.4%** of area, still 1 solid |
+| crash_box | 0.15 lip in front of the lamp-board slot, 0.6 floor | open rabbet (board bonded), floor 0.8; lamp board 0.2 shorter, LEDs unchanged | 11% → 0.6% |
+| cockpit_module | legs Ø2.2 round Ø1.1 pilot (0.55), XIAO cradle 0.75, antenna spine 0.58 beside the coax groove | legs Ø2.8 (0.85), rear pair and PCB holes moved 56.2 → 56.5 to keep 0.1 off the cell; cradle 0.9; spine 3.0 wide (0.88) | 0.6% |
+| rack_bar | 1.4 wide round Ø0.8 rod holes (0.3) | 2.4 wide, ends +1.2 (0.8) | 0.5% |
+| wheel caps | eagle relief 0.12 | engraved 0.3, paint-filled | see below |
+
+Interference check at 0° / ±25° steer after all changes: no new contact. The known ones remain: antenna flex on the
+deck 0.003 mm³, XIAO harness 0.04, rear lamp leads 0.013, axle pressed into the knuckle, and the tie-rod wire
+modelled at the rack's mid-height (a modelling simplification: the real Z-bend sits on top of the bar).
+
+## Still open
+
+- **pod_housing 2.4%:** (a) the edges of the top slot are 56° wedge corners on the tube, not walls; (b) a **0.6 partition between the motor can end and the gear well**, set by the can length and the 0.21 wheel clearance. Below the 0.8 guide, so check it in the first test print.
+- **Wheel caps:** the islands between the eagle strokes are 0.06–0.09 wide, so the detail will soften in SLA. That is cosmetic, not structural. Simplify the eagle for the cap, or laser-mark it.
+- front_bulkhead and rack_bar export with a few non-manifold edges from the fillet mesh (the CAD solids are valid). Export the STL from the STEP at the print service.
 
 ## Rubber: printed TPU vs cast tyres
 

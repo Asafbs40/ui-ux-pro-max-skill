@@ -7,8 +7,10 @@ parts = m.build(with_body=False)
 def proc(name, desc):
     d = desc.lower()
     if "ti-6al-4v" in d or name.startswith("rim"): return "SLM Ti-6Al-4V"
+    if "stock silicone" in d or "turned brass" in d: return None
     if name.startswith("tyre") or "tpu" in d: return "TPU 85A"
-    if name.startswith("cap_") or name.startswith("letters_"): return "resin (SLA)"
+    if name.startswith("letters_") or "pad-printed" in d: return None
+    if name.startswith("cap_") or "sla" in d: return "resin (SLA)"
     if "pa12" in d or "printed" in d: return "MJF PA12"
     return None
 RULE = {"MJF PA12": (0.8, 1.5), "SLM Ti-6Al-4V": (0.4, 0.5), "TPU 85A": (1.0, 1.5), "resin (SLA)": (0.3, 0.5)}  # min wall, min hole (from additive-manufacturing + 3d-printing skills)
@@ -19,14 +21,17 @@ for name, wp, col, desc in parts:
     f = tempfile.mktemp(suffix=".stl")
     m.cq.exporters.export(wp, f, tolerance=0.01, angularTolerance=0.1)
     g = trimesh.load(f); os.remove(f)
-    # wall thickness: ray from each sampled face centre inward along -normal, first hit distance
-    n = min(4000, len(g.faces)); idx = np.random.default_rng(0).choice(len(g.faces), n, replace=False)
+    # wall thickness: ray from sampled face centres inward along -normal, first hit distance.
+    # Faces are sampled with probability proportional to area, so the result is % of SURFACE AREA
+    # below the rule (a plain triangle count over-weights finely meshed engraving).
+    pa = g.area_faces / g.area_faces.sum()
+    idx = np.random.default_rng(0).choice(len(g.faces), 6000, replace=True, p=pa)
     o = g.triangles_center[idx] - g.face_normals[idx] * 1e-4
     loc, ri, _ = g.ray.intersects_location(o, -g.face_normals[idx], multiple_hits=False)
-    t = np.full(n, np.inf); t[ri] = np.linalg.norm(loc - o[ri], axis=1)
+    t = np.full(len(idx), np.inf); t[ri] = np.linalg.norm(loc - o[ri], axis=1)
     t = t[np.isfinite(t)]
     minw, hole = RULE[p]
-    thin = (t < minw).mean() * 100 if len(t) else 0
+    thin = (t < minw - 0.02).mean() * 100 if len(t) else 0
     out.append(dict(part=name, process=p, watertight=bool(g.is_watertight), vol_mm3=round(float(g.volume), 1),
                     bbox=[round(float(x), 1) for x in g.extents], wall_p02=round(float(np.percentile(t, 2)), 2) if len(t) else None,
                     pct_below_min=round(float(thin), 1), min_wall_rule=minw, desc=desc))

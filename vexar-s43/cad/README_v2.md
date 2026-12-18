@@ -357,3 +357,10 @@ At Asaf's request the car stays with the GT-R reference shell `ref/V2.stl` and i
 - The gearbox is now **one solid**. Before, the motor tube was a separate body, 1.1 mm from the well.
 - The wall behind the worm thrust ball went from 0.3 to 1.2 mm. The front bulkhead legs went from 0.15–0.25 mm walls to 0.85 mm. Debris solids were removed from the cockpit and the rack bar.
 - Full detail and the open items: [MANUFACTURING_3D.md](MANUFACTURING_3D.md). The check script is `dfam_check.py`.
+
+### v2.9b: the open printability items closed
+
+- Collars are turned brass, the isolators are stock silicone, and the wordmark is pad-printed: none of these are printed now.
+- Wall fixes: knuckles 0.9, pod (window, floor, front, back wall, shoulder), crash box rabbet, cockpit legs Ø2.8 and spine, rack bar 2.4.
+- Below the 0.8 rule by area: cockpit 0.6%, crash box 0.6%, rack 0.5%, pod 2.4%.
+- Renders: `out_v2/renders/v29_hero.png`, `v29_rear.png`, `v29_front.png`, `v29_exploded.png`, `v29_shell.png`.
