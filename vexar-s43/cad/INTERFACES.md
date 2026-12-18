@@ -1,0 +1,68 @@
+# VEXAR S-43: swap-safe interfaces and spare-parts catalogue
+
+Everything a customer can swap at home is designed so that:
+- it goes on only one way;
+- it needs at most one tool (the VEXAR 2-pin spanner or a 1.5 hex key);
+- it cannot touch electronics.
+
+Coordinates are chassis mm: x back from the front axle, y left, z up from the ground.
+
+## 1. Wheel
+
+Full spec in `WHEELS_TYRES.md`.
+
+- **Swap:** remove the M2 centre-lock nut with the 2-pin spanner, pull the wheel off, fit the new one, tighten the nut by hand plus 1/8 turn.
+  - Front: bearings live in the rim. A new rim comes with new bearings.
+  - Rear: hex 4.05 AF drive, so the rim cannot slip.
+- **Safety:** the nut is blind (closed face), so the M2 thread never shows. Left and right wheels are the same part; the nut is the same on all 4.
+- **Open (not verified):** whether the rear nut can back off under drive torque. Right-hand thread on both sides: the left rear tightens under forward drive, the right rear could loosen. Use a nylon-patch nut or threadlocker 222 on the right side until it is tested.
+
+## 2. Tyre
+
+- OD 15.0 ±0.1, width ≤ 5.5, ID moulded 10.7 for the 11.0 rim.
+- **Swap:** roll off and roll on. Race: a drop of CA on the bead.
+
+## 3. Shell (body)
+
+| Interface | Value |
+|---|---|
+| Mounting | 4 N52 magnets Ø3×1.5 on height-adjustable M2 studs → 4 steel strike discs Ø4.4×0.5 bonded in the shell, gap 0.15 |
+| Front magnets | x −9.1, y ±6.6, top adjustable z 13.6–19.6 |
+| Rear magnets | x WB+10.5, y ±9.6, top adjustable z 17.6–25.6 |
+| Wheel base | 59–66 (the rear pod slides; set before fitting the shell) |
+| Width | ≥ 44.5 over the rear arches; arches r ≥ 9.5 about the axle (z 7.1) |
+| Ride height | `BODY_DZ` 0.5 above the shell's ground plane |
+| Camera | lens x 26.3, z 24.8, 55° h / 43° v, tilt 6° down: the hood must stay under a plane ~9° below the lens; check with the camera script |
+| Antenna | no conductive paint, chrome or metal parts within 15 mm of the antenna spine (x 56–70, z 15–25) |
+| Lamps | front LED board at x −12.2, rear at the tail plate: the windows in the shell line up with them |
+| Wall | ≥ 1.0 (MJF PA12) or polycarbonate 0.5–0.75 (vacuum formed) |
+| Mass | proposal: ≤ 12 g (not measured on a printed shell; race class: fixed spec) |
+
+- **Swap:** lift it off (magnets) and put it on. The studs are set once per shell model with a 1.5 hex key.
+- **Fit check before a shell is sold:** clearance at steer 0 / ±25 with bump +0.75 (≥ 0.3 everywhere), magnet reach, camera occlusion, and real proportions (see `SHELLS.md`).
+
+## 4. Spare-parts catalogue (draft SKUs)
+
+Prices and payments are not set (paymentsLive=false). Nothing is published.
+
+| SKU | Part | Variants | Customer swappable |
+|---|---|---|---|
+| VX-WHL-F / VX-WHL-R | wheel complete (rim + tyre + bearings for front) | by rim design × finish (Ti natural, gold, blue, bronze anodise; PA12 budget) | yes |
+| VX-RIM-* | rim only | designs from the design-zone template | yes |
+| VX-TYR-SPEC | spec tyre, TPU 88A | black | yes |
+| VX-TYR-GRIP | cast PU 35A tyre (home / open class) | colours | yes |
+| VX-TYR-SLK / RALLY / RAIN | tread patterns | | yes |
+| VX-NUT-4 | 4 centre-lock nuts | teal, black, gold | yes |
+| VX-TOOL-SP | 2-pin spanner + 1.5 hex key | | tool |
+| VX-BRG-682 / VX-BRG-52 | bearing sets | | workshop |
+| VX-SHL-GTR | GT-R shell | liveries | yes |
+| VX-SHL-SB | Impreza shell (once SB02 passes) | | yes |
+| VX-KNK-TI | Ti knuckle pair | | workshop |
+| VX-SKID | skid buttons | | yes |
+| VX-CRASH | crash box | | workshop |
+| VX-POD | gearbox pod with motor | | workshop |
+| VX-BAT-1S | battery | | yes, with charger notes |
+
+- **"Yes":** a customer does it at home with the supplied tool.
+- **"Workshop":** service guide, or send to VEXAR.
+- Every SKU passes its interface check (above) before it is listed.

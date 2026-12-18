@@ -514,21 +514,23 @@ def knuckle(side, steer=0.0):
     k = k.union(cyl_y(3.0, *sorted((s * (KP_Y + 0.8), s * (KP_Y + 1.6))), 0.0, AZ))  # stub-axle boss
     az = ARM_Z + ARM_X * math.tan(math.radians(CASTER))      # v2.7: ball set up 0.43 so the lean brings it back to ARM_Z
     arm = rod((0.0, s * KP_Y, az), (ARM_X, s * ARM_Y, az), 2.0)
-    arm = arm.union(cyl_z(2.6, az - 0.8, az + 0.8, ARM_X, s * ARM_Y))
-    k = k.union(arm.intersect(box(-2, ARM_X + 2, -30, 30, KN_Z[0], az + 0.8)))
+    arm = arm.union(cyl_z(2.6, az - 0.8, az + 0.6, ARM_X, s * ARM_Y))
+    # v3.1: eye top at az + 0.6 and the tie rod raised to az + TR_DZ, so the rod runs OVER the eye and
+    # its Z-bend drops through the hole (it ran inside the eye before); hole 0.9 for the 0.8 wire
+    k = k.union(arm.intersect(box(-2, ARM_X + 2, -30, 30, KN_Z[0], az + 0.6)))
     flat = box(-4, ARM_X + 4, s * KP_Y - 12, s * KP_Y + 12, KN_Z[0], 30).rotate(
         (0, s * KP_Y, KP_PIVOT_Z), (0, s * KP_Y + 1, KP_PIVOT_Z), -CASTER)          # bottom stays parallel to the PCB (droop stop)
     k = k.intersect(flat)
     k = k.cut(cyl_z(1.6, 0, 20, 0.0, s * KP_Y))                                      # bush bore
     k = k.cut(cyl_z(2 * SEAT_R, SEAT_Z, 20, 0.0, s * KP_Y))                            # spring pocket
-    k = k.cut(cyl_z(0.8, 0, 20, ARM_X, s * ARM_Y))                                   # tie-rod Z-bend hole
+    k = k.cut(cyl_z(1.0, 0, 20, ARM_X, s * ARM_Y))                                   # tie-rod Z-bend hole (1.0: the 4 deg caster tilts it against the wire)
     return caster(k.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer), s)
 
 
 def stub_axles(steer=0.0, sides=(1, -1)):
     out = []
     for s in sides:
-        a = cyl_y(2.0, *sorted((s * (KP_Y + 0.8), s * (TRACK_F / 2 + NUT_REACH))), 0.0, AZ)   # v3: M2x0.4 thread on the last 1.6 (wheel nut)
+        a = cyl_y(2.0, *sorted((s * (KP_Y + 0.8), s * (TRACK_F / 2 + NUT_REACH_F))), 0.0, AZ)   # v3: M2x0.4 thread on the last 1.6 (wheel nut)
         out.append(caster(a.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer), s))
     return union_all(out)
 
@@ -574,6 +576,7 @@ def springs_front():
 # ---------------------------------------------------------------- linear-servo steering
 SERVO = dict(x0=8.2, l=15.0, w=16.0, h=8.2)       # SPMSA2005: 16 (stroke axis, Y) x 15 x 8.2
 RACK_X = ARM_X
+TR_DZ = 1.0                                         # v3.1: tie rods run 1.0 over the arm/bar eyes (Z-bend down through them)
 RACK_Y = 6.6                                        # rack-bar ball, each side
 
 
@@ -612,7 +615,7 @@ def rack_bar(shift=0.0):
     bar = box(RACK_X - 1.2, RACK_X + 1.2, -RACK_Y - 1.2, RACK_Y + 1.2, ARM_Z - 0.6, ARM_Z + 0.6)   # v2.9: 1.4 -> 2.4 wide, wall round the Ø0.8 rod holes 0.3 -> 0.8
     b = top.union(drop).union(bar)
     for s in (1, -1):
-        b = b.cut(cyl_z(0.8, 0, 30, RACK_X, s * RACK_Y))
+        b = b.cut(cyl_z(0.9, 0, 30, RACK_X, s * RACK_Y))                              # v3.1: 0.9 for the 0.8 wire
     return b.translate((0, shift, 0))
 
 
@@ -635,8 +638,8 @@ def tie_rods(steer=0.0):
     out = []
     for s in (1, -1):
         bx, by = balls[s]
-        a, b = (RACK_X, s * RACK_Y + shift, ARM_Z), caster_pt((bx, by, ARM_Z + ARM_X * math.tan(math.radians(CASTER))), s)
-        legs = [rod((p[0], p[1], p[2] - 1.0), p, 0.8) for p in (a, b)]   # Z-bends down
+        a, b = (RACK_X, s * RACK_Y + shift, ARM_Z + TR_DZ), caster_pt((bx, by, ARM_Z + TR_DZ + ARM_X * math.tan(math.radians(CASTER))), s)
+        legs = [rod((p[0], p[1], p[2] - 1.8), p, 0.8) for p in (a, b)]   # Z-bends down through the eye and the bar
         out.append(rod(a, b, 0.8).union(sphere(a, 0.8)).union(sphere(b, 0.8)).union(union_all(legs)))
     return union_all(out)
 
@@ -927,7 +930,7 @@ def thrust_ball():
 
 
 def rear_axle():
-    a = cyl_y(2.0, -TRACK_R / 2 - NUT_REACH, TRACK_R / 2 + NUT_REACH, WB, AZ)   # v3: M2x0.4 thread both ends (wheel nuts)
+    a = cyl_y(2.0, -TRACK_R / 2 - NUT_REACH_R, TRACK_R / 2 + NUT_REACH_R, WB, AZ)   # v3: M2x0.4 thread both ends (wheel nuts)
     flat = box(WB - 2, WB + 2, MOTOR_Y - 2.5, MOTOR_Y + 1.5, AZ + 0.7, AZ + 2).rotate((WB, 0, AZ), (WB, 1, AZ), WHEEL_PHASE)
     return a.cut(flat)                                                                  # D-flat under the wheel
 
@@ -1076,7 +1079,8 @@ def brand_cap_letters(x, yc, side):
 # One part for all four wheels: a turned Ti-6Al-4V M2x0.4 cap nut, closed face, 2 spanner holes, eagle laser-marked,
 # teal anodised. Front: clamps the outer MR52 inner race (Ø2.8 boss). Rear: clamps the rim's hex face onto the hub.
 NUT_D, NUT_H, NUT_BOSS = 3.8, 1.5, 0.3
-NUT_REACH = 3.6                  # axle end beyond the wheel centre plane (thread engagement 1.3 in the nut)
+NUT_FACE = 0.4                   # v3.1: closed nut face (was 0.25; the axle end also ran into it)
+NUT_REACH_F, NUT_REACH_R = 3.05, 3.3   # axle end beyond the wheel centre plane: 0.15 short of the tap-drill bottom, 1.25 mm (3 threads) engaged
 HUB_END = 1.6                    # rear hex hub end beyond the wheel centre plane (rim hex bore 0.75..1.6)
 
 
@@ -1089,10 +1093,10 @@ def wheel_nut(x, yc, side, front):
     y0 = nut_seat(yc, side, front)
     yb, yt = y0 + side * NUT_BOSS, y0 + side * (NUT_BOSS + NUT_H)
     n = cyl_y(2.8, *sorted((y0, yb)), x, AZ).union(cyl_y(NUT_D, *sorted((yb, yt)), x, AZ))
-    n = n.cut(cyl_y(1.6, *sorted((y0 - side, yt - side * 0.25)), x, AZ))                   # blind M2 tap drill, closed face
+    n = n.cut(cyl_y(1.6, *sorted((y0 - side, yt - side * NUT_FACE)), x, AZ))                   # blind M2 tap drill, closed face
     for a in (0, 180):                                                                     # 2-pin spanner holes Ø0.5
         px, pz = x + 1.3 * math.cos(math.radians(a)), AZ + 1.3 * math.sin(math.radians(a))
-        n = n.cut(cyl_y(0.5, *sorted((yt - side * 0.5, yt + side)), px, pz))
+        n = n.cut(cyl_y(0.5, *sorted((yt - side * 0.35, yt + side)), px, pz))
     return n
 
 
@@ -1242,15 +1246,15 @@ def build(with_body=True, steer=0.0):
         ("magnets_front", magnets_front(), "#9aa0a8", "2x Ø3x1.5 N52 magnets"),
         ("mag_studs_front", mf_s, OXIDE, "2x DIN 913 M2x8 set screws, 45H black oxide, 0.9 hex below (height adjust, stock)"),
         ("mag_nuts_front", mf_c, TITAN, "2x DIN 934 M2 A2 nuts: magnet seat (stock)"),
-        ("front_bulkhead", front_bulkhead(), PA12, "MJF PA12 legs under the bridge plate"),
+        ("front_bulkhead", front_bulkhead(), TITAN, "SLM Ti-6Al-4V legs under the bridge plate (v3.1, was MJF PA12): bead blast, M1.4 holes reamed; sits on NPTH pads with no copper under the legs"),
         ("bridge_plate", bridge_plate(), ALU, "6061-T6 1.0 aluminium bridge plate from stock sheet, brushed: kingpin tops + engraving field No. 001"),
         ("kingpins", kingpins(), TITAN, "2x Ø1.0 silver-steel rod (stock), cut, soldered in PTH fingers, pressed in the plate"),
         ("kingpin_bushes", kingpin_bushes(), BRASS, "2x stock brass tube 1.6 x 0.3 wall, cut, in the knuckles"),
         ("springs_front", springs_front(), "#d0d3d6", "2x stock Lee CID010ZL03S stainless springs (OD 1.30, wire 0.10), trimmed to 6 coils"),
         ("bump_collars", bump_collars(), BRASS, "2x turned brass top-hat collars from Ø3.2 rod, 4 deg top filed in a jig (v2.9, was MJF PA12: roof 0.2-0.3 and walls below any print minimum; deepening the pocket would change the spring preload): spring seat + O-ring seat + hard stop"),
         ("bump_orings", bump_orings(), "#0b0b0c", "2x stock NBR O-ring 1.5 x 0.5: progressive bump stop, last 0.2 mm"),
-        ("knuckle_L", knuckle(1, steer), PA12, "MJF PA12 knuckle, Ackermann arm"),
-        ("knuckle_R", knuckle(-1, steer), PA12, "MJF PA12 knuckle, Ackermann arm"),
+        ("knuckle_L", knuckle(1, steer), TITAN, "SLM Ti-6Al-4V knuckle, Ackermann arm (v3.1, was MJF PA12): kingpin bore reamed for the brass bushes, stub seat reamed for the Ø2 press fit"),
+        ("knuckle_R", knuckle(-1, steer), TITAN, "SLM Ti-6Al-4V knuckle, Ackermann arm (v3.1, was MJF PA12): kingpin bore reamed for the brass bushes, stub seat reamed for the Ø2 press fit"),
         ("stub_axle_L", stub_axles(steer, (1,)), TITAN, "Ø2 silver-steel rod (stock), cut, pressed in the knuckle, M2x0.4 thread on the end (v3 wheel nut)"),
         ("stub_axle_R", stub_axles(steer, (-1,)), TITAN, "Ø2 silver-steel rod (stock), cut, pressed in the knuckle, M2x0.4 thread on the end (v3 wheel nut)"),
         ("bearings_front_L", bearings_front(steer, (1,)), "#e6e6e6", "2x 682 (2x5x1.5) in the wheel"),

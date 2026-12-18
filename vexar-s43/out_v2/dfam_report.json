@@ -123,7 +123,7 @@
   "part": "rim_front_L",
   "process": "SLM Ti-6Al-4V",
   "watertight": true,
-  "vol_mm3": 149.8,
+  "vol_mm3": 170.1,
   "bbox": [
    11.0,
    4.7,
@@ -151,31 +151,31 @@
  },
  {
   "part": "cap_front_L",
-  "process": "resin (SLA)",
+  "process": "SLM Ti-6Al-4V",
   "watertight": true,
-  "vol_mm3": 5.1,
+  "vol_mm3": 15.5,
   "bbox": [
-   2.8,
-   1.0,
-   2.8
+   3.8,
+   1.8,
+   3.8
   ],
-  "wall_p02": 0.08,
-  "pct_below_min": 11.7,
-  "min_wall_rule": 0.3,
-  "desc": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled"
+  "wall_p02": 0.25,
+  "pct_below_min": 13.6,
+  "min_wall_rule": 0.4,
+  "desc": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)"
  },
  {
   "part": "rim_rear_L",
   "process": "SLM Ti-6Al-4V",
   "watertight": true,
-  "vol_mm3": 177.1,
+  "vol_mm3": 207.8,
   "bbox": [
    11.0,
    5.1,
    11.0
   ],
-  "wall_p02": 0.5,
-  "pct_below_min": 0.0,
+  "wall_p02": 0.45,
+  "pct_below_min": 0.1,
   "min_wall_rule": 0.4,
   "desc": "metal-printed Ti-6Al-4V rim (SLM), polished silver"
  },
@@ -196,24 +196,24 @@
  },
  {
   "part": "cap_rear_L",
-  "process": "resin (SLA)",
+  "process": "SLM Ti-6Al-4V",
   "watertight": true,
-  "vol_mm3": 5.1,
+  "vol_mm3": 15.5,
   "bbox": [
-   2.8,
-   1.0,
-   2.8
+   3.8,
+   1.8,
+   3.8
   ],
-  "wall_p02": 0.08,
-  "pct_below_min": 11.7,
-  "min_wall_rule": 0.3,
-  "desc": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled"
+  "wall_p02": 0.25,
+  "pct_below_min": 13.5,
+  "min_wall_rule": 0.4,
+  "desc": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)"
  },
  {
   "part": "rim_front_R",
   "process": "SLM Ti-6Al-4V",
   "watertight": true,
-  "vol_mm3": 149.8,
+  "vol_mm3": 170.1,
   "bbox": [
    11.0,
    4.7,
@@ -241,31 +241,31 @@
  },
  {
   "part": "cap_front_R",
-  "process": "resin (SLA)",
+  "process": "SLM Ti-6Al-4V",
   "watertight": true,
-  "vol_mm3": 5.1,
+  "vol_mm3": 15.5,
   "bbox": [
-   2.8,
-   1.0,
-   2.8
+   3.8,
+   1.8,
+   3.8
   ],
-  "wall_p02": 0.07,
-  "pct_below_min": 11.1,
-  "min_wall_rule": 0.3,
-  "desc": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled"
+  "wall_p02": 0.25,
+  "pct_below_min": 13.8,
+  "min_wall_rule": 0.4,
+  "desc": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)"
  },
  {
   "part": "rim_rear_R",
   "process": "SLM Ti-6Al-4V",
   "watertight": true,
-  "vol_mm3": 177.1,
+  "vol_mm3": 207.8,
   "bbox": [
    11.0,
    5.1,
    11.0
   ],
-  "wall_p02": 0.5,
-  "pct_below_min": 0.0,
+  "wall_p02": 0.45,
+  "pct_below_min": 0.1,
   "min_wall_rule": 0.4,
   "desc": "metal-printed Ti-6Al-4V rim (SLM), polished silver"
  },
@@ -286,17 +286,17 @@
  },
  {
   "part": "cap_rear_R",
-  "process": "resin (SLA)",
+  "process": "SLM Ti-6Al-4V",
   "watertight": true,
-  "vol_mm3": 5.1,
+  "vol_mm3": 15.5,
   "bbox": [
-   2.8,
-   1.0,
-   2.8
+   3.8,
+   1.8,
+   3.8
   ],
-  "wall_p02": 0.07,
-  "pct_below_min": 11.0,
-  "min_wall_rule": 0.3,
-  "desc": "SLA resin wheel cap, teal, eagle engraved 0.3 and paint-filled"
+  "wall_p02": 0.25,
+  "pct_below_min": 13.7,
+  "min_wall_rule": 0.4,
+  "desc": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)"
  }
 ]

@@ -51,6 +51,6 @@ Illustrations:
 ## Steering (front)
 
 - Linear servo Spektrum SPMSA2005: 9.1 mm stroke, ±2.6 mm used for ±25°.
-- The servo slider carries a rack bar (MJF PA12, Ti option). Two Ø0.8 steel tie rods with Z-bends run from it to the knuckles.
-- Knuckle: Ø1.0 kingpin, 4° caster. A coil spring and a brass bump collar on the kingpin give the front suspension.
+- The servo slider carries a rack bar (MJF PA12; it clips on, so not Ti). Two Ø0.8 steel tie rods run 1.0 above the bar and arm eyes and drop through them with a Z-bend (holes 0.9 / 1.0).
+- Knuckle: SLM Ti-6Al-4V, Ø1.0 kingpin, 4° caster. A coil spring and a brass bump collar on the kingpin give the front suspension.
 - There are no gears in the steering path, so there is no backlash to wear.

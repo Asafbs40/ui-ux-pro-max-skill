@@ -364,3 +364,28 @@ At Asaf's request the car stays with the GT-R reference shell `ref/V2.stl` and i
 - Wall fixes: knuckles 0.9, pod (window, floor, front, back wall, shoulder), crash box rabbet, cockpit legs Ø2.8 and spine, rack bar 2.4.
 - Below the 0.8 rule by area: cockpit 0.6%, crash box 0.6%, rack 0.5%, pod 2.4%.
 - Renders: `out_v2/renders/v29_hero.png`, `v29_rear.png`, `v29_front.png`, `v29_exploded.png`, `v29_shell.png`.
+
+## v3.1: retail-ready wheels, Ti parts, fixes found in review
+
+### Docs
+- `DRIVETRAIN.md`: the power path, why a worm, all 6 ball bearings.
+- `WHEELS_TYRES.md`: fixed interface vs free design zone, print rules per material.
+- `METAL_PLAN.md`: which parts are metal and why, with the mass numbers.
+- `INTERFACES.md`: swap-safe interfaces and the draft spare-parts catalogue.
+- `SHELLS.md`: the real-proportion rule; the Subaru measured against the real car.
+
+### Changes
+- **Centre-lock Ti M2 nut on all 4 wheels.** The closed face is 0.4 (it was 0.25, and the axle end ran into it). Axles stop 0.15 short of the drill bottom, with 1.25 mm (3 threads) engaged.
+- **Rim hub tube Ø6.0.** The inboard front 682 had no seat, and the rear hex engaged only ~1.5 mm.
+- **Tie rods 1.0 higher.** They ran inside the arm and bar eyes; now they pass over them and the Z-bend drops through. Holes are 1.0 (knuckle, with the caster tilt) and 0.9 (bar) for the 0.8 wire.
+- **Knuckles and front bulkhead are SLM Ti-6Al-4V** (+0.69 g). The rack bar stays PA12, because it clips on the servo.
+- **Realistic 8520 motor and SPMSA2005 servo.** End bell and lamp leads now clear the pod.
+
+### Checks
+- Overlap at steer 0 / ±25: only intended contacts remain: threads, press fits, motor tabs, and the wire bearing in its hole (0.001).
+- DfAM: rims pass (Ti wall ≥ 0.45). The pod is still at 2.4 % below 0.8, as before.
+
+### Not verified
+- Whether the right rear nut can back off under drive torque (both nuts are right-hand thread).
+- Prints of any Ti part.
+- The Subaru surface (rejected, see `SHELLS.md`).

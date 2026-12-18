@@ -244,7 +244,7 @@
     },
     {
       "part": "front_bulkhead",
-      "note": "MJF PA12 legs under the bridge plate",
+      "note": "SLM Ti-6Al-4V legs under the bridge plate (v3.1, was MJF PA12): bead blast, M1.4 holes reamed; sits on NPTH pads with no copper under the legs",
       "volume_mm3": 95.05,
       "bbox": [
         -6.0,
@@ -335,11 +335,11 @@
     },
     {
       "part": "knuckle_L",
-      "note": "MJF PA12 knuckle, Ackermann arm",
-      "volume_mm3": 53.56,
+      "note": "SLM Ti-6Al-4V knuckle, Ackermann arm (v3.1, was MJF PA12): kingpin bore reamed for the brass bushes, stub seat reamed for the \u00d82 press fit",
+      "volume_mm3": 51.24,
       "bbox": [
         -1.62,
-        7.7,
+        7.69,
         10.75,
         15.1,
         5.5,
@@ -348,11 +348,11 @@
     },
     {
       "part": "knuckle_R",
-      "note": "MJF PA12 knuckle, Ackermann arm",
-      "volume_mm3": 53.56,
+      "note": "SLM Ti-6Al-4V knuckle, Ackermann arm (v3.1, was MJF PA12): kingpin bore reamed for the brass bushes, stub seat reamed for the \u00d82 press fit",
+      "volume_mm3": 51.24,
       "bbox": [
         -1.62,
-        7.7,
+        7.69,
         -15.1,
         -10.75,
         5.5,
@@ -362,12 +362,12 @@
     {
       "part": "stub_axle_L",
       "note": "\u00d82 silver-steel rod (stock), cut, pressed in the knuckle, M2x0.4 thread on the end (v3 wheel nut)",
-      "volume_mm3": 18.54,
+      "volume_mm3": 16.81,
       "bbox": [
         -0.78,
         1.22,
         14.2,
-        20.1,
+        19.55,
         6.49,
         8.49
       ]
@@ -375,11 +375,11 @@
     {
       "part": "stub_axle_R",
       "note": "\u00d82 silver-steel rod (stock), cut, pressed in the knuckle, M2x0.4 thread on the end (v3 wheel nut)",
-      "volume_mm3": 18.54,
+      "volume_mm3": 16.81,
       "bbox": [
         -0.78,
         1.22,
-        -20.1,
+        -19.55,
         -14.2,
         6.49,
         8.49
@@ -440,7 +440,7 @@
     {
       "part": "rack_bar",
       "note": "MJF PA12 rack bar on the servo slider",
-      "volume_mm3": 142.4,
+      "volume_mm3": 142.08,
       "bbox": [
         5.0,
         13.8,
@@ -453,14 +453,14 @@
     {
       "part": "tie_rods",
       "note": "2x \u00d80.8 music wire (stock), Z-bend ends",
-      "volume_mm3": 7.42,
+      "volume_mm3": 9.03,
       "bbox": [
         5.8,
-        6.75,
+        6.82,
         -12.45,
         12.45,
-        5.3,
-        6.7
+        5.49,
+        7.7
       ]
     },
     {
@@ -778,12 +778,12 @@
     {
       "part": "rear_axle",
       "note": "\u00d82 silver-steel rod (stock), cut, flat filed, spool, M2x0.4 thread both ends (v3 wheel nuts)",
-      "volume_mm3": 137.68,
+      "volume_mm3": 135.79,
       "bbox": [
         60.5,
         62.5,
-        -22.1,
-        22.1,
+        -21.8,
+        21.8,
         6.5,
         8.5
       ]
@@ -1025,7 +1025,7 @@
     {
       "part": "cap_front_L",
       "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)",
-      "volume_mm3": 15.55,
+      "volume_mm3": 15.91,
       "bbox": [
         -1.68,
         2.12,
@@ -1077,7 +1077,7 @@
     {
       "part": "cap_rear_L",
       "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)",
-      "volume_mm3": 15.55,
+      "volume_mm3": 15.91,
       "bbox": [
         59.6,
         63.4,
@@ -1129,7 +1129,7 @@
     {
       "part": "cap_front_R",
       "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)",
-      "volume_mm3": 15.55,
+      "volume_mm3": 15.91,
       "bbox": [
         -1.68,
         2.12,
@@ -1181,7 +1181,7 @@
     {
       "part": "cap_rear_R",
       "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)",
-      "volume_mm3": 15.55,
+      "volume_mm3": 15.91,
       "bbox": [
         59.6,
         63.4,
