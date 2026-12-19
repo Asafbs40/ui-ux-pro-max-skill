@@ -11,7 +11,7 @@ Owner, 2026-12-19: "if you change the shell, make it a shape that does not infri
 
 | Idea | Where it comes from | RX-1 version |
 |---|---|---|
-| Short overhangs, raised nose and tail | Group B and Rally1 approach/departure angles | underside rises to z 6.0 at the nose, 6.5 at the tail |
+| Short overhangs, raised nose and tail | Group B and Rally1 approach/departure angles | underside rises to z 6.5 at the nose, 7.0 at the tail |
 | Pumped arches over wide tracks | Group A homologation flares | fenders follow the arch, ±22.4 front / ±23.0 rear (46 mm) |
 | Steep screen, short fastback hatch | compact rally hatchbacks | screen 38°, fastback to a wing deck |
 | Roof scoop | classic rally cabin cooling | raked scoop on the roof, roof-edge lip |
@@ -20,7 +20,8 @@ Owner, 2026-12-19: "if you change the shell, make it a shape that does not infri
 | Mud flaps | every gravel car | behind all four wheels |
 
 **VEXAR's own:**
-- a chevron "V" intake (the eagle's V);
+- a chevron "V" intake recess (the eagle's V);
+- the brand in the surface: a debossed chrome eagle on the hood and on the tail, and the VEXAR wordmark on the wing (reads from behind);
 - slot headlamps exactly where the chassis LEDs sit, with a second lamp beside each;
 - a full-width rear light bar around the tail-lamp slots;
 - door, handle and fuel-cap details sized for MJF (≥ 0.4 mm).
@@ -35,12 +36,44 @@ Owner, 2026-12-19: "if you change the shell, make it a shape that does not infri
 2. The inside is `shell_sb3.cavity()`.
    - The hidden volume deeper than WALL 1.35 is removed.
    - Clearance pockets (0.8) are cut around every chassis part at steer 0 / ±25, with the wheels also at bump +0.75.
-3. Then the bottom is opened (z < 2.4) and the windscreen is opened in front of the fixed lens. **The camera is not moved.**
+3. Then the bottom is opened (z < 3.0) and the windscreen is opened in front of the fixed lens. **The camera is not moved.**
 4. The cowl sits low and forward, at x 14.2 / z 23.4, so the road shows from about 7° below the horizon.
 5. Output files:
    - `ref/RX1.stl`, the print file;
    - `ref/RX1_view.stl`, the display file;
    - `ref/RX1_check.json`, the gate report.
+6. Lamp tunnels are cut **after** the cavity, as solid boxes from each LED to the outside.
+   - Lesson: a lamp recess cut into the outer skin is closed again by the cavity's protected skin band, and blocks the LED. Cut it after the cavity.
+
+### Results (v7, 2026-12-19): gate PASS
+
+| Check | RX-1 | GT-R V2 (reference) |
+|---|---|---|
+| L / W / top | 102.4 / 46.0 / 33.9 | — |
+| Watertight | yes | no |
+| Mass (PA12) | 10.1 g (≤ 12 g race limit) | — |
+| Wall p5 / p50 / p95 | 1.02 / 1.20 / 2.16 | thin spots |
+| Magnets F / R | 16.7 / 23.8 (in stud range) | 16.8 / 22.4 |
+| Tightest part clearance | 0.65 (cockpit module) | 0.33 |
+| Road in the camera | 43.5 % (hood line at −7°) | ~42 % (same −7°) |
+| Lamp light paths | all clear | — |
+
+### Ground clearance ("does not get stuck")
+- Every shell edge is ≥ 3.0 mm above the ground (lowest 3.1). The splitter sits at 4.4, diffuser fins at 3.4; the nose underside rises to 6.5 and the tail to 7.0.
+- The lowest point of the whole car is now the chassis crash box (2.30 at x −11.5), not the shell.
+- Ramp crest (`out_v2/ramp_check.json`), minimum gap in mm:
+
+| Crest radius | Droop −0.3 | Static | Bump +0.75 |
+|---|---|---|---|
+| sharp (R 0) | 1.19 | 1.03 | 0.29 |
+| R 400 | 1.62 | 1.44 | 0.59 |
+| R 1200 | 1.99 | 1.95 | 1.06 |
+
+  With the GT-R the sharp crest at bump touched (−0.63); at R 1200 it was 1.68 / 0.68.
+- Not verified: kerbs and loose objects on track, and the printed car.
+
+### Renders
+`out_v2/renders/rx1_hero.png` (hero, front 3/4), `rx1_rear.png`, `rx1_hood.png`, `rx1_tail.png`. The livery is vertex paint from `render/paint_rx1.py`: teal body, black roof, wing and aero, chrome marks. The colour edges are still slightly ragged at the roof/deck line; a real livery is a decal or a 2-shot print.
 
 ## Licensed-car studies: real proportions (reference only, not for sale)
 

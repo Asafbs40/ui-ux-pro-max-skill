@@ -40,7 +40,7 @@ Full spec in `WHEELS_TYRES.md`.
 
 - **Swap:** lift it off (magnets) and put it on. The studs are set once per shell model with a 1.5 hex key.
 - **Fit check before a shell is sold:** `python shell_check.py <shell.stl> --wb <wb>`. It checks clearance at steer 0 / ±25 with bump +0.75 (≥ 0.3 everywhere), walls (p5 ≥ 0.8), that the mesh is watertight, magnet reach and camera occlusion, then writes `<shell>_check.json` (exit 1 on any FAIL). Real proportions are a separate review (see `SHELLS.md`).
-- **Gate status today:** SB03 (Impreza) passes, but it is not an FPV shell (the hood hides the road). The GT-R V2 reference fails: it is not watertight, has thin spots, and the front tyre clears by 0.25 at full lock plus bump. See `SHELLS.md`.
+- **Gate status today:** RX-1 "Negev" (VX-SHL-RX1, the original VEXAR shell) **passes**: watertight, wall p5 1.02, tightest clearance 0.65, 10.1 g. The GT-R V2 and SB03 are reference studies only, not for sale. See `SHELLS.md`.
 
 ## 4. Spare-parts catalogue (draft SKUs)
 

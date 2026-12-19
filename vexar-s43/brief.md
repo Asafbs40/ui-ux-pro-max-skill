@@ -2,7 +2,7 @@
 
 *Canonical project document, kept in the format of the `product-designer` skill (`.claude/skills/product-designer`). Update it after every decision. Details live in `cad/README_v2.md`, `firmware/SPEED.md` and `track/README.md`; this file is the index of what is decided.*
 
-**Last updated**: 2026-12-18
+**Last updated**: 2026-12-19
 **Current phase**: 8 Hero (form, layout, mechanism and CMF locked); next is a physical prototype
 
 ---
@@ -21,7 +21,7 @@ A 1:43 car drives the VEXAR Circuit (14.73 m figure-8, 280 mm wide, one bridge) 
 
 ## Non-negotiable constraints
 
-- **Size envelope**: 1:43, wheelbase 59–66 mm (nominal 61.5), the GT-R reference shell `cad/ref/V2.stl`
+- **Size envelope**: 1:43, wheelbase 59–66 mm (nominal 61.5), the original RX-1 "Negev" rally shell `cad/ref/RX1.stl` (v3.2; GT-R V2 is reference only)
 - **Latency**: control on the car (5 ms); video p50 ~113 ms, p95 ≤ ~160 ms (`LATENCY_LOG.md`)
 - **Fairness**: speed classes with a battery-compensated cap, set by race control only (AEQUITAS)
 - **Manufacturing context**: chassis is a 1.6 mm FR4 PCB; printed parts in MJF PA12 (walls 0.5–1.5, text 0.5, holes 1.5); off-the-shelf fasteners, servo SPMSA2005, XIAO ESP32S3 Sense
@@ -46,7 +46,8 @@ A 1:43 car drives the VEXAR Circuit (14.73 m figure-8, 280 mm wide, one bridge) 
 
 ## References
 
-- `cad/ref/V2.stl` — the GT-R reference shell (the chosen body)
+- `cad/ref/RX1.stl` — RX-1 "Negev", the original VEXAR rally shell (the chosen body, v3.2)
+- `cad/ref/V2.stl` — the GT-R reference shell (a copy of a real car: reference only, not for sale)
 - `cad/ref/RALLY_PROTO_01.png` — rally illustration, kept as a reference only
 - `out_v2/renders/gtr_hero.png` — the image the owner approved ("stay with this car")
 
@@ -64,12 +65,14 @@ A 1:43 car drives the VEXAR Circuit (14.73 m figure-8, 280 mm wide, one bridge) 
 | 2026-12-18 | 7 | Hood 30% of the screen, digital hood ad (sponsor slot) | Owner: use the hood for advertising, without disturbing driving; a sticker 14 mm from the lens is out of focus |
 | 2026-12-18 | 7 | No physical ads on the track; ads are added to the video (`broadcast/`) | Owner: "לא יהיה פרסום על המסלול עצמו במציאות"; driver view keeps the hood ad only |
 | 2026-12-18 | 5 | Bridge ramp breaks R ≥ 1200 mm | `cad/ramp_check.py`: a sharp break scrapes the nose |
+| 2026-12-19 | 3 | Body: original RX-1 "Negev" rally shell replaces the GT-R | Owner: no copyright infringement, invent our own from real rally ideas; brand marks on the shell; every shell edge ≥ 3.0 mm off the ground |
+| 2026-12-19 | 0 | Presentation principle "the glass and the juice" (`PRESENTATION.md`) for every decision | Owner rule; latency, fairness and safety are never traded for looks |
 
 ---
 
 ## Currently locked
 
-- **Form**: GT-R reference shell V2 on S-43 v2
+- **Form**: RX-1 "Negev" original rally shell on S-43 v2 (clay approval by the owner pending)
 - **Cavity / functional layout**: resolved in CAD (cockpit module: cell, XIAO, camera, antenna; min shell clearance 0.49 mm)
 - **Mechanism**: feasibility-checked on paper and in CAD (steering ±25°, suspension +0.75/−0.3, worm drive, ramps); not yet on a bench
 - **Grayscale clay approved**: yes (owner approved the form)

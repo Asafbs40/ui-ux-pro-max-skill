@@ -389,3 +389,25 @@ At Asaf's request the car stays with the GT-R reference shell `ref/V2.stl` and i
 - Whether the right rear nut can back off under drive torque (both nuts are right-hand thread).
 - Prints of any Ti part.
 - The Subaru surface (rejected, see `SHELLS.md`).
+
+## v3.2: RX-1 "Negev", the original VEXAR shell (2026-12-19)
+
+### Why
+- The GT-R and Subaru shells copy real cars' designs. They cannot be sold (`../PRESENTATION.md`, "own the glass").
+
+### Changes
+- **New shell `ref/RX1.stl`**, built by `shell_rx1.py` from rally ideas (short overhangs, pumped arches, roof scoop, louvres, wing, mud flaps). It is now the default `BODY_STL`.
+- **Brand in the surface:** chrome eagle on the hood and the tail; the VEXAR wordmark on the wing.
+- **Ground clearance:** every shell edge ≥ 3.0 mm; nose underside 6.5, tail 7.0.
+- **Lamp tunnels** are cut after the cavity, so the LED light paths stay open.
+- The assembly `out_v2/VEXAR_S43_v2.glb` and the STEP were rebuilt with RX-1.
+
+### Checks
+- `shell_check.py ref/RX1.stl`: **PASS** (watertight, wall p5 1.02, magnets 16.7 / 23.8 in range, tightest 0.65, 10.1 g).
+- Ramp: sharp crest at bump 0.29 (the GT-R touched); R 1200 static 1.95. The limit is now the chassis nose, not the shell.
+- Camera: 43.5 % road, same −7° hood line as before. **The camera was not moved.**
+
+### Not verified
+- Print, and whether the 0.3 mm debossed marks read on MJF.
+- The owner's approval of the form.
+- Kerbs and objects other than ramps.

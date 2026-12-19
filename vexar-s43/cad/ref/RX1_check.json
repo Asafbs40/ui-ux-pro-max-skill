@@ -12,12 +12,12 @@
   "note": ""
  },
  "mass": {
-  "value": "10.3 g PA12",
+  "value": "10.1 g PA12",
   "result": "INFO",
   "note": "proposal <= 12 g for the GT-R class"
  },
  "wall": {
-  "value": "p5 1.02 / p50 1.20 / p95 2.34 mm",
+  "value": "p5 1.02 / p50 1.20 / p95 2.16 mm",
   "result": "PASS",
   "note": ""
  },
@@ -33,26 +33,8 @@
  },
  "tightest": [
   {
-   "part": "leds_rear",
-   "gap": 0.05,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
-   "part": "leds_front",
-   "gap": 0.16,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
    "part": "cockpit_module",
    "gap": 0.65,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
-   "part": "lamp_board_rear",
-   "gap": 0.73,
    "steer": 0,
    "bump": 0.0
   },
@@ -69,8 +51,8 @@
    "bump": 0.0
   },
   {
-   "part": "lamp_board_front",
-   "gap": 0.97,
+   "part": "leds_rear",
+   "gap": 1.09,
    "steer": 0,
    "bump": 0.0
   },
@@ -79,17 +61,35 @@
    "gap": 1.25,
    "steer": 0,
    "bump": 0.0
+  },
+  {
+   "part": "camera",
+   "gap": 1.33,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "wire_harness_xiao",
+   "gap": 1.44,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "lamp_board_rear",
+   "gap": 1.67,
+   "steer": 0,
+   "bump": 0.0
   }
  ],
  "clearance": {
-  "value": "min 0.05 (leds_rear)",
-  "result": "FAIL",
+  "value": "min 0.65 (cockpit_module)",
+  "result": "PASS",
   "note": ""
  },
  "camera": {
-  "value": "43.8 % of the view covered",
+  "value": "43.5 % of the view covered",
   "result": "INFO",
   "note": "GT-R V2 reference ~42 %"
  },
- "verdict": "FAIL"
+ "verdict": "PASS"
 }
