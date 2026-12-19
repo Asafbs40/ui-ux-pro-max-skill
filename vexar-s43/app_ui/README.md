@@ -15,7 +15,7 @@
   - F1 timing: purple = overall best, green = personal best, yellow = slower.
   - Yellow and blue flags, red then green start lights, red LIVE indicator.
   - Team colours in the standings tower and on the map.
-- Brand: only the official assets in `../brand/`: the lockup in the top-left, the VRC mark on the start screen and the shield crest on the rotate screen. They are embedded as base64 (about 25 KB). Palette: black, teal #00959e / #28a0a8, chrome, grey #918c8e. Loss is shown in white with ▲, gain in teal with ▼.
+- Brand: only the official assets in `../brand/`: the lockup in the top-left, the VRC mark on the start screen and the shield crest on the rotate screen. They are embedded as base64 (about 25 KB). Palette: black, teal #268E93 / #28a0a8, chrome, grey #918c8e. Loss is shown in white with ▲, gain in teal with ▼.
 - Latency rules:
   - The video is the only moving layer.
   - The HUD updates at most 10 times a second.

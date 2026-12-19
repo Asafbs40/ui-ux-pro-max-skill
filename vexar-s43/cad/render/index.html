@@ -55,7 +55,7 @@ function mat(n,c){
   else if(/kingpin_bushes/.test(n)) set(0xc9a24a,.22,1);
   else if(/rear_hubs/.test(n)) set(0xc9ccd1,.22,1);                                                                    // v3.3 nickel-plated brass
   else if(n==='cockpit_cover') set(0x1d1e22,.42,0,{clearcoat:.45,clearcoatRoughness:.3});                              // v3.3 PA12 vapour-smoothed satin
-  else if(n==='cockpit_cover_fill') set(0x00959e,.22,0,{clearcoat:1,clearcoatRoughness:.08});                          // teal enamel fill
+  else if(n==='cockpit_cover_fill') set(0x268e93,.22,0,{clearcoat:1,clearcoatRoughness:.08});                          // teal enamel fill
   else if(/knuckle|front_bulkhead/.test(n)) set(0x8e8b85,.38,1);                                                       // v3.1 SLM Ti-6Al-4V, bead-blast satin (warm)                                                    // stock brass
   else if(/pcb_gold|battery_pads|motor_tabs/.test(n)) set(0xd4d4d8,.16,1);                             // immersion silver / bright metal
   else if(n==='pcb_brand_stripes') set(0xd8dde2,.22,1);                           // exposed silver (teal = optional pad print)
@@ -68,9 +68,9 @@ function mat(n,c){
   else if(n==='battery_pcm') set(0x141517,.35,0,{clearcoat:.8,clearcoatRoughness:.2});                  // v3.3 black kapton
   else if(n==='pcb_passives') set(0x8a7b62,.45,0);
   else if(/tyre/.test(n)) set(0x121212,.88,0,{sheen:.4,sheenRoughness:.8,sheenColor:new THREE.Color(0x333333)});
-  else if(/letters/.test(n)) set(0x19c6cf,.45,0,{emissive:new THREE.Color(0x00959e),emissiveIntensity:.25});
+  else if(/letters/.test(n)) set(0x19c6cf,.45,0,{emissive:new THREE.Color(0x268e93),emissiveIntensity:.25});
   else if(/^rim_/.test(n)) set(0xd9dce0,.2,1,{clearcoat:.3,clearcoatRoughness:.15});                                // v2.8: metal-printed Ti rims, polished silver
-  else if(/^cap_/.test(n)) set(0x00959e,.22,.75,{clearcoat:1,clearcoatRoughness:.1});
+  else if(/^cap_/.test(n)) set(0x268e93,.22,.75,{clearcoat:1,clearcoatRoughness:.1});
   else if(/bearings/.test(n)) set(0xdfe2e6,.1,1);
   else if(/kingpins|axle|tie_rods|thrust_ball|springs/.test(n)) set(0xc4c8ce,.2,1);
   else if(/magnets/.test(n)) set(0xaeb4bb,.22,1);

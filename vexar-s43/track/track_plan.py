@@ -57,7 +57,7 @@ if __name__ == "__main__":
 
 # ------------------------------------------------------------------ plan drawing
 SC, MG, LEG = 0.30, 60, 520                       # px/mm, margin px, legend width px
-TEAL, GREY, INK = (0, 149, 158), (145, 140, 142), (232, 234, 236)
+TEAL, GREY, INK = (38, 142, 147), (145, 140, 142), (232, 234, 236)
 F = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"; FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 f12, f14, f16, f22 = (ImageFont.truetype(F, n) for n in (12, 14, 16, 22)); b14, b18, b26 = (ImageFont.truetype(FB, n) for n in (14, 18, 26))
 
@@ -154,7 +154,7 @@ def draw(out):
         if hd is not None:
             a0, a1 = math.radians(hd - hf), math.radians(hd + hf)
             pts = [q] + [P(x + rg * math.cos(a), y + rg * math.sin(a)) for a in np.linspace(a0, a1, 12)]
-            ov = Image.new("RGBA", im.size); ImageDraw.Draw(ov).polygon(pts, fill=(0, 149, 158, 60), outline=(0, 200, 210, 200))
+            ov = Image.new("RGBA", im.size); ImageDraw.Draw(ov).polygon(pts, fill=(38, 142, 147, 60), outline=(0, 200, 210, 200))
             im.paste(ov, (0, 0), ov); dr = ImageDraw.Draw(im)
         if cid == "C2":
             dr.line([P(500, 1250), P(5500, 1250)], fill=(0, 200, 210), width=2); q = P(5500, 1250)

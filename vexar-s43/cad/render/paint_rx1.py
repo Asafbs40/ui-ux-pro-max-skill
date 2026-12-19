@@ -4,7 +4,7 @@
 Then node render/shot.js '<views>' draws the car with this livery (the page swaps it in for body_ref).
 Delete render/paint.js and render/model.js afterwards (large, not committed).
 
-Livery (brand/BRAND.md): teal #00959e body, satin black roof, wing and mirrors, grey #918c8e lower body,
+Livery (brand/BRAND.md): teal #268E93 body, satin black roof, wing and mirrors, grey #918c8e lower body,
 chrome-silver eagles (hood, tail) and VEXAR wordmark
 (wing), smoked glass, white lamps, red light bar, black flaps and diffuser.
 """
@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 import shell_rx1 as rx                                     # noqa: E402
 
 src = os.path.join(os.path.dirname(HERE), "ref", "RX1.stl")             # full print mesh: keeps the 0.3 mm brand marks
-C = dict(TEAL=(0, 149, 158), GREY=(145, 140, 142), BLACK=(24, 25, 28), GLASS=(14, 18, 24), WHITE=(238, 238, 234),
+C = dict(TEAL=(38, 142, 147), GREY=(145, 140, 142), BLACK=(24, 25, 28), GLASS=(14, 18, 24), WHITE=(238, 238, 234),
          LAMP=(250, 248, 235), RED=(205, 18, 32), CHROME=(214, 218, 224))
 m = trimesh.load(src)
 V, F = np.asarray(m.vertices), np.asarray(m.faces)

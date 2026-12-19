@@ -43,11 +43,11 @@ Each finish has a meaning, so the eye reads the car as a system.
 
 | Finish | Meaning | Parts | Render hex |
 |---|---|---|---|
-| **Polished** metal | the parts you touch and turn | Ti rims, Ti centre-lock nuts (teal anodised), A2 socket screws | `#d9dce0`, nuts `#00959e` |
+| **Polished** metal | the parts you touch and turn | Ti rims, Ti centre-lock nuts (teal anodised), A2 socket screws | `#d9dce0`, nuts `#268E93` |
 | **Bead-blast titanium**, warm satin | structure | SLM Ti-6Al-4V knuckles and front bulkhead | `#8e8b85` |
 | **Brushed 6061**, cool | information: plates that carry words | bridge plate (No. 001), deck badge (VEXAR), worm cover (S-43), tail badge (AEQUITAS) | `#6f747b` brushed |
 | **Satin black** | everything else, so it disappears | PCB mask, all PA12, the cover, wires, kapton, connectors, shrink wrap, black-zinc nuts, black-oxide studs | `#141517`–`#1d1e22` |
-| **Teal**, the only colour | the brand, in at most three places per view | cover eagle + coachline, wheel nuts, tyre wordmark | `#00959e` |
+| **Teal**, the only colour | the brand, in at most three places per view | cover eagle + coachline, wheel nuts, tyre wordmark | `#268E93` |
 
 Not allowed: gold, blue, yellow, white plastics, a second accent colour. Hidden functional brass (kingpin bushes, worm) is fine: it is never seen.
 

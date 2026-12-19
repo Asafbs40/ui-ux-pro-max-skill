@@ -1298,7 +1298,7 @@ def body_parts():
 # ---------------------------------------------------------------- build
 BLACK, GOLD, PA12, TITAN, GUNMETAL = "#141517", "#c9ccd1", "#2b2d31", "#d6d8db", "#4a5058"   # PA12: MJF dyed black, vapour-smoothed (satin)
 ALU, BRASS, OXIDE = "#c4c8cd", "#c9a24a", "#2a2b2e"           # brushed 6061, brass, black-oxide steel
-SILVER, TEAL, BRAND_GREY = "#c9ccd1", "#00959e", "#918c8e"
+SILVER, TEAL, BRAND_GREY = "#c9ccd1", "#268E93", "#918c8e"
 GOLD_PLATE = "#c9a24a"                                       # plain ENIG on bought-in boards (XIAO pads, motor tabs)   # brand: chrome/silver, teal, grey (../brand/BRAND.md)
 
 

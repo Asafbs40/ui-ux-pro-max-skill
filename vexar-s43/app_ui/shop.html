@@ -13,7 +13,7 @@
 <style>
 :root{
   --bg:#0b0c0e; --ink:#ededee; --mute:rgba(237,237,238,.6); --faint:rgba(237,237,238,.12);
-  --chrome:#cfcfd2; --teal:#00959e; --teal2:#28a0a8; --teal3:#186068; --steel:#918c8e;
+  --chrome:#cfcfd2; --teal:#268E93; --teal2:#28a0a8; --teal3:#186068; --steel:#918c8e;
   --yellow:#ffd21f; --red:#ff2a3a; --green:#22d36b;
   --line:rgba(237,237,238,.13); --black:#000; --white:#fff; --panel:#121417; --panel2:#181b1f;
   --num:ui-monospace,"SF Mono","Roboto Mono",Menlo,monospace;
@@ -190,14 +190,14 @@ const $ = s => document.querySelector(s);
 const MAT = `<svg viewBox="0 0 400 400" role="img" aria-label="mat"><rect width="400" height="400" fill="#16181c"/>
 <g opacity=".06" stroke="#fff">${Array.from({length:19},(_,i)=>`<path d="M${(i+1)*20} 0V400M0 ${(i+1)*20}H400"/>`).join('')}</g>
 <path d="M70 300 C70 340 110 350 150 340 L250 300 C290 285 340 300 340 250 L340 110 C340 60 290 50 260 75 L200 130 C180 150 150 150 140 120 L120 80 C100 45 60 55 60 95 Z" fill="none" stroke="#2b2f36" stroke-width="56" stroke-linejoin="round"/>
-<path d="M70 300 C70 340 110 350 150 340 L250 300 C290 285 340 300 340 250 L340 110 C340 60 290 50 260 75 L200 130 C180 150 150 150 140 120 L120 80 C100 45 60 55 60 95 Z" fill="none" stroke="#00959e" stroke-width="3" stroke-dasharray="14 10"/>
+<path d="M70 300 C70 340 110 350 150 340 L250 300 C290 285 340 300 340 250 L340 110 C340 60 290 50 260 75 L200 130 C180 150 150 150 140 120 L120 80 C100 45 60 55 60 95 Z" fill="none" stroke="#268E93" stroke-width="3" stroke-dasharray="14 10"/>
 <path d="M70 300 C70 340 110 350 150 340 L250 300 C290 285 340 300 340 250 L340 110 C340 60 290 50 260 75 L200 130 C180 150 150 150 140 120 L120 80 C100 45 60 55 60 95 Z" fill="none" stroke="#ededee" stroke-width="60" stroke-opacity=".08"/>
 <g transform="translate(36 200)">${Array.from({length:12},(_,i)=>`<rect x="${(i%6)*12}" y="${Math.floor(i/6)*8}" width="12" height="8" fill="${(i+Math.floor(i/6))%2?'#000':'#ededee'}"/>`).join('')}</g>
 <text x="200" y="232" fill="#ededee" fill-opacity=".85" font-family="system-ui,Arial" font-weight="900" font-style="italic" font-size="34" text-anchor="middle">VEXAR</text>
-<text x="200" y="256" fill="#00959e" font-family="ui-monospace,monospace" font-weight="700" font-size="13" text-anchor="middle">2.0 × 2.0 m · 4 m²</text></svg>`;
+<text x="200" y="256" fill="#268E93" font-family="ui-monospace,monospace" font-weight="700" font-size="13" text-anchor="middle">2.0 × 2.0 m · 4 m²</text></svg>`;
 const CHARGER = `<svg viewBox="0 0 400 250" role="img" aria-label="charger"><rect width="400" height="250" fill="#101215"/>
 <rect x="70" y="70" width="110" height="110" rx="18" fill="#1d2025" stroke="#3a3f46"/><rect x="104" y="40" width="10" height="34" rx="2" fill="#9aa0a7"/><rect x="136" y="40" width="10" height="34" rx="2" fill="#9aa0a7"/>
-<rect x="112" y="140" width="26" height="9" rx="4" fill="#07080a"/><text x="125" y="120" fill="#00959e" font-family="system-ui" font-weight="900" font-size="16" text-anchor="middle">5V 2A</text>
+<rect x="112" y="140" width="26" height="9" rx="4" fill="#07080a"/><text x="125" y="120" fill="#268E93" font-family="system-ui" font-weight="900" font-size="16" text-anchor="middle">5V 2A</text>
 <path d="M125 180 C125 230 230 230 250 170 S320 110 330 125" fill="none" stroke="#2a2d32" stroke-width="9" stroke-linecap="round"/>
 <rect x="318" y="112" width="34" height="18" rx="6" fill="#c9ccd1"/><rect x="326" y="118" width="18" height="6" rx="3" fill="#07080a"/></svg>`;
 const KIT = `<svg viewBox="0 0 400 250" role="img" aria-label="kit"><rect width="400" height="250" fill="#101215"/>
@@ -206,10 +206,10 @@ ${[0,1,2,3].map(i=>`<g transform="translate(${60+i*48} 70)"><circle r="20" fill=
 ${[0,1,2,3,4].map(i=>`<g transform="translate(${250+i*22} 170)"><rect x="-4" y="0" width="8" height="18" fill="#c4c8ce"/><rect x="-7" y="-6" width="14" height="7" rx="2" fill="#d6d8db"/></g>`).join('')}
 ${[0,1].map(i=>`<path d="M${270+i*40} 70 ${Array.from({length:6},(_,k)=>`l8 6 l-8 6`).join(' ')}" stroke="#d0d3d6" stroke-width="2.4" fill="none"/>`).join('')}</svg>`;
 const CERT = `<svg viewBox="0 0 400 250" role="img" aria-label="certificate"><rect width="400" height="250" fill="#101215"/>
-<rect x="60" y="40" width="280" height="170" fill="#16181c" stroke="#00959e"/><rect x="68" y="48" width="264" height="154" fill="none" stroke="#2b2f36"/>
+<rect x="60" y="40" width="280" height="170" fill="#16181c" stroke="#268E93"/><rect x="68" y="48" width="264" height="154" fill="none" stroke="#2b2f36"/>
 <text x="200" y="95" fill="#ededee" font-family="system-ui" font-weight="900" font-style="italic" font-size="26" text-anchor="middle">S-43 ATELIER</text>
 <text x="200" y="125" fill="#918c8e" font-family="ui-monospace,monospace" font-size="13" text-anchor="middle">CERTIFICATE · AEQUITAS</text>
-<text x="200" y="170" fill="#00959e" font-family="ui-monospace,monospace" font-weight="700" font-size="30" text-anchor="middle">No. 00${NEXT_NO}</text></svg>`;
+<text x="200" y="170" fill="#268E93" font-family="ui-monospace,monospace" font-weight="700" font-size="30" text-anchor="middle">No. 00${NEXT_NO}</text></svg>`;
 
 const IMG = {
   chassis:'<img src="img/chassis.jpg" alt="" loading="eager">',

@@ -39,7 +39,7 @@ A 1:43 car drives the VEXAR Circuit (14.73 m figure-8, 280 mm wide, one bridge) 
 
 ## Style notes
 
-- Brand: teal `#00959e`, chrome eagle, grey `#918c8e`; livery in `cad/render/livery.js`
+- Brand: teal `#268E93`, chrome eagle, grey `#918c8e`; livery in `cad/render/livery.js`
 - MJF parts left natural sand-blasted grey; turquoise wheel caps with the eagle
 
 ---

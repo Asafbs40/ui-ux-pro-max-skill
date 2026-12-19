@@ -3,7 +3,7 @@
 // Sponsor names are set in our own type (no third-party logo artwork): placeholders until each
 // sponsor approves its mark.
 (function () {
-  const C = 2048, TEAL = '#00959e', TEAL2 = '#28a0a8', GREY = '#918c8e', INK = '#0d0e10', PEARL = '#eef0f1';
+  const C = 2048, TEAL = '#268E93', TEAL2 = '#28a0a8', GREY = '#918c8e', INK = '#0d0e10', PEARL = '#eef0f1';
   const SPONSORS = ['LYXO', 'GLANCE', 'THE BRIDGE'];
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
