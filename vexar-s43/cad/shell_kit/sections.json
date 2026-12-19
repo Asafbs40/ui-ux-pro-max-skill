@@ -246,13 +246,13 @@
   },
   {
    "x": 57.0,
-   "top_z": 25.0,
+   "top_z": 23.0,
    "top_z_centre_16mm": 17.1,
    "half_width": 21.25
   },
   {
    "x": 59.0,
-   "top_z": 17.1,
+   "top_z": 23.2,
    "top_z_centre_16mm": 16.3,
    "half_width": 22.35
   },
@@ -282,13 +282,13 @@
   },
   {
    "x": 69.0,
-   "top_z": 21.69,
+   "top_z": 12.1,
    "top_z_centre_16mm": 11.0,
    "half_width": 21.25
   },
   {
    "x": 71.0,
-   "top_z": 13.6,
+   "top_z": 21.7,
    "top_z_centre_16mm": 5.2,
    "half_width": 16.19
   },

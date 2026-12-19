@@ -544,10 +544,10 @@
     {
       "part": "cockpit_module",
       "note": "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine",
-      "volume_mm3": 1320.16,
+      "volume_mm3": 1314.73,
       "bbox": [
         20.6,
-        57.9,
+        58.31,
         -7.8,
         16.6,
         5.2,
@@ -687,14 +687,14 @@
     {
       "part": "antenna",
       "note": "2.4 GHz FPC antenna, vertical on the spine",
-      "volume_mm3": 6.2,
+      "volume_mm3": 6.29,
       "bbox": [
         56.4,
-        69.67,
-        11.7,
+        71.56,
+        8.71,
         12.3,
-        15.3,
-        24.65
+        14.46,
+        23.21
       ]
     },
     {
@@ -1285,13 +1285,13 @@
     {
       "part": "wire_antenna_coax",
       "note": "wiring",
-      "volume_mm3": 28.11,
+      "volume_mm3": 28.91,
       "bbox": [
         34.54,
         56.17,
         11.43,
         14.47,
-        14.73,
+        13.93,
         20.77
       ]
     },

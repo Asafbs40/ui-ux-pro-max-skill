@@ -411,7 +411,7 @@ def main():
             S = S - mf.Manifold.cube(list(map(float, b - a))).translate(list(map(float, a)))
     # v3.5 rear magnet seats: the chassis' rear magnets moved outboard to (WB + 10.5, +-14) and lower
     # (top 13.6-19.6). Two Dia 4.8 pads drop from the deck to z 17.8 for the Dia 4.4 strike discs
-    # (magnet top 17.1, mid-range). Dia 4.8 keeps 0.4 off the antenna tip at (69.6, 12, 21.4).
+    # (magnet top 17.1, mid-range). Dia 4.8 kept 0.4 off the v3.4 antenna tip (69.6, 12, 21.4); since v3.5 the tip is at (71.5, 9, 21.4), 2.6 off.
     for s_ in (1, -1):
         pad = mf.Manifold.cylinder(14.0, 2.4, 2.4, 48).translate([WB + 10.5, s_ * 14.0, 17.8])
         S = S + (pad ^ B)

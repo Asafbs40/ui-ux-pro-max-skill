@@ -45,12 +45,6 @@
    "bump": 0.75
   },
   {
-   "part": "antenna",
-   "gap": 0.53,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
    "part": "cockpit_module",
    "gap": 0.6,
    "steer": 0,
@@ -77,6 +71,12 @@
   {
    "part": "cockpit_cover",
    "gap": 0.71,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "screws_ti",
+   "gap": 0.75,
    "steer": 0,
    "bump": 0.0
   }

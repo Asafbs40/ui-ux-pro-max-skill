@@ -491,7 +491,7 @@ Owner: "the rear magnet mount on the chassis is too high and forces the shell to
 - **Rear LEDs** down with the plate: z 16.7 → 11.6. The lamp board is 2.4 tall.
 - **RX-1** follows: tail sockets, falcon and diffuser moved with the lamps; two Ø4.8 pads reach down to the outboard magnets (seat 17.1).
 - **Checks:** RX-1 gate PASS (clearance 0.49, rear magnets 0.70, antenna 0.53, wall p5 0.99, rear magnet seat 17.1 inside 13.6–19.6). Part-to-part check at WB 59 and 66 with the studs at both ends of their range: no new contacts against v3.4. Car build OK.
-- **Now the highest item behind the cabin is the antenna's top arm** (z 24.6 → 21.4 between x 56.7 and 69.6). Not changed: lowering it changes the RF and needs a range test.
+- **Now the highest item behind the cabin is the antenna's top arm** (z 24.6 → 21.4 between x 56.7 and 69.6). Lowered in the next step (below).
 - **Not verified:** a printed pod; the outboard bosses' stiffness under a rear hit.
 
 ### v3.5: the dash tray under the camera is removed
@@ -500,3 +500,12 @@ Owner: "remove the tray under the camera." The 0.9 mm dash at z 20.85 (x 11–27
 - The chassis is now free of parts from x 11 to 26 above z ≈ 18 (the front magnets and the steering are lower).
 - **Effect on the driver** (`fpv_check.py`, renders `fpv_*`): the track view is unchanged; the bottom quarter of the phone image now shows the front magnet studs and the steering under the hood edge. A shell closes this with its own cowl (`shell_kit/README.md`, rule 6). RX-1 has none.
 - RX-1 gate PASS (unchanged numbers), car build OK.
+
+### v3.5: antenna raked back
+
+Owner: "make the antenna at a slight angle backward." Goal: drop the highest point behind the cabin without losing the link (latency: a weaker link means retries).
+- **Geometry** (`ANT_PTS`, `ANT_RAKE` in `s43v2.py`): feed (56.7, 12, 15.3 → 14.5), 0.7 above the deck. Mast raked 8° back to the knee (57.9, 12, 23.0), then the arm to (71.5, 9, 21.4), turned 3 mm inboard so it passes inside the rear magnet seat. Top of the wire: 24.9 → 23.3, now under the cockpit cover (23.8).
+- **Same electrical length** (22.6 mm), so the tuning start point is unchanged (trim on test).
+- **Polarisation:** a current-weighted sum along the element (I ∝ cos) gives the same vertical moment as before (7.31 against 7.32). The horizontal part grows a little (5.6 → 7.4), from the longer arm. A straight raked element with the same length would have stood 34 mm high. Dropping the tip instead (an arm bent down to the tail) halved the vertical moment, so it was rejected.
+- **The spine** is now a fin raked with the mast, top 25.0 → 22.4.
+- **Not verified: range test.** It was already on the test plan for the metal plate; run both together.

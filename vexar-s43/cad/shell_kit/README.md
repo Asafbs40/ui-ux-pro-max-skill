@@ -37,7 +37,7 @@ The one test that counts: `python ../shell_check.py <your.stl>` must say `verdic
 | Camera module top | z 29.6 at x 27–33 (the highest chassis point). Under it: no tray since v3.5 (the dash at z 20.85, x 11–27, is gone). |
 | Cockpit cover top | z 23.8 over x 33–55, y −4.3…15.5 |
 | Rear, behind the cabin (v3.5) | worm cover z 17.1 at x 57–63; rear lamp lead z 17.15 at x 65–67; tail plate + lamp board z ≤ 12.9 from x 67 to the tail; rear magnets from z 13.6 |
-| Antenna | vertical element at x 56.7, y 12, z 15.3→24.6, then to (69.6, 12, 21.4). Since v3.5 this is the highest item behind the cabin. |
+| Antenna | v3.5: mast raked 8° back from (56.7, 12, 14.5) to (57.9, 12, 23.0), then the arm to (71.5, 9, 21.4). Wire Ø0.6, so its top is z 23.3: lower than the cockpit cover (23.8). |
 | Front LEDs | 2 white, pointing forward, at x −13.2, y ±11.0, z 10.7 |
 | Rear LEDs | 2 red, pointing rearward, at x 77.6, y ±11.6, z 11.6 (v3.5, was 16.7) |
 | Chassis length | x −12.8 to 77.4 (front lamp board to tail plate) |
@@ -55,7 +55,7 @@ The one test that counts: `python ../shell_check.py <your.stl>` must say `verdic
 | RX-1 setting (example) | z 18.0 | z 17.1 |
 
 - Magnet: N52 Ø3 × 1.5 on an M2 stud you set once per shell model (1.5 hex key).
-- In the shell: a flat seat with a **Ø4.4 × 0.5 steel disc** bonded in, its underside 0.15 above the magnet top. Make a flat pad (Ø6 at the front, Ø4.8 at the rear: the antenna tip is 3.1 mm away) inside the shell at each of the four points, at a height inside the range above.
+- In the shell: a flat seat with a **Ø4.4 × 0.5 steel disc** bonded in, its underside 0.15 above the magnet top. Make a flat pad (Ø6 at the front, Ø4.8 at the rear; since v3.5 the antenna tip is 5.0 mm from the rear seat axis, so up to Ø6 fits there too) inside the shell at each of the four points, at a height inside the range above.
 - The rear seats are at y ±14, so the shell's inner wall must be at |y| ≥ 16.7 around x 70–74.
 - The four seats are what locate the shell. Without them the shell does not stay on.
 

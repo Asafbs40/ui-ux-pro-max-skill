@@ -35,7 +35,7 @@ Full spec in `WHEELS_TYRES.md`.
 | Width | ≥ 44.5 over the rear arches; arches r ≥ 9.5 about the axle (z 7.1) |
 | Ride height | `BODY_DZ` 0.5 above the shell's ground plane |
 | Camera | lens x 26.3, z 24.8, 55° h / 43° v, tilt 6° down: the hood must stay under a plane ~9° below the lens; check with the camera script |
-| Antenna | no conductive paint, chrome or metal parts within 15 mm of the antenna spine (x 56–70, z 15–25) |
+| Antenna | no conductive paint, chrome or metal parts within 15 mm of the antenna spine (x 56–72, z 14–24) |
 | Lamps | front LED board at x −12.2, rear at the tail plate: the windows in the shell line up with them |
 | Wall | ≥ 1.0 (MJF PA12) or polycarbonate 0.5–0.75 (vacuum formed) |
 | Mass | proposal: ≤ 12 g for the race class (not measured on a printed shell). Display shells may be heavier (SB03: 19.1 g) |

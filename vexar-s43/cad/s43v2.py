@@ -757,7 +757,7 @@ def cam_tilt(shape):
 DASH = False        # v3.5 owner: "remove the tray under the camera". The dash (v2.6, made for the GT-R shell, which had
                     # no cowl) is gone; the shell's own hood/cowl now closes the view down into the front suspension.
 DASH_Z = 20.85      # dash top: >=0.35 under the hood lip it tucks under (21.1-21.5), 1.5 under the sight line to the hood edge
-SPINE = dict(x0=56.2, x1=57.2, y0=10.5, y1=13.5, z1=25.0)   # v2.9: 2.4 -> 3.0 wide, walls beside the Ø1.25 coax groove 0.58 -> 0.88
+SPINE = dict(x0=56.2, x1=57.2, y0=10.5, y1=13.5, z1=22.4)   # v3.5: raked fin, top 25.0 -> 22.4   # v2.9: 2.4 -> 3.0 wide, walls beside the Ø1.25 coax groove 0.58 -> 0.88
 LEGS = [(22.0, 15.2), (24.6, -6.4), (56.5, 11.6), (56.5, -2.6)]   # rear legs clear the axle at WB 59; v2.9: x 56.2 -> 56.5 so the Ø2.8 legs keep 0.1 off the battery
 
 
@@ -820,7 +820,12 @@ def cockpit_module():
     if DASH:
         cheeks = cheeks.union(dash)
     sp = SPINE
-    spine = box(sp["x0"], sp["x1"], sp["y0"], sp["y1"], zd, sp["z1"]).edges("|X").fillet(0.8)
+    # v3.5: the spine is a fin raked with the mast (8 deg), top 22.4
+    zb, t = ANT_PTS[0][2], math.tan(math.radians(ANT_RAKE))
+    fin = [(sp["x0"], zd), (sp["x1"], zd), (sp["x1"], zb), (sp["x1"] + (sp["z1"] - zb) * t, sp["z1"]),
+           (sp["x0"] + (sp["z1"] - zb) * t, sp["z1"]), (sp["x0"], zb)]
+    spine = (cq.Workplane("XZ").polyline(fin).close().extrude(20, both=True)
+             .intersect(box(50, 70, sp["y0"], sp["y1"], zd - 1, 30)))
     spine = spine.cut(_path([(55.0, 12.0, ANT_PTS[0][2])] + ANT_PTS[:2], 1.25))   # coax + element groove
     cm = union_all(legs + [deck, cradle, cheeks, shelf, spine])
     for x, y in LEGS:
@@ -919,7 +924,11 @@ def camera():
     return cam_tilt(mod.union(holder).union(barrel)), cam_tilt(lens)
 
 
-ANT_PTS = [(56.7, 12.0, 15.3), (56.7, 12.0, 24.6), (69.6, 12.0, 21.4)]
+# v3.5 owner: "make the antenna at a slight angle backward". Same element length (22.6 mm, trim on test).
+# Feed 0.8 lower (0.7 over the deck), mast raked 8 deg back, top 24.6 -> 23.0 (now under the cockpit cover top 23.8),
+# arm turned 3 mm inboard so it passes inside the rear magnet seat. Vertical current moment unchanged (7.31 vs 7.32).
+ANT_RAKE = 8.0
+ANT_PTS = [(56.7, 12.0, 14.5), (57.89, 12.0, 23.0), (71.49, 9.0, 21.4)]   # was (56.7,12,15.3) (56.7,12,24.6) (69.6,12,21.4)
 
 
 def antenna():
