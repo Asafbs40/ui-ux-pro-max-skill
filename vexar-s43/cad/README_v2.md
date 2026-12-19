@@ -411,3 +411,44 @@ At Asaf's request the car stays with the GT-R reference shell `ref/V2.stl` and i
 - Print, and whether the 0.3 mm debossed marks read on MJF.
 - The owner's approval of the form.
 - Kerbs and objects other than ramps.
+
+
+## v3.3 "Atelier": luxury meets sport, wiring in the model, falcon-head brand (2026-12-19)
+
+Details: `ATELIER.md`.
+
+**What changed**
+- **Cockpit cover:** PA12, satin black, 0.59 g. It carries the falcon head and the coachline in teal enamel, louvres over the XIAO, and a wiring window in the left wall.
+- **CMF ledger:**
+  - polished Ti rims;
+  - bead-blast Ti knuckles and bulkhead;
+  - brushed 6061 plates;
+  - black-zinc magnet nuts;
+  - black shrink-wrapped cell with a silver label;
+  - black zirconia tail badge. Alu sat 5 mm from the antenna; the keep-out is 15.
+- **Deck badge** now carries the VEXAR wordmark.
+- **Brand (owner, "ראש בז"):** falcon head, primary teal `#268E93`, everywhere (`../brand/BRAND.md`).
+- **Antenna coax:** re-routed from the real U.FL along the board edge.
+
+**Wiring**
+- 4-layer PCB route (`pcb_route.py` → `pcb_routes.json`), in the model as copper parts `cu_*`.
+- 8-wire XIAO harness: `wire_h_*`.
+- The servo, motor and rear-lamp leads end on their pads.
+- The passives moved off the DRV8833 traces.
+- Render mode: `{"wiring":1}`.
+
+**Checks**
+- RX-1 gate PASS: min 0.63 at the cockpit cover, harness 1.06.
+- Cover DfAM ok: 1.8 % of the area below 0.8.
+- Every wire checked against every part: only the intended contacts remain.
+
+**Power supply decision**
+- Finding: the TPS63802 is in the BOM and the CAD, but no net feeds it or uses it. The cell feeds the XIAO BAT pads (onboard charger and LDO).
+- Decision, latency first: a reset during a launch costs a whole race, so the TPS63802 will supply the XIAO and camera 3V3, as originally intended.
+  - VSYS (after the switch) feeds the TPS63802 input. Its 3V3 output goes to the XIAO 3V3 pin through the harness BAT wire.
+  - The XIAO BAT pads are no longer connected to the cell.
+  - Charging moves to an MCP73831 on the chassis, fed from VBUS.
+  - Side effect: charging works with the switch off as well.
+- **Not yet in the CAD and route.** That is the next PCB change. Until then, the model is the current wiring of firmware/README.
+
+**SB-04W** (Subaru WRC look study): parked. Owner, 2026-12-19: "continue with RX-1 only". The files stay for reference (`SHELLS.md`).

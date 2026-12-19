@@ -204,7 +204,7 @@ These are open items; nothing has been changed on V2.
 - **SB02:** the proportions and the fit numbers above were valid, but the surface was not.
 - **SB02R (race hood):** changed the look of the front. Withdrawn.
 
-## SB-04W: the 2007 WRC look, at the photo's wheel-to-body ratio (proposal, awaiting owner approval)
+## SB-04W: the 2007 WRC look, at the photo's wheel-to-body ratio (PARKED: owner 2026-12-19, "continue with RX-1 only")
 
 Owner request (2026-12-19): the Impreza as in the owner's photo of the 2007 WRC car, sitting on the chassis with **the car's own proportions, including the body-to-wheel ratio**. Nothing else was touched. The camera may be adjusted only after the shell is approved.
 
