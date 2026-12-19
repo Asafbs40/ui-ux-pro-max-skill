@@ -118,6 +118,10 @@ Before V2 is sold as a printed part it needs three things:
 
 These are open items; nothing has been changed on V2.
 
+**Attempt at an automatic print file (`shell_v2print.py`, rejected on looks):** voxels at 0.1 mm, a 0.2 mm closing, inward-only thickening, thin features grown to 0.8, arch trim, and the skin snapped back onto the original surface. The output was watertight and passed the gate (min gap 0.33, walls p5 0.84, 15.1 g, 45 % camera coverage). But the 3D render showed lumpy pillars and window frames, filled-in headlight recesses and noisy sills. That is not the GT-R, so the file is not kept.
+
+**Conclusion:** V2 is a display mesh. A print-ready GT-R needs a manual mesh repair (Blender / Meshmixer: close the open edges, join the pieces, thicken the wing, pillars and vent slats by hand) or a rebuilt surface, then the gate. Until then, V2 stays the shell for the model, the renders and the simulation. The default in `s43v2.py` is unchanged.
+
 ## History: SB02 / SB02R (rejected)
 
 - **SB02:** the proportions and the fit numbers above were valid, but the surface was not.

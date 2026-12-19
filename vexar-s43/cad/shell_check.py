@@ -54,9 +54,10 @@ put("mass", "%.1f g PA12" % (abs(sh.volume) * 1.01e-3), None, "proposal <= 12 g 
 # wall thickness: from area-weighted surface samples, cast inward along -normal to the next wall
 pts, fi = trimesh.sample.sample_surface(sh, 6000, seed=1)
 d = -sh.face_normals[fi]
-loc, ri, _ = sh.ray.intersects_location(pts + d * 0.01, d, multiple_hits=False)
 t = np.full(len(pts), np.inf)
-t[ri] = np.linalg.norm(loc - pts[ri], axis=1)
+for k in range(0, len(pts), 500):                 # chunked: a 400k-face mesh without embree runs out of memory
+    loc, ri, _ = sh.ray.intersects_location(pts[k:k + 500] + d[k:k + 500] * 0.01, d[k:k + 500], multiple_hits=False)
+    t[k + ri] = np.linalg.norm(loc - pts[k + ri], axis=1)
 t = t[np.isfinite(t)]
 p = np.percentile(t, [5, 50, 95])
 put("wall", "p5 %.2f / p50 %.2f / p95 %.2f mm" % tuple(p), p[0] >= WALL_P5_MIN)
