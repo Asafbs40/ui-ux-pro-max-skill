@@ -34,7 +34,7 @@ The one test that counts: `python ../shell_check.py <your.stl>` must say `verdic
 | Front steering | 25° each way at the firmware limit; the tyre sweeps 7.5·cos25 + 2.75·sin25 about a kingpin at y ±13.4 |
 | Suspension | bump +0.75 (check every arch with the tyre 0.75 higher) |
 | **Camera lens** | x 26.0, y 0, z 24.8, tilted 6° nose-down, view 55° × 42°. **Fixed (owner rule): the shell lives with it.** |
-| Camera module top | z 29.6 at x 27–33 (the highest chassis point) |
+| Camera module top | z 29.6 at x 27–33 (the highest chassis point). Under it: no tray since v3.5 (the dash at z 20.85, x 11–27, is gone). |
 | Cockpit cover top | z 23.8 over x 33–55, y −4.3…15.5 |
 | Rear, behind the cabin (v3.5) | worm cover z 17.1 at x 57–63; rear lamp lead z 17.15 at x 65–67; tail plate + lamp board z ≤ 12.9 from x 67 to the tail; rear magnets from z 13.6 |
 | Antenna | vertical element at x 56.7, y 12, z 15.3→24.6, then to (69.6, 12, 21.4). Since v3.5 this is the highest item behind the cabin. |
@@ -66,7 +66,8 @@ The one test that counts: `python ../shell_check.py <your.stl>` must say `verdic
 3. **One closed, watertight solid** (no open surfaces). Open underneath.
 4. **Magnet seats** within the ranges above (the gate computes the height each seat needs).
 5. **Camera:** the gate reports the share of the FPV view the shell covers (information only). RX-1 covers 48.4 %, the GT-R reference about 42 %. Lower is better for the driver: the windscreen opening in front of the lens is what matters most. Nothing of the shell may sit in front of the lens closer than the hood line.
-6. **Lamp windows:** an opening or clear window at each of the four LEDs, about Ø3 to Ø4, on the LED axis.
+6. **Cowl under the camera (since v3.5 the chassis has no dash tray):** below the hood's rear edge the lens looks straight down into the front magnets, the steering and the bridge plate (about the bottom quarter of the phone image). Close it with your shell: a cowl or dash panel from the hood's rear edge back under the lens, kept below the sight line to the hood edge so it does not hide the track. RX-1 does not have one.
+7. **Lamp windows:** an opening or clear window at each of the four LEDs, about Ø3 to Ø4, on the LED axis.
 
 ## Rules that are not geometry
 

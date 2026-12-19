@@ -18,13 +18,13 @@
   "row_full_at_1000mm": 0.397
  },
  "hood": {
-  "hood_row_full": 0.527,
-  "hood_row_phone": 0.544,
-  "hood_angle_down": 7.21,
-  "nearest_visible_ground_mm_ahead_of_lens": 196,
+  "hood_row_full": 0.4,
+  "hood_row_phone": 0.338,
+  "hood_angle_down": 1.54,
+  "nearest_visible_ground_mm_ahead_of_lens": 925,
   "road_band_phone": [
    0.281,
-   0.544
+   0.338
   ]
  },
  "horizon_row_phone_when_pitched_nose_up": {

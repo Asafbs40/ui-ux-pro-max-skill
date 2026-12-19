@@ -754,6 +754,8 @@ LENS = (CAM["x0"] - 0.7, 0.0, CAM["zc"])
 def cam_tilt(shape):
     """Pitch a camera-frame solid nose-down by CAM_TILT about the lens centre."""
     return shape.rotate(LENS, (LENS[0], 1.0, LENS[2]), -CAM_TILT)
+DASH = False        # v3.5 owner: "remove the tray under the camera". The dash (v2.6, made for the GT-R shell, which had
+                    # no cowl) is gone; the shell's own hood/cowl now closes the view down into the front suspension.
 DASH_Z = 20.85      # dash top: >=0.35 under the hood lip it tucks under (21.1-21.5), 1.5 under the sight line to the hood edge
 SPINE = dict(x0=56.2, x1=57.2, y0=10.5, y1=13.5, z1=25.0)   # v2.9: 2.4 -> 3.0 wide, walls beside the Ø1.25 coax groove 0.58 -> 0.88
 LEGS = [(22.0, 15.2), (24.6, -6.4), (56.5, 11.6), (56.5, -2.6)]   # rear legs clear the axle at WB 59; v2.9: x 56.2 -> 56.5 so the Ø2.8 legs keep 0.1 off the battery
@@ -815,7 +817,8 @@ def cockpit_module():
     dash = poly_plate(dpts, DASH_Z - 0.9, DASH_Z).edges("|Z").fillet(0.4)
     dash = dash.union(box(11.6, c["x0"] + 1.0, -0.5, 0.5, DASH_Z - 2.2, DASH_Z - 0.5))            # spine rib under it
     dash = dash.union(box(23.4, 24.6, -0.6, 0.6, zd, DASH_Z - 0.5))                               # post to the deck
-    cheeks = cheeks.union(dash)
+    if DASH:
+        cheeks = cheeks.union(dash)
     sp = SPINE
     spine = box(sp["x0"], sp["x1"], sp["y0"], sp["y1"], zd, sp["z1"]).edges("|X").fillet(0.8)
     spine = spine.cut(_path([(55.0, 12.0, ANT_PTS[0][2])] + ANT_PTS[:2], 1.25))   # coax + element groove

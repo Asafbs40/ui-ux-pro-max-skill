@@ -493,3 +493,10 @@ Owner: "the rear magnet mount on the chassis is too high and forces the shell to
 - **Checks:** RX-1 gate PASS (clearance 0.49, rear magnets 0.70, antenna 0.53, wall p5 0.99, rear magnet seat 17.1 inside 13.6–19.6). Part-to-part check at WB 59 and 66 with the studs at both ends of their range: no new contacts against v3.4. Car build OK.
 - **Now the highest item behind the cabin is the antenna's top arm** (z 24.6 → 21.4 between x 56.7 and 69.6). Not changed: lowering it changes the RF and needs a range test.
 - **Not verified:** a printed pod; the outboard bosses' stiffness under a rear hit.
+
+### v3.5: the dash tray under the camera is removed
+
+Owner: "remove the tray under the camera." The 0.9 mm dash at z 20.85 (x 11–27, v2.6, made for the GT-R shell, which had no cowl), its rib and its post are gone (`DASH = False` in `s43v2.py`).
+- The chassis is now free of parts from x 11 to 26 above z ≈ 18 (the front magnets and the steering are lower).
+- **Effect on the driver** (`fpv_check.py`, renders `fpv_*`): the track view is unchanged; the bottom quarter of the phone image now shows the front magnet studs and the steering under the hood edge. A shell closes this with its own cowl (`shell_kit/README.md`, rule 6). RX-1 has none.
+- RX-1 gate PASS (unchanged numbers), car build OK.
