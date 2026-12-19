@@ -24,6 +24,8 @@ Full spec in `WHEELS_TYRES.md`.
 
 ## 3. Shell (body)
 
+**Designing your own shell:** the full kit (keep-out STL, swept tyres, camera cone, magnet seats, drawing, rules) is in `shell_kit/README.md`.
+
 | Interface | Value |
 |---|---|
 | Mounting | 4 N52 magnets Ø3×1.5 on height-adjustable M2 studs → 4 steel strike discs Ø4.4×0.5 bonded in the shell, gap 0.15 |
