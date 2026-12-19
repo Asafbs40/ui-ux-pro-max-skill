@@ -100,10 +100,10 @@ def classify(P):
     ryz = np.minimum.reduce([np.hypot(ay - yl, cz - zl) for yl, zl in rx.REAR_LAMPS])
     put((cx > 74) & (tz > 0.12) & (rx.tail_panel(cy, cz) < 0.06), 2)
     put((cx > 74) & (ryz < 1.85), 6)
-    near = (cx > 76) & (ay < 2.6) & (cz > 12.8) & (cz < 16.6)
-    put(near & (rx.logo("eagle", cy, cz - 14.7, 3.8) < 0.05), 7)
+    near = (cx > 76) & (ay < 2.6) & (cz > 13.4) & (cz < 17.6)
+    put(near & (rx.logo("eagle", cy, cz - 15.5, 3.8) < 0.05), 7)
     put((cx > 72.6) & (cx < 77.6) & (cz > 7.7) & (cz < 13.8) & (ay > rx.W_CORE(cx) - 1.2), 2)   # outlet vents
-    put((cx > 73.8) & (cz < 9.7) & (ay < 15.2), 2)                                             # diffuser recess + fins
+    put((cx > 73.8) & (cz < 8.3) & (ay < 15.2), 2)                                             # diffuser recess + fins
     # v3.4 scoops: black mouths (roof, hood, rear flares)
     ht = rx.hood_top(cx, cy)
     put((cx > 26.2) & (cx < 29.4) & (ay < 3.1) & (cz > 31.6) & (cz < 33.2), 2)

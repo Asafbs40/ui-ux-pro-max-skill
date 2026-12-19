@@ -445,17 +445,22 @@ MAG_D, MAG_T = 3.0, 1.5
 # The stud runs in an M2 thread formed in a PA12 boss (friction + low-strength threadlocker). 0.4 mm per turn.
 # Set it with the body ON, from underneath: a 0.9 hex key through the PCB hole (front) or
 # straight up under the tail plate (rear), turn until the magnet just touches the strike plate.
+TAIL_Z_V35 = 6.0                        # tail plate datum (TAIL_Z below must match)
 CUP_D, NUT_S, NUT_M = 4.4, 4.0, 1.6     # CUP_D: boss Ø; DIN 934 M2 nut
 CUP_H = NUT_M + MAG_T                   # stud top -> magnet top
 MAG_F_X, MAG_F_Y = -9.1, (6.6, -6.6)               # cup clears the lamp board at the lowest setting
-MAG_R_X, MAG_R_Y = WB + 10.5, (9.6, -9.6)                    # rides on the pod
+MAG_R_X, MAG_R_Y = WB + 10.5, (14.0, -14.0)                  # v3.5: rides on the pod, OUTSIDE the board (half width 12.8)
+                                                             # so the stud can run down past it at any wheelbase
 MAG_F_BOSS = 11.6                    # boss top = cup seat at the lowest setting
 MAG_F_STUD = MAG_F_BOSS - PCB_Z0     # 8.0: at the lowest setting its end is flush with the PCB underside
-MAG_R_BOSS = (12.0, 15.6)                                    # tail plate is 14.4..15.6; boss, hangs under the tail plate
-MAG_R_STUD = 10.0
+# v3.5 owner: "the rear magnet mount is too high and forces the shell up". The tail plate came down 5.1
+# (TAIL_Z 11.1 -> 6.0) and the studs moved outboard of the board, so a short stud runs down to z 2.5:
+# magnet top 13.6-19.6 (was 18.7-26.7), now 1.1 below the front pair's 14.7-20.7.
+MAG_R_BOSS = (TAIL_Z_V35 + 0.5, TAIL_Z_V35 + 4.5)            # 6.5..10.5: hangs under the tail plate (top 10.5)
+MAG_R_STUD = 8.0                                             # DIN 913 M2x8: at the lowest setting its end is at z 2.5
 MAG_ENGAGE = 2.0                     # minimum thread engagement (5 turns)
-MAG_F_RANGE = (MAG_F_BOSS + CUP_H, MAG_F_BOSS - MAG_ENGAGE + MAG_F_STUD + CUP_H)        # 13.6 .. 19.6
-MAG_R_RANGE = (MAG_R_BOSS[1] + CUP_H, MAG_R_BOSS[1] - MAG_ENGAGE + MAG_R_STUD + CUP_H)          # 17.6 .. 25.6
+MAG_F_RANGE = (MAG_F_BOSS + CUP_H, MAG_F_BOSS - MAG_ENGAGE + MAG_F_STUD + CUP_H)        # 14.7 .. 20.7
+MAG_R_RANGE = (MAG_R_BOSS[1] + CUP_H, MAG_R_BOSS[1] - MAG_ENGAGE + MAG_R_STUD + CUP_H)          # v3.5: 13.6 .. 19.6 (was 18.7 .. 26.7)
 MAG_GAP = 0.15                       # magnet top to strike plate, so the shell lifts off cleanly
 STRIKE_T = 0.5                       # 0.5 mm steel disc bonded in the shell
 
@@ -977,7 +982,8 @@ def wiring():
     # rear lamp leads: PCB -> over the worm housing -> tail plate
     # rear lamp leads ride on the pod (over the tail plate and the motor can) and join the
     # motor leads at the front: one slack loop to the PCB, so the pod can slide 7 mm
-    w["rear_lamp_leads"] = _path([(REAR_LED_X - 0.6, -6.0, 16.75), (MOTOR_X0 + 1.0, -6.0, 16.75),
+    w["rear_lamp_leads"] = _path([(REAR_LED_X - 0.6, -6.0, REAR_LED_Z + 0.05), (WB + 4.8, -6.0, REAR_LED_Z + 0.05),
+                                  (WB + 4.8, -6.0, 16.75), (MOTOR_X0 + 1.0, -6.0, 16.75),
                                   (MOTOR_X0 - 2.0, -6.0, 16.5), (MOTOR_X0 - 2.6, -12.8, 15.0),
                                   (MOTOR_X0 - 2.6, -12.8, 8.0), (35.9, -13.0, PCB_Z1 + 0.6)], 0.8)   # v3.3 onto pads LR
     # battery leads into the JST-PH
@@ -998,13 +1004,14 @@ WORM_LEAD_DEG = math.degrees(math.atan(WORM_STARTS * WORM_M / WORM_PD))   # 11.3
 RATIO = WHEEL_Z / WORM_STARTS
 WHEEL_PHASE = float(os.environ.get('VEXAR_WHEEL_PHASE', '6'))   # tooth phasing vs the worm thread (display)
 MOTOR_Z = AZ + WORM_M * WHEEL_Z / 2 + WORM_PD / 2      # 12.0: motor shaft over the axle
-TAIL_Z = 11.1                    # tail plate datum (independent of the motor height)
+TAIL_Z = TAIL_Z_V35               # v3.5: 11.1 -> 6.0, tail plate 9.3..10.5 (was 14.4..15.6), behind the worm well
 SHIM = 0.3                       # brass shim pocket under the can: sets the worm mesh at assembly
 MOTOR_Y = -9.6                   # offset right; the cell lies left of it
 MOTOR_X1 = WB - 4.2              # can + boss end ahead of the 20T wheel
 MOTOR_X0 = MOTOR_X1 - 20.0       # 8520
 BRG_Y = (14.0, 16.5)             # MR52 seats, inside the wheels (track 37)
 REAR_LED_X = WB + REAR_OH
+REAR_LED_Z = TAIL_Z + 5.6        # v3.5: 11.6 (was 16.7), near the front LEDs' 10.7
 
 
 def motor_endbell():
@@ -1123,8 +1130,10 @@ def pod_housing():
         cheeks.append(box(WB + 1.9, WB + 3.9, *ys2, zb0, AZ + 2.2))
     tail = box(WB + 1.9, REAR_LED_X + 0.2, -13.0, 13.0, TAIL_Z + 3.3, TAIL_Z + 4.5)
     tail = tail.cut(box(WB + 6.0, REAR_LED_X - 2.0, -6.0, 6.0, TAIL_Z + 3.0, TAIL_Z + 5.0).edges("|Z").fillet(1.0))
-    pillar = box(WB + 1.9, WB + 3.9, -6.0, 6.0, MOTOR_Z + 1.4, TAIL_Z + 3.4)
+    pillar = box(WB + 1.9, WB + 3.9, -6.0, 6.0, min(MOTOR_Z + 1.4, TAIL_Z + 3.3), max(MOTOR_Z + 1.4, TAIL_Z + 3.4))
     posts = union_all(cyl_z(CUP_D, MAG_R_BOSS[0], MAG_R_BOSS[1], MAG_R_X, y) for y in MAG_R_Y)
+    posts = posts.union(union_all(box(MAG_R_X - CUP_D / 2, MAG_R_X + CUP_D / 2, *sorted((s * 12.0, s * 14.0)),
+                                      TAIL_Z + 3.3, TAIL_Z + 4.5) for s in (1, -1)))   # v3.5 ears: plate -> outboard bosses
     xf, yf = POD_MOUNTS[0]
     mounts = [box(xf - 1.4, xf + 1.4, yf - 1.4, yf + 1.4, zb0, MOTOR_Z - 4.0)]       # boss under the can
     mounts += [box(x - 1.2, x + 1.2, y - 1.2, y + 1.2, zb0, zb0 + 1.0) for x, y in POD_MOUNTS[1:]]  # under the beam
@@ -1143,7 +1152,7 @@ def pod_housing():
         h = h.cut(cyl_z(1.1, 0, zb0 + 2.6, x, y))  # M1.4 thread-forming, from below; drill Ø1.15 after print (MJF min hole 1.5)
     h = h.cut(box(MOTOR_X0 - 2, MOTOR_X1, -4.95, 0, MOTOR_Z - 6, MOTOR_Z + 6))             # flat face toward the cell
     h = h.cut(box(MOTOR_X1 - 6.0, WB + 2.0, MOTOR_Y - 3.5, MOTOR_Y + 3.0, MOTOR_Z + 4.3, MOTOR_Z + 7))  # v2.9: seat for the worm cover over the Ø10.8 tube
-    h = h.union(box(WB + 3.0, WB + 3.9, MOTOR_Y - 3.4, MOTOR_Y + 3.4, TAIL_Z + 4.5, MOTOR_Z + 4.3))  # v2.9: back wall over the tail plate 0.3 -> 0.9 (worm top is z 13.8)
+    h = h.union(box(WB + 3.0, WB + 3.9, MOTOR_Y - 3.4, MOTOR_Y + 3.4, 15.6, MOTOR_Z + 4.3))  # v2.9: back wall over the worm 0.3 -> 0.9 (worm top is z 13.8); v3.5: fixed at z 15.6, not on the (lowered) plate, or it fills the thrust-ball pocket
     for y in MAG_R_Y:
         h = h.cut(cyl_z(2.0, MAG_R_BOSS[0] - 1, MAG_R_BOSS[1] + 1, MAG_R_X, y))
     return h
@@ -1186,11 +1195,11 @@ def pod_grommets():
 
 
 def lamp_board_rear():
-    return box(REAR_LED_X, REAR_LED_X + 0.8, -12.4, 12.4, TAIL_Z + 4.5, 18.0)
+    return box(REAR_LED_X, REAR_LED_X + 0.8, -12.4, 12.4, TAIL_Z + 4.5, TAIL_Z + 6.9)   # v3.5: 2.4 tall on the lower plate
 
 
 def leds_rear():
-    return union_all(box(REAR_LED_X + 0.8, REAR_LED_X + 1.4, s * 11.6 - 0.8, s * 11.6 + 0.8, 16.2, 17.2)
+    return union_all(box(REAR_LED_X + 0.8, REAR_LED_X + 1.4, s * 11.6 - 0.8, s * 11.6 + 0.8, REAR_LED_Z - 0.5, REAR_LED_Z + 0.5)
                      for s in (1, -1))
 
 

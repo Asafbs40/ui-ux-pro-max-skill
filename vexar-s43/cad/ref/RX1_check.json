@@ -12,12 +12,12 @@
   "note": ""
  },
  "mass": {
-  "value": "9.5 g PA12",
+  "value": "9.7 g PA12",
   "result": "INFO",
   "note": "proposal <= 12 g for the GT-R class"
  },
  "wall": {
-  "value": "p5 0.99 / p50 1.18 / p95 2.73 mm",
+  "value": "p5 0.99 / p50 1.19 / p95 3.07 mm",
   "result": "PASS",
   "note": ""
  },
@@ -27,7 +27,7 @@
   "note": ""
  },
  "magnet_R": {
-  "value": "needs top z 23.1, stud range 18.7-26.7",
+  "value": "needs top z 17.1, stud range 13.6-19.6",
   "result": "PASS",
   "note": ""
  },
@@ -45,6 +45,12 @@
    "bump": 0.75
   },
   {
+   "part": "antenna",
+   "gap": 0.53,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
    "part": "cockpit_module",
    "gap": 0.6,
    "steer": 0,
@@ -52,6 +58,12 @@
   },
   {
    "part": "power_switch",
+   "gap": 0.7,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "magnets_rear",
    "gap": 0.7,
    "steer": 0,
    "bump": 0.0
@@ -65,18 +77,6 @@
   {
    "part": "cockpit_cover",
    "gap": 0.71,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
-   "part": "magnets_rear",
-   "gap": 0.73,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
-   "part": "screws_ti",
-   "gap": 0.75,
    "steer": 0,
    "bump": 0.0
   }

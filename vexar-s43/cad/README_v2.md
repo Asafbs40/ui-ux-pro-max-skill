@@ -482,3 +482,14 @@ Owner requests of the day, each one done:
 - **Wing:** removed; the ducktail carries the VEXAR wordmark.
 
 **Livery** (owner's reference image, colours and graphics only): white body, teal #268E93 lower sweep rising to the rear with three claw strokes, teal arch outlines, twin hood stripes, a roof-to-tail centre stripe, and the falcon disc plus VEXAR RACING on the doors. The livery is in `render/paint_rx1.py`, as vertex colours for the renders. It would be printed as a waterslide/vinyl set (not made yet).
+
+## v3.5: lower rear magnet mount (2026-12-19)
+
+Owner: "the rear magnet mount on the chassis is too high and forces the shell to be high."
+- **Tail plate down 5.1 mm:** z 14.4–15.6 → 9.3–10.5 (`TAIL_Z` 11.1 → 6.0). The worm-well back wall keeps its top at 16.3 (it carries the worm thrust ball).
+- **Rear magnets outboard:** y ±9.6 → ±14.0, beside the board (half width 12.8) instead of over it, so the stud can run down to z 2.5 at any wheelbase 59–66. The stud is now an M2×8 (was ×10). Magnet top 13.6–19.6 (was 18.7–26.7). The stud is still set from below with the hex key.
+- **Rear LEDs** down with the plate: z 16.7 → 11.6. The lamp board is 2.4 tall.
+- **RX-1** follows: tail sockets, falcon and diffuser moved with the lamps; two Ø4.8 pads reach down to the outboard magnets (seat 17.1).
+- **Checks:** RX-1 gate PASS (clearance 0.49, rear magnets 0.70, antenna 0.53, wall p5 0.99, rear magnet seat 17.1 inside 13.6–19.6). Part-to-part check at WB 59 and 66 with the studs at both ends of their range: no new contacts against v3.4. Car build OK.
+- **Now the highest item behind the cabin is the antenna's top arm** (z 24.6 → 21.4 between x 56.7 and 69.6). Not changed: lowering it changes the RF and needs a range test.
+- **Not verified:** a printed pod; the outboard bosses' stiffness under a rear hit.

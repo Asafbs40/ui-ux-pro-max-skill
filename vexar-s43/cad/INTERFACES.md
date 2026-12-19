@@ -29,8 +29,8 @@ Full spec in `WHEELS_TYRES.md`.
 | Interface | Value |
 |---|---|
 | Mounting | 4 N52 magnets Ø3×1.5 on height-adjustable M2 studs → 4 steel strike discs Ø4.4×0.5 bonded in the shell, gap 0.15 |
-| Front magnets | x −9.1, y ±6.6, top adjustable z 13.6–19.6 |
-| Rear magnets | x WB+10.5, y ±9.6, top adjustable z 17.6–25.6 |
+| Front magnets | x −9.1, y ±6.6, top adjustable z 14.7–20.7 |
+| Rear magnets | x WB+10.5, y ±14.0, top adjustable z 13.6–19.6 (v3.5: lowered, outboard of the board) |
 | Wheel base | 59–66 (the rear pod slides; set before fitting the shell) |
 | Width | ≥ 44.5 over the rear arches; arches r ≥ 9.5 about the axle (z 7.1) |
 | Ride height | `BODY_DZ` 0.5 above the shell's ground plane |

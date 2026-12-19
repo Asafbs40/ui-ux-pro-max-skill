@@ -9,7 +9,7 @@ Writes shell_kit/ (README.md there is written by hand):
 Frame of every file = the shell STL frame s43v2.body_mesh() reads:
   X_stl = -Y_chassis (+X_stl = the car's right), Y_stl = X_chassis + 26.25 (front axle at Y 26.25, +Y rearward),
   Z_stl = Z_chassis - BODY_DZ (0.5: the STL's z 0 is the ground).
-Run: python shell_kit_export.py
+Run: VEXAR_MAG_F_Z=14.7 VEXAR_MAG_R_Z=13.6 python shell_kit_export.py   (studs at their lowest setting)
 """
 import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

@@ -10,10 +10,10 @@ The one test that counts: `python ../shell_check.py <your.stl>` must say `verdic
 
 | File | What it is |
 |---|---|
-| `S43_keepout.stl` | Every chassis part, at steer 0 and ±25°, wheel parts also at bump +0.75. The inside of your shell stays ≥ 0.3 mm off it. |
+| `S43_keepout.stl` | Every chassis part, at steer 0 and ±25°, wheel parts also at bump +0.75, magnet studs at their lowest setting. The inside of your shell stays ≥ 0.3 mm off it. |
 | `S43_tyres_swept.stl` | Only the four tyres in the same states: what the wheel arches must clear. |
 | `S43_camera_cone.stl` | The fixed FPV view out to 60 mm. Keep it as open as you can. |
-| `S43_markers.stl` | Strike-disc seats (at the RX-1 heights), the four lamp windows, the lens. |
+| `S43_markers.stl` | Strike-disc seats at the lowest stud setting (raise them by the setting you choose), the four lamp windows, the lens. |
 | `S43_shell_envelope.png` | Side and top views with the numbers below. |
 | `sections.json` | Per x (every 2 mm): the highest chassis point and its half width. |
 
@@ -36,21 +36,27 @@ The one test that counts: `python ../shell_check.py <your.stl>` must say `verdic
 | **Camera lens** | x 26.0, y 0, z 24.8, tilted 6° nose-down, view 55° × 42°. **Fixed (owner rule): the shell lives with it.** |
 | Camera module top | z 29.6 at x 27–33 (the highest chassis point) |
 | Cockpit cover top | z 23.8 over x 33–55, y −4.3…15.5 |
-| Antenna | vertical element at x 56.7, y 12, z 15.3→24.6, then to (69.6, 12, 21.4) |
+| Rear, behind the cabin (v3.5) | worm cover z 17.1 at x 57–63; rear lamp lead z 17.15 at x 65–67; tail plate + lamp board z ≤ 12.9 from x 67 to the tail; rear magnets from z 13.6 |
+| Antenna | vertical element at x 56.7, y 12, z 15.3→24.6, then to (69.6, 12, 21.4). Since v3.5 this is the highest item behind the cabin. |
 | Front LEDs | 2 white, pointing forward, at x −13.2, y ±11.0, z 10.7 |
-| Rear LEDs | 2 red, pointing rearward, at x 77.6, y ±11.6, z 16.7 |
+| Rear LEDs | 2 red, pointing rearward, at x 77.6, y ±11.6, z 11.6 (v3.5, was 16.7) |
 | Chassis length | x −12.8 to 77.4 (front lamp board to tail plate) |
+
+## v3.5: the rear mount is 5 mm lower (owner, 2026-12-19)
+
+"The rear magnet mount is too high and forces the shell up." The tail plate came down 5.1 mm (z 14.4–15.6 → 9.3–10.5). The rear studs moved outboard of the board (y ±9.6 → ±14), so a short M2×8 stud can run down to z 2.5 at any wheelbase. The rear LEDs came down with the plate. The lowest rear magnet top is now z 13.6 (was 18.7).
 
 ## Mounting: 4 magnets, no screws
 
 | | Front pair | Rear pair |
 |---|---|---|
-| Position | x −9.1, y ±6.6 | x 72.0, y ±9.6 |
-| Magnet top, adjustable range | z 13.6–19.6 | z 17.6–25.6 |
-| RX-1 setting (example) | z 18.0 | z 23.1 |
+| Position | x −9.1, y ±6.6 | x 72.0, y ±14.0 (v3.5, was ±9.6) |
+| Magnet top, adjustable range | z 14.7–20.7 | z 13.6–19.6 (v3.5, was 18.7–26.7) |
+| RX-1 setting (example) | z 18.0 | z 17.1 |
 
 - Magnet: N52 Ø3 × 1.5 on an M2 stud you set once per shell model (1.5 hex key).
-- In the shell: a flat seat with a **Ø4.4 × 0.5 steel disc** bonded in, its underside 0.15 above the magnet top. Make a flat pad about Ø6 inside the shell at each of the four points, at a height inside the range above.
+- In the shell: a flat seat with a **Ø4.4 × 0.5 steel disc** bonded in, its underside 0.15 above the magnet top. Make a flat pad (Ø6 at the front, Ø4.8 at the rear: the antenna tip is 3.1 mm away) inside the shell at each of the four points, at a height inside the range above.
+- The rear seats are at y ±14, so the shell's inner wall must be at |y| ≥ 16.7 around x 70–74.
 - The four seats are what locate the shell. Without them the shell does not stay on.
 
 ## What your shell must do (the gate checks all of it)

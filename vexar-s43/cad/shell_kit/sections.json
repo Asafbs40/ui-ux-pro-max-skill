@@ -29,12 +29,12 @@
   "rear": {
    "x": 72.0,
    "y": [
-    9.6,
-    -9.6
+    14.0,
+    -14.0
    ],
    "top_range": [
-    18.7,
-    26.700000000000003
+    13.6,
+    19.6
    ]
   },
   "magnet": "N52 dia 3.0 x 1.5, gap 0.15 to a dia 4.4 x 0.5 steel disc"
@@ -48,20 +48,20 @@
   },
   {
    "x": -11.0,
-   "top_z": 18.0,
-   "top_z_centre_16mm": 18.0,
+   "top_z": 14.7,
+   "top_z_centre_16mm": 14.7,
    "half_width": 12.0
   },
   {
    "x": -9.0,
-   "top_z": 18.0,
-   "top_z_centre_16mm": 18.0,
+   "top_z": 14.7,
+   "top_z_centre_16mm": 14.7,
    "half_width": 16.03
   },
   {
    "x": -7.0,
-   "top_z": 18.0,
-   "top_z_centre_16mm": 18.0,
+   "top_z": 14.7,
+   "top_z_centre_16mm": 14.7,
    "half_width": 19.25
   },
   {
@@ -276,43 +276,43 @@
   },
   {
    "x": 65.0,
-   "top_z": 16.3,
-   "top_z_centre_16mm": 16.3,
+   "top_z": 17.15,
+   "top_z_centre_16mm": 17.15,
    "half_width": 21.33
   },
   {
    "x": 67.0,
-   "top_z": 16.1,
-   "top_z_centre_16mm": 16.1,
+   "top_z": 16.76,
+   "top_z_centre_16mm": 16.76,
    "half_width": 21.25
   },
   {
    "x": 69.0,
    "top_z": 21.69,
-   "top_z_centre_16mm": 16.1,
+   "top_z_centre_16mm": 11.0,
    "half_width": 21.25
   },
   {
    "x": 71.0,
-   "top_z": 23.1,
-   "top_z_centre_16mm": 21.6,
-   "half_width": 12.8
+   "top_z": 13.6,
+   "top_z_centre_16mm": 5.2,
+   "half_width": 16.19
   },
   {
    "x": 73.0,
-   "top_z": 23.1,
-   "top_z_centre_16mm": 21.6,
-   "half_width": 12.19
+   "top_z": 13.6,
+   "top_z_centre_16mm": 11.0,
+   "half_width": 16.19
   },
   {
    "x": 75.0,
-   "top_z": 21.6,
-   "top_z_centre_16mm": 17.15,
-   "half_width": 12.6
+   "top_z": 12.1,
+   "top_z_centre_16mm": 12.05,
+   "half_width": 14.65
   },
   {
    "x": 77.0,
-   "top_z": 18.0,
+   "top_z": 12.9,
    "top_z_centre_16mm": null,
    "half_width": 13.0
   }

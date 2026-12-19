@@ -34,6 +34,10 @@ v3.4 (owner, 2026-12-19), each line an owner request:
   * "no rear wing, the ducktail is enough": wing removed, the deck kicks up to 26.9 at the tail, the
     VEXAR wordmark moved onto the ducktail.
 
+v3.5 (chassis change, owner: "the rear magnet mount is too high"): rear LEDs down to z 11.6, so the tail
+  sockets, the falcon (now above them) and the diffuser top (8.2) moved with them; two Dia 4.8 pads drop
+  to z 17.8 for the outboard rear magnets at (WB + 10.5, +-14).
+
 Method (the lessons from SB01-SB03 and V2_print, SHELLS.md):
   outer skin = marching cubes of a designed signed-distance field (smooth blends with chosen radii,
                no traced or resampled real car), P_OUT 0.15 mm, then manifold simplify
@@ -158,7 +162,7 @@ ARCH_E = ((10.6, 9.0), (8.6, 8.6))
 # between them, a bright bumper blade. Every lens sits on the fixed chassis LED (front y 11 z 10.7,
 # rear y 11.6 z 16.7).
 FRONT_LAMP = (11.0, 11.2, 2.6, 2.0)            # y, z, bezel r, lens r
-REAR_LAMPS = ((11.6, 16.7), (7.0, 16.7))       # (y, z) per side; bezel r 2.4, lens r 1.8
+REAR_LAMPS = ((11.6, 11.6), (7.0, 11.6))       # v3.5: chassis rear LEDs down to z 11.6 (tail plate lowered)       # (y, z) per side; bezel r 2.4, lens r 1.8
 
 
 def nose_x(y, z):
@@ -180,9 +184,9 @@ def tail_panel(y, z):
     """v3.4e lamp sockets (owner: a supercar rear as inspiration, drawn our way): one dark falcon-eye socket a
     side, pointed inboard, holding the two round lamps. <0 inside."""
     ay = np.abs(y)
-    c1 = np.hypot(ay - 11.6, z - 16.7) - 2.9
-    c2 = np.hypot(ay - 7.0, z - 16.9) - 2.5
-    c3 = np.hypot(ay - 4.2, z - 17.3) - 0.9
+    c1 = np.hypot(ay - 11.6, z - 11.6) - 2.9
+    c2 = np.hypot(ay - 7.0, z - 11.8) - 2.5
+    c3 = np.hypot(ay - 4.2, z - 12.2) - 0.9
     return smin(smin(c1, c2, 1.2), c3, 1.6)
 
 
@@ -268,10 +272,10 @@ def sdf(x, y, z, arches=True):
     # v3.4b tail lamp panel 0.7 deep, round bezels to 0.2, lenses 0.5, the falcon proud between them
     tz = tail_x(y, z) - x
     ryz = np.minimum.reduce([np.hypot(ay - yl, z - zl) for yl, zl in REAR_LAMPS])
-    near = (x > 74.0) & (ay < 2.5) & (z > 13.0) & (z < 16.5)
+    near = (x > 74.0) & (ay < 2.5) & (z > 13.6) & (z < 17.4)
     if np.any(near):
         fal = np.full(np.shape(x), 9.0)
-        fal[near] = logo("eagle", y[near], z[near] - 14.7, 3.8)
+        fal[near] = logo("eagle", y[near], z[near] - 15.5, 3.8)
         d = smax(d, -np.maximum.reduce([fal, tz - 0.3, 70.0 - x]), 0.05)   # falcon debossed 0.3 under the sockets
     keep = ryz - 2.2
     m_tail = np.maximum.reduce([tail_panel(y, z), tz - 0.7, 70.0 - x])
@@ -283,8 +287,8 @@ def sdf(x, y, z, arches=True):
             xv = 73.4 + 1.5 * i
             sl = np.maximum.reduce([np.abs(x - xv) - 0.35, 8.0 - z, z - 13.5, (W_CORE(x) - 0.6) - s_ * y])
             d = smax(d, -sl, 0.1)
-    # v3.4e big diffuser: the lower tail recessed 0.8 (|y| < 15, z < 9.6), the fins stand in it
-    dif = np.maximum.reduce([ay - 15.0, z - 9.6, tz - 0.8, 74.0 - x])
+    # v3.4e big diffuser: the lower tail recessed 0.8 (|y| < 15, z < 8.2; v3.5 under the lowered lamps), the fins stand in it
+    dif = np.maximum.reduce([ay - 15.0, z - 8.2, tz - 0.8, 74.0 - x])
     finz = np.minimum.reduce([np.abs(y - yf) - 0.5 for yf in (-10.0, -5.0, 0.0, 5.0, 10.0)])
     d = smax(d, -smax(dif, -finz, 0.05), 0.15)
     # hood louvres: two banks of 4 slots (where the hood is high over the chassis)
@@ -400,11 +404,17 @@ def main():
     # lamp light tunnels, cut AFTER the cavity (as SDF cuts they moved the protected skin band onto the LEDs):
     # from the lamp recess to 0.5 in front of each chassis LED (front LEDs x -12.8, rear x 77.4)
     for s_ in (1, -1):
-        for lo, hi in (((-24.0, 9.4, 10.0), (-13.3, 13.0, 11.4)), ((77.9, 10.0, 15.95), (86.0, 13.2, 17.45))):
+        for lo, hi in (((-24.0, 9.4, 10.0), (-13.3, 13.0, 11.4)), ((77.9, 10.0, 10.85), (86.0, 13.2, 12.35))):
             a, b = np.array(lo), np.array(hi)
             if s_ < 0:
                 a[1], b[1] = -hi[1], -lo[1]
             S = S - mf.Manifold.cube(list(map(float, b - a))).translate(list(map(float, a)))
+    # v3.5 rear magnet seats: the chassis' rear magnets moved outboard to (WB + 10.5, +-14) and lower
+    # (top 13.6-19.6). Two Dia 4.8 pads drop from the deck to z 17.8 for the Dia 4.4 strike discs
+    # (magnet top 17.1, mid-range). Dia 4.8 keeps 0.4 off the antenna tip at (69.6, 12, 21.4).
+    for s_ in (1, -1):
+        pad = mf.Manifold.cylinder(14.0, 2.4, 2.4, 48).translate([WB + 10.5, s_ * 14.0, 17.8])
+        S = S + (pad ^ B)
     m = s3.from_manifold(S)
     m = max(m.split(only_watertight=False), key=lambda c: len(c.faces))
     x, y, z = m.vertices.T
@@ -418,7 +428,7 @@ def main():
     # lamp light paths: from each chassis LED straight out, the first shell surface must be the outer skin
     # (i.e. the ray must not meet a wall before the slot)
     chk = trimesh.Trimesh(np.c_[out.vertices[:, 1] - YF_STL, -out.vertices[:, 0], out.vertices[:, 2] + BODY_DZ], out.faces)
-    for nm, o, dv in (("front", (-12.9, 11.0, 10.7), -1), ("rear", (77.5, 11.6, 16.7), 1)):
+    for nm, o, dv in (("front", (-12.9, 11.0, 10.7), -1), ("rear", (77.5, 11.6, 11.6), 1)):
         for sgn in (1, -1):
             loc, _, _ = chk.ray.intersects_location([[o[0], sgn * o[1], o[2]]], [[dv, 0, 0]])
             print("lamp path %s %+d: %s" % (nm, sgn, "CLEAR" if len(loc) == 0 else "BLOCKED at x %s" % np.round(np.sort(loc[:, 0]), 2)))
