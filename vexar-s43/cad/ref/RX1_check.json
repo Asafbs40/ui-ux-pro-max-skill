@@ -1,0 +1,95 @@
+{
+ "stl": "RX1.stl",
+ "wb": 61.5,
+ "size": {
+  "value": "L 102.4 W 46.0 top 33.9, width over rear arches 46.0",
+  "result": "INFO",
+  "note": "scale rule >= 44.5; the clearance check below is the real test"
+ },
+ "watertight": {
+  "value": true,
+  "result": "PASS",
+  "note": ""
+ },
+ "mass": {
+  "value": "10.3 g PA12",
+  "result": "INFO",
+  "note": "proposal <= 12 g for the GT-R class"
+ },
+ "wall": {
+  "value": "p5 1.02 / p50 1.20 / p95 2.34 mm",
+  "result": "PASS",
+  "note": ""
+ },
+ "magnet_F": {
+  "value": "needs top z 16.7, stud range 14.7-20.7",
+  "result": "PASS",
+  "note": ""
+ },
+ "magnet_R": {
+  "value": "needs top z 23.8, stud range 18.7-26.7",
+  "result": "PASS",
+  "note": ""
+ },
+ "tightest": [
+  {
+   "part": "leds_rear",
+   "gap": 0.05,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "leds_front",
+   "gap": 0.16,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "cockpit_module",
+   "gap": 0.65,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "lamp_board_rear",
+   "gap": 0.73,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "magnets_front",
+   "gap": 0.75,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "magnets_rear",
+   "gap": 0.82,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "lamp_board_front",
+   "gap": 0.97,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "power_switch",
+   "gap": 1.25,
+   "steer": 0,
+   "bump": 0.0
+  }
+ ],
+ "clearance": {
+  "value": "min 0.05 (leds_rear)",
+  "result": "FAIL",
+  "note": ""
+ },
+ "camera": {
+  "value": "43.8 % of the view covered",
+  "result": "INFO",
+  "note": "GT-R V2 reference ~42 %"
+ },
+ "verdict": "FAIL"
+}

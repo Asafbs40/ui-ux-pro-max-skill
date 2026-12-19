@@ -1145,7 +1145,7 @@ def bearings_front(steer=0.0, sides=(1, -1)):
 
 
 # ---------------------------------------------------------------- reference body (V2.stl from Asaf)
-BODY_STL = os.environ.get("VEXAR_BODY_STL", os.path.join(os.path.dirname(__file__), "ref", "V2.stl"))   # GT-R shell (default)
+BODY_STL = os.environ.get("VEXAR_BODY_STL", os.path.join(os.path.dirname(__file__), "ref", "RX1.stl"))   # v3.2: original RX-1 "Negev" rally shell (shell_rx1.py); GT-R ref/V2.stl is reference only
 
 
 BODY_DZ = float(os.environ.get("VEXAR_BODY_DZ", "0.5"))     # ride height: 0.5 mm (21 mm full scale) above the STL ground plane; v2.3 was 1.0. Tightest shell clearance 0.33 (front LEDs), tyre at 25 deg + full bump 0.42
@@ -1190,7 +1190,7 @@ def strike_pads():
 
 
 def body_parts():
-    return [("body_ref", body_shape(), "#e6e3dc", f"Shell {os.path.basename(BODY_STL)} ({'GT-R reference shell' if 'V2' in os.path.basename(BODY_STL) else 'shell'})"),
+    return [("body_ref", body_shape(), "#e6e3dc", f"Shell {os.path.basename(BODY_STL)} ({'RX-1 Negev, original VEXAR rally shell, MJF PA12' if 'RX1' in os.path.basename(BODY_STL) else 'GT-R reference shell' if 'V2' in os.path.basename(BODY_STL) else 'shell'})"),
             ("body_strike_pads", strike_pads(), "#cfd3d6", "4x Ø4.4 x 0.5 steel strike discs bonded in the shell")]
 
 

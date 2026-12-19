@@ -1,4 +1,48 @@
-# VEXAR S-43 shells: real proportions
+# VEXAR S-43 shells
+
+## RX-1 "Negev": the original VEXAR rally shell (current default, v3.2)
+
+Owner, 2026-12-19: "if you change the shell, make it a shape that does not infringe copyright: invent something that fits us, drawing on real rally cars."
+- The GT-R V2 and the Subaru SB01–SB03 reproduce real cars' protected designs, and V2 is a third-party model.
+- None of them can be sold or built into the brand (`../PRESENTATION.md`, rule 5).
+- RX-1 is drawn from scratch by `shell_rx1.py` around the S-43 chassis.
+
+### Ideas taken from rally (practice, not any car's look)
+
+| Idea | Where it comes from | RX-1 version |
+|---|---|---|
+| Short overhangs, raised nose and tail | Group B and Rally1 approach/departure angles | underside rises to z 6.0 at the nose, 6.5 at the tail |
+| Pumped arches over wide tracks | Group A homologation flares | fenders follow the arch, ±22.4 front / ±23.0 rear (46 mm) |
+| Steep screen, short fastback hatch | compact rally hatchbacks | screen 38°, fastback to a wing deck |
+| Roof scoop | classic rally cabin cooling | raked scoop on the roof, roof-edge lip |
+| Hood louvres | Rally1 / WRC heat extraction | 2 × 4 slots where the hood stands clear of the chassis |
+| Big wing on endplates, diffuser fins | Rally1 aero | cambered blade at 6°, raked endplates, 5 fins |
+| Mud flaps | every gravel car | behind all four wheels |
+
+**VEXAR's own:**
+- a chevron "V" intake (the eagle's V);
+- slot headlamps exactly where the chassis LEDs sit, with a second lamp beside each;
+- a full-width rear light bar around the tail-lamp slots;
+- door, handle and fuel-cap details sized for MJF (≥ 0.4 mm).
+
+**No real car's grille, lamp graphic or glasshouse shape is used.**
+
+### Method
+1. The outer skin is the marching-cubes surface (0.15 mm) of a designed signed-distance field.
+   - Every blend radius is chosen on purpose (0.1–1.5 mm).
+   - Nothing is traced or resampled from a real car, which is what made SB01/SB02 and V2_print look bad.
+   - The mesh is closed by MeshFix and then simplified with manifold3d (0.012 mm).
+2. The inside is `shell_sb3.cavity()`.
+   - The hidden volume deeper than WALL 1.35 is removed.
+   - Clearance pockets (0.8) are cut around every chassis part at steer 0 / ±25, with the wheels also at bump +0.75.
+3. Then the bottom is opened (z < 2.4) and the windscreen is opened in front of the fixed lens. **The camera is not moved.**
+4. The cowl sits low and forward, at x 14.2 / z 23.4, so the road shows from about 7° below the horizon.
+5. Output files:
+   - `ref/RX1.stl`, the print file;
+   - `ref/RX1_view.stl`, the display file;
+   - `ref/RX1_check.json`, the gate report.
+
+## Licensed-car studies: real proportions (reference only, not for sale)
 
 Rule from v3.1 on: a shell is scaled **uniformly** to the real car's proportions. Per-axis squashing to fit the chassis is not allowed; the chassis adapts instead.
 - The rear pod slides, which gives WB 59–66.

@@ -1,6 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#0b0d10;overflow:hidden}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body>
 <script src="model.js"></script>
+<script src="paint.js" onerror="0"></script>
 <script src="livery.js"></script>
 <script type="module">
 import * as THREE from 'three';
@@ -97,7 +98,16 @@ new GLTFLoader().parse((s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i
     root.updateWorldMatrix(true,true);const BB=new THREE.Box3();(window.bodies||[]).forEach(o=>{let p=o;while(p&&!/^body_/.test(p.name))p=p.parent;o.userData.bn=p?p.name:'';if(/^body_ref/.test(o.userData.bn))BB.expandByObject(o)});
     (window.bodies||[]).forEach(o=>{o.userData.blackMat=o.material;if(!/^body_ref/.test(o.userData.bn)){o.userData.livMat=o.material;return}o.geometry=window.liveryUV(o,THREE,BB);
       o.userData.livMat=new THREE.MeshPhysicalMaterial({map:tex,roughness:.28,metalness:.05,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide})});
-    window.ready=true})});
+    if(!window.VEXAR_PAINT){window.ready=true;return}
+    // painted shell (vertex colours, chassis frame) replaces body_ref: used for shells with their own livery (RX-1)
+    new GLTFLoader().parse((s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})(window.VEXAR_PAINT),'',pg=>{
+      const ref=(window.bodies||[]).filter(o=>/^body_ref/.test(o.userData.bn));const par=ref.length?ref[0].parent:root;
+      ref.forEach(o=>{o.visible=false});window.bodies=(window.bodies||[]).filter(o=>!/^body_ref/.test(o.userData.bn));
+      pg.scene.traverse(o=>{if(!o.isMesh)return;o.geometry.computeVertexNormals();
+        const pm=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.28,metalness:.05,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});
+        const mm=new THREE.Mesh(o.geometry,pm);mm.castShadow=true;mm.userData.body=1;mm.userData.bn='body_paint';mm.userData.livMat=pm;mm.userData.blackMat=pm;mm.visible=false;
+        let q=ref.length?ref[0]:null;if(q){q.updateWorldMatrix(true,false);}par.add(mm);window.bodies.push(mm)});
+      window.ready=true})})});
 // ---------- studio set (brand look): grey base plate, teal light lines, carbon mat, phone with the real HUD
 const studio=new THREE.Group();studio.visible=false;scene.add(studio);
 {const plate=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.MeshStandardMaterial({color:0x16191d,roughness:.85,metalness:.1,envMapIntensity:.15}));

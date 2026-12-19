@@ -56,8 +56,9 @@ Prices and payments are not set (paymentsLive=false). Nothing is published.
 | VX-NUT-4 | 4 centre-lock nuts | teal, black, gold | yes |
 | VX-TOOL-SP | 2-pin spanner + 1.5 hex key | | tool |
 | VX-BRG-682 / VX-BRG-52 | bearing sets | | workshop |
-| VX-SHL-GTR | GT-R shell | liveries | yes |
-| VX-SHL-SB | Impreza shell SB03 (passes the fit gate; display / home kit, not FPV) | | yes |
+| VX-SHL-RX1 | RX-1 "Negev" rally shell (original VEXAR design, the default) | Garage raw / Race livery / Signature numbered (`../PRESENTATION.md`) | yes |
+| ~~VX-SHL-GTR~~ | GT-R reference shell: a copy of a real car's design, **not for sale** | | — |
+| ~~VX-SHL-SB~~ | Impreza SB03: a copy of a real car's design, display study only, **not for sale** | | — |
 | VX-KNK-TI | Ti knuckle pair | | workshop |
 | VX-SKID | skid buttons | | yes |
 | VX-CRASH | crash box | | workshop |

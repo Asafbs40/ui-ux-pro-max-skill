@@ -26,6 +26,7 @@ A 1:43 car drives the VEXAR Circuit (14.73 m figure-8, 280 mm wide, one bridge) 
 - **Fairness**: speed classes with a battery-compensated cap, set by race control only (AEQUITAS)
 - **Manufacturing context**: chassis is a 1.6 mm FR4 PCB; printed parts in MJF PA12 (walls 0.5–1.5, text 0.5, holes 1.5); off-the-shelf fasteners, servo SPMSA2005, XIAO ESP32S3 Sense
 - **Camera**: lens x 26.3, z 24.8, tilt 6° — fixed by the owner, do not move
+- **Presentation**: "the glass and the juice" (`PRESENTATION.md`): keep the juice (latency, fairness), then design the glass on purpose; the visible design must be ours
 - **Commercial**: paymentsLive=false, no emails, publish nothing; possible future exit (legal structure to be reviewed by an attorney)
 
 ## Success criteria

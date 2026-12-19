@@ -10,7 +10,8 @@ The league races 1:43 FPV cars (VEXAR S-43), each driven from the driver's own p
 ## Principles (in priority order)
 1. **Latency decides.** A technical or rules decision is judged by its effect on control latency (glass-to-wheel) and on how equal that latency is across drivers. If two options are equal on latency, pick the simpler one.
 2. **Equal machinery (AEQUITAS).** Only sealed spec parts may be used. Setup freedom is limited to the items in `references/tech.md`.
-3. **Safe and kind.** Many drivers will be minors. Collect the least data you can, get guardian consent, and publish no personal data.
+3. **The glass after the juice.** Once latency and equality are safe, present everything on purpose: cars, events, results and the app. Follow `vexar-s43/PRESENTATION.md` ("the glass and the juice", owner rule). Presentation never changes a car's race performance.
+4. **Safe and kind.** Many drivers will be minors. Collect the least data you can, get guardian consent, and publish no personal data.
 
 ## Hard guardrails
 - All user-facing text in **Hebrew and English**. Code and identifiers stay in English.
