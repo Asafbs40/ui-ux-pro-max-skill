@@ -91,9 +91,9 @@
       "note": "0603 resistors / MLCCs",
       "volume_mm3": 5.18,
       "bbox": [
-        24.2,
+        23.6,
         37.2,
-        -12.0,
+        -14.4,
         -5.2,
         5.2,
         5.65
@@ -231,7 +231,7 @@
     },
     {
       "part": "mag_nuts_front",
-      "note": "2x DIN 934 M2 A2 nuts: magnet seat (stock)",
+      "note": "2x DIN 934 M2 steel nuts, black zinc: magnet seat (stock; v3.3 was bright A2)",
       "volume_mm3": 43.27,
       "bbox": [
         -11.41,
@@ -465,7 +465,7 @@
     },
     {
       "part": "battery_pcm",
-      "note": "Cell protection board + tabs under kapton",
+      "note": "Cell protection board + tabs under black kapton (v3.3)",
       "volume_mm3": 271.1,
       "bbox": [
         23.3,
@@ -478,7 +478,7 @@
     },
     {
       "part": "battery",
-      "note": "1S LiPo ~300 mAh, >=15C RC-rated, 702030 class (31.7x19.9x7.6 incl. swell)",
+      "note": "Re-wrapped in matte black PVC heat-shrink (v3.3). 1S LiPo ~300 mAh, >=15C RC-rated, 702030 class (31.7x19.9x7.6 incl. swell)",
       "volume_mm3": 4153.05,
       "bbox": [
         25.7,
@@ -504,7 +504,7 @@
     },
     {
       "part": "battery_label",
-      "note": "cell label",
+      "note": "silver foil cell label: VEXAR 1S, capacity, date code (v3.3)",
       "volume_mm3": 22.02,
       "bbox": [
         25.3,
@@ -518,7 +518,7 @@
     {
       "part": "cockpit_module",
       "note": "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine",
-      "volume_mm3": 1675.84,
+      "volume_mm3": 1667.81,
       "bbox": [
         11.0,
         57.9,
@@ -529,9 +529,35 @@
       ]
     },
     {
+      "part": "cockpit_cover",
+      "note": "v3.3 MJF PA12 cockpit cover, dyed black, vapour-smoothed satin, 0.8 walls / 1.05 top: eagle + coachline debossed 0.25, louvres, BOOT/RESET pin holes; RF-transparent over the U.FL",
+      "volume_mm3": 538.73,
+      "bbox": [
+        33.4,
+        55.0,
+        -4.25,
+        15.45,
+        16.1,
+        23.8
+      ]
+    },
+    {
+      "part": "cockpit_cover_fill",
+      "note": "teal enamel paint fill in the eagle and the coachline (0.15, hand-filled and wiped)",
+      "volume_mm3": 7.41,
+      "bbox": [
+        35.2,
+        53.2,
+        -2.45,
+        13.65,
+        23.55,
+        23.7
+      ]
+    },
+    {
       "part": "deck_badge",
-      "note": "6061 0.5 aluminium badge from stock sheet, brushed: eagle engraving field",
-      "volume_mm3": 37.45,
+      "note": "6061 0.5 aluminium badge from stock sheet, brushed: VEXAR wordmark engraved (v3.3)",
+      "volume_mm3": 37.75,
       "bbox": [
         23.8,
         32.2,
@@ -803,7 +829,7 @@
     },
     {
       "part": "rear_hubs",
-      "note": "2x stock brass M2 hex standoffs s4, drilled \u00d82, bonded: drive the rims' hex bores (v3: reach 1.6 past the wheel plane into the rim)",
+      "note": "2x stock nickel-plated brass M2 hex standoffs s4, drilled \u00d82, bonded: drive the rims' hex bores (v3: reach 1.6 past the wheel plane into the rim)",
       "volume_mm3": 75.0,
       "bbox": [
         59.19,
@@ -868,7 +894,7 @@
     },
     {
       "part": "mag_nuts_rear",
-      "note": "2x DIN 934 M2 A2 nuts: magnet seat (stock)",
+      "note": "2x DIN 934 M2 steel nuts, black zinc: magnet seat (stock; v3.3 was bright A2)",
       "volume_mm3": 43.27,
       "bbox": [
         69.69,
@@ -881,7 +907,7 @@
     },
     {
       "part": "tail_badge",
-      "note": "6061 0.5 aluminium badge from stock sheet, brushed: AEQUITAS engraving field",
+      "note": "v3.3 black zirconia (3Y-TZP) 0.5 badge, polished, laser-cut: AEQUITAS laser mark. Not metal: the antenna element is 5.0 mm above (keep-out 15)",
       "volume_mm3": 70.65,
       "bbox": [
         65.6,
@@ -893,16 +919,328 @@
       ]
     },
     {
-      "part": "wire_harness_xiao",
-      "note": "wiring",
-      "volume_mm3": 10.1,
+      "part": "tail_badge_mark",
+      "note": "laser mark on the zirconia (light grey)",
+      "volume_mm3": 0.03,
       "bbox": [
-        36.5,
-        37.5,
-        14.7,
-        16.4,
-        5.8,
-        18.0
+        74.53,
+        75.29,
+        -2.38,
+        2.36,
+        16.05,
+        16.07
+      ]
+    },
+    {
+      "part": "cu_top_D1",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 0.15,
+      "bbox": [
+        20.75,
+        35.84,
+        9.15,
+        15.95,
+        5.2,
+        5.24
+      ]
+    },
+    {
+      "part": "cu_top_D0",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 0.38,
+      "bbox": [
+        -8.4,
+        37.11,
+        0.35,
+        15.95,
+        5.2,
+        5.24
+      ]
+    },
+    {
+      "part": "cu_top_D2",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 0.18,
+      "bbox": [
+        31.18,
+        38.38,
+        -5.1,
+        15.95,
+        5.2,
+        5.24
+      ]
+    },
+    {
+      "part": "cu_top_D3",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 0.18,
+      "bbox": [
+        32.17,
+        39.65,
+        -5.1,
+        15.95,
+        5.2,
+        5.24
+      ]
+    },
+    {
+      "part": "cu_top_D4",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 0.28,
+      "bbox": [
+        36.1,
+        45.1,
+        -13.3,
+        15.95,
+        5.2,
+        5.24
+      ]
+    },
+    {
+      "part": "cu_top_D5",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 0.06,
+      "bbox": [
+        41.59,
+        45.5,
+        13.9,
+        15.95,
+        5.2,
+        5.24
+      ]
+    },
+    {
+      "part": "cu_top_motor",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 0.25,
+      "bbox": [
+        30.7,
+        36.7,
+        -12.3,
+        -8.85,
+        5.2,
+        5.24
+      ]
+    },
+    {
+      "part": "cu_top_gnd",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 0.17,
+      "bbox": [
+        -8.4,
+        57.6,
+        -14.2,
+        15.95,
+        5.2,
+        5.24
+      ]
+    },
+    {
+      "part": "cu_top_vsys",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 0.17,
+      "bbox": [
+        19.95,
+        44.5,
+        -14.6,
+        15.95,
+        5.2,
+        5.24
+      ]
+    },
+    {
+      "part": "cu_top_bat",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 0.09,
+      "bbox": [
+        29.1,
+        56.75,
+        -14.6,
+        3.8,
+        5.2,
+        5.24
+      ]
+    },
+    {
+      "part": "cu_in2_bat",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 0.96,
+      "bbox": [
+        29.0,
+        56.7,
+        -14.7,
+        2.4,
+        4.1,
+        4.13
+      ]
+    },
+    {
+      "part": "cu_in2_vsys",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 3.32,
+      "bbox": [
+        19.8,
+        57.7,
+        -14.7,
+        15.0,
+        4.1,
+        4.13
+      ]
+    },
+    {
+      "part": "cu_in1_gnd_plane",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 65.26,
+      "bbox": [
+        -11.9,
+        70.5,
+        -15.5,
+        15.5,
+        4.65,
+        4.69
+      ]
+    },
+    {
+      "part": "cu_vias_gnd",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 2.04,
+      "bbox": [
+        -8.3,
+        57.6,
+        -14.3,
+        14.9,
+        3.6,
+        5.2
+      ]
+    },
+    {
+      "part": "cu_vias_vsys",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 1.7,
+      "bbox": [
+        19.9,
+        44.6,
+        -14.6,
+        14.9,
+        3.6,
+        5.2
+      ]
+    },
+    {
+      "part": "cu_vias_bat",
+      "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
+      "volume_mm3": 0.68,
+      "bbox": [
+        29.1,
+        56.6,
+        -14.6,
+        2.3,
+        3.6,
+        5.2
+      ]
+    },
+    {
+      "part": "wire_h_GND",
+      "note": "wiring",
+      "volume_mm3": 2.82,
+      "bbox": [
+        32.75,
+        34.55,
+        13.6,
+        16.3,
+        5.33,
+        17.75
+      ]
+    },
+    {
+      "part": "wire_h_BAT",
+      "note": "wiring",
+      "volume_mm3": 2.81,
+      "bbox": [
+        34.02,
+        35.25,
+        13.6,
+        16.3,
+        5.33,
+        17.75
+      ]
+    },
+    {
+      "part": "wire_h_D0",
+      "note": "wiring",
+      "volume_mm3": 2.81,
+      "bbox": [
+        36.04,
+        37.06,
+        14.5,
+        16.3,
+        5.33,
+        18.65
+      ]
+    },
+    {
+      "part": "wire_h_D1",
+      "note": "wiring",
+      "volume_mm3": 3.08,
+      "bbox": [
+        35.29,
+        39.08,
+        14.5,
+        16.85,
+        5.26,
+        18.65
+      ]
+    },
+    {
+      "part": "wire_h_D2",
+      "note": "wiring",
+      "volume_mm3": 2.91,
+      "bbox": [
+        37.83,
+        41.62,
+        14.5,
+        16.3,
+        5.33,
+        18.65
+      ]
+    },
+    {
+      "part": "wire_h_D3",
+      "note": "wiring",
+      "volume_mm3": 2.99,
+      "bbox": [
+        39.1,
+        44.16,
+        14.5,
+        16.3,
+        5.33,
+        18.65
+      ]
+    },
+    {
+      "part": "wire_h_D4",
+      "note": "wiring",
+      "volume_mm3": 3.1,
+      "bbox": [
+        40.37,
+        46.7,
+        14.5,
+        16.3,
+        5.33,
+        18.65
+      ]
+    },
+    {
+      "part": "wire_h_D5",
+      "note": "wiring",
+      "volume_mm3": 3.23,
+      "bbox": [
+        41.64,
+        49.24,
+        14.5,
+        16.3,
+        5.33,
+        18.65
       ]
     },
     {
@@ -921,52 +1259,52 @@
     {
       "part": "wire_antenna_coax",
       "note": "wiring",
-      "volume_mm3": 13.66,
+      "volume_mm3": 28.11,
       "bbox": [
-        50.2,
+        34.54,
         56.17,
-        9.47,
-        12.57,
+        11.43,
+        14.47,
         14.73,
-        23.47
+        20.77
       ]
     },
     {
       "part": "wire_servo_lead",
       "note": "wiring",
-      "volume_mm3": 4.28,
+      "volume_mm3": 3.79,
       "bbox": [
         19.5,
-        20.5,
-        8.08,
-        11.3,
-        5.8,
-        10.58
+        20.7,
+        7.99,
+        10.27,
+        5.76,
+        10.49
       ]
     },
     {
       "part": "wire_motor_leads",
       "note": "wiring",
-      "volume_mm3": 6.33,
+      "volume_mm3": 6.39,
       "bbox": [
-        32.18,
-        37.02,
-        -12.38,
-        -10.75,
-        5.65,
-        14.45
+        33.98,
+        37.1,
+        -12.45,
+        -11.16,
+        5.49,
+        14.41
       ]
     },
     {
       "part": "wire_rear_lamp_leads",
       "note": "wiring",
-      "volume_mm3": 29.11,
+      "volume_mm3": 28.09,
       "bbox": [
-        30.41,
+        34.3,
         75.4,
-        -13.2,
+        -13.4,
         -5.6,
-        5.45,
+        5.61,
         17.15
       ]
     },

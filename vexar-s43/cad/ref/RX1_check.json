@@ -33,6 +33,12 @@
  },
  "tightest": [
   {
+   "part": "cockpit_cover",
+   "gap": 0.63,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
    "part": "cockpit_module",
    "gap": 0.65,
    "steer": 0,
@@ -47,6 +53,12 @@
   {
    "part": "magnets_rear",
    "gap": 0.82,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "wire_h_D1",
+   "gap": 1.06,
    "steer": 0,
    "bump": 0.0
   },
@@ -67,22 +79,10 @@
    "gap": 1.33,
    "steer": 0,
    "bump": 0.0
-  },
-  {
-   "part": "wire_harness_xiao",
-   "gap": 1.44,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
-   "part": "lamp_board_rear",
-   "gap": 1.67,
-   "steer": 0,
-   "bump": 0.0
   }
  ],
  "clearance": {
-  "value": "min 0.65 (cockpit_module)",
+  "value": "min 0.63 (cockpit_cover)",
   "result": "PASS",
   "note": ""
  },

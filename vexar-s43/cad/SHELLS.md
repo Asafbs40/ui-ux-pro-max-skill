@@ -203,3 +203,46 @@ These are open items; nothing has been changed on V2.
 
 - **SB02:** the proportions and the fit numbers above were valid, but the surface was not.
 - **SB02R (race hood):** changed the look of the front. Withdrawn.
+
+## SB-04W: the 2007 WRC look, at the photo's wheel-to-body ratio (proposal, awaiting owner approval)
+
+Owner request (2026-12-19): the Impreza as in the owner's photo of the 2007 WRC car, sitting on the chassis with **the car's own proportions, including the body-to-wheel ratio**. Nothing else was touched. The camera may be adjusted only after the shell is approved.
+
+**Reference/display study only, never for sale** (CLAUDE.md): this is a real car's protected design. The livery keeps colours and shapes only. It has no Subaru stars and no sponsor names or logos.
+
+**What changed from SB03**
+- **Scale.** SB03 was 1:38.9, a scale set by the chassis width, so our Ø15 tyres looked about 10 % small in the arches. SB-04W is scaled by the wheel instead:
+  - the car's 205/65 R15 gravel tyre is 647 mm, against our 15.0, which gives 1:43.1 and WB 58.8;
+  - the shortest pod slot is 59.0, so WB is 59.0, which is **1:42.6**;
+  - the wheel-to-body ratio is within 0.3 % of the real car.
+  - Uniform scale, so every proportion is kept.
+  - Size: L 103.6, W 46.4, top 35.2, 14.5 g PA12.
+- **WRC arch flares** of 0.8 mm at 1:38.9, which is 31 mm full size. That matches the WRC car's 1800 mm width against the road car's 1740 mm.
+- **Roof vent** added.
+- Built by `shell_sb4w.py` (output `ref/SB04W.stl`). Livery painted by `render/paint_sb4w.py`.
+- Renders: `out_v2/renders/sb04w_front34.png` and `out_v2/renders/sb04w_side.png`.
+
+**Fit gate** (`python shell_check.py ref/SB04W.stl --wb 59`): **FAIL**. This is expected, and it is the next step after approval, not before.
+
+| Check | Result |
+|---|---|
+| watertight | PASS |
+| wall | PASS: p5 0.86 |
+| front magnets | PASS |
+| rear magnets | FAIL: the boot-lid strike plates sit at the old scale |
+| clearance | **FAIL, 0.00**: the inner pockets were cut at 1:38.9, and the rear tyres at bump touch the arches |
+| camera | 53 % of the view covered |
+
+**The physical conflict the owner has to decide on.** At the real ratio, the body over the rear arches is 21.11 mm half-width. The rear tyre's outer face is at 21.25 (TRACK_R 37 + tyre 5.5). So the rear wheels stand 0.14 mm proud of the body, exactly like a WRC car whose tyres fill the arches, but with no room for bump travel. The options, after approval of the look:
+- **(a)** Rear track 37 → 35. This is a chassis change; nothing has been changed yet.
+- **(b)** Shell scale 1:41.5. The wheels then look about 3 % small.
+- **(c)** Add bump stops at 0.4.
+
+Then the shell's inner pockets and strike plates are rebuilt at the new scale with the SB03 method (`shell_sb3.py` pipeline) and gated.
+
+**Not the same as the photo:**
+- The front is the source model's 2004 front (round headlamps). The 2007 car has the later lamp shape.
+- The wing is the source's road-car wing, not the WRC wing.
+- The windscreen is open (the camera window).
+- The rims are our Ti rims, not gold.
+- No sponsor graphics.
