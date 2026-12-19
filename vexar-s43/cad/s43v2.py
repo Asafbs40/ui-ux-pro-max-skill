@@ -10,7 +10,8 @@ v2.2 ATELIER: built in our own workshop. Metal from stock (6061 sheet plates, si
 tube), 3D prints, a fab PCB and off-the-shelf DIN hardware only. See WORKSHOP.md.
 
 Architecture (decisions and why):
-  * PCB IS THE CHASSIS. 1.6 mm FR4, matte-black mask, immersion silver. It is the
+  * v3.4: METAL CHASSIS. 0.9 mm 6061-T6 plate (black anodise) + 0.1 polyimide + 0.6 mm wiring PCB = the
+    same 1.6 stack and z as the v3.3 1.6 mm FR4 board. (v3.3 text:) PCB IS THE CHASSIS. It is the
     structure, the wiring harness (DRV8833 driver, power switch, servo/battery/LED
     pads all routed in copper) and the brand plate underneath: the VEXAR eagle
     lockup and chassis number are exposed silver copper on black, teal UV print. Made by any PCB
@@ -93,8 +94,17 @@ TRACK_F, TRACK_R = 33.0, 37.0        # front 33: tyre tucks 1 mm inside the arch
 TYRE_W = 5.5
 
 # ---------------------------------------------------------------- PCB chassis
-PCB_Z0, PCB_T = 3.6, 1.6
+PCB_Z0, PCB_T = 3.6, 1.6          # v3.4: the chassis STACK (was one 1.6 FR4 board); every interface z is unchanged
 PCB_Z1 = PCB_Z0 + PCB_T
+# v3.4 owner: "the lower chassis should be metal, not PCB". Stack, bottom to top:
+#   6061-T6 plate 0.9, hard black anodise (insulating), laser-engraved underside art (bright aluminium)
+#   polyimide film 0.1 (PSA both sides): no short even if the anodise is scratched
+#   4-layer 0.6 wiring PCB (F signals / In1 GND / In2 BAT+VSYS / B GND), matte black mask
+# Plate bonded to GND at the 4 cockpit-leg screws (anodise masked under the plated rings): it never floats (RF).
+AL_T, ISO_T = 0.9, 0.1
+AL_Z1 = PCB_Z0 + AL_T              # 4.5
+WB_Z0 = AL_Z1 + ISO_T              # 4.6: wiring board bottom
+WB_T = PCB_Z1 - WB_Z0              # 0.6
 KP_Y = TRACK_F / 2 - 3.1        # 13.4: kingpin inside the wheel, scrub radius 3.1
 _KP_TAB_ARC = [(-0.85 * math.cos(math.radians(a)), 13.4 + 0.85 * math.sin(math.radians(a))) for a in range(0, 181, 15)]   # v2.7: R0.85 (Ø1.15 hole for the 4 deg caster pin)
 PCB_HALF = [                    # outline, left half, front to rear
@@ -162,7 +172,39 @@ def board_poly():
     return b.simplify(0.01)
 
 
+def _board_layer(z0, z1, kp_d=None):
+    """One layer of the chassis stack: the board outline with every slot and hole."""
+    p = poly_plate(list(board_poly().exterior.coords)[:-1], z0, z1)
+    p = p.cut(box(WB_RANGE[0] - 4.7, 80, MOTOR_Y - 3.8, MOTOR_Y + 3.4, z0 - 1, z1 + 1))
+    for x0, x1, y in POD_SLOTS:
+        p = p.cut(cq.Workplane("XY").center((x0 + x1) / 2, y).slot2D(x1 - x0 + 1.5, 1.5, 0)
+                  .extrude(z1 - z0 + 2).translate((0, 0, z0 - 1)))
+    for x, y in PCB_HOLES:
+        p = p.cut(cyl_z(1.5, z0 - 1, z1 + 1, x, y))
+    for x, y in KP_HOLES:
+        p = p.cut(cyl_z(kp_d or KP_PTH_D, z0 - 1, z1 + 1, x, y))
+    for y in (6.6, -6.6):
+        p = p.cut(cyl_z(2.3, z0 - 1, z1 + 1, MAG_F_X, y))
+    return p
+
+
+def chassis_plate():
+    """v3.4: 6061-T6 0.9 plate, the structural chassis. The 4 deg caster pins press into it
+    (drilled at 4 deg, reamed Ø0.98 for the Ø1.0 pin: steel in aluminium, stiffer than a solder joint in FR4;
+    modelled as the vertical envelope 1.0/cos4 + 0.9 tan4 = 1.07)."""
+    return _board_layer(PCB_Z0, AL_Z1, kp_d=1.08)
+
+
+def iso_film():
+    return _board_layer(AL_Z1, WB_Z0)
+
+
 def pcb():
+    """v3.4: the 0.6 wiring board on the plate (the same outline, the same holes)."""
+    return _board_layer(WB_Z0, PCB_Z1)
+
+
+def _pcb_v33_unused():
     p = poly_plate(list(board_poly().exterior.coords)[:-1], PCB_Z0, PCB_Z1)
     # gear-well channel, open at the rear: the pod's worm well runs in it (lateral guide)
     p = p.cut(box(WB_RANGE[0] - 4.7, 80, MOTOR_Y - 3.8, MOTOR_Y + 3.4, PCB_Z0 - 1, PCB_Z1 + 1))
@@ -339,13 +381,13 @@ def pcb_copper():
         groups.setdefault(("F", grp(net)), []).append(sbox(x - w_ / 2, y - h_ / 2, x + w_ / 2, y + h_ / 2))
     out = {}
     for (layer, g), geoms in groups.items():
-        z0 = PCB_Z1 if layer == "F" else PCB_Z0 + 0.5            # F.Cu on the core, under the mask
+        z0 = PCB_Z1 if layer == "F" else PCB_Z1 - 0.4 - T        # v3.4: F.Cu on the core; In2 0.4 under the top of the 0.6 board
         out[f"cu_{'top' if layer == 'F' else 'in2'}_{g}"] = solid(unary_union(geoms), z0)
     plane = Polygon(PCB_NETS["gnd_plane"], PCB_NETS["gnd_holes"])
-    out["cu_in1_gnd_plane"] = solid(plane, PCB_Z0 + 1.05)
+    out["cu_in1_gnd_plane"] = solid(plane, PCB_Z1 - 0.2 - T)
     vias = []
     for net, vs in PCB_NETS["vias"].items():
-        out[f"cu_vias_{net.lower()}"] = union_all(cyl_z(0.6, PCB_Z0, PCB_Z1, x, y).cut(cyl_z(0.3, PCB_Z0 - 1, PCB_Z1 + 1, x, y)) for x, y in vs)
+        out[f"cu_vias_{net.lower()}"] = union_all(cyl_z(0.6, WB_Z0, PCB_Z1, x, y).cut(cyl_z(0.3, PCB_Z0 - 1, PCB_Z1 + 1, x, y)) for x, y in vs)
     return out
 
 
@@ -1331,9 +1373,11 @@ def build(with_body=True, steer=0.0):
     mf_s, mf_c = mag_studs_front()
     mr_s, mr_c = mag_studs_rear()
     parts = [
-        ("pcb_chassis", pcb(), BLACK, "1.6 mm FR4 chassis PCB, matte black mask, ENIG"),
-        ("pcb_gold_underside", underside_gold(), SILVER, "Exposed immersion-silver copper: eagle + VEXAR lockup, wordmark, S-43, No. 001, wheelbase scale"),
-        ("pcb_brand_stripes", underside_teal(), SILVER, "Exposed immersion silver: lockup checker streaks, diamond-cut edge line, pocket outlines (isolated B.Cu, no net)"),
+        ("chassis_plate_al", chassis_plate(), "#1d1f22", "v3.4 6061-T6 0.9 mm chassis plate, hard black anodise, CNC/laser cut, bonded to GND at the 4 cockpit-leg screws"),
+        ("chassis_iso_film", iso_film(), "#8a5a1c", "v3.4 polyimide film 0.1 mm, PSA both sides: insulates the wiring board from the plate"),
+        ("pcb_chassis", pcb(), BLACK, "v3.4 0.6 mm 4-layer FR4 wiring board on the plate, matte black mask, ENIG"),
+        ("plate_engrave_lockup", underside_gold(), SILVER, "Laser-engraved through the black anodise (bright aluminium): falcon + VEXAR lockup, S-43, No. 001, wheelbase scale (modelled 0.05 proud for the render)"),
+        ("plate_engrave_lines", underside_teal(), SILVER, "Laser-engraved: lockup checker streaks, diamond-cut edge line, pocket outlines"),
         ("skid_buttons", skid_buttons(), "#1a1b1d", "6x printed PA12 skid buttons, 1.3 proud, replaceable: protect the silver"),
         ("drv8833", comps["drv8833"], "#0b0c0d", "TI DRV8833 WQFN-16 4x4, bridges paralleled (3 A)"),
         ("pcb_passives", pcb_passives(), "#8a6d3b", "0603 resistors / MLCCs"),

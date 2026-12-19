@@ -1,8 +1,8 @@
 {
   "overall_mm": {
-    "length": 102.4,
-    "width": 46.0,
-    "height": 33.9
+    "length": 103.7,
+    "width": 44.7,
+    "height": 34.2
   },
   "wheelbase": 61.5,
   "wheelbase_range": [
@@ -22,21 +22,47 @@
   "servo_stroke_at_25deg": 2.62,
   "parts": [
     {
-      "part": "pcb_chassis",
-      "note": "1.6 mm FR4 chassis PCB, matte black mask, ENIG",
-      "volume_mm3": 3276.86,
+      "part": "chassis_plate_al",
+      "note": "v3.4 6061-T6 0.9 mm chassis plate, hard black anodise, CNC/laser cut, bonded to GND at the 4 cockpit-leg screws",
+      "volume_mm3": 1843.46,
       "bbox": [
         -12.4,
         71.0,
         -16.0,
         16.0,
         3.6,
+        4.5
+      ]
+    },
+    {
+      "part": "chassis_iso_film",
+      "note": "v3.4 polyimide film 0.1 mm, PSA both sides: insulates the wiring board from the plate",
+      "volume_mm3": 204.8,
+      "bbox": [
+        -12.4,
+        71.0,
+        -16.0,
+        16.0,
+        4.5,
+        4.6
+      ]
+    },
+    {
+      "part": "pcb_chassis",
+      "note": "v3.4 0.6 mm 4-layer FR4 wiring board on the plate, matte black mask, ENIG",
+      "volume_mm3": 1228.82,
+      "bbox": [
+        -12.4,
+        71.0,
+        -16.0,
+        16.0,
+        4.6,
         5.2
       ]
     },
     {
-      "part": "pcb_gold_underside",
-      "note": "Exposed immersion-silver copper: eagle + VEXAR lockup, wordmark, S-43, No. 001, wheelbase scale",
+      "part": "plate_engrave_lockup",
+      "note": "Laser-engraved through the black anodise (bright aluminium): falcon + VEXAR lockup, S-43, No. 001, wheelbase scale (modelled 0.05 proud for the render)",
       "volume_mm3": 3.93,
       "bbox": [
         -8.68,
@@ -48,8 +74,8 @@
       ]
     },
     {
-      "part": "pcb_brand_stripes",
-      "note": "Exposed immersion silver: lockup checker streaks, diamond-cut edge line, pocket outlines (isolated B.Cu, no net)",
+      "part": "plate_engrave_lines",
+      "note": "Laser-engraved: lockup checker streaks, diamond-cut edge line, pocket outlines",
       "volume_mm3": 4.36,
       "bbox": [
         -12.0,
@@ -212,8 +238,8 @@
         -7.6,
         -8.1,
         8.1,
-        15.2,
-        16.7
+        16.5,
+        18.0
       ]
     },
     {
@@ -225,8 +251,8 @@
         -8.1,
         -7.6,
         7.6,
-        5.6,
-        13.6
+        6.9,
+        14.9
       ]
     },
     {
@@ -238,8 +264,8 @@
         -6.79,
         -8.6,
         8.6,
-        13.6,
-        15.2
+        14.9,
+        16.5
       ]
     },
     {
@@ -875,8 +901,8 @@
         73.5,
         -11.1,
         11.1,
-        22.3,
-        23.8
+        21.6,
+        23.1
       ]
     },
     {
@@ -888,8 +914,8 @@
         73.0,
         -10.6,
         10.6,
-        10.7,
-        20.7
+        10.0,
+        20.0
       ]
     },
     {
@@ -901,8 +927,8 @@
         74.31,
         -11.6,
         11.6,
-        20.7,
-        22.3
+        20.0,
+        21.6
       ]
     },
     {
@@ -1070,8 +1096,8 @@
         56.7,
         -14.7,
         2.4,
-        4.1,
-        4.13
+        4.76,
+        4.8
       ]
     },
     {
@@ -1083,8 +1109,8 @@
         57.7,
         -14.7,
         15.0,
-        4.1,
-        4.13
+        4.76,
+        4.8
       ]
     },
     {
@@ -1096,46 +1122,46 @@
         70.5,
         -15.5,
         15.5,
-        4.65,
-        4.69
+        4.96,
+        5.0
       ]
     },
     {
       "part": "cu_vias_gnd",
       "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
-      "volume_mm3": 2.04,
+      "volume_mm3": 0.76,
       "bbox": [
         -8.3,
         57.6,
         -14.3,
         14.9,
-        3.6,
+        4.6,
         5.2
       ]
     },
     {
       "part": "cu_vias_vsys",
       "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
-      "volume_mm3": 1.7,
+      "volume_mm3": 0.64,
       "bbox": [
         19.9,
         44.6,
         -14.6,
         14.9,
-        3.6,
+        4.6,
         5.2
       ]
     },
     {
       "part": "cu_vias_bat",
       "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
-      "volume_mm3": 0.68,
+      "volume_mm3": 0.25,
       "bbox": [
         29.1,
         56.6,
         -14.6,
         2.3,
-        3.6,
+        4.6,
         5.2
       ]
     },
@@ -1545,27 +1571,27 @@
     {
       "part": "body_ref",
       "note": "Shell RX1.stl (RX-1 Negev, original VEXAR rally shell, MJF PA12)",
-      "volume_mm3": 17991.99,
+      "volume_mm3": 17156.27,
       "bbox": [
-        -21.21,
-        81.2,
-        -23.0,
-        23.0,
-        3.05,
-        33.89
+        -21.5,
+        82.2,
+        -20.96,
+        20.96,
+        4.32,
+        34.17
       ]
     },
     {
       "part": "body_strike_pads",
       "note": "4x \u00d84.4 x 0.5 steel strike discs bonded in the shell",
-      "volume_mm3": 81.19,
+      "volume_mm3": 61.11,
       "bbox": [
         -11.3,
         74.2,
         -11.8,
         11.8,
-        16.86,
-        25.14
+        18.17,
+        24.32
       ]
     }
   ]

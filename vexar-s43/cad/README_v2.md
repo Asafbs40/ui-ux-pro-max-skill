@@ -452,3 +452,33 @@ Details: `ATELIER.md`.
 - **Not yet in the CAD and route.** That is the next PCB change. Until then, the model is the current wiring of firmware/README.
 
 **SB-04W** (Subaru WRC look study): parked. Owner, 2026-12-19: "continue with RX-1 only". The files stay for reference (`SHELLS.md`).
+
+## v3.4: metal chassis, RX-1 new face and tail, the VEXAR livery (2026-12-19)
+
+Owner requests of the day, each one done:
+
+**Metal lower chassis** ("I prefer the lower chassis not to be PCB but metal"). The 1.6 mm FR4 board becomes a stack of the same 1.6, so every interface, part height and the camera stay where they were:
+
+| Layer | z | What |
+|---|---|---|
+| `chassis_plate_al` | 3.6–4.5 | 6061-T6 0.9 mm, CNC/laser cut, hard black anodise (insulating). The structure. |
+| `chassis_iso_film` | 4.5–4.6 | polyimide 0.1, PSA both sides: no short even through a scratched anodise |
+| `pcb_chassis` | 4.6–5.2 | 4-layer 0.6 FR4 wiring board (F signals, In1 GND, In2 BAT/VSYS, B GND), the same outline and holes |
+| `plate_engrave_*` | underside | the falcon + VEXAR lockup, S-43, No. 001, the wheelbase scale and the Atelier lines, laser-engraved through the anodise (bright aluminium on black) |
+
+- **Why it is safe now** (the earlier reasons for FR4 were shorts and RF). Shorts: anodise plus film, and the plate is bonded to GND at the 4 cockpit-leg screws (anodise masked under the plated rings), so it never floats. RF: the antenna is a vertical λ/4 element whose base is 10.8 mm above the plate. Under it the In1 GND plane already sat at the same distance, and a ground plane under a vertical monopole is its counterpoise. The 15 mm metal keep-out stays for metal *beside* the element (the zirconia tail badge). **Not verified: a range test with the plate fitted** (on the test plan).
+- The 4° caster pins press into the plate (drilled at 4°, reamed Ø0.98): steel in aluminium, stiffer than a solder joint in FR4.
+- Mass, plate area A: FR4 1.6 = A·2.96 mg/mm²; the new stack = A·3.68 (Al 2.43 + FR4 0.6 1.11 + film 0.14), so +24% on the chassis board.
+
+**RX-1 front and rear** ("significantly improve the look"), then four more owner notes. The details are in the `shell_rx1.py` docstring.
+- **Front and rear:** in the spirit of a 70s muscle car (the owner sent a photo "as inspiration"); the face is ours, not that car's. Shark nose, a full-width deep mouth with round lamps on the chassis LEDs, a horizontal grille, a bright bumper blade and a black chin lip. The hood has a centre power dome, closer to the photo.
+- **Rear, redone (v3.4e)** after "I don't like the rear" (owner photos of a front-engine supercar, as inspiration only): a smooth body-colour tail; one dark "falcon-eye" socket per side, pointed inboard, holding the two round lamps; the falcon debossed between them; the ducktail as the lip; a wide black diffuser (0.8 mm deep, |y| < 15) with five fins. No fake exhausts: the car is electric.
+- **Front slope:** 50% gentler.
+- **Width:** never wider than the wheels. Shell width 41.9 against 42.5 over the rear tyres.
+- **Flares:** crisp body-to-flare joints, and a haunch rising into the rear flare.
+- **Scoops:** on the roof, the hood (1.1 proud: the camera looks over it) and the rear flares.
+- **Body cut:** to the owner's red lines (three markups): a side profile at 4.3–5.0 above the ground, no skirts left near the arches.
+- **Wheel gap:** elliptical arch openings that hug the tyre, as small as the gate allows at full steer and bump.
+- **Wing:** removed; the ducktail carries the VEXAR wordmark.
+
+**Livery** (owner's reference image, colours and graphics only): white body, teal #268E93 lower sweep rising to the rear with three claw strokes, teal arch outlines, twin hood stripes, a roof-to-tail centre stripe, and the falcon disc plus VEXAR RACING on the doors. The livery is in `render/paint_rx1.py`, as vertex colours for the renders. It would be printed as a waterslide/vinyl set (not made yet).

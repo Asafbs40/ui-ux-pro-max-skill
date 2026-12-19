@@ -7,10 +7,32 @@ model). RX-1 is drawn from scratch around the chassis. It borrows rally *ideas*,
   separate box flares over wide tracks                     - Group A homologation flares
   roof scoop (cabin air)                                   - classic rally cooling
   hood louvres (heat extraction)                           - Rally1 / 90s WRC practice
-  big rear wing on endplates, diffuser fins                - Rally1 aero
-  mud flaps behind every wheel, light bar at the rear      - rally kit
-VEXAR's own: a chevron "V" intake (the eagle's V), slot headlamps where the chassis LEDs sit, a
-full-width rear light bar, door and fuel-cap details sized for MJF PA12 (>= 0.4 mm features).
+  ducktail and diffuser fins                               - rally / muscle aero (v3.4: no wing)
+  mud flaps, light bar                                      - rally kit (v3.4: flaps gone with the higher cut)
+VEXAR's own: falcon-eye tail sockets, the falcon in hood, tail and door, door and fuel-cap details
+sized for MJF PA12 (>= 0.4 mm features).
+
+v3.4 (owner, 2026-12-19), each line an owner request:
+  * front and rear redone in the spirit of a 70s muscle car (owner photo "as inspiration"; the face is
+    ours, not that car's): shark nose, full-width deep mouth with the round lamps on the chassis LEDs,
+    a horizontal grille, a bright bumper blade, a black chin lip.
+  * v3.4e rear, redone again ("I don't like the rear", owner photos of a front-engine supercar as
+    inspiration only): a smooth body-colour tail, one dark "falcon-eye" socket a side pointed inboard
+    holding the two round lamps, the falcon debossed between them, the ducktail as the lip, a wide
+    0.8 mm-deep black diffuser (|y| < 15) with five fins. No exhausts: the car is electric.
+  * the hood drop ahead of the front axle halved ("front slope 50% gentler").
+  * "not wider than the wheels": everything inside the tyre outer faces (front 19.25, rear 21.25 half
+    width): body core 18.0-19.6, flares flush (18.9 / 20.9), mirrors pulled in.
+  * "a sportier body-to-flare joint": crisp 0.35 blend (was 1.5) and a 10 mm rear haunch.
+  * scoops: a raised roof scoop with an open mouth, a low hood scoop (1.1 proud, the camera looks over
+    it), forward-facing intakes in the rear haunches.
+  * "cut the body at the red line" (three markups): a side-profile cut CUT_X/CUT_Z at z 4.3-5.0, no
+    skirts left near the arches; mud flaps and splitter gone.
+  * "wheel-to-body gap as small as possible without hurting the driving": elliptical arch openings
+    ARCH_E hugging the tyre, checked in the gate at full steer and bump.
+  * hood shaped closer to the photo: a centre power dome on a crowned hood (hood_top).
+  * "no rear wing, the ducktail is enough": wing removed, the deck kicks up to 26.9 at the tail, the
+    VEXAR wordmark moved onto the ducktail.
 
 Method (the lessons from SB01-SB03 and V2_print, SHELLS.md):
   outer skin = marching cubes of a designed signed-distance field (smooth blends with chosen radii,
@@ -35,7 +57,11 @@ WB = 61.5
 YF_STL, BODY_DZ = 26.25, 0.5          # s43v2 shell frame
 AXLE_Z = 7.5
 WALL = 1.35
-Z_CUT = 3.0                    # open bottom: every shell edge >= 3.0 above the ground (chassis lowest point 2.3)
+Z_CUT = 3.0                    # flat floor cut (ground clearance); the owner's red-line profile CUT_X/CUT_Z cuts higher
+# v3.4c owner's second red line: the cut follows a profile (x, z) instead of one plane; it dips
+# beside the arches and is never below 3.0 (ground clearance, the chassis lowest point is 2.3)
+CUT_X = [-30.0, -14.0, -9.0, 6.5, 9.5, 20.0, 28.0, 47.0, 52.0, 72.0, 79.0, 92.0]   # v3.4d third red line: no skirts
+CUT_Z = [4.4, 4.4, 4.3, 4.5, 4.6, 4.8, 4.9, 5.0, 5.0, 4.4, 4.4, 4.4]
 
 
 # ------------------------------------------------------------------ SDF helpers
@@ -106,82 +132,161 @@ def logo(name, u, v, width):
 # centreline heights (chassis frame) -- every value checked against the chassis envelope (s43v2 parts
 # + 0.8 pocket + 1.2 wall): hood >= 22.9 over the cockpit electronics at x 10-20, roof >= 31.7 at x 30
 Z_HOOD = Pchip([-21, -18.5, -14, -8, 0, 8, 12, 15, 20, 30, 46, 56, 64, 72, 78, 82.5],
-               [12.5, 15.4, 17.9, 19.3, 20.9, 22.5, 23.0, 23.2, 22.8, 22.4, 22.4, 23.6, 25.4, 26.0, 25.2, 23.4])
-W_CORE = Pchip([-21.5, -19, -15, -9, 0, 40, 72, 78, 81, 83],
-               [14.0, 16.8, 18.6, 19.3, 19.4, 19.3, 19.6, 19.3, 18.2, 15.0])
+               [16.7, 18.15, 19.4, 20.1, 20.9, 22.5, 23.0, 23.2, 22.8, 22.4, 22.4, 23.6, 24.8, 25.6, 26.4, 26.9])   # v3.4 ducktail kick
+# v3.4 owner: "the shell must not be wider than the wheels". Tyre outer faces: front 19.25, rear 21.25
+# (TRACK/2 + TYRE_W/2). Body core sits inside them; the flares end flush with the tyre faces.
+W_CORE = Pchip([-21.5, -19, -15, -9, 0, 12, 40, 72, 78, 81, 83],
+               [13.4, 15.8, 17.4, 17.9, 18.0, 18.2, 18.9, 19.6, 19.3, 18.2, 15.0])
 Z_ROOF = Pchip([22, 28, 34, 40, 47], [31.2, 32.0, 32.3, 32.1, 31.3])
 COWL, HEADER = (14.2, 23.4), (24.5, 31.2)            # windscreen, side view
 HATCH_A, HATCH_B = (45.0, 31.6), (66.0, 26.9)        # fastback line to the wing deck
-FLARES = ((0.0, 12.8, 22.4, 19.4), (WB, 13.4, 23.0, 20.6))     # (axle x, half length, half width, top z)
-ARCH_R = (9.7, 9.7)
+FLARES = ((0.0, 12.8, 18.9, 19.4), (WB, 13.4, 20.9, 20.6))     # v3.4: flush with the tyre faces     # (axle x, half length, half width, top z)
+ARCH_R = (9.7, 9.7)                 # flare sizing (unchanged)
+# v3.4c owner: "the gap between wheel and body as small as you can without hurting the driving".
+# Arch opening = ellipse (half length, half height) around (axle x, AXLE_Z + 0.3): height = tyre 7.5 + bump
+# 0.75 + 0.6 margin; length front = the tyre's side-view reach at full lock (25 deg about the kingpin
+# 3.1 inboard: 7.5 cos25 + 2.75 sin25 + 3.1 sin25 = 9.3) + 0.4; rear (no steer) 7.5 + 1.0.
+# v3.4e gate: at full lock + bump the tyre's inner top corner came to 0.04 of the front arch edge (x -3.8 and
+# +5.2, z 15-15.7); front opened to 10.6 x 9.0 for >= 0.3 there.
+ARCH_E = ((10.6, 9.0), (8.6, 8.6))
+
+
+# v3.4b front and rear: the IDEA of a 70s muscle car (owner sent a muscle-car photo "as inspiration"),
+# drawn our own way, not that car's face: a near-vertical shark nose with a full-width deep mouth, the
+# round lamps on the chassis LEDs inside it, a horizontal grille, a thin bright bumper blade and a black
+# chin lip; a cut-off tail under the ducktail, a black lamp panel with two round lamps a side, the falcon
+# between them, a bright bumper blade. Every lens sits on the fixed chassis LED (front y 11 z 10.7,
+# rear y 11.6 z 16.7).
+FRONT_LAMP = (11.0, 11.2, 2.6, 2.0)            # y, z, bezel r, lens r
+REAR_LAMPS = ((11.6, 16.7), (7.0, 16.7))       # (y, z) per side; bezel r 2.4, lens r 1.8
+
+
+def nose_x(y, z):
+    """Nose face x: near vertical, the top edge leaning forward (shark nose)."""
+    return -21.0 + 0.17 * np.maximum(16.0 - z, 0) + 0.12 * np.maximum(z - 16.0, 0) + 0.004 * y * y   # v3.4c deeper shark lean
+
+
+def tail_x(y, z):
+    """Tail face x: a cut-off (Kamm) tail, near vertical, under the ducktail."""
+    return 82.2 - 0.05 * np.abs(z - 17.0) - 0.25 * np.maximum(z - 21.0, 0) - 0.003 * y * y
+
+
+def mouth(y, z):
+    """Full-width front mouth, rounded corners. <0 inside."""
+    return np.hypot(np.maximum(np.abs(y) - 13.8, 0), np.maximum(np.abs(z - 11.4) - 1.4, 0)) - 1.4
+
+
+def tail_panel(y, z):
+    """v3.4e lamp sockets (owner: a supercar rear as inspiration, drawn our way): one dark falcon-eye socket a
+    side, pointed inboard, holding the two round lamps. <0 inside."""
+    ay = np.abs(y)
+    c1 = np.hypot(ay - 11.6, z - 16.7) - 2.9
+    c2 = np.hypot(ay - 7.0, z - 16.9) - 2.5
+    c3 = np.hypot(ay - 4.2, z - 17.3) - 0.9
+    return smin(smin(c1, c2, 1.2), c3, 1.6)
+
+
+def _ss(a, b, x):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def hood_top(x, y):
+    """v3.4c hood after the owner's muscle-car photo: long and flat (less crown), a central power dome
+    0.8 high fading out before the cowl (the camera looks over the hood), sharp fender edges."""
+    ay = np.abs(y)
+    crown = 0.0015 + 0.0017 * _ss(14.0, 22.0, x)
+    dome = 0.8 * np.exp(-(y / 4.6) ** 4) * _ss(-19.5, -15.5, x) * (1.0 - _ss(3.0, 9.0, x))
+    return Z_HOOD(x) - crown * y * y - 0.02 * np.maximum(ay - 11.0, 0) ** 2 + dome
 
 
 def sdf(x, y, z, arches=True):
     ay = np.abs(y)
     # lower body: hood/deck on top, bodyside crown, curved nose and tail faces, raised under nose/tail
-    top = z - (Z_HOOD(x) - 0.0032 * y * y - 0.02 * np.maximum(ay - 11.0, 0) ** 2)
+    top = z - hood_top(x, y)
     side = ay - (W_CORE(x) - 0.006 * (z - 10.0) ** 2 - 0.02 * np.maximum(z - 17.0, 0) ** 2 - 0.25 * np.maximum(5.0 - z, 0) ** 2)
-    nose = (-19.6 - x) + 0.008 * (z - 8.0) ** 2 + 0.03 * np.maximum(z - 9.0, 0) ** 2 + 0.006 * y * y
-    tail = (x - 81.2) + 0.008 * (z - 15.0) ** 2 + 0.004 * y * y
+    nose = nose_x(y, z) - x
+    tail = x - tail_x(y, z)
     zb = np.interp(x, [-22, -16, -11, -7, 70, 74, 78, 84], [6.5, 4.6, 3.2, -1.5, -1.5, 3.2, 4.6, 7.0])   # below the cut: no floor film   # approach / departure
-    d_low = smax_all([top, side, nose, tail, zb - z], 1.3)
+    d_low = smax(smax(smax_all([top, side, zb - z], 1.3 - 0.6 * (1.0 - _ss(16.0, 24.0, x))), nose, 0.7), tail, 0.7)   # v3.4c sharp fender edges up front   # v3.4: crisper nose / tail corners
     # greenhouse: steep windscreen, crowned roof, fastback, tumblehome sides
     ws = line2(x, z, COWL, HEADER)
     roof = z - (Z_ROOF(x) - 0.006 * y * y)
     hatch = line2(x, z, HATCH_B, HATCH_A) * -1.0
-    cab_side = ay - (17.6 - 0.31 * (z - 23.0))
+    cab_side = ay - np.minimum(17.6 - 0.31 * (z - 23.0), W_CORE(x) - 0.2)     # v3.4: never wider than the bodyside
     d_cab = smax_all([ws, roof, hatch, cab_side, 16.0 - z, x - 70.0, 12.0 - x], 1.1)
     d = smin(d_low, d_cab, 0.9)
     # box flares, blended into the body sides
     for (xa, hl, hw, zt), r in zip(FLARES, ARCH_R):
         ring = np.sqrt((x - xa) ** 2 + (z - AXLE_Z - 0.3) ** 2) - (r + hl - 9.4)    # fender follows the arch
-        f = smax_all([ay - hw, ring, z - zt, -1.5 - z, 6.0 - ay, np.abs(x - xa) - hl], 1.0)
-        d = smin(d, f, 1.5)
+        f = smax_all([ay - hw, ring, z - zt, -1.5 - z, 6.0 - ay, np.abs(x - xa) - hl], 0.6)
+        d = smin(d, f, 0.35)          # v3.4 owner: "a sportier body-to-flare joint": crisp shadow line, not a 1.5 blend
+    # v3.4 rear haunch: the bodyside rises into the rear flare over 10 mm (a muscular hip, not a stuck-on box)
+    xh0, xh1 = WB - FLARES[1][1] - 10.0, WB - FLARES[1][1] + 1.0
+    t = np.clip((x - xh0) / (xh1 - xh0), 0.0, 1.0)
+    hip = smax_all([ay - (W_CORE(x) - 0.4 + (FLARES[1][2] - W_CORE(x) + 0.4) * t ** 1.6), xh0 - x, x - xh1,
+                    7.5 - z, z - (FLARES[1][3] - 1.2 + 1.2 * t), 6.0 - ay], 0.4)
+    d = smin(d, hip, 0.35)
     # roof scoop (cabin air), mirrors
-    scoop = box(x, y, z, (27.0, -3.6, 30.0), (36.0, 3.6, 33.9), 0.9)
-    scoop = smax(scoop, line2(x, z, (27.0, 32.0), (36.0, 34.4)), 0.4)
-    d = smin(d, scoop, 0.8)
+    # v3.4 owner: "a sporty scoop on the roof": vertical open mouth 1.5 high, crisp, tapering rearward
+    scoop = box(x, y, z, (27.0, -3.8, 30.0), (36.0, 3.8, 34.6), 0.5)
+    scoop = smax(scoop, ay - (3.8 - 0.12 * np.maximum(x - 27.0, 0)), 0.3)
+    scoop = smax(scoop, line2(x, z, (27.0, 33.4), (36.0, 34.2)), 0.3)
+    d = smin(d, scoop, 0.4)
+    # v3.4 hood scoop: low (1.1 proud: the FPV camera looks over it), open mouth forward, behind the hood falcon
+    ht = hood_top(x, y)
+    hs = smax_all([z - (ht + 1.1), 1.0 - x, x - 8.0, ay - (4.2 - 0.12 * np.maximum(x - 1.0, 0))], 0.35)
+    d = smin(d, hs, 0.4)
     lip = smax(box(x, y, z, (43.0, -14.0, 30.0), (48.6, 14.0, 32.4), 0.6), line2(x, z, (43.0, 31.8), (48.6, 32.6)), 0.3)
     d = smin(d, lip, 0.6)
     for s in (1, -1):
-        mir = box(x, s * y, z, (20.2, 17.6, 23.2), (23.4, 20.8, 25.4), 0.8)
+        mir = box(x, s * y, z, (20.2, 17.0, 23.2), (23.4, 19.6, 25.4), 0.8)
         d = smin(d, mir, 0.5)
-    # rear wing: two uprights, a cambered blade, big endplates
-    for s in (1, -1):
-        up = box(x, s * y, z, (70.0, 7.3, 24.0), (73.6, 8.7, 30.2), 0.4)
-        d = smin(d, up, 0.6)
-        ep = box(x, s * y, z, (67.6, 20.4, 26.8), (78.6, 21.8, 32.2), 0.5)
-        ep = smax(ep, line2(x, z, (67.6, 29.2), (71.0, 32.8)), 0.3)      # raked leading edge
-        d = smin(d, ep, 0.3)
-    camber = 0.012 * (x - 73.0) ** 2 - 0.105 * (x - 73.1)                         # camber + 6 deg angle of attack
-    blade = box(x, y, z + camber, (68.4, -21.0, 29.8), (77.8, 21.0, 31.2), 0.5)    # 1.4 thick everywhere
-    d = smin(d, blade, 0.35)
+    # v3.4b owner: "no rear wing, the ducktail is enough" (wing, uprights and endplates removed)
     # mud flaps behind every wheel, rear diffuser fins
-    for xa, r in zip((0.0, WB), ARCH_R):
-        for s in (1, -1):
-            fl = box(x, s * y, z, (xa + r + 0.3, 15.6, 1.0), (xa + r + 1.7, 21.6, 6.6), 0.3)
-            d = smin(d, fl, 0.4)
+    # v3.4: no mud flaps (they hung below the new Z_CUT line)
     for yf in (-8.0, -4.0, 0.0, 4.0, 8.0):
-        fin = box(x, y, z, (74.0, yf - 0.65, 3.4), (80.6, yf + 0.65, 6.2), 0.3)
+        fin = box(x, y, z, (74.0, yf - 0.65, 5.0), (80.6, yf + 0.65, 8.2), 0.3)     # v3.4: above the new cut
         d = smin(d, fin, 0.3)
-    # front splitter lip
-    d = smin(d, box(x, y, z, (-21.2, -17.0, 4.4), (-16.0, 17.0, 5.8), 0.5), 0.6)       # high rally splitter: clears ramps
+    # v3.4b bumper blades (bright) and the black chin lip; all >= 0.8 thick (MJF)
+    fb = np.maximum.reduce([x + 19.0, (-21.0 + 0.004 * y * y) - x, np.abs(z - 8.0) - 0.45, ay - 16.6])
+    lip = np.maximum.reduce([x + 18.0, (-21.5 + 0.004 * y * y) - x, np.abs(z - 6.65) - 0.45, ay - 15.6])
+    d = smin(d, np.minimum(fb, lip), 0.2)          # v3.4e: no rear bumper blade (smooth body-colour tail)
     # ---------------------------------------------------------------- cuts (all outside air: the cavity keeps WALL behind them)
-    for (xa, r) in zip((0.0, WB), ARCH_R) if arches else ():
-        arch = np.sqrt((x - xa) ** 2 + (z - AXLE_Z - 0.3) ** 2) - r
+    for (xa, (ax, az)) in zip((0.0, WB), ARCH_E) if arches else ():
+        arch = (np.sqrt(((x - xa) / ax) ** 2 + ((z - AXLE_Z - 0.3) / az) ** 2) - 1.0) * min(ax, az)
         d = smax(d, -arch, 0.4)                         # through the whole width: no inner arch liners
-    # chevron "V" intake on the nose (recess 0.9) and a lower intake slot
-    vx = x + 19.6
-    chev = smax_all([np.abs(np.abs(y) * 0.42 + z - 9.6) - 0.85, ay - 8.5, -vx - 2.0, vx - 0.9], 0.25)
-    d = smax(d, -chev, 0.2)
-    # slot headlamps where the chassis LEDs are (y +-11, z 10.7): through the wall, 5.2 x 1.8
-    for s in (1, -1):
-        d = smax(d, -box(x, s * y, z, (-24.0, 8.6, 9.8), (-17.6, 13.8, 11.6), 0.6), 0.2)
-        d = smax(d, -box(x, s * y, z, (-24.0, 14.2, 9.9), (-18.0, 15.4, 11.5), 0.5), 0.2)    # second lamp
-    # rear light bar (recess) with the two tail-lamp slots through it (LEDs at y +-11.6, z 16.7)
-    d = smax(d, -box(x, y, z, (80.0, -14.0, 16.0), (86.0, 14.0, 17.4), 0.5), 0.2)
-    for s in (1, -1):
-        d = smax(d, -box(x, s * y, z, (79.6, 9.4, 15.6), (86.0, 14.0, 17.8), 0.5), 0.2)
+    # v3.4b front mouth 1.0 deep; slats and lamp bezels stand in it (0.25 / 0.3 below the face)
+    fz = (x - nose_x(y, z))                                      # depth into the nose face (>0 inside)
+    lyz = np.hypot(ay - FRONT_LAMP[0], z - FRONT_LAMP[1])
+    keep = np.minimum.reduce([lyz - FRONT_LAMP[2],                                         # lamp bezels
+                              np.maximum(np.abs(np.mod(z - 9.55, 1.45) - 0.725) - 0.48, ay - 7.6),  # slats 0.5
+                              np.maximum(ay - 0.3, np.abs(z - 11.4) - 2.8)])              # centre bar
+    m_front = np.maximum.reduce([mouth(y, z), fz - 1.0, x + 12.0])
+    d = smax(d, -smax(m_front, -np.maximum(keep, fz - 0.3), 0.05), 0.12)
+    d = smax(d, -np.maximum.reduce([lyz - FRONT_LAMP[3], fz - 0.75, x + 12.0]), 0.08)       # lenses
+    # v3.4b tail lamp panel 0.7 deep, round bezels to 0.2, lenses 0.5, the falcon proud between them
+    tz = tail_x(y, z) - x
+    ryz = np.minimum.reduce([np.hypot(ay - yl, z - zl) for yl, zl in REAR_LAMPS])
+    near = (x > 74.0) & (ay < 2.5) & (z > 13.0) & (z < 16.5)
+    if np.any(near):
+        fal = np.full(np.shape(x), 9.0)
+        fal[near] = logo("eagle", y[near], z[near] - 14.7, 3.8)
+        d = smax(d, -np.maximum.reduce([fal, tz - 0.3, 70.0 - x]), 0.05)   # falcon debossed 0.3 under the sockets
+    keep = ryz - 2.2
+    m_tail = np.maximum.reduce([tail_panel(y, z), tz - 0.7, 70.0 - x])
+    d = smax(d, -smax(m_tail, -np.maximum(keep, tz - 0.2), 0.05), 0.12)
+    d = smax(d, -np.maximum.reduce([ryz - 1.8, tz - 0.5, 70.0 - x]), 0.08)
+    # v3.4 rear outlet vents behind the rear wheels: 3 vertical slots, 0.6 deep in the body side
+    for s_ in (1, -1):
+        for i in range(3):
+            xv = 73.4 + 1.5 * i
+            sl = np.maximum.reduce([np.abs(x - xv) - 0.35, 8.0 - z, z - 13.5, (W_CORE(x) - 0.6) - s_ * y])
+            d = smax(d, -sl, 0.1)
+    # v3.4e big diffuser: the lower tail recessed 0.8 (|y| < 15, z < 9.6), the fins stand in it
+    dif = np.maximum.reduce([ay - 15.0, z - 9.6, tz - 0.8, 74.0 - x])
+    finz = np.minimum.reduce([np.abs(y - yf) - 0.5 for yf in (-10.0, -5.0, 0.0, 5.0, 10.0)])
+    d = smax(d, -smax(dif, -finz, 0.05), 0.15)
     # hood louvres: two banks of 4 slots (where the hood is high over the chassis)
     for s in (1, -1):
         for i in range(4):
@@ -207,25 +312,27 @@ def sdf(x, y, z, arches=True):
         d = smax(d, -box(x, s * y, z, (37.0, 18.0, 19.6), (39.4, 30.0, 20.3), 0.3), 0.1)
     fc = smax_all([np.abs(np.sqrt((x - 52.0) ** 2 + (z - 20.5) ** 2) - 1.5) - 0.2, 18.0 + y], 0.1)
     d = smax(d, -fc, 0.1)
+    # v3.4 scoop mouths (outside air; the cavity keeps the wall behind them)
+    m_roof = smax_all([26.4 - x, x - 29.2, ay - 2.9, (Z_ROOF(x) - 0.006 * y * y + 0.25) - z, z - 33.0], 0.15)
+    m_hood = smax_all([0.4 - x, x - 3.4, ay - 3.2, (ht + 0.25) - z, z - (ht + 0.85)], 0.15)
+    # rear flare scoops: forward-facing intakes in the haunch, ramped floor, the rear wall is the lip
+    xs0, xs1 = WB - FLARES[1][1] - 5.5, WB - FLARES[1][1] + 0.2
+    m_rear = smax_all([xs0 - x, x - xs1, 11.6 - z, z - 15.2, (W_CORE(x) - 0.55) - ay], 0.2)
+    d = smax(d, -np.minimum.reduce([m_roof, m_hood, m_rear]), 0.1)
     # brand: eagle debossed on the hood (beak forward), VEXAR on the wing, eagle on the tail panel (0.3-0.35 deep)
     near = (x > -18) & (x < -3.5) & (ay < 5.5) & (z > 14)
     if near.any():
         e = np.full(x.shape, 9.0)
         e[near] = logo("eagle", -(x[near] + 10.8), -y[near], 11.6)
-        hood_s = Z_HOOD(x) - 0.0032 * y * y - 0.35
+        hood_s = hood_top(x, y) - 0.35
         d = smax(d, -smax(e, hood_s - z, 0.05), 0.05)
-    camber_top = 31.2 - 0.012 * (x - 73.0) ** 2 + 0.105 * (x - 73.1)
-    near = (x > 68.0) & (x < 78.2) & (ay < 17.5) & (z > 29.0) & (z < 33.0)
+    # v3.4b VEXAR wordmark debossed 0.3 on the ducktail deck (it was on the wing)
+    deck = hood_top(x, y)
+    near = (x > 72.0) & (x < 79.0) & (ay < 12.5) & (z > 22.0)
     if near.any():
         w = np.full(x.shape, 9.0)
-        w[near] = logo("wordmark", y[near], -(x[near] - 73.1), 30.0)
-        d = smax(d, -smax(w, camber_top - 0.3 - z, 0.05), 0.05)
-    tail_s = 81.2 - 0.008 * (z - 15.0) ** 2 - 0.004 * y * y - 0.35
-    near = (x > 78.0) & (ay < 6.5) & (z > 7.0) & (z < 15.4)
-    if near.any():
-        t = np.full(x.shape, 9.0)
-        t[near] = logo("eagle", y[near], z[near] - 11.0, 11.0)
-        d = smax(d, -smax(t, tail_s - x, 0.05), 0.05)
+        w[near] = logo("wordmark", y[near], -(x[near] - 75.4), 22.0)
+        d = smax(d, -smax(w, deck - 0.3 - z, 0.05), 0.05)
     return d
 
 
@@ -287,6 +394,9 @@ def main():
     s3.Z_CUT = Z_CUT
     for c in s3.cutters(WB):
         S = S - c
+    prof = ([(CUT_X[0], -10.0)] + list(zip(CUT_X, CUT_Z)) + [(CUT_X[-1], -10.0)])[::-1]   # CCW for manifold
+    cut = mf.Manifold.extrude(mf.CrossSection([[(float(a), float(b)) for a, b in prof]]), 60.0)
+    S = S - cut.rotate([90.0, 0.0, 0.0]).translate([0.0, 30.0, 0.0])          # v3.4c red-line profile
     # lamp light tunnels, cut AFTER the cavity (as SDF cuts they moved the protected skin band onto the LEDs):
     # from the lamp recess to 0.5 in front of each chassis LED (front LEDs x -12.8, rear x 77.4)
     for s_ in (1, -1):
@@ -321,6 +431,10 @@ if __name__ == "__main__":
     if os.environ.get("VEXAR_RX1_PREVIEW"):              # outer skin only, shell frame, for quick looks
         import trimesh
         b = outer_mesh()
+        import manifold3d as mf, shell_sb3 as s3
+        prof = ([(CUT_X[0], -10.0)] + list(zip(CUT_X, CUT_Z)) + [(CUT_X[-1], -10.0)])[::-1]   # CCW for manifold
+        cut = mf.Manifold.extrude(mf.CrossSection([[(float(a), float(c)) for a, c in prof]]), 60.0)
+        b = s3.from_manifold(s3.to_manifold(b) - cut.rotate([90.0, 0.0, 0.0]).translate([0.0, 30.0, 0.0]))
         x, y, z = b.vertices.T
         trimesh.Trimesh(np.c_[-y, x + YF_STL, z - BODY_DZ], b.faces).export(os.environ["VEXAR_RX1_PREVIEW"])
         print("preview", len(b.faces), b.is_watertight)

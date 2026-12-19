@@ -261,7 +261,7 @@ def main():
     for vs in (VIAS["VSYS"], VIAS["BAT"]):                                   # antipads in the GND plane
         for v in vs:
             gnd_plane = gnd_plane.difference(Point(v).buffer(0.55))
-    out = dict(stackup="4-layer 1.6: F.Cu signals, In1 GND plane, In2 BAT/VSYS, B.Cu brand art (no nets)",
+    out = dict(stackup="v3.4: 4-layer 0.6 on a 0.9 6061 plate (+0.1 polyimide): F.Cu signals, In1 GND plane, In2 BAT/VSYS, B.Cu GND (brand art is laser-engraved in the plate)",
                pads={k: list(v) + [padnet[k]] for k, v in PADS.items()},
                vias={k: [list(p) for p in v] for k, v in VIAS.items()},
                routes=routes,

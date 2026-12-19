@@ -49,6 +49,9 @@ function mat(n,c){
   const m=new THREE.MeshPhysicalMaterial({color:c.clone(),side:THREE.DoubleSide,roughness:.5,metalness:0});
   const set=(hex,rough,metal,extra={})=>{m.color.setHex(hex);m.roughness=rough;m.metalness=metal;Object.assign(m,extra)};
   if(n==='pcb_chassis'||/lamp_board/.test(n)) set(0x111214,.62,0,{clearcoat:.25,clearcoatRoughness:.55});           // matte-satin black soldermask
+  else if(n==='chassis_plate_al') set(0x18191c,.34,.9,{clearcoat:.2,clearcoatRoughness:.4});                          // v3.4 6061 hard black anodise (satin metal)
+  else if(n==='chassis_iso_film') set(0x9a6420,.35,0,{transmission:0,clearcoat:.6});                                 // v3.4 polyimide film
+  else if(/plate_engrave/.test(n)) set(0xdfe3e8,.18,1);                                                               // v3.4 laser-engraved bright aluminium
   else if(n==='tail_badge') set(0x0e0f11,.1,0,{clearcoat:1,clearcoatRoughness:.05});            // v3.3 polished black zirconia
   else if(n==='tail_badge_mark') set(0xa3a7ad,.6,0);
   else if(/bridge_plate|deck_badge|worm_cover/.test(n)) set(0x6f747b,.48,.85,{anisotropy:.8});   // brushed 6061 from stock sheet

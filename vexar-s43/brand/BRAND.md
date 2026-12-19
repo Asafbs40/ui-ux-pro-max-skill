@@ -6,6 +6,13 @@ Source: Asaf, 2026-12-15. These files replace every earlier colour or logo (gold
 - **Emblem:** the falcon head. It is the bird-head artwork in these files; filenames and code keys still say `eagle` (`eagle_teal.png`, `brand_solid("eagle", ...)`), which are the falcon head.
 - **Primary teal: `#268E93`** (measured on `lockup_horizontal_teal_on_white.png`). The CAD, renders, app UI, viewer and track art used `#00959e` (the brighter crest file). They now all use `#268E93`.
 
+## Car livery, 2026-12-19 (Asaf sent a reference image: colours and graphics only, not its car)
+- White body; a teal `#268E93` lower sweep rising to the rear, ending in three claw strokes; teal arch outlines.
+- Twin hood stripes and a roof-to-tail centre stripe in teal.
+- Doors: a teal disc with the white falcon, then VEXAR and RACING.
+- Hood falcon and ducktail wordmark in teal; tail falcon bright; lamp sockets, mouth, diffuser and scoop mouths black.
+- Source of truth: `cad/render/paint_rx1.py`. To be made as a waterslide/vinyl set (not made yet).
+
 ## Palette (sampled from the files)
 | Role | Hex |
 |---|---|

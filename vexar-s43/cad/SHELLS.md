@@ -1,6 +1,8 @@
 # VEXAR S-43 shells
 
-## RX-1 "Negev": the original VEXAR rally shell (current default, v3.2)
+## RX-1 "Negev": the original VEXAR rally shell (current default, v3.4)
+
+v3.4 (owner notes, 2026-12-19): a muscle-car-spirited face, a supercar-spirited rear (v3.4e: dark falcon-eye lamp sockets, a wide black diffuser), no wing (ducktail), never wider than the wheels, crisp flares, scoops on the roof, hood and rear flares, a profile cut at 4.3–5.0, tight elliptical arches, and the white/teal VEXAR livery. Each note was taken as inspiration, never as a copy of a car; the list with the reasons is in the `shell_rx1.py` docstring and `README_v2.md`.
 
 Owner, 2026-12-19: "if you change the shell, make it a shape that does not infringe copyright: invent something that fits us, drawing on real rally cars."
 - The GT-R V2 and the Subaru SB01–SB03 reproduce real cars' protected designs, and V2 is a third-party model.

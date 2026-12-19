@@ -2,7 +2,7 @@
  "stl": "RX1.stl",
  "wb": 61.5,
  "size": {
-  "value": "L 102.4 W 46.0 top 33.9, width over rear arches 46.0",
+  "value": "L 103.7 W 41.9 top 34.2, width over rear arches 41.8",
   "result": "INFO",
   "note": "scale rule >= 44.5; the clearance check below is the real test"
  },
@@ -12,82 +12,82 @@
   "note": ""
  },
  "mass": {
-  "value": "10.1 g PA12",
+  "value": "9.5 g PA12",
   "result": "INFO",
   "note": "proposal <= 12 g for the GT-R class"
  },
  "wall": {
-  "value": "p5 1.02 / p50 1.20 / p95 2.16 mm",
+  "value": "p5 0.99 / p50 1.18 / p95 2.73 mm",
   "result": "PASS",
   "note": ""
  },
  "magnet_F": {
-  "value": "needs top z 16.7, stud range 14.7-20.7",
+  "value": "needs top z 18.0, stud range 14.7-20.7",
   "result": "PASS",
   "note": ""
  },
  "magnet_R": {
-  "value": "needs top z 23.8, stud range 18.7-26.7",
+  "value": "needs top z 23.1, stud range 18.7-26.7",
   "result": "PASS",
   "note": ""
  },
  "tightest": [
   {
-   "part": "cockpit_cover",
-   "gap": 0.63,
-   "steer": 0,
-   "bump": 0.0
+   "part": "tyre_front_L",
+   "gap": 0.49,
+   "steer": 25,
+   "bump": 0.75
+  },
+  {
+   "part": "tyre_front_R",
+   "gap": 0.49,
+   "steer": -25,
+   "bump": 0.75
   },
   {
    "part": "cockpit_module",
-   "gap": 0.65,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
-   "part": "magnets_front",
-   "gap": 0.75,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
-   "part": "magnets_rear",
-   "gap": 0.82,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
-   "part": "wire_h_D1",
-   "gap": 1.06,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
-   "part": "leds_rear",
-   "gap": 1.09,
+   "gap": 0.6,
    "steer": 0,
    "bump": 0.0
   },
   {
    "part": "power_switch",
-   "gap": 1.25,
+   "gap": 0.7,
    "steer": 0,
    "bump": 0.0
   },
   {
-   "part": "camera",
-   "gap": 1.33,
+   "part": "magnets_front",
+   "gap": 0.7,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "cockpit_cover",
+   "gap": 0.71,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "magnets_rear",
+   "gap": 0.73,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "screws_ti",
+   "gap": 0.75,
    "steer": 0,
    "bump": 0.0
   }
  ],
  "clearance": {
-  "value": "min 0.63 (cockpit_cover)",
+  "value": "min 0.49 (tyre_front_L)",
   "result": "PASS",
   "note": ""
  },
  "camera": {
-  "value": "43.5 % of the view covered",
+  "value": "48.4 % of the view covered",
   "result": "INFO",
   "note": "GT-R V2 reference ~42 %"
  },
