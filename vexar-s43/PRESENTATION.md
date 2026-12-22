@@ -28,7 +28,7 @@ The juice never changes. People price the glass before they taste the juice. Bef
    - A number on the box (latency, calibration, serial) is a measured number.
    - The source for these limits is Israeli consumer-protection law and the `consumer-psychology-ethics` limits.
 5. **Own the glass.**
-   - The visible design has to be ours: the shell, the livery and the eagle.
+   - The visible design has to be ours: the shell, the livery and the Apex V emblem (brand v2, `brand/BRAND.md`).
    - A copy of a real car's body cannot be sold and cannot be built into a brand. That is why RX-1 replaced the GT-R as the shell (see `cad/SHELLS.md`).
 6. **Show the hero first.** Every report, shop page and pitch opens with the best real image of the thing, such as a studio render or a photo. Tables and specs come after it.
 
@@ -53,7 +53,7 @@ The juice never changes. People price the glass before they taste the juice. Bef
 | GT-R V2 reference shell as the body | wrong glass: a copy of a protected design, not ours, not print-ready | **replaced by the original RX-1 "Negev" rally shell** (this change). GT-R stays in git history. |
 | Subaru SB03 shell | same problem (Subaru's design) | display study only, not for sale |
 | MJF parts left natural sand-blasted grey | fine hidden, cheap-looking when visible | visible parts are dyed black and vapour-smoothed (satin); hidden parts stay raw |
-| Teal wheel caps with the chrome eagle | right: this is the orange slice | keep it on every tier |
+| Signal-blue anodised Ti wheel nuts with the V | right: this is the orange slice | keep it on every tier |
 | Ti printed knuckles and bulkhead (METAL_PLAN) | right glass, but only if it is seen | show it through the arches and in the box (Signature) |
 | Per-car speed calibration (AEQUITAS) | hidden juice | print it: the **Car Passport** shows the car's own calibration and measured latency |
 | Digital hood ad in the driver view | right: sponsor glass that costs no latency | keep it; ads must never cover the road |

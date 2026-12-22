@@ -17,7 +17,7 @@
   "note": "proposal <= 12 g for the GT-R class"
  },
  "wall": {
-  "value": "p5 0.99 / p50 1.19 / p95 3.07 mm",
+  "value": "p5 0.99 / p50 1.19 / p95 3.08 mm",
   "result": "PASS",
   "note": ""
  },

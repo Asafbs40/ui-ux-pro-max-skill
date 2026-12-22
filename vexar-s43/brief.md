@@ -39,8 +39,8 @@ A 1:43 car drives the VEXAR Circuit (14.73 m figure-8, 280 mm wide, one bridge) 
 
 ## Style notes
 
-- Brand: teal `#268E93`, chrome eagle, grey `#918c8e`; livery in `cad/render/livery.js`
-- MJF parts left natural sand-blasted grey; turquoise wheel caps with the eagle
+- Brand v2 (2026-12-22): VEXAR Micro Motorsport. Obsidian `#0C0E11`, volt `#E4FF00`, signal blue `#0088FF`, silver `#D1D5DB`, Apex V emblem (`brand/BRAND.md`); RX-1 livery in `cad/render/paint_rx1.py`
+- MJF parts left natural sand-blasted grey; signal-blue anodised wheel nuts with the V
 
 ---
 

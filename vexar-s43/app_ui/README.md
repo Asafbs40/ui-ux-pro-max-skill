@@ -15,7 +15,7 @@
   - F1 timing: purple = overall best, green = personal best, yellow = slower.
   - Yellow and blue flags, red then green start lights, red LIVE indicator.
   - Team colours in the standings tower and on the map.
-- Brand: only the official assets in `../brand/`: the lockup in the top-left, the VRC mark on the start screen and the shield crest on the rotate screen. They are embedded as base64 (about 25 KB). Palette: black, teal #268E93 / #28a0a8, chrome, grey #918c8e. Loss is shown in white with ▲, gain in teal with ▼.
+- Brand: brand v2, VEXAR Micro Motorsport (`../brand/BRAND.md`). The lockup is in every header, the team badge on the start screen and the Apex V on the rotate screen, embedded as base64 from `../brand/web/v2_*.png`. League and shop use volt `#E4FF00` (black text on it). The driving screen uses signal blue `#0088FF` as its accent, because yellow is reserved for flags.
 - Latency rules:
   - The video is the only moving layer.
   - The HUD updates at most 10 times a second.

@@ -1,5 +1,7 @@
 # VEXAR S-43 Atelier: the chassis as a luxury object (v3.3, metal plate v3.4)
 
+> **Brand v2 (owner, 2026-12-22) supersedes the brand colour and mark below.** Wherever this page says eagle, read the Apex V emblem. Wherever it says teal (`#268E93`), read: the cover fills are silver V, volt swoosh and coachline, and blue swoosh; the wheel nuts are signal-blue anodised; the tyre letters are volt. The underside checker streaks are now the lockup swooshes. The materials, finishes and the "one hero mark per view" rule stand. See `../brand/BRAND.md`.
+
 **v3.4 (owner: "I prefer the lower chassis to be metal, not PCB"):** the structure is now a 0.9 mm 6061-T6 plate, hard black anodised, with a 0.1 polyimide film and a 0.6 mm 4-layer board on top that still carries the wiring. The underside lockup moves from immersion silver on the PCB to engraving through the anodise (bright aluminium). The stack, the RF and shorts reasoning and what is not verified are in `README_v2.md` (v3.4).
 
 Owner, 2026-12-19: "improve the chassis and how it looks, with more serious branding; think luxury product meets sport."

@@ -520,3 +520,18 @@ Owner: "build the layout for simple, quick assembly." Every module is built and 
 - **Final assembly:** 19 solder joints → 8 (the XIAO harness only).
 - **Checks:** interference at WB 59 / 66, steer ±25: only the intended contacts. Shell gate rerun.
 - **Not verified:** JST envelopes against the datasheets, real assembly time, the harness is still soldered, the crash box / spine leg / pod still screw in from below (one flip).
+
+### v3.5: brand v2, VEXAR Micro Motorsport
+
+Owner, 2026-12-22: "this is the new branding, apply it everywhere." Source: `../brand/BRAND.md`.
+- `brand_vec.py` re-traced from the owner's sheet. The keys are: `emblem*` (Apex V), `lockup_*`, `wordmark`, `tagline`.
+- **Chassis:**
+  - Cockpit cover: Apex V 9 mm, debossed 0.25, with three enamel fills (silver V, volt swoosh plus coachline, blue swoosh).
+  - Underside: the lockup is laser-engraved, and MICRO MOTORSPORT is at the nose.
+  - Wheel nuts: Ti anodised signal blue.
+  - Sidewall letters: volt ink.
+- **RX-1 shell:**
+  - Apex V debossed on the hood (10 mm, upright seen from above) and the tail (4.4 mm). VEXAR stays on the ducktail.
+  - Livery v4: obsidian body, volt sweep plus blue swoosh, door number 43.
+  - Colourways: `VEXAR_LIVERY=team|blue|mono`.
+- Earlier sections on this page that mention the eagle, falcon or teal are history.

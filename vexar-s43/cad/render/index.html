@@ -22,7 +22,7 @@ const gr=g.createRadialGradient(256,200,10,256,256,380);gr.addColorStop(0,'#2a2e
 g.fillStyle=gr;g.fillRect(0,0,512,512);const bgt=new THREE.CanvasTexture(cv);bgt.colorSpace=THREE.SRGBColorSpace;scene.background=bgt;
 const pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),0.02).texture;scene.environmentIntensity=0.45;
 // lights: softbox key, cool rim, warm kicker
-const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(-70,150,80);key.castShadow=true;key.shadow.mapSize.set(4096,4096);key.shadow.radius=4;key.shadow.bias=-0.0004;
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(-70,150,80);key.castShadow=true;key.shadow.mapSize.set(4096,4096);key.shadow.radius=4;key.shadow.bias=-0.0004;key.shadow.normalBias=0.25;
 Object.assign(key.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:20,far:420});scene.add(key);
 const rim=new THREE.DirectionalLight(0xa9c6ff,2.0);rim.position.set(110,60,-110);scene.add(rim);
 const kick=new THREE.DirectionalLight(0xffffff,0.0);kick.position.set(120,20,90);scene.add(kick);
@@ -58,10 +58,12 @@ function mat(n,c){
   else if(/kingpin_bushes/.test(n)) set(0xc9a24a,.22,1);
   else if(/rear_hubs/.test(n)) set(0xc9ccd1,.22,1);                                                                    // v3.3 nickel-plated brass
   else if(n==='cockpit_cover') set(0x1d1e22,.42,0,{clearcoat:.45,clearcoatRoughness:.3});                              // v3.3 PA12 vapour-smoothed satin
-  else if(n==='cockpit_cover_fill') set(0x268e93,.22,0,{clearcoat:1,clearcoatRoughness:.08});                          // teal enamel fill
+  else if(n==='cockpit_cover_fill') set(0xe4ff00,.22,0,{clearcoat:1,clearcoatRoughness:.08});                          // brand v2: volt enamel fill
+  else if(n==='cockpit_cover_fill_blue') set(0x0088ff,.22,0,{clearcoat:1,clearcoatRoughness:.08});                    // signal-blue enamel
+  else if(n==='cockpit_cover_fill_v') set(0xd1d5db,.25,.6,{clearcoat:1,clearcoatRoughness:.08});                     // brushed-silver enamel
   else if(/knuckle|front_bulkhead/.test(n)) set(0x8e8b85,.38,1);                                                       // v3.1 SLM Ti-6Al-4V, bead-blast satin (warm)                                                    // stock brass
   else if(/pcb_gold|battery_pads|motor_tabs/.test(n)) set(0xd4d4d8,.16,1);                             // immersion silver / bright metal
-  else if(n==='pcb_brand_stripes') set(0xd8dde2,.22,1);                           // exposed silver (teal = optional pad print)
+  else if(n==='pcb_brand_stripes') set(0xd8dde2,.22,1);                           // exposed silver (volt / blue = optional pad print)
   else if(n==='worm') set(0xc9a24a,.2,1);                                                                             // stock brass worm
   else if(/mag_nuts/.test(n)) set(0x26272a,.4,1);                                                                  // v3.3 black zinc nuts
   else if(/mag_studs/.test(n)) set(0x26272a,.4,1);                                                                   // black-oxide set screws
@@ -71,9 +73,9 @@ function mat(n,c){
   else if(n==='battery_pcm') set(0x141517,.35,0,{clearcoat:.8,clearcoatRoughness:.2});                  // v3.3 black kapton
   else if(n==='pcb_passives') set(0x8a7b62,.45,0);
   else if(/tyre/.test(n)) set(0x121212,.88,0,{sheen:.4,sheenRoughness:.8,sheenColor:new THREE.Color(0x333333)});
-  else if(/letters/.test(n)) set(0x19c6cf,.45,0,{emissive:new THREE.Color(0x268e93),emissiveIntensity:.25});
+  else if(/letters/.test(n)) set(0xe4ff00,.45,0,{emissive:new THREE.Color(0x9fb300),emissiveIntensity:.2});
   else if(/^rim_/.test(n)) set(0xd9dce0,.2,1,{clearcoat:.3,clearcoatRoughness:.15});                                // v2.8: metal-printed Ti rims, polished silver
-  else if(/^cap_/.test(n)) set(0x268e93,.22,.75,{clearcoat:1,clearcoatRoughness:.1});
+  else if(/^cap_/.test(n)) set(0x0a63c2,.22,.85,{clearcoat:1,clearcoatRoughness:.1});                                 // Ti anodised signal blue
   else if(/bearings/.test(n)) set(0xdfe2e6,.1,1);
   else if(/kingpins|axle|tie_rods|thrust_ball|springs/.test(n)) set(0xc4c8ce,.2,1);
   else if(/magnets/.test(n)) set(0xaeb4bb,.22,1);
@@ -114,13 +116,13 @@ new GLTFLoader().parse((s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i
     // painted shell (vertex colours, chassis frame) replaces body_ref: used for shells with their own livery (RX-1)
     new GLTFLoader().parse((s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})(window.VEXAR_PAINT),'',pg=>{
       const ref=(window.bodies||[]).filter(o=>/^body_ref/.test(o.userData.bn));const par=ref.length?ref[0].parent:root;
-      ref.forEach(o=>{o.visible=false});window.bodies=(window.bodies||[]).filter(o=>!/^body_ref/.test(o.userData.bn));
-      pg.scene.traverse(o=>{if(!o.isMesh)return;o.geometry.computeVertexNormals();
+      ref.forEach(o=>{o.visible=false;o.userData.paintHidden=1;o.material=new THREE.MeshBasicMaterial({visible:false})});   // the painted shell replaces it: never draw both (z-fighting)window.bodies=(window.bodies||[]).filter(o=>!/^body_ref/.test(o.userData.bn));
+      pg.scene.traverse(o=>{if(!o.isMesh)return;if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
         const pm=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.28,metalness:.05,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});
         const mm=new THREE.Mesh(o.geometry,pm);mm.castShadow=true;mm.userData.body=1;mm.userData.bn='body_paint';mm.userData.livMat=pm;mm.userData.blackMat=pm;mm.visible=false;
         let q=ref.length?ref[0]:null;if(q){q.updateWorldMatrix(true,false);}par.add(mm);window.bodies.push(mm)});
       window.ready=true})})});
-// ---------- studio set (brand look): grey base plate, teal light lines, carbon mat, phone with the real HUD
+// ---------- studio set (brand look): grey base plate, signal-blue light lines (brand v2), carbon mat, phone with the real HUD
 const studio=new THREE.Group();studio.visible=false;scene.add(studio);
 {const plate=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.MeshStandardMaterial({color:0x16191d,roughness:.85,metalness:.1,envMapIntensity:.15}));
  plate.rotation.x=-Math.PI/2;plate.position.y=0.02;plate.receiveShadow=true;studio.add(plate);
@@ -131,7 +133,7 @@ const studio=new THREE.Group();studio.visible=false;scene.add(studio);
  const sh2=new THREE.Shape();const W2=78,D2=46,C2=12;sh2.moveTo(-W2+C2,-D2);sh2.lineTo(W2-C2,-D2);sh2.lineTo(W2,-D2+C2);sh2.lineTo(W2,D2-C2);sh2.lineTo(W2-C2,D2);sh2.lineTo(-W2+C2,D2);sh2.lineTo(-W2,D2-C2);sh2.lineTo(-W2,-D2+C2);sh2.closePath();
  const mat2=new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:0.6,bevelEnabled:false}),new THREE.MeshPhysicalMaterial({map:ct,roughness:.55,metalness:0,clearcoat:.35,clearcoatRoughness:.35,envMapIntensity:.12}));
  mat2.rotation.x=-Math.PI/2;mat2.receiveShadow=true;studio.add(mat2);
- const glow=new THREE.MeshStandardMaterial({color:0x0b2c2f,emissive:new THREE.Color(0x10b8c2),emissiveIntensity:1.15,roughness:.4});
+ const glow=new THREE.MeshStandardMaterial({color:0x002a52,emissive:new THREE.Color(0x0088ff),emissiveIntensity:1.15,roughness:.4});
  const strip=(pts)=>{for(let i=0;i<pts.length-1;i++){const [x0,z0]=pts[i],[x1,z1]=pts[i+1];const L=Math.hypot(x1-x0,z1-z0);
    const m=new THREE.Mesh(new THREE.BoxGeometry(L,0.5,1.1),glow);m.position.set((x0+x1)/2,0.3,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);studio.add(m)}};
  const o=6;strip([[-W2+C2-o,-D2-o],[W2-C2+o,-D2-o],[W2+o,-D2+C2-o],[W2+o,D2-C2+o],[W2-C2+o,D2+o],[-W2+C2-o,D2+o],[-W2-o,D2-C2+o],[-W2-o,-D2+C2-o],[-W2+C2-o,-D2-o]]);

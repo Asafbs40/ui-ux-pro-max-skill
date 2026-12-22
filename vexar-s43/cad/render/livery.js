@@ -3,7 +3,7 @@
 // Sponsor names are set in our own type (no third-party logo artwork): placeholders until each
 // sponsor approves its mark.
 (function () {
-  const C = 2048, TEAL = '#268E93', TEAL2 = '#28a0a8', GREY = '#918c8e', INK = '#0d0e10', PEARL = '#eef0f1';
+  const C = 2048, TEAL = '#E4FF00', TEAL2 = '#0088FF', GREY = '#D1D5DB', INK = '#0C0E11', PEARL = '#0C0E11';   // brand v2 (names kept): volt, signal blue, silver, obsidian
   const SPONSORS = ['LYXO', 'GLANCE', 'THE BRIDGE'];
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
@@ -79,7 +79,7 @@
 
   window.makeLivery = async function () {
     const cv = document.createElement('canvas'); cv.width = cv.height = C; const c = cv.getContext('2d');
-    const img = { eagle: await load('livery/eagle_teal.png'), vrc: await load('livery/vrc_teal_on_white.png') };
+    const img = { eagle: await load('livery/vmark_on_dark.png'), vrc: null };
     side(c, 0, 'left'); side(c, 512, 'right'); top(c, img);
     window.liveryCanvas = cv;
     return cv;

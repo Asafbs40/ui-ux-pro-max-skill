@@ -9,7 +9,7 @@ model). RX-1 is drawn from scratch around the chassis. It borrows rally *ideas*,
   hood louvres (heat extraction)                           - Rally1 / 90s WRC practice
   ducktail and diffuser fins                               - rally / muscle aero (v3.4: no wing)
   mud flaps, light bar                                      - rally kit (v3.4: flaps gone with the higher cut)
-VEXAR's own: falcon-eye tail sockets, the falcon in hood, tail and door, door and fuel-cap details
+VEXAR's own: falcon-eye tail sockets, (brand v2, 2026-12-22: the Apex V emblem replaces the falcon) in hood, tail and door, door and fuel-cap details
 sized for MJF PA12 (>= 0.4 mm features).
 
 v3.4 (owner, 2026-12-19), each line an owner request:
@@ -105,8 +105,11 @@ def line2(px, pz, a, b):
 _LOGO = {}
 
 
+HOOD_EMBLEM = (-10.8, 10.0)       # centre x, width across the car (brand v2 Apex V)
+
+
 def logo(name, u, v, width):
-    """Signed distance (mm) to the VEXAR mark `name` ('eagle' / 'wordmark') drawn `width` mm wide,
+    """Signed distance (mm) to the VEXAR mark `name` ('emblem', 'emblem_v', 'wordmark', ...) drawn `width` mm wide,
     centred on (u, v) = (0, 0), u to the right, v up as on the brand sheet. Negative inside."""
     from scipy import ndimage
     if name not in _LOGO:
@@ -275,8 +278,8 @@ def sdf(x, y, z, arches=True):
     near = (x > 74.0) & (ay < 2.5) & (z > 13.6) & (z < 17.4)
     if np.any(near):
         fal = np.full(np.shape(x), 9.0)
-        fal[near] = logo("eagle", y[near], z[near] - 15.5, 3.8)
-        d = smax(d, -np.maximum.reduce([fal, tz - 0.3, 70.0 - x]), 0.05)   # falcon debossed 0.3 under the sockets
+        fal[near] = logo("emblem", y[near], z[near] - 15.5, 4.4)
+        d = smax(d, -np.maximum.reduce([fal, tz - 0.3, 70.0 - x]), 0.05)   # brand v2: Apex V debossed 0.3 between the sockets
     keep = ryz - 2.2
     m_tail = np.maximum.reduce([tail_panel(y, z), tz - 0.7, 70.0 - x])
     d = smax(d, -smax(m_tail, -np.maximum(keep, tz - 0.2), 0.05), 0.12)
@@ -323,11 +326,12 @@ def sdf(x, y, z, arches=True):
     xs0, xs1 = WB - FLARES[1][1] - 5.5, WB - FLARES[1][1] + 0.2
     m_rear = smax_all([xs0 - x, x - xs1, 11.6 - z, z - 15.2, (W_CORE(x) - 0.55) - ay], 0.2)
     d = smax(d, -np.minimum.reduce([m_roof, m_hood, m_rear]), 0.1)
-    # brand: eagle debossed on the hood (beak forward), VEXAR on the wing, eagle on the tail panel (0.3-0.35 deep)
+    # brand v2 (2026-12-22): Apex V emblem debossed on the hood (upright seen from above, nose up), VEXAR on the
+    # ducktail, the emblem on the tail panel (0.3-0.35 deep)
     near = (x > -18) & (x < -3.5) & (ay < 5.5) & (z > 14)
     if near.any():
         e = np.full(x.shape, 9.0)
-        e[near] = logo("eagle", -(x[near] + 10.8), -y[near], 11.6)
+        e[near] = logo("emblem", -y[near], -(x[near] - HOOD_EMBLEM[0]), HOOD_EMBLEM[1])
         hood_s = hood_top(x, y) - 0.35
         d = smax(d, -smax(e, hood_s - z, 0.05), 0.05)
     # v3.4b VEXAR wordmark debossed 0.3 on the ducktail deck (it was on the wing)

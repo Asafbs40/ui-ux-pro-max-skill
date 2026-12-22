@@ -13,8 +13,8 @@ Architecture (decisions and why):
   * v3.4: METAL CHASSIS. 0.9 mm 6061-T6 plate (black anodise) + 0.1 polyimide + 0.6 mm wiring PCB = the
     same 1.6 stack and z as the v3.3 1.6 mm FR4 board. (v3.3 text:) PCB IS THE CHASSIS. It is the
     structure, the wiring harness (DRV8833 driver, power switch, servo/battery/LED
-    pads all routed in copper) and the brand plate underneath: the VEXAR eagle
-    lockup and chassis number are exposed silver copper on black, teal UV print. Made by any PCB
+    pads all routed in copper) and the brand plate underneath: the VEXAR Micro Motorsport
+    lockup and chassis number are exposed silver copper on black (brand v2, 2026-12-22). Made by any PCB
     fab, assembled by machine. FR4, not carbon: carbon detunes 2.4 GHz.
   * WORM FINAL DRIVE 14:1. A two-stage spur train cannot fit: with a Ø15 tyre the
     rear axle passes through the plane of the intermediate big gear (r 6.3 > centre
@@ -59,7 +59,7 @@ import gears
 import vexar_s43 as v1
 from vexar_s43 import box, cyl_x, cyl_y, cyl_z, rod, poly_plate, mirror_y, union_all, text_solid, mark_solid, face_plane
 
-# Official brand outlines (eagle, VEXAR wordmark, lockup with checker streaks), vectorised from ../brand/src by brand_vec.py
+# Official brand v2 outlines (Apex V emblem, VEXAR wordmark, Micro Motorsport lockup), vectorised from ../brand/src/v2 by brand_vec.py
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "brand_vec.json")) as _f:
     BRAND = json.load(_f)
 
@@ -226,8 +226,8 @@ def pcb_mask_edges():
 
 
 # underside branding. Board finish: immersion silver (whole board) so the exposed copper reads as the chrome
-# eagle; the checker streaks + stripes are exposed silver too (fab review: JLCPCB/PCBWay silkscreen is
-# white/black/yellow only, no teal). Optional teal = post-fab pad print, not part of the board order.
+# brand; the lockup swooshes + stripes are exposed silver too (fab review: JLCPCB/PCBWay silkscreen is
+# white/black/yellow only). Optional volt/blue = post-fab pad print, not part of the board order.
 GOLD_T = 0.05
 LASER_D = 0.05                   # MJF PA12 markings: fibre-laser marked after print (MJF needs >=0.5 mm strokes)
 TEAL_T = 0.03
@@ -240,17 +240,17 @@ def _lockup_origin():
 
 
 def underside_gold():
-    """Exposed silver: the eagle + VEXAR lockup, model/serial text, the wheelbase scale."""
+    """Exposed silver: the VEXAR Micro Motorsport lockup (letters), model/serial text, the wheelbase scale."""
     z = PCB_Z0
     o = (0, 0, -1)
     items = [
-        brand_solid("lockup_eagle", _lockup_origin(), (0, 1, 0), o, LOCKUP_W, -GOLD_T),
         brand_solid("lockup_word", _lockup_origin(), (0, 1, 0), o, LOCKUP_W, -GOLD_T),
+        brand_solid("lockup_tag", _lockup_origin(), (0, 1, 0), o, LOCKUP_W, -GOLD_T),
         text_solid("S-43", (42.0, 7.5, z), (0, 1, 0), o, 2.4, -GOLD_T),
         text_solid("No. 001", (46.5, -7.0, z), (0, 1, 0), o, 2.0, -GOLD_T),
         text_solid("ENGINEERED IN ISRAEL", (50.2, 0.0, z), (0, 1, 0), o, 1.25, -GOLD_T, bold=False),
         text_solid("WHEELBASE", (65.0 - 0.5, 4.2, z), (0, 1, 0), o, 0.9, -GOLD_T, bold=False),
-        text_solid("VEXAR RACING", (-8.3, 0.0, z), (0, 1, 0), o, 1.4, -GOLD_T, bold=False),
+        text_solid("MICRO MOTORSPORT", (-8.3, 0.0, z), (0, 1, 0), o, 1.0, -GOLD_T, bold=False),
     ]
     # wheelbase scale beside the left rear slot: the screw head is the pointer
     dx, ys = POD_REL[2]
@@ -295,12 +295,11 @@ def _underside_lines_2d():
     return unary_union([edge] + pockets).difference(keep_out)
 
 
-def underside_teal():
-    """Exposed immersion silver (fab baseline): the lockup's checker streaks plus the Atelier
-    edge line and pocket outlines (_underside_lines_2d). Teal is an optional post-fab pad print
-    over the checker streaks only; the board house cannot print teal."""
+def underside_lines():
+    """Laser-engraved lines: the lockup's two swooshes plus the Atelier edge line and pocket outlines
+    (_underside_lines_2d). Volt / signal blue in the swooshes is an optional post-process pad print."""
     z = PCB_Z0
-    items = [brand_solid("lockup_checks", _lockup_origin(), (0, 1, 0), (0, 0, -1), LOCKUP_W, -TEAL_T)]
+    items = [brand_solid(k, _lockup_origin(), (0, 1, 0), (0, 0, -1), LOCKUP_W, -TEAL_T) for k in ("lockup_volt", "lockup_blue")]
     g = _underside_lines_2d()
     polys = list(g.geoms) if hasattr(g, "geoms") else [g]
     for p in polys:
@@ -847,17 +846,17 @@ def cockpit_module():
 
 
 def deck_badge():
-    """6061 aluminium 0.5 mm from stock sheet, brushed, bonded on the cell deck: the eagle,
+    """6061 aluminium 0.5 mm from stock sheet, brushed, bonded on the cell deck: the VEXAR wordmark,
     engraved by hand at assembly (the drawn cut is the engraving guide)."""
     z0 = DECK_Z + DECK_T
     b = _brk(box(23.8, 32.2, 6.2, 15.4, z0, z0 + 0.5).edges("|Z").fillet(1.2), 0.1)
-    return b.cut(brand_solid("wordmark", (28.0, 10.8, z0 + 0.5), (0, -1, 0), (0, 0, 1), 6.4, LASER_D))   # v3.3: the eagle moved to the cover
+    return b.cut(brand_solid("wordmark", (28.0, 10.8, z0 + 0.5), (0, -1, 0), (0, 0, 1), 6.4, LASER_D))   # v3.3: the emblem is on the cover
 
 
 # ---------------------------------------------------------------- v3.3 Atelier: cockpit cover (luxury meets sport)
 COVER = dict(x0=33.4, x1=55.0, y0=-4.25, y1=15.45, z0=16.1, z1=23.8, t=0.8, r=1.5)   # on the cradle walls (top 16.1); 0.65 air over the USB-C
-COVER_EAGLE = (39.6, 5.6, 7.0)          # x, y, width: the chassis' one hero mark
-COVER_FILL = 0.15                       # teal paint fill, leaves 0.1 recess (eagle 0.25 deep, coachline 0.25 deep)
+COVER_EMBLEM = (39.8, 5.6, 9.0)         # x, y, width: the chassis' one hero mark, the Apex V (brand v2)
+COVER_FILL = 0.15                       # enamel paint fill, leaves 0.1 recess (emblem 0.25 deep, coachline 0.25 deep)
 
 
 def _coachline(z, depth):
@@ -871,8 +870,8 @@ def _coachline(z, depth):
 def cockpit_cover():
     """MJF PA12 (dyed black, vapour-smoothed satin), 0.8 walls and a 1.05 top: a tunnel over the XIAO, open front and rear
     (airflow front to rear, USB-C reachable, camera flex and coax pass), clipped on the cradle walls.
-    PA12, not aluminium: the U.FL and the coax run under it (antenna keep-out). One hero mark: the eagle,
-    debossed 0.25 and teal paint-filled, inside a 0.6 teal coachline. Pin holes over BOOT and RESET."""
+    PA12, not aluminium: the U.FL and the coax run under it (antenna keep-out). One hero mark: the Apex V emblem,
+    debossed 0.25 and paint-filled (V silver, swooshes volt + signal blue), inside a 0.6 volt coachline. Pin holes over BOOT and RESET."""
     c = COVER
     out = box(c["x0"], c["x1"], c["y0"], c["y1"], c["z0"], c["z1"]).edges(">Z").fillet(c["r"])
     tt = c["t"] + 0.25                                      # top 1.05: keeps 0.8 under the 0.25 deboss (DfAM rule)
@@ -884,12 +883,14 @@ def cockpit_cover():
         cv = cv.cut(box(x, x + 0.8, 0.6, 10.6, c["z1"] - 2, c["z1"] + 1).edges("|Z").fillet(0.39))
     for y in (12.4, -1.2):                                                            # BOOT / RESET pin holes
         cv = cv.cut(cyl_z(1.0, c["z1"] - 2, c["z1"] + 1, 50.2, y))
-    ex, ey, ew = COVER_EAGLE
-    cv = cv.cut(brand_solid("eagle", (ex, ey, c["z1"]), (0, -1, 0), (0, 0, 1), ew, 0.25))
+    ex, ey, ew = COVER_EMBLEM
+    cv = cv.cut(brand_solid("emblem", (ex, ey, c["z1"]), (0, -1, 0), (0, 0, 1), ew, 0.25))
     cv = cv.cut(_coachline(c["z1"], 0.25))
-    fill = brand_solid("eagle", (ex, ey, c["z1"] - 0.1), (0, -1, 0), (0, 0, 1), ew, COVER_FILL).union(
-        _coachline(c["z1"] - 0.1, COVER_FILL))
-    return cv, fill
+    fz = c["z1"] - 0.1
+    fills = {"volt": brand_solid("emblem_volt", (ex, ey, fz), (0, -1, 0), (0, 0, 1), ew, COVER_FILL).union(_coachline(fz, COVER_FILL)),
+             "blue": brand_solid("emblem_blue", (ex, ey, fz), (0, -1, 0), (0, 0, 1), ew, COVER_FILL),
+             "v": brand_solid("emblem_v", (ex, ey, fz), (0, -1, 0), (0, 0, 1), ew, COVER_FILL)}
+    return cv, fills
 
 
 def xiao_stack():
@@ -1237,13 +1238,13 @@ def mag_studs_rear():
 
 # ---------------------------------------------------------------- wheels
 def brand_cap_letters(x, yc, side):
-    """Same envelopes as v1: Ø2.8 cap (teal anodised, eagle cut to bare metal) and raised sidewall wordmarks."""
+    """Same envelopes as v1: Ø2.8 cap (signal-blue anodised, the V cut to bare metal) and raised sidewall wordmarks."""
     w, d = TYRE_W, v1.P["tyre_d"]
     y0, y1 = yc - w / 2, yc + w / 2
     cy = sorted((y1 - 0.6, y1 + 0.4)) if side > 0 else sorted((y0 - 0.4, y0 + 0.6))
     cap = cyl_y(2.8, *cy, x, AZ).cut(cyl_y(1.0, y0 - 2, y1 + 2, x, AZ))
     yf = y1 + 0.4 if side > 0 else y0 - 0.4
-    cap = cap.cut(brand_solid("eagle", (x, yf, AZ + 0.55), (-side, 0, 0), (0, side, 0), 2.3, 0.3))   # v2.9: 0.3 deep (SLA minimum), paint-filled
+    cap = cap.cut(brand_solid("emblem_v", (x, yf, AZ + 0.55), (-side, 0, 0), (0, side, 0), 2.3, 0.3))   # v2.9: 0.3 deep (SLA minimum), paint-filled
     yt = y1 if side > 0 else y0
     r_txt = d / 2 - 1.05
     letters = brand_solid("wordmark", (x, yt, AZ + r_txt), (-side, 0, 0), (0, side, 0), 5.2, -0.08).union(
@@ -1252,8 +1253,8 @@ def brand_cap_letters(x, yc, side):
 
 
 # ---------------------------------------------------------------- v3: centre-lock wheel interface (retail swap)
-# One part for all four wheels: a turned Ti-6Al-4V M2x0.4 cap nut, closed face, 2 spanner holes, eagle laser-marked,
-# teal anodised. Front: clamps the outer MR52 inner race (Ø2.8 boss). Rear: clamps the rim's hex face onto the hub.
+# One part for all four wheels: a turned Ti-6Al-4V M2x0.4 cap nut, closed face, 2 spanner holes, the V laser-marked,
+# signal-blue anodised (Ti anodises blue natively, no dye). Front: clamps the outer MR52 inner race (Ø2.8 boss). Rear: clamps the rim's hex face onto the hub.
 NUT_D, NUT_H, NUT_BOSS = 3.8, 1.5, 0.3
 NUT_FACE = 0.4                   # v3.1: closed nut face (was 0.25; the axle end also ran into it)
 NUT_REACH_F, NUT_REACH_R = 3.05, 3.3   # axle end beyond the wheel centre plane: 0.15 short of the tap-drill bottom, 1.25 mm (3 threads) engaged
@@ -1373,8 +1374,8 @@ def body_parts():
 # ---------------------------------------------------------------- build
 BLACK, GOLD, PA12, TITAN, GUNMETAL = "#141517", "#c9ccd1", "#2b2d31", "#d6d8db", "#4a5058"   # PA12: MJF dyed black, vapour-smoothed (satin)
 ALU, BRASS, OXIDE = "#c4c8cd", "#c9a24a", "#2a2b2e"           # brushed 6061, brass, black-oxide steel
-SILVER, TEAL, BRAND_GREY = "#c9ccd1", "#268E93", "#918c8e"
-GOLD_PLATE = "#c9a24a"                                       # plain ENIG on bought-in boards (XIAO pads, motor tabs)   # brand: chrome/silver, teal, grey (../brand/BRAND.md)
+SILVER, VOLT, SIGNAL_BLUE, BRAND_SILVER = "#c9ccd1", "#E4FF00", "#0088FF", "#D1D5DB"   # brand v2 (../brand/BRAND.md)
+GOLD_PLATE = "#c9a24a"                                       # plain ENIG on bought-in boards (XIAO pads, motor tabs)
 
 
 def soften(wp, r):
@@ -1402,15 +1403,15 @@ def build(with_body=True, steer=0.0):
     xpcb, xshield, xusb, xpads, xmisc = xiao_stack()
     cam, lens = camera()
     comps = pcb_components()
-    cover, cover_fill = cockpit_cover()
+    cover, cover_fills = cockpit_cover()
     mf_s, mf_c = mag_studs_front()
     mr_s, mr_c = mag_studs_rear()
     parts = [
         ("chassis_plate_al", chassis_plate(), "#1d1f22", "v3.4 6061-T6 0.9 mm chassis plate, hard black anodise, CNC/laser cut, bonded to GND at the 4 cockpit-leg screws"),
         ("chassis_iso_film", iso_film(), "#8a5a1c", "v3.4 polyimide film 0.1 mm, PSA both sides: insulates the wiring board from the plate"),
         ("pcb_chassis", pcb(), BLACK, "v3.4 0.6 mm 4-layer FR4 wiring board on the plate, matte black mask, ENIG"),
-        ("plate_engrave_lockup", underside_gold(), SILVER, "Laser-engraved through the black anodise (bright aluminium): falcon + VEXAR lockup, S-43, No. 001, wheelbase scale (modelled 0.05 proud for the render)"),
-        ("plate_engrave_lines", underside_teal(), SILVER, "Laser-engraved: lockup checker streaks, diamond-cut edge line, pocket outlines"),
+        ("plate_engrave_lockup", underside_gold(), SILVER, "Laser-engraved through the black anodise (bright aluminium): VEXAR Micro Motorsport lockup, S-43, No. 001, wheelbase scale (modelled 0.05 proud for the render)"),
+        ("plate_engrave_lines", underside_lines(), SILVER, "Laser-engraved: lockup swooshes, diamond-cut edge line, pocket outlines"),
         ("skid_buttons", skid_buttons(), "#1a1b1d", "6x printed PA12 skid buttons, 1.3 proud, replaceable: protect the silver"),
         ("drv8833", comps["drv8833"], "#0b0c0d", "TI DRV8833 WQFN-16 4x4, bridges paralleled (3 A)"),
         ("pcb_passives", pcb_passives(), "#8a6d3b", "0603 resistors / MLCCs"),
@@ -1449,8 +1450,10 @@ def build(with_body=True, steer=0.0):
         ("battery_connector", box(55.3, 57.3, 2.1, 6.3, 9.8, 12.4), "#151618", "2-pin 1.25 mm in-line connector: cell swaps without soldering"),
         ("battery_label", battery_label(), "#a9adb3", "silver foil cell label: VEXAR 1S, capacity, date code (v3.3)"),
         ("cockpit_module", drop_slivers(cockpit_module()), PA12, "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine"),
-        ("cockpit_cover", cover, PA12, "v3.3 MJF PA12 cockpit cover, dyed black, vapour-smoothed satin, 0.8 walls / 1.05 top: eagle + coachline debossed 0.25, louvres, BOOT/RESET pin holes; RF-transparent over the U.FL"),
-        ("cockpit_cover_fill", cover_fill, TEAL, "teal enamel paint fill in the eagle and the coachline (0.15, hand-filled and wiped)"),
+        ("cockpit_cover", cover, PA12, "v3.3 MJF PA12 cockpit cover, dyed black, vapour-smoothed satin, 0.8 walls / 1.05 top: Apex V emblem + coachline debossed 0.25, louvres, BOOT/RESET pin holes; RF-transparent over the U.FL"),
+        ("cockpit_cover_fill", cover_fills["volt"], VOLT, "volt-yellow enamel fill: the emblem's volt swoosh and the coachline (0.15, hand-filled and wiped)"),
+        ("cockpit_cover_fill_blue", cover_fills["blue"], SIGNAL_BLUE, "signal-blue enamel fill: the emblem's blue swoosh"),
+        ("cockpit_cover_fill_v", cover_fills["v"], BRAND_SILVER, "brushed-silver enamel fill: the emblem's V"),
         ("deck_badge", deck_badge(), ALU, "6061 0.5 aluminium badge from stock sheet, brushed: VEXAR wordmark engraved (v3.3)"),
         ("xiao_stack", xpcb, "#1c2333", "Seeed XIAO ESP32S3 + Sense boards (21x17.8, stack h ~7.6 est.)"),
         ("xiao_pads", xpads, GOLD_PLATE, "XIAO castellated pads (ENIG)"),
@@ -1496,10 +1499,10 @@ def build(with_body=True, steer=0.0):
         col = hcol.get(name) or ("#c08a2d" if name == "camera_flex" else ("#e6e3dc" if name == "antenna_coax" else "#2a6fd6"))
         parts.append((f"wire_{name}", solid, col, "wiring"))
     for name, solid in wheels(steer):
-        col = {"rim": "#d9dce0", "tyre": "#1b1c1e", "cap": TEAL, "letters": TEAL}[name.split("_")[0]]
+        col = {"rim": "#d9dce0", "tyre": "#1b1c1e", "cap": SIGNAL_BLUE, "letters": VOLT}[name.split("_")[0]]
         parts.append((name, solid, col, {"rim": "metal-printed Ti-6Al-4V rim (SLM), polished silver", "tyre": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
-                                  "cap": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)",
-                                  "letters": "pad-printed sidewall wordmark, teal ink (v2.9: not a printed part)"}[name.split("_")[0]]))
+                                  "cap": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, the V laser-marked, signal-blue anodised (v3, one part for all 4 wheels)",
+                                  "letters": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)"}[name.split("_")[0]]))
     if with_body:
         parts += body_parts()
     return parts

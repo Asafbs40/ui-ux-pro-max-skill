@@ -11,6 +11,11 @@
 - The shell is the original **RX-1 "Negev"** rally shell, `cad/ref/RX1.stl`, built by `cad/shell_rx1.py`.
   - It must pass the gate: `python cad/shell_check.py cad/ref/RX1.stl`.
   - GT-R V2 and Subaru SB03 are copies of real designs: reference and display studies only, never for sale.
+- **Brand v2 "VEXAR Micro Motorsport" (owner, 2026-12-22), in force everywhere.** Source of truth: `brand/BRAND.md` and `brand/src/v2/logo_system_sheet.jpg`.
+  - Palette: Obsidian Carbon `#0C0E11`, Racing Volt Yellow `#E4FF00`, Signal Blue `#0088FF`, Brushed Silver `#D1D5DB`.
+  - Elements: primary lockup, Apex V emblem, horizontal wordmark, colourways team/blue/mono, race numerals and team badge.
+  - Brand v1 (falcon head, teal `#268E93`) is retired: never use it in new work.
+  - On the live driving HUD, yellow is reserved for flags (safety), so the UI accent there is Signal Blue.
 - The camera is fixed at x 26.3, z 24.8, tilt 6° ("אל תעביר את המיקום מצלמה").
 - Owner-facing replies are in Hebrew. Code and identifiers stay in English.
 - Release limits:

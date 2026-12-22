@@ -1,42 +1,64 @@
 # VEXAR brand: the only official assets
 
-Source: Asaf, 2026-12-15. These files replace every earlier colour or logo (gold, blue, ivory, text wordmarks).
+## Brand v2: VEXAR Micro Motorsport (owner, 2026-12-22): in force
 
-## Decision, 2026-12-19 (Asaf: "ראש בז")
-- **Emblem:** the falcon head. It is the bird-head artwork in these files; filenames and code keys still say `eagle` (`eagle_teal.png`, `brand_solid("eagle", ...)`), which are the falcon head.
-- **Primary teal: `#268E93`** (measured on `lockup_horizontal_teal_on_white.png`). The CAD, renders, app UI, viewer and track art used `#00959e` (the brighter crest file). They now all use `#268E93`.
+Source: Asaf sent the "VEXAR Racing · Official logo system & variations" sheet and said: "this is the new branding, apply it everywhere". It replaces brand v1 completely (falcon head, teal `#268E93`, checker streaks, "VEXAR RACING" lockups, VRC mark).
 
-## Car livery, 2026-12-19 (Asaf sent a reference image: colours and graphics only, not its car)
-- White body; a teal `#268E93` lower sweep rising to the rear, ending in three claw strokes; teal arch outlines.
-- Twin hood stripes and a roof-to-tail centre stripe in teal.
-- Doors: a teal disc with the white falcon, then VEXAR and RACING.
-- Hood falcon and ducktail wordmark in teal; tail falcon bright; lamp sockets, mouth, diffuser and scoop mouths black.
-- Source of truth: `cad/render/paint_rx1.py`. To be made as a waterslide/vinyl set (not made yet).
+Original: `src/v2/logo_system_sheet.jpg` (1179x949). Do not edit it.
 
-## Palette (sampled from the files)
-| Role | Hex |
-|---|---|
-| Teal, primary (VEXAR RACING text, checkers) | `#268E93` |
-| Teal, light (falcon highlights) | `#28a0a8` |
-| Teal, deep (falcon shadows) | `#186068` |
-| Grey wordmark (VEXAR, shield) | `#918c8e` |
-| Chrome / gunmetal | the falcon artwork itself, not a flat colour |
-| Black / white | backgrounds and text |
+### Palette (as named and given on the sheet)
+| Name | Hex | Role |
+|---|---|---|
+| Obsidian Carbon | `#0C0E11` | backgrounds, car body (team colourway) |
+| Racing Volt Yellow | `#E4FF00` | primary accent, primary buttons (black text on it), the lower swoosh |
+| Signal Blue | `#0088FF` | second accent, the upper swoosh, race number 43 |
+| Brushed Silver | `#D1D5DB` | wordmark and V on dark, metal marks |
 
-## Files in `src/` (original, transparent PNG, 2000x2000)
-- `lockup_chrome_teal_on_black.png`: chrome falcon head, teal checkers, grey VEXAR. Main lockup on dark backgrounds.
-- `lockup_chrome_grey_on_black.png`: the same with grey checkers.
-- `crest_shield_grey_on_black.png`: grey shield with "UNLEASH YOUR INNER RACER" and VEXAR RACING.
-- `crest_teal_on_black.png`: the same without the shield, in teal.
-- `lockup_horizontal_teal_on_white.png`, `lockup_horizontal_black_chrome_on_white.png`, `lockup_black_on_white.png`: for light backgrounds.
-- `eagle_chrome.png`, `eagle_teal.png`, `eagle_teal_checkers_on_white.png`: the falcon head on its own.
-- `wordmark_vertical_grey.png`, `tagline_black.png`.
-- `vrc_teal_on_white.png`: league mark VRC, "VEXAR RACING CHAMPIONSHIP".
+**Safety rule (driving HUD):** on the live driving screen (`app_ui/drive.html`, `firmware/vexar_car/web.h`), yellow is reserved for flags and sector colours. The UI accent there is Signal Blue. Volt appears only in the logo. Brand pages (league, shop, store) use volt freely.
 
-## Web copies in `web/` (small, quantised, for the app HUD served by the car)
-`lockup_hud.png`, `crest_shield.png`, `vrc_mark.png` (the large letters only), `eagle_teal.png`.
+### Elements (sheet numbering)
+1. **Primary lockup:** the volt + blue swooshes sweep into the V of VEXAR, with MICRO MOTORSPORT under it. Minimum clearance is 0.5x the cap height.
+2. **Apex V mark:** the split V chevron with the two swooshes. This is the emblem (car hood, cockpit cover, wheel nuts, app icon).
+3. **Horizontal wordmark:** VEXAR / MICRO MOTORSPORT over a volt and blue dashed rule.
+4. **Colourways:** Team (volt + blue), Signal Blue mono, Solid monochrome. On the car: `VEXAR_LIVERY=team|blue|mono` in `cad/render/paint_rx1.py`.
+5. **Race numerals and team badge:** italic outlined numerals (01 volt, 43 blue). The badge is a round seal with the V.
 
-## Open items
-- The small line in `vrc_teal_on_white.png` reads "CHAMPIOSHIP", which is missing an N. For now the HUD uses only the large letters VRC.
-- The chassis uses vector outlines of the falcon head, VEXAR and the checker streaks, traced from these files by `../cad/brand_vec.py` into `../cad/brand_vec.json`. If the logo changes, run it again.
-- There is no tagline or wordmark font file. The tagline and wordmark are images only, so the HUD text uses system fonts.
+### Working files (made by `make_brand_v2.py` from the sheet)
+- `src/v2/*.png`: transparent, keyed from the sheet and upscaled 4x. Files: `lockup_on_light/dark`, `vmark_on_light/dark`, `wordmark_on_light/dark`, `badge_on_light/dark`, `numerals_on_light/dark`. The two `_on_dark` lockup and wordmark files are made from the light versions with the letters turned silver, because the dark-panel crops carry the sheet's clearance guides.
+- `web/v2_*.png`: small (≤480 px, 64 colours) copies for the app (embedded as base64).
+- `../cad/brand_vec.py` → `../cad/brand_vec.json`: vector outlines for the CAD. Keys:
+  - `emblem` (`emblem_v`, `emblem_volt`, `emblem_blue`)
+  - `lockup_word`, `lockup_tag`, `lockup_volt`, `lockup_blue`
+  - `wordmark`, `tagline`
+
+### Where it is applied
+- **Car shell RX-1:**
+  - Apex V debossed on the hood (10 mm) and the tail panel (4.4 mm).
+  - VEXAR on the ducktail.
+  - Livery v4 in `paint_rx1.py`:
+    - Obsidian body, volt lower sweep, blue swoosh above it.
+    - Volt arches and roof stripe; volt/blue twin hood stripes.
+    - Door number 43 (volt with a blue shadow).
+    - Silver VEXAR and MICRO MOTORSPORT on the doors.
+- **Chassis:**
+  - Cockpit cover: Apex V debossed 0.25, with three enamel fills (silver V, volt swoosh plus coachline, blue swoosh).
+  - Underside plate: laser-engraved lockup, with MICRO MOTORSPORT at the nose.
+  - Deck badge: VEXAR.
+  - Wheel nuts: Ti anodised signal blue (titanium anodises blue with no dye), with the V laser-marked.
+  - Tyre sidewall letters: volt ink.
+- **App** (`app_ui/`):
+  - Lockup in every header; team badge on the start screen; V on the rotate screen.
+  - Volt accents on league and shop; blue accents on drive.
+- **Firmware HUD:** blue accent, `#9AA1AC` muted text. The binaries in `firmware/bin` are not rebuilt yet.
+- **Renders:** `cad/render/index.html`, `cad/render/blender_photo.py`, `cad/render/illus.js`, the GT-R study livery `cad/render/livery.js`.
+
+### Open items
+- **No vector master.** Everything is traced or keyed from a 1179 px JPEG. That is good enough for the screen and for small car marks (a few mm). Print, signage, merchandise and the waterslide set need the designer's SVG/AI file. When it arrives, put it in `src/v2/` and re-run `make_brand_v2.py` and `brand_vec.py`.
+- **No typeface file** for the wordmark or tagline. They are images and outlines only, and UI text stays on system fonts.
+- **Legal (for the attorney):** trademark search and registration for "VEXAR" and "VEXAR Micro Motorsport" with the mark, in Israel first. The sheet's header says "VEXAR RACING", while the lockup says "Micro Motorsport". Decide which is the legal and trading name.
+- **Volt on the road:** on the driving HUD it competes with yellow flags (see the safety rule above). The physical track's kerbs or flags must not use `#E4FF00` either.
+
+---
+
+## Brand v1 (2026-12-15 to 2026-12-22): superseded, kept for history only
+Falcon head emblem, teal `#268E93`, grey `#918c8e`, chrome; files in `src/*.png` and `web/{lockup_hud,crest_shield,vrc_mark,eagle_teal}.png`. Do not use them in anything new.

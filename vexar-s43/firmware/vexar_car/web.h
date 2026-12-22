@@ -11,23 +11,23 @@ html,body{height:100%;background:#0b0c0e;color:#e6e3dc;font:14px system-ui,-appl
 #ad{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;pointer-events:none;z-index:1}
 #flash{position:fixed;inset:0;background:#fff;display:none;z-index:9}
 .hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:#0b0c0ecc;padding:6px 12px;border-radius:8px;font:12px ui-monospace,monospace;z-index:3;white-space:nowrap}
-.hud b{color:#00959e}.bad{color:#d8282f!important}
+.hud b{color:#0088FF}.bad{color:#d8282f!important}
 .pad{position:fixed;bottom:0;top:52px;width:38%;z-index:2}
 #steer{left:0}#thr{right:0}
-.knob{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;border:2px solid #00959e;background:#00959e33;display:none;pointer-events:none}
+.knob{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;border:2px solid #0088FF;background:#0088FF33;display:none;pointer-events:none}
 .lab{position:absolute;bottom:14px;width:100%;text-align:center;color:#e6e3dc66;font-size:12px}
 .bar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
 button,select{background:#16181c;color:#e6e3dc;border:1px solid #2a2d33;border-radius:8px;padding:8px 12px;font:inherit;min-height:40px}
-button.on{background:#00959e;border-color:#00959e;color:#0b0c0e}
+button.on{background:#0088FF;border-color:#0088FF;color:#0b0c0e}
 #panel{position:fixed;inset:52px 20% 64px;background:#0b0c0ef2;border:1px solid #2a2d33;border-radius:10px;padding:14px;display:none;z-index:5;overflow:auto;line-height:1.6}
-#panel h3{color:#00959e;margin-bottom:6px}
+#panel h3{color:#0088FF;margin-bottom:6px}
 #res{font:13px ui-monospace,monospace;margin-top:8px;direction:ltr;text-align:left}
 input[type=range]{width:100%}
 #rot{position:fixed;inset:0;background:#0b0c0e;display:none;align-items:center;justify-content:center;text-align:center;z-index:20;padding:20px;font-size:18px}
 @media (orientation:portrait){#rot{display:flex}}
 </style></head><body>
 <canvas id="v"></canvas><canvas id="ad" width="1280" height="960"></canvas><div id="flash"></div>
-<div id="rot"><div><b style="color:#00959e">VEXAR</b><br><span data-he="סובבו את הטלפון לרוחב" data-en="Rotate your phone to landscape"></span></div></div>
+<div id="rot"><div><b style="color:#0088FF">VEXAR</b><br><span data-he="סובבו את הטלפון לרוחב" data-en="Rotate your phone to landscape"></span></div></div>
 <div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span id="hot" class="bad" style="display:none">HOT <b id="tc">-</b>°</span><span style="color:#e6e3dc66">v0.7</span><span id="st">…</span></div>
 <div class="pad" id="steer"><div class="knob"></div><div class="lab" data-he="היגוי" data-en="Steer"></div></div>
 <div class="pad" id="thr"><div class="knob"></div><div class="lab" data-he="גז / אחורה" data-en="Throttle"></div></div>
@@ -100,10 +100,10 @@ const EDGE=[.538,.536,.534,.532,.53,.527,.525,.522,.52,.518,.518,.517,.516,.515,
 function drawAd(){const c=ad.getContext('2d'),W=ad.width,H=ad.height,n=EDGE.length-1,o=0.02,P=(i,d)=>[i/n*W,(EDGE[i]+d)*H];
  c.clearRect(0,0,W,H);c.beginPath();c.moveTo(0,H);for(let i=0;i<=n;i++)c.lineTo(...P(i,o));c.lineTo(W,H);c.closePath();
  c.fillStyle='#0d0e10';c.fill();c.save();c.clip();
- c.beginPath();for(let i=0;i<=n;i++)c.lineTo(...P(i,o+.004));c.strokeStyle='#00959e';c.lineWidth=H*.006;c.stroke();
+ c.beginPath();for(let i=0;i<=n;i++)c.lineTo(...P(i,o+.004));c.strokeStyle='#0088FF';c.lineWidth=H*.006;c.stroke();
  c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#ffffff';c.font='italic 900 '+Math.round(H*.05)+'px system-ui,Arial,sans-serif';
  c.fillText(AD.name,W/2,H*(EDGE[n>>1]+o+.074));
- c.fillStyle='#918c8e';c.font='700 '+Math.round(H*.016)+'px ui-monospace,monospace';c.fillText(AD.tag,W/2,H*(EDGE[n>>1]+o+.025));c.restore()} // the name ends above the button bar on 16:9 to 20:9 phones
+ c.fillStyle='#9AA1AC';c.font='700 '+Math.round(H*.016)+'px ui-monospace,monospace';c.fillText(AD.tag,W/2,H*(EDGE[n>>1]+o+.025));c.restore()} // the name ends above the button bar on 16:9 to 20:9 phones
 drawAd();
 const probe=document.createElement('canvas');probe.width=32;probe.height=24;const px=probe.getContext('2d',{willReadFrequently:true});
 let frames=0,onFrame=null,lastFrame=0;

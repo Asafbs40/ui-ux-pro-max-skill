@@ -62,20 +62,20 @@
     },
     {
       "part": "plate_engrave_lockup",
-      "note": "Laser-engraved through the black anodise (bright aluminium): falcon + VEXAR lockup, S-43, No. 001, wheelbase scale (modelled 0.05 proud for the render)",
-      "volume_mm3": 3.93,
+      "note": "Laser-engraved through the black anodise (bright aluminium): VEXAR Micro Motorsport lockup, S-43, No. 001, wheelbase scale (modelled 0.05 proud for the render)",
+      "volume_mm3": 2.13,
       "bbox": [
-        -8.68,
+        -8.57,
         69.41,
-        -12.5,
-        12.1,
+        -10.38,
+        12.5,
         3.55,
         3.6
       ]
     },
     {
       "part": "plate_engrave_lines",
-      "note": "Laser-engraved: lockup checker streaks, diamond-cut edge line, pocket outlines",
+      "note": "Laser-engraved: lockup swooshes, diamond-cut edge line, pocket outlines",
       "volume_mm3": 4.36,
       "bbox": [
         -12.0,
@@ -206,7 +206,7 @@
     {
       "part": "crash_box",
       "note": "MJF PA12 front crash box: lamp board + 2 magnets",
-      "volume_mm3": 217.39,
+      "volume_mm3": 217.37,
       "bbox": [
         -12.4,
         -6.9,
@@ -557,7 +557,7 @@
     {
       "part": "cockpit_module",
       "note": "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine",
-      "volume_mm3": 1314.73,
+      "volume_mm3": 1314.72,
       "bbox": [
         20.6,
         58.31,
@@ -569,8 +569,8 @@
     },
     {
       "part": "cockpit_cover",
-      "note": "v3.3 MJF PA12 cockpit cover, dyed black, vapour-smoothed satin, 0.8 walls / 1.05 top: eagle + coachline debossed 0.25, louvres, BOOT/RESET pin holes; RF-transparent over the U.FL",
-      "volume_mm3": 538.73,
+      "note": "v3.3 MJF PA12 cockpit cover, dyed black, vapour-smoothed satin, 0.8 walls / 1.05 top: Apex V emblem + coachline debossed 0.25, louvres, BOOT/RESET pin holes; RF-transparent over the U.FL",
+      "volume_mm3": 538.28,
       "bbox": [
         33.4,
         55.0,
@@ -582,8 +582,8 @@
     },
     {
       "part": "cockpit_cover_fill",
-      "note": "teal enamel paint fill in the eagle and the coachline (0.15, hand-filled and wiped)",
-      "volume_mm3": 7.41,
+      "note": "volt-yellow enamel fill: the emblem's volt swoosh and the coachline (0.15, hand-filled and wiped)",
+      "volume_mm3": 6.49,
       "bbox": [
         35.2,
         53.2,
@@ -594,9 +594,35 @@
       ]
     },
     {
+      "part": "cockpit_cover_fill_blue",
+      "note": "signal-blue enamel fill: the emblem's blue swoosh",
+      "volume_mm3": 0.42,
+      "bbox": [
+        38.41,
+        42.69,
+        1.1,
+        5.06,
+        23.55,
+        23.7
+      ]
+    },
+    {
+      "part": "cockpit_cover_fill_v",
+      "note": "brushed-silver enamel fill: the emblem's V",
+      "volume_mm3": 0.77,
+      "bbox": [
+        38.22,
+        41.25,
+        3.98,
+        10.1,
+        23.55,
+        23.7
+      ]
+    },
+    {
       "part": "deck_badge",
       "note": "6061 0.5 aluminium badge from stock sheet, brushed: VEXAR wordmark engraved (v3.3)",
-      "volume_mm3": 37.75,
+      "volume_mm3": 37.74,
       "bbox": [
         23.8,
         32.2,
@@ -1401,7 +1427,7 @@
     },
     {
       "part": "cap_front_L",
-      "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)",
+      "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, the V laser-marked, signal-blue anodised (v3, one part for all 4 wheels)",
       "volume_mm3": 15.91,
       "bbox": [
         -1.68,
@@ -1414,15 +1440,15 @@
     },
     {
       "part": "letters_front_L",
-      "note": "pad-printed sidewall wordmark, teal ink (v2.9: not a printed part)",
-      "volume_mm3": 0.2,
+      "note": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)",
+      "volume_mm3": 0.21,
       "bbox": [
         -2.54,
         3.28,
         19.25,
         19.33,
         0.6,
-        14.33
+        14.39
       ]
     },
     {
@@ -1453,7 +1479,7 @@
     },
     {
       "part": "cap_rear_L",
-      "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)",
+      "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, the V laser-marked, signal-blue anodised (v3, one part for all 4 wheels)",
       "volume_mm3": 15.91,
       "bbox": [
         59.6,
@@ -1466,15 +1492,15 @@
     },
     {
       "part": "letters_rear_L",
-      "note": "pad-printed sidewall wordmark, teal ink (v2.9: not a printed part)",
-      "volume_mm3": 0.2,
+      "note": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)",
+      "volume_mm3": 0.21,
       "bbox": [
         58.9,
         64.1,
         21.25,
         21.33,
         0.75,
-        14.19
+        14.25
       ]
     },
     {
@@ -1505,7 +1531,7 @@
     },
     {
       "part": "cap_front_R",
-      "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)",
+      "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, the V laser-marked, signal-blue anodised (v3, one part for all 4 wheels)",
       "volume_mm3": 15.91,
       "bbox": [
         -1.68,
@@ -1518,15 +1544,15 @@
     },
     {
       "part": "letters_front_R",
-      "note": "pad-printed sidewall wordmark, teal ink (v2.9: not a printed part)",
-      "volume_mm3": 0.2,
+      "note": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)",
+      "volume_mm3": 0.21,
       "bbox": [
         -2.58,
-        3.24,
+        3.27,
         -19.33,
         -19.25,
         0.6,
-        14.35
+        14.4
       ]
     },
     {
@@ -1557,7 +1583,7 @@
     },
     {
       "part": "cap_rear_R",
-      "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, eagle laser-marked, teal anodised (v3, one part for all 4 wheels)",
+      "note": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, the V laser-marked, signal-blue anodised (v3, one part for all 4 wheels)",
       "volume_mm3": 15.91,
       "bbox": [
         59.6,
@@ -1570,21 +1596,21 @@
     },
     {
       "part": "letters_rear_R",
-      "note": "pad-printed sidewall wordmark, teal ink (v2.9: not a printed part)",
-      "volume_mm3": 0.2,
+      "note": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)",
+      "volume_mm3": 0.21,
       "bbox": [
         58.9,
         64.1,
         -21.33,
         -21.25,
         0.75,
-        14.19
+        14.25
       ]
     },
     {
       "part": "body_ref",
       "note": "Shell RX1.stl (RX-1 Negev, original VEXAR rally shell, MJF PA12)",
-      "volume_mm3": 17311.86,
+      "volume_mm3": 17310.52,
       "bbox": [
         -21.5,
         82.2,
