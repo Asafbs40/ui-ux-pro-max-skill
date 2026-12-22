@@ -8,9 +8,11 @@
   - Every garnish must be true: only measured numbers, no fake scarcity.
   - The visible design must be ours: no copies of real cars' bodies.
   - Every report opens with the hero image.
-- The shell is the original **RX-1 "Negev"** rally shell, `cad/ref/RX1.stl`, built by `cad/shell_rx1.py`.
-  - It must pass the gate: `python cad/shell_check.py cad/ref/RX1.stl`.
-  - GT-R V2 and Subaru SB03 are copies of real designs: reference and display studies only, never for sale.
+- **The shell is the original GT-R, `cad/ref/V2.stl`** (owner, 2026-12-22: "תחזור ל gtr המקורי וזהו"). It is the default in `s43v2.py`.
+  - It must pass the gate: `python cad/shell_check.py cad/ref/V2.stl`.
+  - Open legal flag for the attorney: V2 copies a real car's design (Nissan GT-R). Do not sell or publish it until the attorney clears it or a licence exists. This conflicts with "no copies of real cars' bodies" above; the owner's 2026-12-22 decision is recorded and the conflict is reported to them.
+  - RX-1 "Negev" (`cad/ref/RX1.stl`, `cad/shell_rx1.py`) is parked: kept in the repo, not developed further.
+  - Subaru SB03 is a reference study only.
 - **Brand v2 "VEXAR Micro Motorsport" (owner, 2026-12-22), in force everywhere.** Source of truth: `brand/BRAND.md` and `brand/src/v2/logo_system_sheet.jpg`.
   - Palette: Obsidian Carbon `#0C0E11`, Racing Volt Yellow `#E4FF00`, Signal Blue `#0088FF`, Brushed Silver `#D1D5DB`.
   - Elements: primary lockup, Apex V emblem, horizontal wordmark, colourways team/blue/mono, race numerals and team badge.
