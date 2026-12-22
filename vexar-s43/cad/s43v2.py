@@ -323,6 +323,13 @@ def skid_buttons():
 
 
 # ---------------------------------------------------------------- PCB components (top side)
+# v3.5 owner: "build the layout so assembly is simple and quick". Each module ends in a keyed plug on the
+# chassis PCB, different pin counts so none can go in the wrong socket. (x0, x1, y0, y1, z0, z1)
+CONN = dict(servo=(18.4, 22.8, 9.4, 13.4, PCB_Z1, PCB_Z1 + 4.3),
+            front=(-7.5, -3.5, -2.0, 2.0, PCB_Z1, PCB_Z1 + 4.3),
+            pod=(13.4, 23.4, -15.3, -10.9, PCB_Z1, PCB_Z1 + 6.0))
+
+
 def pcb_components():
     """DRV8833 (WQFN-16 4x4, both bridges paralleled = 3 A), power switch, battery
     JST-PH, servo/LED pads, bulk caps. Drawn as their real envelopes."""
@@ -330,10 +337,15 @@ def pcb_components():
     parts = {
         "drv8833": box(29.8, 33.8, -9.0, -5.0, z, z + 0.8),           # 0.8 high: the motor can passes over it
         "cap_bulk": box(26.0, 29.5, -8.0, -5.2, z, z + 1.9),          # 220 uF polymer tantalum, case B, motor rail
-        "buckboost": box(24.8, 27.8, -12.6, -10.6, z, z + 0.9).union(box(28.0, 30.0, -12.6, -10.6, z, z + 1.0)),  # TPS63802 + 2x2 inductor
-        "cap_esp": box(25.6, 28.8, -10.0, -8.4, z, z + 1.6),
+        # v3.5: TPS63802 + inductor and the ESP-rail cap moved forward, clear of the motor outputs to the pod plug
+        "buckboost": box(8.0, 11.0, -12.6, -10.6, z, z + 0.9).union(box(11.2, 13.2, -12.6, -10.6, z, z + 1.0)),
+        "cap_esp": box(9.6, 12.8, -15.0, -13.4, z, z + 1.6),
         "switch": box(28.0, 34.7, -16.0, -13.4, z, z + 1.5),           # SS-12D07-class slide switch at the sill
         "batt_pads": box(55.8, 56.8, 2.2, 6.2, z, z + 0.05),          # PCB side of the cell connector
+        # v3.5 quick assembly: every module plugs in (envelopes approximate, confirm against the JST drawings)
+        "conn_servo": box(*CONN["servo"]),                              # JST-SH 3p vertical, servo
+        "conn_front": box(*CONN["front"]),                              # JST-SH 2p vertical, front lamp board
+        "conn_pod": box(*CONN["pod"]),                                  # JST-PH 4p vertical, rear pod: motor + rear lamps
     }
     return parts
 
@@ -970,7 +982,7 @@ def wiring():
     src.update({f"D{k}": (xi["x0"] + 2.89 + k * 2.54, xi["yc"] + xi["w"] / 2) for k in range(6)})
     for net, (xs, ys) in src.items():
         xp, yp = hp[f"H_{net}"][0], hp[f"H_{net}"][1]
-        yr = 16.6 if net == "D1" else 16.05
+        yr = 16.6 if net in ("D1", "D4") else 16.05                                 # v3.5: D4 crosses D2/D3 in the air, outer row
         z0 = zw if net.startswith("D") else zx + 3.0
         w[f"h_{net}"] = _path([(xs, ys, z0), (xs, yr, z0), (xp, yr, 8.0), (xp, yr, 6.4), (xp, yp, PCB_Z1 + 0.25)], 0.5)
     # camera flex: 75 mm FPC from the module back over to the Sense connector
@@ -986,24 +998,24 @@ def wiring():
     w["antenna_coax"] = _path([(xi["x0"] + 1.6, 12.5, zc), (xi["x0"] + 2.6, 13.9, zc), (55.6, 13.9, zc), (55.6, 12.0, zc - 0.6),
                                (55.6, 12.0, ANT_PTS[0][2]), (ANT_PTS[0][0] - 0.6, 12.0, ANT_PTS[0][2])], 1.13)
     # servo lead: 3 wires from the servo's left flank down to PCB pads
-    w["servo_lead"] = _path([(20.0, SERVO["w"] / 2 + 0.4, PCB_Z1 + 5.0), (20.2, 9.8, PCB_Z1 + 3.0),
-                             (20.2, 9.6, PCB_Z1 + 0.6)], 1.0)                      # v3.3 onto the servo pads (GND, V, SIG)
+    w["servo_lead"] = _path([(20.0, SERVO["w"] / 2 + 0.4, PCB_Z1 + 5.0), (20.6, 10.4, PCB_Z1 + 6.6),
+                             (20.6, 11.4, PCB_Z1 + 4.4)], 1.0)                     # v3.5 into the JST-SH 3p plug
     # motor leads: front terminals straight down to the driver pads
     w["motor_leads"] = _path([(MOTOR_X0 - 0.4, MOTOR_Y - 2.0, MOTOR_Z + 2.0), (MOTOR_X0 - 2.6, -12.0, MOTOR_Z + 1.0),
-                              (MOTOR_X0 - 2.9, -12.0, PCB_Z1 + 2.2), (35.9, -12.0, PCB_Z1 + 0.6)], 0.9)               # v3.3 onto pads M1/M2
+                              (MOTOR_X0 - 2.6, -12.4, 13.0), (20.4, -12.4, 13.0), (20.4, -12.4, PCB_Z1 + 6.1)], 0.9)   # v3.5 into the pod plug
     # rear lamp leads: PCB -> over the worm housing -> tail plate
     # rear lamp leads ride on the pod (over the tail plate and the motor can) and join the
     # motor leads at the front: one slack loop to the PCB, so the pod can slide 7 mm
     w["rear_lamp_leads"] = _path([(REAR_LED_X - 0.6, -6.0, REAR_LED_Z + 0.05), (WB + 4.8, -6.0, REAR_LED_Z + 0.05),
                                   (WB + 4.8, -6.0, 16.75), (MOTOR_X0 + 1.0, -6.0, 16.75),
                                   (MOTOR_X0 - 2.0, -6.0, 16.5), (MOTOR_X0 - 2.6, -12.8, 15.0),
-                                  (MOTOR_X0 - 2.6, -12.8, 8.0), (35.9, -13.0, PCB_Z1 + 0.6)], 0.8)   # v3.3 onto pads LR
+                                  (MOTOR_X0 - 2.6, -13.9, 13.6), (16.4, -13.9, 13.6), (16.4, -13.9, PCB_Z1 + 6.1)], 0.8)   # v3.5 into the pod plug
     # battery leads into the JST-PH
     b = BATT
     w["battery_leads"] = _path([(b["x0"] + b["l"] - 0.2, 4.2, 10.6), (55.4, 4.2, 10.6)], 1.0).union(
         _path([(56.3, 4.2, 9.9), (56.3, 4.2, PCB_Z1 + 0.6)], 1.0))
     # front lamp board leads: behind the board, down to PCB pads behind the crash box
-    w["front_lamp_leads"] = _path([(LED_X + 1.2, 0.0, 9.4), (-8.0, 0.0, 9.4), (-8.0, 0.0, PCB_Z1 + 0.6)], 0.8)
+    w["front_lamp_leads"] = _path([(LED_X + 1.2, 0.0, 9.4), (-5.5, 0.0, 9.4), (-5.5, 0.0, PCB_Z1 + 4.4)], 0.8)   # v3.5 into the JST-SH 2p
     return w
 
 
@@ -1406,7 +1418,9 @@ def build(with_body=True, steer=0.0):
         ("pcb_caps", comps["cap_bulk"].union(comps["cap_esp"]), "#8a6d3b", "220 uF polymer (motor rail) + 100 uF (ESP rail)"),
         ("buckboost", comps["buckboost"], "#0b0c0d", "TPS63802 buck-boost 3.3 V for ESP32 + camera, isolated from the motor rail"),
         ("power_switch", comps["switch"].union(switch_knob()), "#c8ccd2", "Slide switch at the sill"),
-        ("battery_pads", comps["batt_pads"], GOLD, "Cell lead pads (soldered, no connector: -0.6 g, -4.4 mm)"),
+        ("battery_pads", comps["batt_pads"], GOLD, "Cell pigtail pads (the cell itself swaps on the in-line 1.25 mm plug)"),
+        ("connectors", union_all([comps["conn_servo"], comps["conn_front"], comps["conn_pod"]]), "#efe9dc",
+         "v3.5 quick assembly: JST-SH 3p servo, JST-SH 2p front lamps, JST-PH 4p rear pod (motor + rear lamps), keyed"),
         ("crash_box", crash_box(), PA12, "MJF PA12 front crash box: lamp board + 2 magnets"),
         ("lamp_board_front", lamp_board_front(), BLACK, "0.8 mm FR4 lamp board"),
         ("leds_front", leds_front(), "#f5f6f8", "2x side-view white LED (0603 class)"),

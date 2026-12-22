@@ -509,3 +509,14 @@ Owner: "make the antenna at a slight angle backward." Goal: drop the highest poi
 - **Polarisation:** a current-weighted sum along the element (I ∝ cos) gives the same vertical moment as before (7.31 against 7.32). The horizontal part grows a little (5.6 → 7.4), from the longer arm. A straight raked element with the same length would have stood 34 mm high. Dropping the tip instead (an arm bent down to the tail) halved the vertical moment, so it was rejected.
 - **The spine** is now a fin raked with the mast, top 25.0 → 22.4.
 - **Not verified: range test.** It was already on the test plan for the metal plate; run both together.
+
+### v3.5: plug-in modules for quick assembly
+
+Owner: "build the layout for simple, quick assembly." Every module is built and bench-tested on its own, then plugs in. Full procedure: [`ASSEMBLY.md`](ASSEMBLY.md).
+- **Three keyed plugs** on the chassis board (`CONN` in `s43v2.py`): J1 JST-SH 3p servo (x 18.4-22.8, left), J2 JST-SH 2p front lamps (at the nose), J3 JST-PH 4p rear pod = motor + rear lamps in one plug (x 13.4-23.4, right). Each has a different pin count or pitch, so none can go into the wrong socket.
+- **The cell** swaps on the existing in-line 1.25 mm plug.
+- **Layout moves:** TPS63802 and its cap moved forward (x 8-13) to free the copper for J3. `pcb_route.py` re-routed: all nets routed, no issues. Firmware pins unchanged.
+- **Why the motor plug is at the front and not by the pod:** the axle moves with the wheelbase (59-66). A plug at x 56-60 hits the pod at WB 59. One PH-4 at x 13-23 is clear over the whole range and steer ±25.
+- **Final assembly:** 19 solder joints → 8 (the XIAO harness only).
+- **Checks:** interference at WB 59 / 66, steer ±25: only the intended contacts. Shell gate rerun.
+- **Not verified:** JST envelopes against the datasheets, real assembly time, the harness is still soldered, the crash box / spine leg / pod still screw in from below (one flip).

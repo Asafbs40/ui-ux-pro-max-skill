@@ -143,9 +143,9 @@
       "note": "220 uF polymer (motor rail) + 100 uF (ESP rail)",
       "volume_mm3": 26.81,
       "bbox": [
-        25.6,
+        9.6,
         29.5,
-        -10.0,
+        -15.0,
         -5.2,
         5.2,
         7.1
@@ -156,8 +156,8 @@
       "note": "TPS63802 buck-boost 3.3 V for ESP32 + camera, isolated from the motor rail",
       "volume_mm3": 9.4,
       "bbox": [
-        24.8,
-        30.0,
+        8.0,
+        13.2,
         -12.6,
         -10.6,
         5.2,
@@ -179,7 +179,7 @@
     },
     {
       "part": "battery_pads",
-      "note": "Cell lead pads (soldered, no connector: -0.6 g, -4.4 mm)",
+      "note": "Cell pigtail pads (the cell itself swaps on the in-line 1.25 mm plug)",
       "volume_mm3": 0.2,
       "bbox": [
         55.8,
@@ -188,6 +188,19 @@
         6.2,
         5.2,
         5.25
+      ]
+    },
+    {
+      "part": "connectors",
+      "note": "v3.5 quick assembly: JST-SH 3p servo, JST-SH 2p front lamps, JST-PH 4p rear pod (motor + rear lamps), keyed",
+      "volume_mm3": 408.48,
+      "bbox": [
+        -7.5,
+        23.4,
+        -15.3,
+        13.4,
+        5.2,
+        11.2
       ]
     },
     {
@@ -962,9 +975,9 @@
       "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
       "volume_mm3": 0.15,
       "bbox": [
-        20.75,
+        21.3,
         35.84,
-        9.15,
+        9.4,
         15.95,
         5.2,
         5.24
@@ -975,9 +988,9 @@
       "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
       "volume_mm3": 0.38,
       "bbox": [
-        -8.4,
+        -6.3,
         37.11,
-        0.35,
+        -2.0,
         15.95,
         5.2,
         5.24
@@ -989,7 +1002,7 @@
       "volume_mm3": 0.18,
       "bbox": [
         31.18,
-        38.38,
+        39.65,
         -5.1,
         15.95,
         5.2,
@@ -1002,7 +1015,7 @@
       "volume_mm3": 0.18,
       "bbox": [
         32.17,
-        39.65,
+        40.92,
         -5.1,
         15.95,
         5.2,
@@ -1012,11 +1025,11 @@
     {
       "part": "cu_top_D4",
       "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
-      "volume_mm3": 0.28,
+      "volume_mm3": 0.31,
       "bbox": [
-        36.1,
-        45.1,
-        -13.3,
+        16.9,
+        38.38,
+        -12.4,
         15.95,
         5.2,
         5.24
@@ -1038,11 +1051,11 @@
     {
       "part": "cu_top_motor",
       "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
-      "volume_mm3": 0.25,
+      "volume_mm3": 0.62,
       "bbox": [
-        30.7,
-        36.7,
-        -12.3,
+        18.9,
+        32.9,
+        -12.4,
         -8.85,
         5.2,
         5.24
@@ -1051,11 +1064,11 @@
     {
       "part": "cu_top_gnd",
       "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
-      "volume_mm3": 0.17,
+      "volume_mm3": 0.25,
       "bbox": [
-        -8.4,
+        -5.3,
         57.6,
-        -14.2,
+        -12.4,
         15.95,
         5.2,
         5.24
@@ -1064,9 +1077,9 @@
     {
       "part": "cu_top_vsys",
       "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
-      "volume_mm3": 0.17,
+      "volume_mm3": 0.18,
       "bbox": [
-        19.95,
+        20.3,
         44.5,
         -14.6,
         15.95,
@@ -1105,7 +1118,7 @@
       "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
       "volume_mm3": 3.32,
       "bbox": [
-        19.8,
+        20.2,
         57.7,
         -14.7,
         15.0,
@@ -1131,9 +1144,9 @@
       "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
       "volume_mm3": 0.76,
       "bbox": [
-        -8.3,
+        -5.3,
         57.6,
-        -14.3,
+        -10.2,
         14.9,
         4.6,
         5.2
@@ -1144,7 +1157,7 @@
       "note": "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS",
       "volume_mm3": 0.64,
       "bbox": [
-        19.9,
+        20.3,
         44.6,
         -14.6,
         14.9,
@@ -1220,9 +1233,9 @@
     {
       "part": "wire_h_D2",
       "note": "wiring",
-      "volume_mm3": 2.91,
+      "volume_mm3": 2.84,
       "bbox": [
-        37.83,
+        39.1,
         41.62,
         14.5,
         16.3,
@@ -1233,9 +1246,9 @@
     {
       "part": "wire_h_D3",
       "note": "wiring",
-      "volume_mm3": 2.99,
+      "volume_mm3": 2.91,
       "bbox": [
-        39.1,
+        40.37,
         44.16,
         14.5,
         16.3,
@@ -1246,13 +1259,13 @@
     {
       "part": "wire_h_D4",
       "note": "wiring",
-      "volume_mm3": 3.1,
+      "volume_mm3": 3.55,
       "bbox": [
-        40.37,
+        37.83,
         46.7,
         14.5,
-        16.3,
-        5.33,
+        16.85,
+        5.26,
         18.65
       ]
     },
@@ -1298,39 +1311,39 @@
     {
       "part": "wire_servo_lead",
       "note": "wiring",
-      "volume_mm3": 3.79,
+      "volume_mm3": 3.27,
       "bbox": [
-        19.5,
-        20.7,
-        7.99,
-        10.27,
-        5.76,
-        10.49
+        19.51,
+        21.1,
+        8.08,
+        11.86,
+        9.39,
+        11.62
       ]
     },
     {
       "part": "wire_motor_leads",
       "note": "wiring",
-      "volume_mm3": 6.39,
+      "volume_mm3": 11.95,
       "bbox": [
-        33.98,
+        19.95,
         37.1,
-        -12.45,
+        -12.85,
         -11.16,
-        5.49,
+        11.3,
         14.41
       ]
     },
     {
       "part": "wire_rear_lamp_leads",
       "note": "wiring",
-      "volume_mm3": 30.14,
+      "volume_mm3": 36.23,
       "bbox": [
-        34.3,
+        16.0,
         75.4,
-        -13.4,
+        -14.3,
         -5.6,
-        5.61,
+        11.25,
         17.15
       ]
     },
@@ -1350,13 +1363,13 @@
     {
       "part": "wire_front_lamp_leads",
       "note": "wiring",
-      "volume_mm3": 3.06,
+      "volume_mm3": 2.87,
       "bbox": [
         -11.0,
-        -7.6,
+        -5.1,
         -0.4,
         0.4,
-        5.8,
+        9.0,
         9.8
       ]
     },
