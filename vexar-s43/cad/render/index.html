@@ -118,7 +118,7 @@ new GLTFLoader().parse((s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i
       const ref=(window.bodies||[]).filter(o=>/^body_ref/.test(o.userData.bn));const par=ref.length?ref[0].parent:root;
       ref.forEach(o=>{o.visible=false;o.userData.paintHidden=1;o.material=new THREE.MeshBasicMaterial({visible:false})});   // the painted shell replaces it: never draw both (z-fighting)window.bodies=(window.bodies||[]).filter(o=>!/^body_ref/.test(o.userData.bn));
       pg.scene.traverse(o=>{if(!o.isMesh)return;if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
-        const pm=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.28,metalness:.05,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});
+        const pm=new THREE.MeshPhysicalMaterial(window.VEXAR_CLAY?{vertexColors:true,roughness:.5,metalness:0,clearcoat:.35,clearcoatRoughness:.3,side:THREE.DoubleSide}:{vertexColors:true,roughness:.28,metalness:.05,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});   // VEXAR_CLAY: satin white study shell (paint_clay.py)
         const mm=new THREE.Mesh(o.geometry,pm);mm.castShadow=true;mm.userData.body=1;mm.userData.bn='body_paint';mm.userData.livMat=pm;mm.userData.blackMat=pm;mm.visible=false;
         let q=ref.length?ref[0]:null;if(q){q.updateWorldMatrix(true,false);}par.add(mm);window.bodies.push(mm)});
       window.ready=true})})});
@@ -192,8 +192,8 @@ window.shot=(v)=>{
     o.position.set(o.userData.p0.x+(POD.test(n)?(v.dwb||0):0)+e[0]*k,o.userData.p0.y+e[1]*k,o.userData.p0.z+e[2]*k);
     o.visible=!(v.hide&&new RegExp(v.hide).test(n));                                     // hide: regex of part names
 }
-  (window.bodies||[]).forEach(o=>{o.visible=!!v.body;o.material=v.livery?o.userData.livMat:o.userData.blackMat;const g=v.ghost||0;o.material.transparent=g>0;o.material.opacity=g?g:1;o.material.depthWrite=!g;o.castShadow=!g;o.material.needsUpdate=true});
-  {const B=new Set(window.bodies||[]);window.CLAY=window.CLAY||new THREE.MeshStandardMaterial({color:0x9a9a9a,roughness:.75,metalness:0,side:THREE.DoubleSide});grp.traverse(o=>{if(!o.isMesh)return;if(!B.has(o)){if(!o.userData.m0)o.userData.m0=o.material;o.material=v.clay?window.CLAY:o.userData.m0}else if(v.clay)o.material=window.CLAY})}
+  (window.bodies||[]).forEach(o=>{if(o.userData.paintHidden){o.visible=false;return}o.visible=!!v.body;o.material=v.livery?o.userData.livMat:o.userData.blackMat;const g=v.ghost||0;o.material.transparent=g>0;o.material.opacity=g?g:1;o.material.depthWrite=!g;o.castShadow=!g;o.material.needsUpdate=true});
+  {const B=new Set((window.bodies||[]).filter(o=>!o.userData.paintHidden));window.CLAY=window.CLAY||new THREE.MeshStandardMaterial({color:0x9a9a9a,roughness:.75,metalness:0,side:THREE.DoubleSide});grp.traverse(o=>{if(!o.isMesh)return;if(!B.has(o)){if(!o.userData.m0)o.userData.m0=o.material;o.material=v.clay?window.CLAY:o.userData.m0}else if(v.clay)o.material=window.CLAY})}
   if(v.wiring){ // v3.3 wiring view: copper and wires in net colours, glowing; the rest through v.xray
     const NC={D0:0xf2f2f2,D1:0xf5b400,D2:0x2a6fd6,D3:0x7a3fd0,D4:0xe86a1a,D5:0x2fa84f,motor:0x19c6cf,gnd:0x4a4f57,vsys:0xd22b2b,bat:0xff5a36,gnd_plane:0x4a4f57};
     for(const [n,o] of Object.entries(parts)){const k=(n.match(/^cu_(?:top|in1|in2|vias)_(.+)$/)||[])[1];const w=/^wire_/.test(n);if(!k&&!w)continue;
@@ -215,5 +215,7 @@ window.shot=(v)=>{
     scene.background=new THREE.Color(0);r.toneMapping=THREE.NoToneMapping;r.render(scene,cam);const d=r.domElement.toDataURL('image/png');
     keep.forEach(([o,vis,m])=>{o.visible=vis;if(o.isMesh)o.material=m});scene.background=bg;r.toneMapping=tm;return d}
   if(v.carcam){grp.updateMatrixWorld(true);const P=grp.localToWorld(new THREE.Vector3(...v.p)),T=grp.localToWorld(new THREE.Vector3(...v.t));cam.up.set(0,1,0);cam.position.copy(P);cam.lookAt(T);cam.updateProjectionMatrix()} // camera fixed to the car
+  if(!window.hl){window.hl=new THREE.DirectionalLight(0xffffff,0);scene.add(window.hl);scene.add(window.hl.target)}   // v.headlight: a light at the camera (flat views of a white shell)
+  window.hl.intensity=v.headlight||0;window.hl.position.copy(cam.position);{const d=new THREE.Vector3();cam.getWorldDirection(d);window.hl.target.position.copy(cam.position).add(d.multiplyScalar(100))}
   r.render(scene,cam);return r.domElement.toDataURL('image/png')};
 </script></body></html>

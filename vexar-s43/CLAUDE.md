@@ -8,9 +8,12 @@
   - Every garnish must be true: only measured numbers, no fake scarcity.
   - The visible design must be ours: no copies of real cars' bodies.
   - Every report opens with the hero image.
-- **The shell is the original GT-R, `cad/ref/V2.stl`** (owner, 2026-12-22: "תחזור ל gtr המקורי וזהו"). It is the default in `s43v2.py`.
-  - It must pass the gate: `python cad/shell_check.py cad/ref/V2.stl`.
-  - Open legal flag for the attorney: V2 copies a real car's design (Nissan GT-R). Do not sell or publish it until the attorney clears it or a licence exists. This conflicts with "no copies of real cars' bodies" above; the owner's 2026-12-22 decision is recorded and the conflict is reported to them.
+- **The shell is GX-1, `cad/ref/GX1.stl`: the original GT-R V2 made printable and moved away from its design cues** (owner, 2026-12-22: back to the GT-R, then "make it printable, change the design away from copyright, keep the proportions"). It is the default in `s43v2.py`.
+  - Built by `cad/shell_gx1.py` from `cad/ref/V2.stl` (V2 stays as the source and reference; never edit GX1.stl by hand).
+  - Kept from V2: silhouette, proportions, roof, arches. Changed: the swept headlamps, grille and corner intakes, splitter slot, quad round tail lamps, round exhaust bezels, kinked quarter windows, bonnet badge and number-plate recess are filled; new slim light lines over the real front and rear LEDs, one trapezoid intake, light-line grooves, rear magnet pads.
+  - It must pass the gate: `python cad/shell_check.py cad/ref/GX1.stl` (2026-12-22: PASS; wall p5 0.97, clearance min 0.33 at steer 20 / bump 0.6, 15.5 g PA12).
+  - Open legal flag for the attorney: GX-1 is still derived from a real car's body (Nissan GT-R silhouette and proportions). The changes reduce, but do not remove, the risk. Do not sell or publish it until the attorney clears it or a licence exists. This conflicts with "no copies of real cars' bodies" above; the owner's 2026-12-22 decision is recorded and the conflict is reported to them.
+  - **The shell carries no branding** (owner, 2026-12-22: "אל תמתג את החופה בהמשך"): plain white, the curves emphasised in grey (render: `cad/render/paint_clay.py`). No emblem, wordmark or brand colour on the shell.
   - RX-1 "Negev" (`cad/ref/RX1.stl`, `cad/shell_rx1.py`) is parked: kept in the repo, not developed further.
   - Subaru SB03 is a reference study only.
 - **Brand v2 "VEXAR Micro Motorsport" (owner, 2026-12-22), in force everywhere.** Source of truth: `brand/BRAND.md` and `brand/src/v2/logo_system_sheet.jpg`.

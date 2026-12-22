@@ -63,7 +63,7 @@ def main():
     import trimesh
     from skimage.measure import marching_cubes
     import fast_simplification
-    os.environ.pop("VEXAR_BODY_STL", None)          # the default GT-R V2
+    os.environ["VEXAR_BODY_STL"] = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "V2.stl")   # the source GT-R V2
     import s43v2 as m
     sh = m.body_mesh()                              # V2 in the chassis frame
     lo, hi = sh.bounds[0] - 1.0, sh.bounds[1] + 1.0
