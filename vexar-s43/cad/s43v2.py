@@ -941,7 +941,7 @@ def camera():
 # Feed 0.8 lower (0.7 over the deck), mast raked 8 deg back, top 24.6 -> 23.0 (now under the cockpit cover top 23.8),
 # arm turned 3 mm inboard so it passes inside the rear magnet seat. Vertical current moment unchanged (7.31 vs 7.32).
 ANT_RAKE = 8.0
-ANT_PTS = [(56.7, 12.0, 14.5), (57.89, 12.0, 23.0), (71.49, 9.0, 21.4)]   # was (56.7,12,15.3) (56.7,12,24.6) (69.6,12,21.4)
+ANT_PTS = [(56.7, 12.0, 14.5), (57.89, 12.0, 23.0), (70.5, 9.0, 17.2)]   # v3.6: arm follows the 30 % lower rear deck (was end z 21.4); arm 14.2 (was 14.0)   # was (56.7,12,15.3) (56.7,12,24.6) (69.6,12,21.4)
 
 
 def antenna():

@@ -98,15 +98,22 @@ def classify(P):
     # v3.4b nose: black mouth and grille, bright lamp bezels, white lenses, bright bumper blade, black chin lip
     fz = cx - rx.nose_x(cy, cz)
     lyz = np.hypot(ay - rx.FRONT_LAMP[0], cz - rx.FRONT_LAMP[1])
-    put((cx < -12) & (fz > 0.12) & (rx.mouth(cy, cz) < 0.06), 2)
-    put((cx < -12) & (lyz < rx.FRONT_LAMP[2] + 0.05), 7)
-    put((cx < -12) & (lyz < rx.FRONT_LAMP[3] + 0.05), 5)
-    put((cx < -18.4) & (np.abs(cz - 8.0) < 0.6) & (ay < 16.8), 7)
+    fr = (cx < -12) & (fz > 0.12)                            # v3.6 front: grilles and intakes black, lamp slots white
+    put(fr & ((rx.upper_grille(cy, cz) < 0.06) | (rx.lower_grille(cy, cz) < 0.06) | (rx.corner_intake(cy, cz) < 0.06)), 2)
+    put((cx < -12) & (rx.head_slot(cy, cz) < 0.05), 5)
     put((cx < -17.4) & (np.abs(cz - 6.65) < 0.6) & (ay < 15.8), 2)
+    fe_z, fe_w = rx.FRONT_EMBLEM
+    near = (cx < -12) & (ay < 2.6) & (np.abs(cz - fe_z) < 1.8)
+    for key_, ci in (("emblem_v", 7), ("emblem_volt", 0), ("emblem_blue", 1)):
+        put(near & (rx.logo(key_, -cy, cz - fe_z, fe_w) < 0.05), ci)
     # v3.4e tail: smooth white body, a dark falcon-eye socket a side, red lenses, bright falcon, black diffuser
     tz = rx.tail_x(cy, cz) - cx
     ryz = np.minimum.reduce([np.hypot(ay - yl, cz - zl) for yl, zl in rx.REAR_LAMPS])
-    put((cx > 74) & (tz > 0.12) & (rx.tail_panel(cy, cz) < 0.06), 2)
+    bz, bh = rx.REAR_BAND                                     # v3.6 rear: black band with silver VEXAR, round lamps in body colour
+    band = (cx > 74) & (np.abs(cz - bz) < bh + 0.05) & (ay < rx.W_CORE(cx) - 0.95)
+    put(band, 2)
+    put(band & (rx.logo("wordmark", cy, cz - bz, 7.6) < 0.0), 7)
+    put((cx > 74) & (ryz < 2.25) & (ryz > 1.85), 7)
     put((cx > 74) & (ryz < 1.85), 6)
     near = (cx > 76) & (ay < 2.6) & (cz > 13.4) & (cz < 17.6)
     put(near & (rx.logo("emblem", cy, cz - 15.5, 4.4) < 0.05), 7)

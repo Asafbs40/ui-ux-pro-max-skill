@@ -12,12 +12,12 @@
   "note": ""
  },
  "mass": {
-  "value": "9.7 g PA12",
+  "value": "8.9 g PA12",
   "result": "INFO",
   "note": "proposal <= 12 g for the GT-R class"
  },
  "wall": {
-  "value": "p5 0.99 / p50 1.19 / p95 3.08 mm",
+  "value": "p5 1.00 / p50 1.19 / p95 2.89 mm",
   "result": "PASS",
   "note": ""
  },
@@ -27,7 +27,7 @@
   "note": ""
  },
  "magnet_R": {
-  "value": "needs top z 17.1, stud range 13.6-19.6",
+  "value": "needs top z 16.7, stud range 13.6-19.6",
   "result": "PASS",
   "note": ""
  },
@@ -51,19 +51,19 @@
    "bump": 0.0
   },
   {
+   "part": "magnets_front",
+   "gap": 0.68,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
    "part": "power_switch",
    "gap": 0.7,
    "steer": 0,
    "bump": 0.0
   },
   {
-   "part": "magnets_rear",
-   "gap": 0.7,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
-   "part": "magnets_front",
+   "part": "antenna",
    "gap": 0.7,
    "steer": 0,
    "bump": 0.0
@@ -87,7 +87,7 @@
   "note": ""
  },
  "camera": {
-  "value": "48.4 % of the view covered",
+  "value": "41.3 % of the view covered",
   "result": "INFO",
   "note": "GT-R V2 reference ~42 %"
  },

@@ -535,3 +535,16 @@ Owner, 2026-12-22: "this is the new branding, apply it everywhere." Source: `../
   - Livery v4: obsidian body, volt sweep plus blue swoosh, door number 43.
   - Colourways: `VEXAR_LIVERY=team|blue|mono`.
 - Earlier sections on this page that mention the eagle, falcon or teal are history.
+
+## v3.6: RX-1 face, tail and proportions (owner, 2026-12-22)
+
+- **Front**, drawn from a modern rally-hatch face: slim angular lamp slots over the chassis LEDs joined by a narrow upper grille, with the **Apex V in its centre** (owner: "my V instead of their badge"), a big trapezoid lower grille with a 1.2 mm mesh, vertical corner intakes and the black splitter. The old full-width muscle mouth and bright blade are gone.
+- **Rear**, drawn from a 70s mid-engine rally tail: two round lamps a side straight in the body-colour face, and a black band across the tail carrying the VEXAR wordmark.
+- **Proportions** (owner: "the hood is too long and deformed; the rear is very high, take 30 % off"):
+  - The cowl moves from x 14.2 to x 4.0, so the hood goes from 35 to 25 mm, about a third of the length (cab-forward hatch). The power dome and hood scoop are removed, leaving one clean surface. The face is upright with a rounded top edge.
+  - The tail face drops from 22.5 to 15.8 mm tall (−30 %) and the deck from z 26.9 to z 20.2. A short steep hatch, (44, 31.6) to (63, 23.2), replaces the long fastback.
+  - The antenna arm follows the lower deck: its end moves from z 21.4 to z 17.2, and its length goes from 14.0 to 14.2 mm.
+  - The mirrors move to the new A-pillar base. The fuel cap goes to z 19.0.
+- **Gate** (`shell_check.py ref/RX1.stl`): PASS. Wall p5 1.00, magnets F/R PASS, clearance min 0.49, camera view covered 41.3 % (was 48.4 %: the lower cowl opens the view). All 4 lamp paths are CLEAR. PA12 mass is 8.9 g (was 9.6 g).
+- Renders: `out_v2/renders/rx1_v36_{front,rear}.jpg`, the profile before/after in `rx1_v36_profile.png`, and the painted faces in `rx1_v36_faces.png`.
+- Not verified: the three.js livery still shows streaky paint edges (a vertex-colour resolution limit), and the Blender finals were not re-rendered.

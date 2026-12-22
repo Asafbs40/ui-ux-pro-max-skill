@@ -726,14 +726,14 @@
     {
       "part": "antenna",
       "note": "2.4 GHz FPC antenna, vertical on the spine",
-      "volume_mm3": 6.29,
+      "volume_mm3": 6.23,
       "bbox": [
         56.4,
-        71.56,
+        70.64,
         8.71,
         12.3,
         14.46,
-        23.21
+        22.89
       ]
     },
     {
@@ -1610,7 +1610,7 @@
     {
       "part": "body_ref",
       "note": "Shell RX1.stl (RX-1 Negev, original VEXAR rally shell, MJF PA12)",
-      "volume_mm3": 17310.52,
+      "volume_mm3": 17141.91,
       "bbox": [
         -21.5,
         82.2,
