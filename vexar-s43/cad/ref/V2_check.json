@@ -27,63 +27,63 @@
   "note": ""
  },
  "magnet_R": {
-  "value": "needs top z 21.4, stud range 13.6-19.6",
-  "result": "FAIL",
+  "value": "needs top z 17.3, stud range 13.6-19.6",
+  "result": "PASS",
   "note": ""
  },
  "tightest": [
   {
-   "part": "wire_h_D4",
-   "gap": 0.0,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
-   "part": "magnets_rear",
-   "gap": 0.01,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
-   "part": "mag_nuts_rear",
-   "gap": 0.08,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
-   "part": "wire_h_D1",
-   "gap": 0.18,
-   "steer": 0,
-   "bump": 0.0
+   "part": "tyre_front_L",
+   "gap": 0.3,
+   "steer": -20,
+   "bump": 0.6
   },
   {
    "part": "tyre_front_R",
-   "gap": 0.25,
-   "steer": 25,
-   "bump": 0.75
-  },
-  {
-   "part": "tyre_front_L",
-   "gap": 0.26,
-   "steer": -25,
-   "bump": 0.75
-  },
-  {
-   "part": "wire_h_D5",
-   "gap": 0.33,
-   "steer": 0,
-   "bump": 0.0
+   "gap": 0.31,
+   "steer": 20,
+   "bump": 0.6
   },
   {
    "part": "leds_front",
    "gap": 0.33,
    "steer": 0,
    "bump": 0.0
+  },
+  {
+   "part": "lamp_board_front",
+   "gap": 0.42,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "wire_h_D4",
+   "gap": 0.47,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "cockpit_module",
+   "gap": 0.47,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "camera",
+   "gap": 0.49,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "screws_ti",
+   "gap": 0.57,
+   "steer": 0,
+   "bump": 0.0
   }
  ],
  "clearance": {
-  "value": "min 0.00 (wire_h_D4)",
-  "result": "FAIL",
+  "value": "min 0.30 (tyre_front_L)",
+  "result": "PASS",
   "note": ""
  },
  "camera": {

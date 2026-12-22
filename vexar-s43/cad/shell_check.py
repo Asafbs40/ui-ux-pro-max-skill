@@ -9,7 +9,7 @@ Checks, each PASS/FAIL (or INFO where the limit is still a proposal):
   wall      sampled wall thickness, 5th percentile >= 0.8 (MJF PA12 rule: >= 1.0 nominal, 0.8 local)
   mass      PA12 mass (proposal, INFO only)
   magnets   strike plates in reach of the adjustable studs, front and rear
-  clearance every chassis part to the shell at steer 0 / +-25, wheels also at bump +0.75: >= 0.3
+  clearance every chassis part to the shell at steer 0 / +-20 / +-STEER_MAX (the GT-R arch is tightest at 20-22 deg), wheels also at the car's bump travel (BUMP): >= 0.3
   camera    share of the 55 deg FPV view the shell covers (INFO: the GT-R V2 reference is ~42 %)
 Writes a JSON report next to the STL (<name>_check.json). Exit code 1 if any check fails.
 Clearance is the unsigned distance to the shell surface: a part that crosses the wall shows as ~0, so it still fails.
@@ -71,7 +71,7 @@ for k, rng in (("F", m.MAG_F_RANGE), ("R", m.MAG_R_RANGE)):
 # clearance
 pq = trimesh.proximity.ProximityQuery(sh)
 worst = {}
-for steer in ((0,) if a.fast else (0, 25, -25)):
+for steer in ((0,) if a.fast else (0, 20, -20, m.STEER_MAX, -m.STEER_MAX)):   # v3.7: the car's real lock and bump (were fixed 25 / 0.75)
     for name, wp, c, desc in m.build(with_body=False, steer=steer):
         if name.startswith("body"):
             continue
@@ -82,7 +82,7 @@ for steer in ((0,) if a.fast else (0, 25, -25)):
         P = np.array([(q.x, q.y, q.z) for q in v])
         if len(P) > 4000:
             P = P[np.random.default_rng(0).choice(len(P), 4000, replace=False)]
-        for dz in ((0.0, 0.75) if name.startswith(("tyre", "rim", "cap", "knuckle", "nut", "stub")) else (0.0,)):
+        for dz in ((0.0, m.BUMP) if name.startswith(("tyre", "rim", "cap", "knuckle", "nut", "stub")) else (0.0,)):
             dist = pq.on_surface(P + [0, 0, dz])[1].min()
             if dist < worst.get(name, (9e9,))[0]:
                 worst[name] = (float(dist), steer, dz)

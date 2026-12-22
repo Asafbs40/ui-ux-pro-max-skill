@@ -460,7 +460,7 @@ TAIL_Z_V35 = 6.0                        # tail plate datum (TAIL_Z below must ma
 CUP_D, NUT_S, NUT_M = 4.4, 4.0, 1.6     # CUP_D: boss Ø; DIN 934 M2 nut
 CUP_H = NUT_M + MAG_T                   # stud top -> magnet top
 MAG_F_X, MAG_F_Y = -9.1, (6.6, -6.6)               # cup clears the lamp board at the lowest setting
-MAG_R_X, MAG_R_Y = WB + 10.5, (14.0, -14.0)                  # v3.5: rides on the pod, OUTSIDE the board (half width 12.8)
+MAG_R_X, MAG_R_Y = WB + 8.5, (14.0, -14.0)                   # v3.7 2 mm forward (was WB + 10.5): the GT-R shell has an inner tail-lamp wall at x 72; v3.5: rides on the pod, OUTSIDE the board (half width 12.8)
                                                              # so the stud can run down past it at any wheelbase
 MAG_F_BOSS = 11.6                    # boss top = cup seat at the lowest setting
 MAG_F_STUD = MAG_F_BOSS - PCB_Z0     # 8.0: at the lowest setting its end is flush with the PCB underside
@@ -588,10 +588,10 @@ SEAT_Z, SEAT_R = 8.8, 0.85       # spring pocket in the knuckle top (bush top = 
 # tau 537 MPa, Kw 1.12; stainless 302 wire 0.1 UTS ~2.2 GPa -> safety ~1.8 static). Rate NOT verified
 # against Lee's datasheet (site not reachable here): confirm before ordering.
 SPRING = dict(d=0.10, D=1.20, Na=4, L0=2.30)
-BUMP = 0.75
+BUMP = 0.60                      # v3.7 was 0.75: front tyre shoulder to the GT-R inner arch >= 0.3 over 0-25 deg steer
 COLLAR_Z = (KN_Z[1] + BUMP, KP_TOP - KP_ARM_T)       # printed collar under the plate: bump stop
 COLLAR_D = 3.0                   # Ø3.6 would hit the front bearing at full bump
-ORING = dict(cs=0.5, OD=2.5, proud=0.2)  # stock NBR 1.5 x 0.5 bonded under the collar: met at 0.55 bump, 40 % squeeze at 0.75
+ORING = dict(cs=0.5, OD=2.5, proud=0.2)  # stock NBR 1.5 x 0.5 bonded under the collar: met at 0.40 bump, 40 % squeeze at 0.60 (v3.7)
 SPRING_Z = (SEAT_Z, COLLAR_Z[1] - 0.3)
 ARM_X, ARM_Z = 6.2, 6.3          # steering arm ball, behind the axle (rear-steer)
 ARM_Y = KP_Y * (1 - ARM_X / WB_NOM)  # Ackermann aimed at the nominal axle (±3.5 mm WB: <0.4 deg error)
@@ -662,7 +662,7 @@ def bump_collars():
 
 def bump_orings():
     """v2.7: stock NBR O-ring 1.5 x 0.5 (OD 2.5) bonded (CA) under each collar, round the spring:
-    the knuckle meets it at BUMP - proud = 0.55 and has squeezed it 0.2 (40 %) at BUMP; past that it stiffens
+    the knuckle meets it at BUMP - proud = 0.40 and has squeezed it 0.2 (40 %) at BUMP; past that it stiffens
     fast (solid ~0.35). Replaces the hard PA12-on-PA12 hit."""
     z0 = COLLAR_Z[0]; r = (1.5 + ORING["cs"]) / 2; zc = z0 - ORING["proud"] + ORING["cs"] / 2
     return union_all(caster(cq.Workplane("XY").add(cq.Solid.makeTorus(r, ORING["cs"] / 2, cq.Vector(0, s * KP_Y, zc), cq.Vector(0, 0, 1))), s)
@@ -983,7 +983,7 @@ def wiring():
     src.update({f"D{k}": (xi["x0"] + 2.89 + k * 2.54, xi["yc"] + xi["w"] / 2) for k in range(6)})
     for net, (xs, ys) in src.items():
         xp, yp = hp[f"H_{net}"][0], hp[f"H_{net}"][1]
-        yr = 16.6 if net in ("D1", "D4") else 16.05                                 # v3.5: D4 crosses D2/D3 in the air, outer row
+        yr = 16.05 if net in ("D1", "D4") else 15.5                                 # v3.7 both rows 0.55 inboard (GT-R sill); v3.5: D4 crosses D2/D3 in the air, outer row
         z0 = zw if net.startswith("D") else zx + 3.0
         w[f"h_{net}"] = _path([(xs, ys, z0), (xs, yr, z0), (xp, yr, 8.0), (xp, yr, 6.4), (xp, yp, PCB_Z1 + 0.25)], 0.5)
     # camera flex: 75 mm FPC from the module back over to the Sense connector

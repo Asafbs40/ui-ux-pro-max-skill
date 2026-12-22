@@ -349,13 +349,13 @@
     {
       "part": "bump_collars",
       "note": "2x turned brass top-hat collars from \u00d83.2 rod, 4 deg top filed in a jig (v2.9, was MJF PA12: roof 0.2-0.3 and walls below any print minimum; deepening the pocket would change the spring preload): spring seat + O-ring seat + hard stop",
-      "volume_mm3": 7.61,
+      "volume_mm3": 9.5,
       "bbox": [
-        -1.18,
+        -1.19,
         2.05,
         -15.0,
         15.0,
-        10.22,
+        10.07,
         10.9
       ]
     },
@@ -364,12 +364,12 @@
       "note": "2x stock NBR O-ring 1.5 x 0.5: progressive bump stop, last 0.2 mm",
       "volume_mm3": 2.47,
       "bbox": [
-        -0.85,
-        1.65,
+        -0.86,
+        1.63,
         -14.65,
         14.65,
-        9.77,
-        10.41
+        9.62,
+        10.26
       ]
     },
     {
@@ -936,12 +936,12 @@
       "note": "2x \u00d83x1.5 N52 magnets",
       "volume_mm3": 21.21,
       "bbox": [
-        70.5,
-        73.5,
+        68.5,
+        71.5,
         -15.5,
         15.5,
-        18.1,
-        19.6
+        15.8,
+        17.3
       ]
     },
     {
@@ -949,12 +949,12 @@
       "note": "2x DIN 913 M2x10 set screws, 45H black oxide (height adjust, stock)",
       "volume_mm3": 44.13,
       "bbox": [
+        69.0,
         71.0,
-        73.0,
         -15.0,
         15.0,
-        8.5,
-        16.5
+        6.2,
+        14.2
       ]
     },
     {
@@ -962,12 +962,12 @@
       "note": "2x DIN 934 M2 steel nuts, black zinc: magnet seat (stock; v3.3 was bright A2)",
       "volume_mm3": 43.27,
       "bbox": [
-        69.69,
-        74.31,
+        67.69,
+        72.31,
         -16.0,
         16.0,
-        16.5,
-        18.1
+        14.2,
+        15.8
       ]
     },
     {
@@ -1207,104 +1207,104 @@
     {
       "part": "wire_h_GND",
       "note": "wiring",
-      "volume_mm3": 2.82,
+      "volume_mm3": 2.69,
       "bbox": [
         32.75,
         34.55,
         13.6,
-        16.3,
-        5.33,
+        15.8,
+        5.44,
         17.75
       ]
     },
     {
       "part": "wire_h_BAT",
       "note": "wiring",
-      "volume_mm3": 2.81,
+      "volume_mm3": 2.68,
       "bbox": [
         34.02,
         35.25,
         13.6,
-        16.3,
-        5.33,
+        15.8,
+        5.44,
         17.75
       ]
     },
     {
       "part": "wire_h_D0",
       "note": "wiring",
-      "volume_mm3": 2.81,
+      "volume_mm3": 2.68,
       "bbox": [
         36.04,
         37.06,
         14.5,
-        16.3,
-        5.33,
+        15.8,
+        5.44,
         18.65
       ]
     },
     {
       "part": "wire_h_D1",
       "note": "wiring",
-      "volume_mm3": 3.08,
+      "volume_mm3": 2.91,
       "bbox": [
         35.29,
         39.08,
         14.5,
-        16.85,
-        5.26,
+        16.3,
+        5.33,
         18.65
       ]
     },
     {
       "part": "wire_h_D2",
       "note": "wiring",
-      "volume_mm3": 2.84,
+      "volume_mm3": 2.71,
       "bbox": [
         39.1,
         41.62,
         14.5,
-        16.3,
-        5.33,
+        15.8,
+        5.44,
         18.65
       ]
     },
     {
       "part": "wire_h_D3",
       "note": "wiring",
-      "volume_mm3": 2.91,
+      "volume_mm3": 2.78,
       "bbox": [
         40.37,
         44.16,
         14.5,
-        16.3,
-        5.33,
+        15.8,
+        5.44,
         18.65
       ]
     },
     {
       "part": "wire_h_D4",
       "note": "wiring",
-      "volume_mm3": 3.55,
+      "volume_mm3": 3.38,
       "bbox": [
         37.83,
         46.7,
         14.5,
-        16.85,
-        5.26,
+        16.3,
+        5.33,
         18.65
       ]
     },
     {
       "part": "wire_h_D5",
       "note": "wiring",
-      "volume_mm3": 3.23,
+      "volume_mm3": 3.1,
       "bbox": [
         41.64,
         49.24,
         14.5,
-        16.3,
-        5.33,
+        15.8,
+        5.44,
         18.65
       ]
     },
@@ -1623,14 +1623,14 @@
     {
       "part": "body_strike_pads",
       "note": "4x \u00d84.4 x 0.5 steel strike discs bonded in the shell",
-      "volume_mm3": 121.67,
+      "volume_mm3": 247.22,
       "bbox": [
         -11.3,
-        74.2,
+        72.2,
         -16.2,
         16.2,
         16.46,
-        23.4
+        23.64
       ]
     }
   ]
