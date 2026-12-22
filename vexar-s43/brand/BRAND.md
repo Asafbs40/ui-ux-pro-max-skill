@@ -62,3 +62,8 @@ Original: `src/v2/logo_system_sheet.jpg` (1179x949). Do not edit it.
 
 ## Brand v1 (2026-12-15 to 2026-12-22): superseded, kept for history only
 Falcon head emblem, teal `#268E93`, grey `#918c8e`, chrome; files in `src/*.png` and `web/{lockup_hud,crest_shield,vrc_mark,eagle_teal}.png`. Do not use them in anything new.
+
+### App / home-screen icon (2026-12-22)
+- `web/v2_app_icon_180.png` (iOS apple-touch-icon) and `web/v2_app_icon_512.png` (Android, store): the Apex V centred on solid Obsidian Carbon `#0C0E11` with 18 % padding. It is opaque because iOS fills transparency with black or white.
+- It is embedded (64-colour PNG, 2.7 kB) in `app_ui/drive.html`, `league.html` and `shop.html`, along with theme-color `#0C0E11` and the iOS web-app meta tags. The car's own page `firmware/vexar_car/web.h` carries one copy (the bin is not rebuilt).
+- The Lovable app (VEXAR Remote Racing) uses the same V-mark icons in `public/icons/`.
