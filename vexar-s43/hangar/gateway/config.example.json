@@ -1,0 +1,12 @@
+{
+  "secret": "CHANGE-ME-long-random",
+  "admin_token": "CHANGE-ME-race-control",
+  "bind": "0.0.0.0",
+  "port": 8443,
+  "rc_port": 8444,
+  "video": {"size": "QVGA", "quality": 14},
+  "cars": {
+    "001": {"host": "127.0.0.1", "ctl_port": 8101, "vid_port": 8102, "pin": 4343},
+    "002": {"host": "127.0.0.1", "ctl_port": 8103, "vid_port": 8104, "pin": 4343}
+  }
+}
