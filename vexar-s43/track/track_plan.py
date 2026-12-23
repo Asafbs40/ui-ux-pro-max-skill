@@ -102,16 +102,16 @@ if __name__ == "__main__":
 VOLT, BLUE, SILVER, INK, GREY, BG = (228, 255, 0), (0, 136, 255), (209, 213, 219), (232, 234, 236), (145, 148, 154), (12, 14, 17)
 GOLD = (230, 190, 40)
 F = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"; FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-CAMS = [  # id, x, y, label
-    ("C1", 3000, 1250, "SKY: truss, 2.4 m, whole table"),
-    ("C2", 5500, 1250, "CABLE: 1.2 m over the long axis, 0.5-5.5 m travel"),
-    ("C3", 3900, 60, "GRID: low, head-on to the field"),
-    ("C4", START_X, 30, "FINISH: low at the line, 30 mm, high-fps"),
-    ("C5", 2150, 2440, "RAMPS: back-left, cars climbing and descending together"),
-    ("C6", 5940, 1250, "TOWER: right end, 150 mm, both floors in one frame"),
-    ("C7", 60, 1250, "UNDER: left end, ground floor seen from the side"),
-    ("C8", 3000, 1900, "ESSES: upper floor, low over the parapet"),
-    ("C9", 3000, 760, "PIT: 120 mm, boxes, releases, penalties"),
+CAMS = [  # id, x, y, z (mm), aim point, horizontal field of view (deg), label
+    ("C1", 3000, 1250, 2400, (3000, 1251, 0), 112, "SKY: truss, 2.4 m, whole table"),
+    ("C2", 3900, 1250, 1200, (5200, 1250, 100), 62, "CABLE: 1.2 m over the long axis, 0.5-5.5 m travel"),
+    ("C3", 4150, 45, 130, (2700, 260, 20), 42, "GRID: low, head-on to the field"),
+    ("C4", START_X, 40, 60, (START_X - 1, 420, 10), 70, "FINISH: at the line, 60 mm, high-fps"),
+    ("C5", 2600, 2460, 420, (2350, 1450, 90), 72, "RAMPS: back, cars climbing and descending together"),
+    ("C6", 5960, 1250, 480, (4600, 1250, 120), 74, "TOWER: right end, 480 mm, both floors in one frame"),
+    ("C7", 45, 800, 120, (290, 1500, 30), 72, "UNDER: left end, cars coming at you under the deck"),
+    ("C8", 4330, 1200, 420, (2900, 1330, 220), 52, "ESSES: over the rail of the upper floor"),
+    ("C9", 4150, 655, 130, (2800, 540, 10), 46, "PIT: 130 mm, along the boxes"),
 ]
 
 
@@ -180,14 +180,14 @@ def draw(out):
     for q in C[Z > 60][::3]: a = P(*q); r = (TW / 2 + 20) * sc; md.ellipse([a[0] - r, a[1] - r, a[0] + r, a[1] + r], fill=255)
     for q in C[(TAG == "ground") & (C[:, 1] < 420)][::3]: a = P(*q); r = (TW / 2 + 5) * sc; md.ellipse([a[0] - r, a[1] - r, a[0] + r, a[1] + r], fill=255)
     im.paste(im2, (0, 0), m); dr = ImageDraw.Draw(im); _start(dr, P); _arrows(dr, P, al)
-    for cid, x, y, _ in CAMS:
+    for cid, x, y, *_ in CAMS:
         a = P(x, y); dr.ellipse([a[0] - 15, a[1] - 15, a[0] + 15, a[1] + 15], fill=BLUE, outline=INK, width=2); dr.text(a, cid, font=f(13, 1), fill=INK, anchor="mm")
     lx, y = 1710, 120
     dr.text((lx, y), "LAP ORDER", font=f(20, 1), fill=VOLT); y += 32
     for t in ("1  Start: front straight, ground floor", "2  Ground floor, anticlockwise, %.1f m" % (GROUND_L / 1000), "3  Ramp up, 9 %%, %.1f m" % (RAMP_L / 1000),
               "4  Upper floor: left end, front, right end, back", "5  Ramp down, back to the ground floor"): dr.text((lx, y), t, font=f(16), fill=INK); y += 25
     y += 16; dr.text((lx, y), "BROADCAST CAMERAS", font=f(20, 1), fill=BLUE); y += 32
-    for cid, _, _, t in CAMS:
+    for cid, *_, t in CAMS:
         a, _, b = t.partition(": "); dr.text((lx, y), f"{cid}  {a}", font=f(16, 1), fill=INK); dr.text((lx + 130, y), b[:52], font=f(14), fill=SILVER); y += 25
     y += 16; dr.text((lx, y), "COLOUR = HEIGHT", font=f(20, 1), fill=INK); y += 32
     for j in range(200): dr.line([lx + j * 2, y, lx + j * 2, y + 22], fill=_col(j / 200 * H_UP), width=2)
