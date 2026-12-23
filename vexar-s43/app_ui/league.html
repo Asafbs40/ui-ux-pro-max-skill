@@ -225,7 +225,7 @@ nav button:active{transform:scale(.92)}
 .plans{display:grid;gap:12px}
 @media (min-width:600px){.plans{grid-template-columns:1fr 1fr}}
 .plan{padding:16px;border:1px solid var(--line);background:var(--panel);display:grid;gap:10px;align-content:start;position:relative}
-.plan.racer{border-color:var(--volt);background:linear-gradient(160deg,color-mix(in srgb,var(--volt) 22%,var(--panel)),var(--panel) 60%)}
+.plan.elite{border-color:var(--volt);background:linear-gradient(160deg,color-mix(in srgb,var(--volt) 22%,var(--panel)),var(--panel) 60%)}
 .plan .nm{font:italic 900 22px var(--sans);text-transform:uppercase}
 [lang=he] .plan .nm{font-style:normal}
 .price{display:flex;align-items:baseline;gap:6px}.price b{font:900 34px var(--num)}.price span{color:var(--mute);font-size:13px}
@@ -233,6 +233,13 @@ nav button:active{transform:scale(.92)}
 .plan li{display:flex;gap:8px;align-items:flex-start}.plan li::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;background:var(--volt);transform:skewX(-14deg)}
 .plan li.no{color:var(--mute)}.plan li.no::before{background:var(--faint)}
 .cur{position:absolute;top:12px;inset-inline-end:12px}
+.prz{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;padding:8px 0;border-block:1px solid var(--line)}
+.prz b{font:900 22px var(--num)}.prz span{color:var(--mute);font-size:12px}
+.path{list-style:none;display:grid;gap:8px;counter-reset:st;margin:0 0 14px;padding:0}
+.path li{counter-increment:st;display:grid;grid-template-columns:28px 1fr;gap:8px;font-size:14px}
+.path li::before{content:counter(st);font:900 18px var(--num);color:var(--volt2)}
+.demo{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:10px}
+.demo select{background:var(--panel);color:var(--fg,inherit);border:1px solid var(--line);padding:6px 8px;font:inherit;min-height:44px}
 .lock{display:flex;gap:12px;align-items:center;padding:14px 16px;border:1px dashed var(--volt);font-size:14px}
 .lock svg{flex:none;width:28px;height:28px;color:var(--volt2)}
 .prize{background:var(--yellow);color:var(--on-yellow)}
@@ -430,10 +437,12 @@ nav button:active{transform:scale(.92)}
       <p class="note" data-k="regNote"></p>
     </div>
     <div>
+      <h2 data-k="pathT"></h2>
+      <ol class="path" id="path"></ol>
       <h2 data-k="plans"></h2>
       <div class="plans" id="plans"></div>
       <p class="note" style="padding:10px 0 0" data-k="payNote"></p>
-      <label class="toggle"><input type="checkbox" id="demoRacer"><span data-k="demoRacer"></span></label>
+      <label class="demo"><span data-k="demoPlan"></span><select id="demoPlan"><option value="free"></option><option value="amateur"></option><option value="pro"></option><option value="elite"></option></select></label>
       <h2 data-k="entry"></h2>
       <ol class="tower panel" id="entry"></ol>
       <button class="cta sec" id="reset" type="button" style="margin-top:14px;width:100%" data-k="reset"></button>
@@ -465,16 +474,17 @@ const T={
   lic:{Rookie:'טירון',Bronze:'ארד',Silver:'כסף',Gold:'זהב',Pro:'מקצוען'},nextLic:'לרישיון ',reqClean:'הקפות נקיות',reqPace:'קצב (ממוצע 3 הטובות)',reqRate:'אחוז נקי',maxLic:'הגעת לרמה הגבוהה. רישיון לא יורד לעולם.',
   perks:{Rookie:'רוח של השיא השבועי ב‑HUD',Bronze:'רוח של השיא שלך + הפרשי סקטורים',Silver:'+1 נסיעה ביום',Gold:'עדיפות בהמתנה + סלוטי שעת הזהב (19:00–20:00)',Pro:'זכאות ל‑Wildcard, וקביעת האתגר השבועי'},
   perkNext:'מה נפתח: ',perkNow:'ההטבה שלך: ',chalName:'30% כוח',chalDesc:'מגבלת כוח 30%: מי ששומר מהירות בפניות מנצח, לא מי שלוחץ גז.',yourBest:'הטוב שלך',leader:'מוביל',daysLeft:'ימים לסיום',
-  wildcard:'Wildcard',wildNote:'הנהג החינמי (כסף ומעלה) המהיר בשבוע מקבל כניסה חינם לסיבוב הליגה הבא וחודש Racer במתנה.',
-  sumLaps:'הקפות',sumClean:'נקיות',sumBest:'הטובה',ghost:'מול הרוח',levelUp:'עלית לרישיון ',moreSlots:'כל הסלוטים היום',less:'רק 90 הדקות הקרובות',book:'להזמין',dTook:'הסלוט שלך: ',dCap:'הגעת למכסת הנסיעות היומית.',dFuture:'בתוכנית החינמית לוקחים רק סלוט פנוי שמתחיל ב‑15 הדקות הקרובות. Racer יכול להזמין מראש.',dNoCons:'מתחת לגיל 18 נדרש אישור הורה כדי לנהוג.',dSame:'כבר יש לך נסיעה בשעה הזו.',
+  wildcard:'Wildcard',wildNote:'הנהג החינמי (כסף ומעלה) המהיר בשבוע מקבל כניסה חינם לסיבוב הליגה הבא וחודש חובבן במתנה.',
+  sumLaps:'הקפות',sumClean:'נקיות',sumBest:'הטובה',ghost:'מול הרוח',levelUp:'עלית לרישיון ',moreSlots:'כל הסלוטים היום',less:'רק 90 הדקות הקרובות',book:'להזמין',dTook:'הסלוט שלך: ',dCap:'הגעת למכסת הנסיעות היומית.',dFuture:'בתוכנית החינמית לוקחים רק סלוט פנוי שמתחיל ב‑15 הדקות הקרובות. מנוי יכול להזמין מראש.',dNoCons:'מתחת לגיל 18 נדרש אישור הורה כדי לנהוג.',dSame:'כבר יש לך נסיעה בשעה הזו.',
   sessNext:'הנסיעה הבאה שלך',sessLive:'בנסיעה',startNow:'התחלת נסיעה',endNow:'סיום',sessDone:'הנסיעה הסתיימה. הסוללה מוחלפת, והמכונית חוזרת לפיט.',car:'מכונית',
-  drules:['<b>5 דקות לנסיעה</b> + 3 דקות להחלפת סוללה. הסוללה מחזיקה 8–10 דקות, וכך היא לא נחלשת באמצע (סוללה חלשה = השהיה גבוהה).','<b>חינם:</b> עד 2 נסיעות ביום, רק על סלוט פנוי עכשיו.','<b>Racer:</b> עד 4 ביום, הזמנה עד 24 שעות מראש, וקדימות על סלוטים מוזמנים.','לא הגעת תוך 60 שניות? הסלוט משתחרר. תקלה טכנית לא נספרת במכסה.'],
-  plans:'מסלולים',curPlan:'המסלול שלך',perMonth:'לחודש',choose:'הצטרפות ל‑Racer',chosen:'פעיל',
+  drules:['<b>5 דקות לנסיעה</b> + 3 דקות להחלפת סוללה. הסוללה מחזיקה 8–10 דקות, וכך היא לא נחלשת באמצע (סוללה חלשה = השהיה גבוהה).','<b>חינם:</b> עד 2 נסיעות ביום, רק על סלוט פנוי עכשיו.','<b>מנוי (כל דרגה):</b> עד 4 ביום, הזמנה עד 24 שעות מראש, וקדימות על סלוטים מוזמנים.','לא הגעת תוך 60 שניות? הסלוט משתחרר. תקלה טכנית לא נספרת במכסה.'],
+  planAm:"חובבן",planPro:"מקצוען",planElite:"עלית",choose:"הצטרפות:",pathT:"הדרך לתואר",przWorld:"יעד פרס: אלוף עולם",przReg:"יעד פרס: אלוף אזורי",demoPlan:"הדגמה: להציג אותי כמנוי",path:["<b>סימולטור:</b> 10 הקפות נקיות ברצף פותחות את ההרשמה למוקדמות. זמן בסימולטור לא קובע דרגה.", "<b>מוקדמות:</b> שלושה ניסיונות על המסלול האמיתי, באותו רכב לכולם. הקצב = ממוצע 5 ההקפות הטובות, באחוזים מזמן הייחוס.", "<b>בחירת דרגה:</b> עד 103% עלית בלבד, 103–110% מקצוען או עלית, מעל 110% כל דרגה. אפשר לבחור למעלה, לא למטה.", "<b>ליגה חודשית:</b> מקצים של 4 רכבים, 5 דקות. נקודות רק מול נהגים מאותה דרגה.", "<b>אליפות אזורית:</b> 16 המובילים בכל דרגה ובכל אזור.", "<b>אליפות עולם:</b> אלופי האזורים, שלושה גמרים נפרדים. אלוף עולם בחובבן או במקצוען עולה דרגה בעונה הבאה."],amFeat:["סימולטור: 10 שעות בחודש", "מוקדמות אחת בחודש", "ליגת החובבנים, דירוג ואליפות", "נהיגה חופשית: עד 4 ביום, הזמנה עד 24 שעות מראש"],proFeat:["סימולטור ללא הגבלה", "שתי מוקדמות בחודש", "ליגת המקצוענים", "ניתוח הקפות ווידאו, שעת מסלול אחת בחודש"],elFeat:["סימולטור ללא הגבלה", "ארבע מוקדמות בחודש", "ליגת העלית", "שמונה שעות מסלול בחודש, מאמן אישי וטלמטריה", "עדיפות בשידור (זמן מצלמה, לא מקום בגריד)"],
+  plans:'מסלולים',curPlan:'המסלול שלך',perMonth:'לחודש',chosen:'פעיל',
   fFeat:['נהיגה חופשית על סלוט פנוי','עד 2 נסיעות ביום, 5 דקות כל אחת','טבלאות, תוצאות וצפייה במרוצים'],fNo:['השתתפות במרוצי ליגה'],
   rFeat:['כל מה שבחינם','עד 4 נסיעות ביום והזמנה מראש','השתתפות במרוצי ליגה, בדירוג ובאליפות','מרוצים על פרסים כספיים: גיל 18+, אחרי אישור משפטי'],
-  payNote:'פיילוט: התשלומים עוד לא פעילים ולא נגבה כסף. המחיר והפרסים הכספיים ממתינים לבדיקה של עורך דין ורואה חשבון (דיני הימורים והגנת הצרכן). ביטול בכל עת.',
-  payOff:'התשלומים עוד לא פעילים (פיילוט). לא נגבה כסף.',demoRacer:'הדגמה: להציג אותי כמנוי Racer',
-  lockRace:'כדי להתחרות במרוצי ליגה צריך מסלול Racer ‏($19 לחודש). נהיגה חופשית פתוחה לכולם.',toPlans:'למסלולים',
+  payNote:'פיילוט: התשלומים עוד לא פעילים ולא נגבה כסף. המחיר והפרסים הכספיים ממתינים לבדיקה של עורך דין ורואה חשבון (דיני הימורים והגנת הצרכן). הפרסים הם יעד: פרס יוצג כמובטח רק כשהכסף שלו בפיקדון או בחוזה ספונסר. ביטול בכל עת.',
+  payOff:'התשלומים עוד לא פעילים (פיילוט). לא נגבה כסף.',demoRacerOld:'',
+  lockRace:'כדי להתחרות בליגה צריך מנוי (חובבן $19, מקצוען $34 או עלית $219 לחודש) ומוקדמות. נהיגה חופשית פתוחה לכולם.',toPlans:'למסלולים',
   prizeTag:'פרסים כספיים: ממתין לאישור משפטי',heat:'מקצה',band:'פער השהיה',notElig:'לא כשירים (השהיה מעל 60 ms או לא נמדדה): ',
   standings:'טבלת אליפות',drivers:'נהגים',teams:'קבוצות',afterR:'אחרי סיבוב ',legend:'25‑18‑15‑12‑10‑8 בגמר A, ‏+1 פול, ‏+1 הקפה מהירה. קבוצות: 2 הנהגים הטובים בכל סיבוב.',
   flags:'דגלים',startSeq:'רצף זינוק',precheck:'בדיקה לפני מקצה',decisions:'יומן החלטות',dType:'סוג',dCar:'מכונית',dLap:'הקפה',dWhat:'החלטה',dEv:'ראיה',evPh:'מזהה קליפ / חלון טלמטריה',dSave:'רישום החלטה',dNoEv:'בלי ראיה ההחלטה נרשמת כ"ללא פעולה".',
@@ -501,16 +511,17 @@ const T={
   lic:{Rookie:'Rookie',Bronze:'Bronze',Silver:'Silver',Gold:'Gold',Pro:'Pro'},nextLic:'To ',reqClean:'Clean laps',reqPace:'Pace (avg of best 3)',reqRate:'Clean rate',maxLic:'Top level. A licence never goes down.',
   perks:{Rookie:'Ghost of the weekly best in the HUD',Bronze:'Ghost of your own best + sector deltas',Silver:'+1 session a day',Gold:'Standby priority + golden-hour slots (19:00–20:00)',Pro:'Wildcard-eligible, sets the weekly challenge'},
   perkNext:'Unlocks: ',perkNow:'Your perk: ',chalName:'30% power',chalDesc:'Power capped at 30%: carrying speed through the corners wins, not throttle.',yourBest:'Your best',leader:'Leader',daysLeft:'days left',
-  wildcard:'Wildcard',wildNote:'The fastest Free driver of the week (Silver+) gets a free entry to the next league round and a month of Racer.',
-  sumLaps:'Laps',sumClean:'Clean',sumBest:'Best',ghost:'vs ghost',levelUp:'Licence up: ',moreSlots:'All slots today',less:'Next 90 minutes only',book:'Book',dTook:'Your slot: ',dCap:'You have used today\'s sessions.',dFuture:'On Free you take an open slot that starts within 15 minutes. Racer can book ahead.',dNoCons:'Under 18 needs a guardian\'s consent to drive.',dSame:'You already drive at that time.',
+  wildcard:'Wildcard',wildNote:'The fastest Free driver of the week (Silver+) gets a free entry to the next league round and a month of Amateur.',
+  sumLaps:'Laps',sumClean:'Clean',sumBest:'Best',ghost:'vs ghost',levelUp:'Licence up: ',moreSlots:'All slots today',less:'Next 90 minutes only',book:'Book',dTook:'Your slot: ',dCap:'You have used today\'s sessions.',dFuture:'On Free you take an open slot that starts within 15 minutes. Paid plans can book ahead.',dNoCons:'Under 18 needs a guardian\'s consent to drive.',dSame:'You already drive at that time.',
   sessNext:'Your next session',sessLive:'Driving',startNow:'Start session',endNow:'End',sessDone:'Session over. Battery swap, the car goes back to the pit.',car:'Car',
-  drules:['<b>5 minutes per session</b> + 3 for a battery swap. The pack lasts 8–10 min, so it never sags mid-session (a weak pack = higher latency).','<b>Free:</b> up to 2 sessions a day, open slots only, right now.','<b>Racer:</b> up to 4 a day, book up to 24 h ahead, booked slots come first.','Not there within 60 s? The slot is released. A technical fault does not count.'],
-  plans:'Plans',curPlan:'Your plan',perMonth:'/ month',choose:'Join Racer',chosen:'Active',
+  drules:['<b>5 minutes per session</b> + 3 for a battery swap. The pack lasts 8–10 min, so it never sags mid-session (a weak pack = higher latency).','<b>Free:</b> up to 2 sessions a day, open slots only, right now.','<b>Paid plans (any tier):</b> up to 4 a day, book up to 24 h ahead, booked slots come first.','Not there within 60 s? The slot is released. A technical fault does not count.'],
+  planAm:"Amateur",planPro:"Pro",planElite:"Elite",choose:"Join",pathT:"The road to a title",przWorld:"prize target: World Champion",przReg:"prize target: Regional Champion",demoPlan:"Demo: show me as",path:["<b>Simulator:</b> 10 clean laps in a row unlock qualifying. A simulator time never sets a tier.", "<b>Qualifying:</b> three attempts on the real track, the same car for everyone. Pace = average of your best 5 laps, as % of the reference time.", "<b>Tier choice:</b> up to 103% Elite only, 103–110% Pro or Elite, over 110% any tier. You may choose up, never down.", "<b>Monthly league:</b> heats of 4 cars, 5 minutes. Points only against drivers of your tier.", "<b>Regional championship:</b> the top 16 of each tier in each region.", "<b>World championship:</b> the regional champions, three separate finals. The Amateur and Pro World Champions move up a tier next season."],amFeat:["Simulator: 10 h / month", "1 qualifying / month", "Amateur league, rating and championship", "Free drive: up to 4 a day, book up to 24 h ahead"],proFeat:["Unlimited simulator", "2 qualifyings / month", "Pro league", "Lap and video analysis, 1 track hour / month"],elFeat:["Unlimited simulator", "4 qualifyings / month", "Elite league", "8 track hours / month, personal coach and telemetry", "Broadcast priority (camera time, never grid position)"],
+  plans:'Plans',curPlan:'Your plan',perMonth:'/ month',chosen:'Active',
   fFeat:['Free drive on an open slot','Up to 2 sessions a day, 5 min each','Standings, results, watch races'],fNo:['League race entry'],
   rFeat:['Everything in Free','Up to 4 sessions a day, book ahead','League races, rating and championship','Cash-prize races: 18+, after legal sign-off'],
-  payNote:'Pilot: payments are not live, nothing is charged. Price and cash prizes are pending review by an attorney and an accountant (gambling and consumer law). Cancel anytime.',
+  payNote:'Pilot: payments are not live, nothing is charged. Price and cash prizes are pending review by an attorney and an accountant (gambling and consumer law). Prizes are targets: a prize is shown as guaranteed only once its money is in escrow or under a sponsor contract. Cancel anytime.',
   payOff:'Payments are not live yet (pilot). Nothing was charged.',demoRacer:'Demo: show me as a Racer subscriber',
-  lockRace:'League races need the Racer plan ($19 / month). Free drive is open to everyone.',toPlans:'See plans',
+  lockRace:'League races need a plan (Amateur $19, Pro $34 or Elite $219 / month) and qualifying. Free drive is open to everyone.',toPlans:'See plans',
   prizeTag:'Cash prizes: pending legal review',heat:'Heat',band:'Latency band',notElig:'Not eligible (latency over 60 ms or not measured): ',
   standings:'Championship',drivers:'Drivers',teams:'Teams',afterR:'After round ',legend:'25-18-15-12-10-8 in the A-final, +1 pole, +1 fastest lap. Teams: best 2 drivers per round.',
   flags:'Flags',startSeq:'Start sequence',precheck:'Pre-heat check',decisions:'Decisions log',dType:'Type',dCar:'Car',dLap:'Lap',dWhat:'Decision',dEv:'Evidence',evPh:'Clip id / telemetry window',dSave:'Log decision',dNoEv:'Without evidence the decision is logged as "no action".',
@@ -594,13 +605,15 @@ function seed(){return {
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 /* ---------- free-drive slots: mirrors scripts/slots.py ---------- */
-const SESSION=5,TURN=3,CAP={free:2,racer:4},CARS=['C1','C2'],DAY={open:'16:00',close:'20:00'};
+const SESSION=5,TURN=3,CAP={free:2,amateur:4,pro:4,elite:4},CARS=['C1','C2'],DAY={open:'16:00',close:'20:00'};
 const toM=x=>{const [h,m]=x.split(':').map(Number);return h*60+m},toH=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
 function makeSlots(){const out=[];for(let t=toM(DAY.open);t+SESSION<=toM(DAY.close);t+=SESSION+TURN)for(const c of CARS)out.push({car:c,at:toH(t),user:null,kind:null});return out}
 function demoDay(){const sl=makeSlots(),occ=[[0,0,'HAM_32'],[0,1,'NOA_7'],[1,0,'VXR_MAX'],[2,1,'YAEL_9'],[3,0,'ROI_11'],[4,0,'HAM_32'],[4,1,'ALO_FPV'],[6,1,'VXR_MAX'],[9,0,'TAL_3'],[12,1,'HAM_32'],[15,0,'NOA_7']];
   for(const [r,c,u] of occ){const s=sl[r*CARS.length+c];s.user=u;s.kind='booked'}return sl}
 const DEMO_NOW=toM('16:26'); // demo clock inside opening hours
-const myPlan=()=>S.myPlan;
+const myPlan=()=>S.myPlan==='racer'?'amateur':S.myPlan;   // 'racer' (v0.2) became Amateur
+const paid=p=>p!=='free';
+const planName=p=>t({free:'planFree',amateur:'planAm',pro:'planPro',elite:'planElite'}[p]);
 const canDrive=()=>S.myAge>=18||!!S.myConsent;
 const usedToday=()=>S.day.filter(s=>s.user===S.me).length;
 const capToday=()=>CAP[myPlan()]+(['Silver','Gold','Pro'].includes(licence(myLaps()).lv)?1:0);
@@ -610,7 +623,7 @@ function takeSlot(s){const plan=myPlan(),m=toM(s.at);
   if(s.user||m<DEMO_NOW)return t('taken');
   if(S.day.some(x=>x.user===S.me&&x.at===s.at))return t('dSame');
   if(plan==='free'&&m>DEMO_NOW+15)return t('dFuture');
-  s.user=S.me;s.kind=plan==='racer'&&m>DEMO_NOW+15?'booked':'standby';save();return ''}
+  s.user=S.me;s.kind=paid(plan)&&m>DEMO_NOW+15?'booked':'standby';save();return ''}
 /* ---------- incentives: mirrors scripts/progress.py ---------- */
 const REF=14000,LADDER=[['Rookie',null,0,0],['Bronze',1.2,10,0],['Silver',1.1,30,.7],['Gold',1.05,60,.8],['Pro',1.02,100,.85]];
 const lapValid=l=>l.ping<=LAT_MAX&&l.s.length===3,lapClean=l=>lapValid(l)&&!l.reset&&!l.cut;
@@ -628,7 +641,7 @@ function demoLaps(){const r=rng(43),laps=[];let ts=0;
     laps.push({d,t,s:[a,b,t-a-b],ping:r()<.04?72:Math.round(32+r()*20),reset:r()>cr,cut:false,ts:ts++,plan})}
   return laps}
 function myLaps(){return S.laps.filter(l=>l.d===S.me)}
-function raceEligible(){return myPlan()==='racer'&&canDrive()}
+function raceEligible(){return paid(myPlan())&&canDrive()}
 if(!S.day)S.day=demoDay();if(!S.laps)S.laps=demoLaps();if(!S.myPlan)S.myPlan='free';if(S.myAge==null)S.myAge=34;
 const byId=id=>S.drivers.find(d=>d.id===id);
 const team=id=>TEAMS.find(x=>x.id===id);
@@ -684,7 +697,7 @@ function renderReg(){$('#rTeam').innerHTML=`<option value="">${t('none')}</optio
   $('#entry').innerHTML=[...S.drivers].sort((a,b)=>a.no-b.no).map(d=>{const tm=team(d.team);return `<li><span class="ps" style="background:var(--panel2);color:var(--ink)">#${d.no}</span><span class="tm" style="background:${tm?tm.c:'var(--faint)'}"></span><span class="no"></span><span class="who">${esc(d.name)}<small>${tm?esc(tm.name):t('none')}</small></span><span></span><span class="gap n">${d.latency_ms!=null?d.latency_ms+' ms':'—'}</span></li>`}).join('')}
 let SHOWALL=false;
 function renderDrive(){const plan=myPlan(),used=usedToday();
-  $('#dhead').innerHTML=`<span><span class="cap">${t('curPlan')}</span><br><b style="font-size:20px">${plan==='racer'?t('planRacer'):t('planFree')}</b></span><span style="text-align:end"><span class="cap">${t('sessToday')}</span><br><span class="big n">${used}/${capToday()}</span></span>`;
+  $('#dhead').innerHTML=`<span><span class="cap">${t('curPlan')}</span><br><b style="font-size:20px">${planName(plan)}</b></span><span style="text-align:end"><span class="cap">${t('sessToday')}</span><br><span class="big n">${used}/${capToday()}</span></span>`;
   $('#dnow').textContent=toH(DEMO_NOW);
   $('#drules').innerHTML=t('drules').map(x=>'<div style="margin-bottom:6px">'+x+'</div>').join('');
   const g=$('#slotgrid');g.style.setProperty('--cars',CARS.length);
@@ -694,7 +707,7 @@ function renderDrive(){const plan=myPlan(),used=usedToday();
     if(s.user===S.me)h+=`<span class="sl mine${past?' past':''}">${t('mine')}</span>`;
     else if(s.user)h+=`<span class="sl taken${past?' past':''}">${t('taken')}</span>`;
     else if(toM(at)<DEMO_NOW)h+=`<span class="sl past">—</span>`;
-    else{const soon=toM(at)<=DEMO_NOW+15;h+=`<button type="button" class="sl open" data-i="${i}">${soon||plan==='racer'?(soon?t('take'):t('book')):t('open')}</button>`}}}
+    else{const soon=toM(at)<=DEMO_NOW+15;h+=`<button type="button" class="sl open" data-i="${i}">${soon||paid(plan)?(soon?t('take'):t('book')):t('open')}</button>`}}}
   if(times.length<all.length||SHOWALL)h+=`<button type="button" class="cta sec more" id="more">${SHOWALL?t('less'):t('moreSlots')+' ('+all.length+')'}</button>`;
   g.innerHTML=h;const mb=$('#more');if(mb)mb.onclick=()=>{SHOWALL=!SHOWALL;renderDrive()};renderSess()}
 let TICK=null,SUMMARY=null;
@@ -717,11 +730,17 @@ function renderSess(){const box=$('#sess'),mine=S.day.filter(s=>s.user===S.me&&t
   box.hidden=false;box.innerHTML=`<span class="cap">${t('sessNext')}</span><span style="display:flex;align-items:baseline;gap:12px"><span class="clock n">${mine.at}</span><span class="chip ch">${t('car')} ${mine.car}</span></span><button class="cta" type="button" id="startS">${t('startNow')}</button>`;
   $('#startS').onclick=()=>{S.session={car:mine.car,end:Date.now()+SESSION*60e3};save();renderSess()}}
 function renderPlans(){const plan=myPlan();const li=(a,no)=>a.map(x=>`<li${no?' class="no"':''}>${esc(x)}</li>`).join('');
-  $('#plans').innerHTML=`<div class="plan">${plan==='free'?`<span class="chip ok cur">${t('chosen')}</span>`:''}<span class="nm">${t('planFree')}</span><div class="price"><b>$0</b></div><ul>${li(t('fFeat'))}${li(t('fNo'),1)}</ul></div>
-   <div class="plan racer">${plan==='racer'?`<span class="chip ok cur">${t('chosen')}</span>`:''}<span class="nm">${t('planRacer')}</span><div class="price"><b>$19</b><span>${t('perMonth')}</span></div><ul>${li(t('rFeat'))}</ul>
-   <button class="cta" type="button" id="join">${t('choose')}</button><p class="err" id="joinMsg" role="status"></p></div>`;
-  $('#join').onclick=()=>{$('#joinMsg').style.color='var(--yellow)';$('#joinMsg').textContent=t('payOff')};
-  $('#demoRacer').checked=plan==='racer'}
+  $('#path').innerHTML=t('path').map(x=>`<li><span>${x}</span></li>`).join('');
+  const usd=n=>'$'+n.toLocaleString('en-US');
+  // mirrors .claude/skills/vexar-league/scripts/tiers.py (RULES_VERSION 0.3): prizes are targets, not funded
+  const T=[['amateur',19,75000,7500,'amFeat'],['pro',34,150000,15000,'proFeat'],['elite',219,1000000,100000,'elFeat']];
+  const cur=p=>plan===p?`<span class="chip ok cur">${t('chosen')}</span>`:'';
+  $('#plans').innerHTML=`<div class="plan">${cur('free')}<span class="nm">${t('planFree')}</span><div class="price"><b>$0</b></div><ul>${li(t('fFeat'))}${li(t('fNo'),1)}</ul></div>`+
+   T.map(([k,pr,w,r,f])=>`<div class="plan ${k}">${cur(k)}<span class="nm">${planName(k)}</span><div class="price"><b>$${pr}</b><span>${t('perMonth')}</span></div>
+   <div class="prz"><b class="n">${usd(w)}</b><span>${t('przWorld')}</span><b class="n">${usd(r)}</b><span>${t('przReg')}</span></div>
+   <ul>${li(t(f))}</ul><button class="cta${k==='elite'?'':' sec'}" type="button" data-join="${k}">${t('choose')} ${planName(k)}</button><p class="err" role="status"></p></div>`).join('');
+  document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>{const m=b.nextElementSibling;m.style.color='var(--yellow)';m.textContent=t('payOff')});
+  const sel=$('#demoPlan');[...sel.options].forEach(o=>o.textContent=planName(o.value));sel.value=plan}
 function renderIncent(){const L1=licence(myLaps()),lic=t('lic'),pk=t('perks');
   let req='';if(L1.next){const [n,p,k,r]=L1.next,pc=L1.pace?L1.pace*100:null;
     const row=(lab,val,tgt,pct,ok)=>`<div><span>${lab}</span><span class="n ${ok?'ok':''}">${val} / ${tgt}</span><span class="prog"><i style="width:${Math.max(4,Math.min(100,pct))}%"></i></span></div>`;
@@ -768,7 +787,7 @@ $('#rYear').addEventListener('input',()=>{const yr=parseInt($('#rYear').value,10
 $('#reset').addEventListener('click',()=>{S=seed();S.day=demoDay();S.laps=demoLaps();save();renderAll()});
 $('#slotgrid').addEventListener('click',e=>{const b=e.target.closest('.sl.open');if(!b)return;const s=S.day[+b.dataset.i],m=takeSlot(s);
   $('#dmsg').style.color=m?'var(--red)':'var(--green)';$('#dmsg').textContent=m||t('dTook')+s.at+' · '+t('car')+' '+s.car;renderDrive()});
-$('#demoRacer').addEventListener('change',e=>{S.myPlan=e.target.checked?'racer':'free';save();renderAll()});
+$('#demoPlan').addEventListener('change',e=>{S.myPlan=e.target.value;save();renderAll()});
 const CD_T=Date.now()+7*60e3+42e3; // demo clock: the live heat's lights are ~8 min away
 function cd(){let s=Math.max(0,Math.round((CD_T-Date.now())/1000));$('#cd').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 setInterval(cd,1000);
