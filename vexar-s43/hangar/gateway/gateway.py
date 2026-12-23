@@ -23,6 +23,13 @@ Fairness and safety (never traded):
   * one driver per car, admitted only with a token race control signed for that car and that slot.
   * the gateway measures every driver's internet round trip (0x12 pings) so heats keep the 20 ms band.
 
+Car link (per car in the config, "transport"):
+  * "udp" (firmware v0.8+, the hangar default): control, telemetry and video as UDP datagrams on the car's
+    port 4210. Video comes as numbered fragments; a frame missing one is dropped when a newer frame starts,
+    and nothing is ever resent. The gateway says HELLO with the car's key every 500 ms (the car obeys only
+    that peer). Drive packets are also re-ordered by seq here: the driver's channel is unordered.
+  * "ws": the car's /ctl and :81/video WebSockets (firmware v0.7, or any car in its own-AP mode).
+
 Run:  python gateway.py config.json      (see config.example.json; race control API on 127.0.0.1 only)
 """
 import asyncio
@@ -89,12 +96,53 @@ def pct(v, p):
     return round(s[min(len(s) - 1, int(p / 100 * len(s)))], 1)
 
 
+class UdpLink(asyncio.DatagramProtocol):
+    """Firmware v0.8 hangar link: one UDP socket per car (see vexar_car.ino, udpTask / sendFrameUdp)."""
+
+    def __init__(self, car):
+        self.car, self.tr = car, None
+        self.fid, self.parts, self.n = None, {}, 0
+        self.incomplete = 0
+
+    def connection_made(self, tr):
+        self.tr = tr
+
+    def send(self, b):
+        if self.tr is not None:
+            self.tr.sendto(b)
+
+    def datagram_received(self, d, addr):
+        if not d:
+            return
+        if d[0] == 0x30 and len(d) > 8:            # video fragment
+            fid, i, n = d[1] | d[2] << 8, d[3], d[4]
+            if fid != self.fid:                     # a newer frame started: the unfinished one is gone
+                if self.fid is not None and len(self.parts) < self.n:
+                    self.incomplete += 1
+                self.fid, self.parts, self.n = fid, {}, n
+            self.parts[i] = d[8:]
+            if len(self.parts) == self.n:
+                frame = b"".join(self.parts[k] for k in range(self.n))
+                self.parts, self.n = {}, 0
+                self.car.from_car_video(frame)
+        elif d[:1] == b"{":
+            self.car.from_car_ctl(d.decode("utf-8", "replace"))
+        else:
+            self.car.from_car_ctl(bytes(d))      # 0x02 ping echo
+
+
 class Car:
     """One car: its sockets on the hangar Wi-Fi and, at most, one driver."""
 
     def __init__(self, gw, cid, cfg):
         self.gw, self.id, self.host = gw, cid, cfg["host"]
         self.ctl_port, self.vid_port = cfg.get("ctl_port", 80), cfg.get("vid_port", 81)
+        self.transport = cfg.get("transport", "udp")
+        self.udp_port, self.key = cfg.get("udp_port", 4210), int(cfg.get("key", 0x56583433))
+        self.udp = None
+        self.last_seq = None          # last driver seq accepted (the driver's channel is unordered)
+        self.out_seq = 0              # the gateway numbers every drive packet it sends: it is the car's only sender,
+                                      # so its own neutral packets are never "older" than the driver's (v0.8 drops those)
         self.pin = cfg.get("pin")
         self.ctl = self.vid = None
         self.pc = self.dc_ctl = self.dc_vid = None
@@ -108,6 +156,14 @@ class Car:
 
     # ---- car side
     async def connect_car(self):
+        if self.transport == "udp":
+            loop = asyncio.get_running_loop()
+            _, self.udp = await loop.create_datagram_endpoint(lambda: UdpLink(self), remote_addr=(self.host, self.udp_port))
+            self.ctl = self.udp                     # "car link is up" for the rest of the code
+            self.hello()
+            fs, q = self.gw.video
+            self.udp.send(bytes([0x03, FRAMESIZE[fs], q]))
+            return
         self.ctl = await websockets.connect("ws://%s:%d/ctl" % (self.host, self.ctl_port), max_size=None, compression=None)
         self.vid = await websockets.connect("ws://%s:%d/video" % (self.host, self.vid_port), max_size=None, compression=None)
         for ws in (self.ctl, self.vid):          # Nagle off on our side too (the car sets it on its side, v0.7)
@@ -118,32 +174,52 @@ class Car:
         await self.ctl.send(bytes([0x03, FRAMESIZE[fs], q]))   # every car in the heat gets the same video
         self.tasks += [asyncio.ensure_future(self.car_ctl_rx()), asyncio.ensure_future(self.car_vid_rx())]
 
+    def hello(self):
+        self.udp.send(b"\x10" + struct.pack("<I", self.key))
+
+    def from_car_ctl(self, m):
+        if isinstance(m, str):
+            try:
+                t = json.loads(m)
+            except ValueError:
+                return
+            if "hello" in t:
+                self.tel["fw"] = t.get("fw")
+                return
+            if "rc" in t:
+                self.tel["cls"] = t.get("cls", self.tel.get("cls"))
+                return                               # race-control replies stay with race control
+            self.tel.update(t)
+        if self.dc_ctl and self.dc_ctl.readyState == "open":
+            self.dc_ctl.send(m)
+
+    def from_car_video(self, m):
+        dc = self.dc_vid
+        if not dc or dc.readyState != "open":
+            return
+        if dc.bufferedAmount > VIDEO_MAX_BUFFERED:   # newest frame wins: never queue an old frame
+            self.stats["dropped"] += 1
+            return
+        dc.send(m)
+        self.stats["frames"] += 1
+
     async def car_ctl_rx(self):
         async for m in self.ctl:
-            if isinstance(m, str):
-                try:
-                    self.tel = json.loads(m)
-                except ValueError:
-                    pass
-                if '"rc"' in m:
-                    continue                         # race-control replies stay with race control
-            if self.dc_ctl and self.dc_ctl.readyState == "open":
-                self.dc_ctl.send(m)
+            self.from_car_ctl(m)
 
     async def car_vid_rx(self):
         async for m in self.vid:
-            dc = self.dc_vid
-            if not dc or dc.readyState != "open":
-                continue
-            if dc.bufferedAmount > VIDEO_MAX_BUFFERED:   # newest frame wins: never queue an old frame
-                self.stats["dropped"] += 1
-                continue
-            dc.send(m)
-            self.stats["frames"] += 1
+            self.from_car_video(m)
 
     async def to_car(self, b):
+        if b[:1] == b"\x01":
+            self.out_seq = (self.out_seq + 1) & 0xFFFF
+            b = bytes([1, self.out_seq & 255, self.out_seq >> 8]) + bytes(b[3:6])
         try:
-            await self.ctl.send(b)
+            if self.udp is not None:
+                self.udp.send(b)
+            else:
+                await self.ctl.send(b)
         except Exception:
             pass
 
@@ -157,6 +233,7 @@ class Car:
         if self.ctl is None:
             await self.connect_car()
         pc = self.pc = RTCPeerConnection()
+        self.last_seq = None
         self.last_cmd, self.first_cmd = now_ms() + SETUP_GRACE_MS, False   # ICE and DTLS get time to come up
 
         @pc.on("datachannel")
@@ -190,6 +267,11 @@ class Car:
             return
         t = m[0]
         if t == 0x01 and len(m) >= 6:
+            seq = m[1] | m[2] << 8
+            if self.last_seq is not None and ((seq - self.last_seq) & 0xFFFF) >= 0x8000:
+                self.stats["stale"] = self.stats.get("stale", 0) + 1   # overtaken on the unordered channel
+                return
+            self.last_seq = seq
             self.last_cmd, self.first_cmd = now_ms(), True
             self.lights = bool(m[5] & 1)
             self.stats["cmd"] += 1
@@ -222,11 +304,14 @@ class Car:
             await self.to_car(self.neutral())
 
     def gw_ping(self):
+        if self.udp is not None:
+            self.hello()                             # keeps the car's peer alive (its PEER_TIMEOUT_MS is 2 s)
         if self.dc_ctl and self.dc_ctl.readyState == "open":
             self.dc_ctl.send(b"\x12" + struct.pack("<d", now_ms()))
 
     def status(self):
-        return {"car": self.id, "driver": self.pc is not None, "car_link": self.ctl is not None,
+        return {"car": self.id, "transport": self.transport, "fw": self.tel.get("fw"),
+                "incomplete_frames": self.udp.incomplete if self.udp else None, "driver": self.pc is not None, "car_link": self.ctl is not None,
                 "internet_rtt_p50": pct(self.rtt, 50), "internet_rtt_p95": pct(self.rtt, 95),
                 "fps": self.tel.get("fps"), "rssi": self.tel.get("rssi"), "bat": self.tel.get("bat"),
                 "cls": self.tel.get("cls"), "failsafe": self.tel.get("fs"), **self.stats}
@@ -308,6 +393,12 @@ async def main(cfg_path):
         r = web.AppRunner(app)
         await r.setup()
         await web.TCPSite(r, host, port).start()
+    for c in gw.cars.values():                   # UDP cars: say HELLO now, so telemetry flows before any driver
+        if c.transport == "udp":
+            try:
+                await c.connect_car()
+            except OSError as e:
+                print("car %s: %s" % (c.id, e), flush=True)
     print("gateway: drivers on :%d, race control on 127.0.0.1:%d, cars %s" % (cfg.get("port", 8443), cfg.get("rc_port", 8444), list(gw.cars)), flush=True)
     await gw.loop()
 

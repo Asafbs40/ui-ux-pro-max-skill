@@ -4,9 +4,31 @@
   "bind": "0.0.0.0",
   "port": 8443,
   "rc_port": 8444,
-  "video": {"size": "QVGA", "quality": 14},
+  "video": {
+    "size": "QVGA",
+    "quality": 14
+  },
   "cars": {
-    "001": {"host": "127.0.0.1", "ctl_port": 8101, "vid_port": 8102, "pin": 4343},
-    "002": {"host": "127.0.0.1", "ctl_port": 8103, "vid_port": 8104, "pin": 4343}
+    "001": {
+      "host": "127.0.0.1",
+      "transport": "udp",
+      "udp_port": 4211,
+      "key": 1448621107,
+      "pin": 4343
+    },
+    "002": {
+      "host": "127.0.0.1",
+      "transport": "ws",
+      "ctl_port": 8103,
+      "vid_port": 8104,
+      "pin": 4343
+    },
+    "003": {
+      "host": "127.0.0.1",
+      "transport": "udp",
+      "udp_port": 4213,
+      "key": 1448621107,
+      "pin": 4343
+    }
   }
 }

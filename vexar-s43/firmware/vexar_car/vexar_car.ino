@@ -19,6 +19,13 @@
  *     task, flash writes only while the car is stopped, AP at 20 MHz (HT20), night mode off so the camera
  *     never stretches a frame, and the car measures its own frame age (capture -> sent).
  *     Lift-off limit (MU_EST): the self-locking worm would lock the rear wheels on a hard lift in a corner.
+ *   - v0.8 (hangar/HANGAR.md): UDP link for the hangar gateway. A phone on the car's own AP keeps the
+ *     WebSockets (a browser cannot do raw UDP). In the hangar the gateway talks UDP on port UDP_PORT:
+ *     the same control packets, telemetry as JSON datagrams, and each JPEG cut into numbered fragments
+ *     (VID_CHUNK bytes). A lost fragment loses only its own frame: nothing is resent and the next frame is
+ *     never held behind it (TCP over Wi-Fi holds every byte behind a lost segment until it is resent).
+ *     Drive packets older than the last one applied (by seq) are dropped: UDP may reorder them.
+ *     Only a gateway that said HELLO with this car's HANGAR_KEY is obeyed.
  *
  * Wiring (XIAO pin -> part):
  *   D0  (GPIO1) -> front lights (white LEDs, 220R each)
@@ -41,7 +48,7 @@
 #include "web.h"
 
 // ------------------------------------------------------------------ config
-#define FW_VERSION    "0.7"
+#define FW_VERSION    "0.8"
 #define CAR_ID        "001"
 #define AP_SSID       "VEXAR-" CAR_ID
 #define AP_PASS       "vexar2026"        // 8+ chars; change per car
@@ -51,6 +58,12 @@
 #define STA_PASS      ""
 
 #define FAILSAFE_MS   250                 // no command for this long -> stop
+
+// hangar UDP link (v0.8)
+#define UDP_PORT      4210
+#define HANGAR_KEY    0x56583433UL        // per car; the gateway's config holds the same value. Change per car
+#define PEER_TIMEOUT_MS 2000              // gateway silent this long -> stop sending it video / telemetry
+#define VID_CHUNK     1400                // JPEG bytes per datagram (+8 header): under the 1500 MTU, no IP fragmentation
 #define THROTTLE_MAX  100                 // hard ceiling in %; the speed class (below) is the real cap
 #define SERVO_CENTER_US 1500
 #define SERVO_RANGE_US  450               // +/- from centre at full lock
@@ -179,6 +192,17 @@ static volatile uint32_t camErrors = 0, sendErrors = 0, camResets = 0;
 static volatile uint32_t ageSumUs = 0, ageN = 0, ageMaxUs = 0;   // capture -> sent, per telemetry window
 static camera_config_t camCfg;
 static volatile framesize_t wantSize = FRAMESIZE_QVGA;
+// hangar UDP link (v0.8)
+static int udpSock = -1;
+static struct sockaddr_in udpPeer;
+static portMUX_TYPE udpMux = portMUX_INITIALIZER_UNLOCKED;   // udpPeer is written by udpTask, read by video and loop
+static struct sockaddr_in peerCopy() { taskENTER_CRITICAL(&udpMux); struct sockaddr_in p = udpPeer; taskEXIT_CRITICAL(&udpMux); return p; }
+static volatile bool udpHasPeer = false;
+static volatile uint32_t udpSeenMs = 0;
+static volatile uint16_t lastSeq = 0;
+static volatile bool haveSeq = false;
+static volatile uint32_t udpStale = 0, udpFragFail = 0;
+static bool udpPeerLive() { return udpHasPeer && millis() - udpSeenMs < PEER_TIMEOUT_MS; }
 static volatile int wantQuality = 14;
 
 // ------------------------------------------------------------------ actuators
@@ -323,13 +347,42 @@ static bool cameraInit() {
   return true;
 }
 
+// v0.8: one JPEG as numbered datagrams to the gateway. Header (8 bytes):
+//   0x30, frameId lo, frameId hi, fragment index, fragment count, age lo, age hi (ms, capture -> send), 0
+// No resend. If the radio has no buffer for a fragment (ENOMEM/EAGAIN) the rest of the frame is abandoned:
+// a frame missing a fragment is useless, and the next, newer frame should get the airtime.
+static esp_err_t sendFrameUdp(const uint8_t *buf, size_t len, uint32_t ageMs) {
+  static uint16_t frameId = 0;
+  static uint8_t pkt[8 + VID_CHUNK];
+  frameId++;
+  size_t n = (len + VID_CHUNK - 1) / VID_CHUNK;
+  if (n == 0 || n > 255) return ESP_FAIL;
+  if (ageMs > 65535) ageMs = 65535;
+  struct sockaddr_in to = peerCopy();
+  for (size_t i = 0; i < n; i++) {
+    size_t off = i * VID_CHUNK, k = len - off < VID_CHUNK ? len - off : VID_CHUNK;
+    pkt[0] = 0x30; pkt[1] = frameId & 255; pkt[2] = frameId >> 8; pkt[3] = i; pkt[4] = n;
+    pkt[5] = ageMs & 255; pkt[6] = ageMs >> 8; pkt[7] = 0;
+    memcpy(pkt + 8, buf + off, k);
+    int r = -1;
+    for (int tries = 0; tries < 3; tries++) {        // a full TX queue empties in ~1 ms at HT20
+      r = sendto(udpSock, pkt, 8 + k, 0, (struct sockaddr *)&to, sizeof(to));
+      if (r >= 0 || (errno != ENOMEM && errno != EAGAIN)) break;
+      vTaskDelay(1);
+    }
+    if (r < 0) { udpFragFail++; return ESP_FAIL; }
+  }
+  return ESP_OK;
+}
+
 // video task: push the newest JPEG to the one connected viewer
 static void videoTask(void *) {
   framesize_t curSize = FRAMESIZE_QVGA;
   int curQ = wantQuality;
   for (;;) {
     int fd = vidFd;
-    if (fd < 0 || !vidServer) { vTaskDelay(pdMS_TO_TICKS(20)); continue; }
+    bool udp = udpPeerLive();
+    if (!udp && (fd < 0 || !vidServer)) { vTaskDelay(pdMS_TO_TICKS(20)); continue; }
     sensor_t *s = esp_camera_sensor_get();
     if (s && (curSize != wantSize || curQ != wantQuality)) {
       curSize = wantSize; curQ = wantQuality;
@@ -352,19 +405,26 @@ static void videoTask(void *) {
       vTaskDelay(pdMS_TO_TICKS(50));
       continue;
     }
-    httpd_ws_frame_t f = {};
-    f.type = HTTPD_WS_TYPE_BINARY;
-    f.payload = fb->buf;
-    f.len = fb->len;
-    esp_err_t err = httpd_ws_send_frame_async(vidServer, fd, &f);
+    int64_t cap = (int64_t)fb->timestamp.tv_sec * 1000000LL + fb->timestamp.tv_usec;
+    esp_err_t err;
+    if (udp) {
+      err = sendFrameUdp(fb->buf, fb->len, (uint32_t)((esp_timer_get_time() - cap) / 1000));
+    } else {
+      httpd_ws_frame_t f = {};
+      f.type = HTTPD_WS_TYPE_BINARY;
+      f.payload = fb->buf;
+      f.len = fb->len;
+      err = httpd_ws_send_frame_async(vidServer, fd, &f);
+    }
     lastFrameBytes = fb->len;
     // frame age on the car: the driver stamps the frame with esp_timer when it is captured
-    int64_t age = esp_timer_get_time() - ((int64_t)fb->timestamp.tv_sec * 1000000LL + fb->timestamp.tv_usec);
+    int64_t age = esp_timer_get_time() - cap;
     esp_camera_fb_return(fb);
     if (err == ESP_OK && age > 0 && age < 2000000) {
       ageSumUs += (uint32_t)age; ageN++;
       if ((uint32_t)age > ageMaxUs) ageMaxUs = (uint32_t)age;
     }
+    if (err != ESP_OK && udp) { sendErrors++; continue; }   // that frame is lost; the next one goes out whole
     if (err != ESP_OK) {
       // weak link: drop this viewer cleanly so the phone reconnects at once
       sendErrors++;
@@ -391,7 +451,7 @@ static esp_err_t indexHandler(httpd_req_t *req) {
 //        op 1: speed class a (0 ROOKIE, 1 PRO, 2 RACE, 3 OPEN)
 //        op 2: calibration a|b<<8 = mm/s per volt (200..1500)
 //        5 wrong PINs lock race control for 60 s. Settings are kept in NVS.
-static void raceControl(httpd_req_t *req, const uint8_t *b) {
+static int raceControl(const uint8_t *b, char *msg, size_t cap) {
   uint32_t now = millis();
   const char *res = "bad";
   if ((int32_t)(rcLockUntil - now) > 0) res = "locked";
@@ -405,12 +465,8 @@ static void raceControl(httpd_req_t *req, const uint8_t *b) {
     else if (b[3] == 2 && val >= 200 && val <= 1500) { calMmsPerV = val; res = "ok"; }
     if (res[0] == 'o') nvsDirty = true;             // written from loop(), never in this handler
   }
-  char msg[96];
-  int n = snprintf(msg, sizeof(msg), "{\"rc\":\"%s\",\"cls\":\"%s\",\"cal\":%u}", res,
-                   CLASSES[speedClass].name, (unsigned)calMmsPerV);
-  httpd_ws_frame_t r = {};
-  r.type = HTTPD_WS_TYPE_TEXT; r.payload = (uint8_t *)msg; r.len = n;
-  httpd_ws_send_frame(req, &r);
+  return snprintf(msg, cap, "{\"rc\":\"%s\",\"cls\":\"%s\",\"cal\":%u}", res,
+                  CLASSES[speedClass].name, (unsigned)calMmsPerV);
 }
 
 static esp_err_t ctlHandler(httpd_req_t *req) {
@@ -441,10 +497,88 @@ static esp_err_t ctlHandler(httpd_req_t *req) {
       }
       break;
     case 0x04:
-      if (f.len >= 6) raceControl(req, buf);
+      if (f.len >= 6) {
+        char msg[96];
+        httpd_ws_frame_t r = {};
+        r.type = HTTPD_WS_TYPE_TEXT; r.payload = (uint8_t *)msg; r.len = raceControl(buf, msg, sizeof(msg));
+        httpd_ws_send_frame(req, &r);
+      }
       break;
   }
   return ESP_OK;
+}
+
+// ------------------------------------------------------------------ hangar UDP link (v0.8)
+static bool seqNewer(uint16_t s) {            // serial-number compare: s is after lastSeq (16-bit wrap)
+  return !haveSeq || (int16_t)(s - lastSeq) > 0;
+}
+
+static void udpSend(const void *p, size_t n) {
+  if (!udpHasPeer || udpSock < 0) return;
+  struct sockaddr_in to = peerCopy();
+  sendto(udpSock, p, n, 0, (struct sockaddr *)&to, sizeof(to));
+}
+
+// Control datagrams from the gateway, applied the moment they arrive (core 1, above the video task).
+//   0x10 key(4, LE)  -> HELLO: the sender becomes the peer if the key is this car's. Replies {"hello":..}.
+//   0x01 / 0x02 / 0x03 / 0x04 as on /ctl. Anything from an address other than the peer is ignored.
+static void udpTask(void *) {
+  uint8_t buf[32];
+  for (;;) {
+    struct sockaddr_in from;
+    socklen_t fl = sizeof(from);
+    int n = recvfrom(udpSock, buf, sizeof(buf), 0, (struct sockaddr *)&from, &fl);
+    if (n < 1) continue;
+    bool fromPeer = udpHasPeer && from.sin_addr.s_addr == udpPeer.sin_addr.s_addr && from.sin_port == udpPeer.sin_port;
+    if (buf[0] == 0x10) {
+      if (n >= 5 && (uint32_t)(buf[1] | buf[2] << 8 | buf[3] << 16 | (uint32_t)buf[4] << 24) == HANGAR_KEY) {
+        if (!fromPeer) { taskENTER_CRITICAL(&udpMux); udpPeer = from; taskEXIT_CRITICAL(&udpMux); haveSeq = false; }
+        else if (millis() - lastCmdMs > FAILSAFE_MS) haveSeq = false;   // a restarted gateway on the same port starts its seq again
+        udpHasPeer = true; udpSeenMs = millis();
+        char msg[64];
+        int k = snprintf(msg, sizeof(msg), "{\"hello\":\"%s\",\"fw\":\"%s\"}", CAR_ID, FW_VERSION);
+        udpSend(msg, k);
+      }
+      continue;
+    }
+    if (!fromPeer) continue;
+    udpSeenMs = millis();
+    switch (buf[0]) {
+      case 0x01:
+        if (n >= 6) {
+          uint16_t seq = buf[1] | buf[2] << 8;
+          if (!seqNewer(seq)) { udpStale++; break; }        // reordered on the way: a newer command already applied
+          lastSeq = seq; haveSeq = true;
+          applyCommand((int8_t)buf[3], (int8_t)buf[4], buf[5] & 1);
+        }
+        break;
+      case 0x02:
+        udpSend(buf, n);
+        break;
+      case 0x03:
+        if (n >= 3) {
+          uint8_t fs = buf[1];
+          if (fs == FRAMESIZE_QVGA || fs == FRAMESIZE_HVGA || fs == FRAMESIZE_VGA) wantSize = (framesize_t)fs;
+          wantQuality = constrain((int)buf[2], 8, 40);
+        }
+        break;
+      case 0x04:
+        if (n >= 6) { char msg[96]; int k = raceControl(buf, msg, sizeof(msg)); udpSend(msg, k); }
+        break;
+    }
+  }
+}
+
+static bool udpStart() {
+  udpSock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+  if (udpSock < 0) return false;
+  struct sockaddr_in a = {};
+  a.sin_family = AF_INET; a.sin_port = htons(UDP_PORT); a.sin_addr.s_addr = htonl(INADDR_ANY);
+  if (bind(udpSock, (struct sockaddr *)&a, sizeof(a)) < 0) { close(udpSock); udpSock = -1; return false; }
+  int tos = 0xB8;                                 // DSCP EF: the AP's WMM puts these in the voice queue
+  setsockopt(udpSock, IPPROTO_IP, IP_TOS, &tos, sizeof(tos));
+  xTaskCreatePinnedToCore(udpTask, "udp", 4096, nullptr, 6, nullptr, 1);
+  return true;
 }
 
 static esp_err_t vidHandler(httpd_req_t *req) {
@@ -525,16 +659,29 @@ static void sampleBattery() {
 // Runs inside the control server's task (httpd_queue_work), so it never writes to the control socket at the
 // same moment as a reply from the receive handler.
 static void sendTelemetryWork(void *);
+static int buildTelemetry(char *msg, size_t cap);
 static void sendTelemetry() {
-  if (ctlFd >= 0 && ctlServer) httpd_queue_work(ctlServer, sendTelemetryWork, nullptr);
+  if (udpPeerLive()) {                            // the hangar gateway: one datagram, no task hop needed
+    char msg[360];
+    udpSend(msg, buildTelemetry(msg, sizeof(msg)));
+  } else if (ctlFd >= 0 && ctlServer) {
+    httpd_queue_work(ctlServer, sendTelemetryWork, nullptr);
+  }
 }
 static void sendTelemetryWork(void *) {
+  int fd = ctlFd;
+  if (fd < 0 || !ctlServer) return;
+  char msg[360];
+  int n = buildTelemetry(msg, sizeof(msg));
+  httpd_ws_frame_t f = {};
+  f.type = HTTPD_WS_TYPE_TEXT; f.payload = (uint8_t *)msg; f.len = n;
+  if (httpd_ws_send_frame_async(ctlServer, fd, &f) != ESP_OK) ctlFd = -1;
+}
+static int buildTelemetry(char *msg, size_t cap) {
   static uint32_t lastFrames = 0, lastMs = 0;
   uint32_t now = millis();
   float fps = lastMs ? (framesSent - lastFrames) * 1000.0f / (now - lastMs) : 0;
   lastFrames = framesSent; lastMs = now;
-  int fd = ctlFd;
-  if (fd < 0 || !ctlServer) return;
   int rssi = 0;
   if (WiFi.getMode() & WIFI_MODE_STA) rssi = WiFi.RSSI();
   else {
@@ -543,16 +690,12 @@ static void sendTelemetryWork(void *) {
   }
   uint32_t an = ageN, aSum = ageSumUs, aMax = ageMaxUs;
   ageN = 0; ageSumUs = 0; ageMaxUs = 0;
-  char msg[320];
-  int n = snprintf(msg, sizeof(msg),
-      "{\"tc\":%.0f,\"age\":%u,\"agx\":%u,\"fps\":%.1f,\"kb\":%u,\"bat\":%.2f,\"rssi\":%d,\"fs\":%d,\"heap\":%u,\"cam\":%u,\"tx\":%u,\"cr\":%u,"
+  return snprintf(msg, cap,
+      "{\"udp\":%d,\"stale\":%u,\"ff\":%u,\"tc\":%.0f,\"age\":%u,\"agx\":%u,\"fps\":%.1f,\"kb\":%u,\"bat\":%.2f,\"rssi\":%d,\"fs\":%d,\"heap\":%u,\"cam\":%u,\"tx\":%u,\"cr\":%u,"
       "\"cls\":\"%s\",\"cap\":%u,\"v\":%d,\"st\":%d,\"cal\":%u}",
-      (float)chipC, (unsigned)(an ? aSum / an / 1000 : 0), (unsigned)(aMax / 1000), fps, (unsigned)(lastFrameBytes / 1024), vbatMeasured ? (float)vbat : 0.0f, rssi, failsafe ? 1 : 0,
+      udpPeerLive() ? 1 : 0, (unsigned)udpStale, (unsigned)udpFragFail, (float)chipC, (unsigned)(an ? aSum / an / 1000 : 0), (unsigned)(aMax / 1000), fps, (unsigned)(lastFrameBytes / 1024), vbatMeasured ? (float)vbat : 0.0f, rssi, failsafe ? 1 : 0,
       (unsigned)(ESP.getFreeHeap() / 1024), (unsigned)camErrors, (unsigned)sendErrors, (unsigned)camResets,
       CLASSES[speedClass].name, (unsigned)CLASSES[speedClass].cap, (int)vEst, (int)steerPct, (unsigned)calMmsPerV);
-  httpd_ws_frame_t f = {};
-  f.type = HTTPD_WS_TYPE_TEXT; f.payload = (uint8_t *)msg; f.len = n;
-  if (httpd_ws_send_frame_async(ctlServer, fd, &f) != ESP_OK) ctlFd = -1;
 }
 
 // ------------------------------------------------------------------ setup / loop
@@ -577,6 +720,12 @@ void setup() {
     WiFi.mode(WIFI_STA);
     WiFi.begin(STA_SSID, STA_PASS);
     for (int i = 0; i < 40 && WiFi.status() != WL_CONNECTED; i++) delay(250);
+    WiFi.persistent(false);                       // no flash write on every reconnect
+    WiFi.setAutoReconnect(true);                  // the core reconnects with its own back-off; never WiFi.begin() in a loop
+    WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) {
+      enterFailsafe();                            // link gone: stop now, do not wait for the 250 ms failsafe
+      Serial.printf("wifi: disconnected, reason %d\n", info.wifi_sta_disconnected.reason);
+    }, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   }
   if (!strlen(STA_SSID) || WiFi.status() != WL_CONNECTED) {
     WiFi.mode(WIFI_AP);
@@ -588,10 +737,11 @@ void setup() {
   esp_wifi_set_bandwidth((WiFi.getMode() & WIFI_MODE_STA) ? WIFI_IF_STA : WIFI_IF_AP, WIFI_BW_HT20);
 
   startServers();
+  bool udpOk = udpStart();
   if (camOk) xTaskCreatePinnedToCore(videoTask, "video", 6144, nullptr, 3, nullptr, 1);   // core 1: core 0 is the radio's
 
-  Serial.printf("VEXAR v" FW_VERSION " %s ready. Class %s. Camera %s. Open http://%s\n", CAR_ID,
-                CLASSES[speedClass].name, camOk ? "OK" : "FAILED",
+  Serial.printf("VEXAR v" FW_VERSION " %s ready. Class %s. Camera %s. UDP %s:%d. Open http://%s\n", CAR_ID,
+                CLASSES[speedClass].name, camOk ? "OK" : "FAILED", udpOk ? "on" : "FAILED", UDP_PORT,
                 (WiFi.getMode() & WIFI_MODE_STA) ? WiFi.localIP().toString().c_str()
                                                  : WiFi.softAPIP().toString().c_str());
 }

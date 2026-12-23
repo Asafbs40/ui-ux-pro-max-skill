@@ -3,78 +3,189 @@
   "ok": true,
   "value": 21794
  },
- "bad_token_refused": {
-  "ok": true,
-  "value": 403
- },
  "rc_api_needs_admin": {
   "ok": true,
   "value": null
  },
- "driver_connected": {
+ "bad_token_refused": {
   "ok": true,
-  "value": 200
+  "value": 403
  },
  "second_driver_same_car_refused": {
   "ok": true,
   "value": 409
  },
- "commands_reach_car": {
+ "udp_connected": {
   "ok": true,
-  "value": 462
+  "value": 200
  },
- "video_flows": {
+ "udp_commands_reach_car": {
+  "ok": true,
+  "value": 466
+ },
+ "udp_video_flows": {
   "ok": true,
   "value": {
-   "frames": 118,
-   "gateway_dropped": 0
+   "fps": 29.5,
+   "gateway_dropped": 0,
+   "incomplete": 0
   }
  },
- "gateway_measures_driver_rtt": {
+ "udp_gateway_hop_under_5ms": {
   "ok": true,
-  "value": 0.6
+  "value": 0.5
  },
- "latency_ms": {
-  "direct_ws_rtt_p50": 0.44,
-  "direct_ws_rtt_p95": 0.73,
-  "via_gateway_rtt_p50": 1.02,
-  "via_gateway_rtt_p95": 1.9,
-  "gateway_hop_added_p50": 0.58,
-  "video_transit_p50": 0.97,
-  "video_transit_p95": 1.3
- },
- "gateway_hop_under_5ms_p50": {
+ "udp_video_fresh_p95_under_10ms": {
   "ok": true,
-  "value": 0.58
+  "value": 1.11
  },
- "video_transit_under_10ms_p95": {
+ "udp_car_says_hello_fw": {
   "ok": true,
-  "value": 1.3
+  "value": "0.8"
  },
- "driver_cannot_send_race_control_or_video": {
+ "udp_driver_cannot_send_rc_or_video": {
   "ok": true,
   "value": "ROOKIE"
  },
- "failsafe_neutral_after_150ms": {
+ "udp_failsafe_neutral_after_150ms": {
   "ok": true,
   "value": [
-   11,
-   11,
-   15
+   125,
+   125,
+   129
   ]
  },
- "red_flag_freezes": {
-  "ok": true,
-  "value": 15
- },
- "race_control_sets_class": {
+ "udp_reordered_command_dropped": {
   "ok": true,
   "value": null
  },
- "driver_leaves_car_frees": {
+ "udp_latency_ms": {
+  "direct_rtt_p50": 0.13,
+  "via_gateway_rtt_p50": 0.63,
+  "via_gateway_rtt_p95": 0.94,
+  "gateway_hop_added_p50": 0.5,
+  "video_transit_p50": 0.72,
+  "video_transit_p95": 1.11,
+  "video_fps": 29.5,
+  "pings_answered": "155/155"
+ },
+ "udp_driver_leaves_car_frees": {
+  "ok": true,
+  "value": null
+ },
+ "ws_connected": {
+  "ok": true,
+  "value": 200
+ },
+ "ws_commands_reach_car": {
+  "ok": true,
+  "value": 460
+ },
+ "ws_video_flows": {
+  "ok": true,
+  "value": {
+   "fps": 29.2,
+   "gateway_dropped": 0,
+   "incomplete": null
+  }
+ },
+ "ws_gateway_hop_under_5ms": {
+  "ok": true,
+  "value": 0.82
+ },
+ "ws_video_fresh_p95_under_10ms": {
+  "ok": true,
+  "value": 1.87
+ },
+ "ws_driver_cannot_send_rc_or_video": {
+  "ok": true,
+  "value": "ROOKIE"
+ },
+ "ws_failsafe_neutral_after_150ms": {
+  "ok": true,
+  "value": [
+   10,
+   10,
+   14
+  ]
+ },
+ "ws_reordered_command_dropped": {
+  "ok": true,
+  "value": null
+ },
+ "ws_latency_ms": {
+  "direct_rtt_p50": 0.26,
+  "via_gateway_rtt_p50": 1.08,
+  "via_gateway_rtt_p95": 1.77,
+  "gateway_hop_added_p50": 0.82,
+  "video_transit_p50": 1.0,
+  "video_transit_p95": 1.87,
+  "video_fps": 29.2,
+  "pings_answered": "153/153"
+ },
+ "ws_driver_leaves_car_frees": {
+  "ok": true,
+  "value": null
+ },
+ "udp_loss5_connected": {
+  "ok": true,
+  "value": 200
+ },
+ "udp_loss5_commands_reach_car": {
+  "ok": true,
+  "value": 460
+ },
+ "udp_loss5_video_flows": {
+  "ok": true,
+  "value": {
+   "fps": 22.0,
+   "gateway_dropped": 0,
+   "incomplete": 118
+  }
+ },
+ "udp_loss5_video_fresh_p95_under_10ms": {
+  "ok": true,
+  "value": 1.39
+ },
+ "udp_loss5_car_says_hello_fw": {
+  "ok": true,
+  "value": "0.8"
+ },
+ "udp_loss5_driver_cannot_send_rc_or_video": {
+  "ok": true,
+  "value": "ROOKIE"
+ },
+ "udp_loss5_latency_ms": {
+  "direct_rtt_p50": null,
+  "via_gateway_rtt_p50": 0.78,
+  "via_gateway_rtt_p95": 1.23,
+  "gateway_hop_added_p50": null,
+  "video_transit_p50": 0.82,
+  "video_transit_p95": 1.39,
+  "video_fps": 22.0,
+  "pings_answered": "142/153"
+ },
+ "udp_loss5_driver_leaves_car_frees": {
+  "ok": true,
+  "value": null
+ },
+ "red_flag_holds_every_car": {
+  "ok": true,
+  "value": [
+   [
+    652,
+    269
+   ],
+   [
+    666,
+    283
+   ]
+  ]
+ },
+ "race_control_sets_class_over_udp": {
   "ok": true,
   "value": null
  },
  "failed": [],
- "_run": "2026-12-23, localhost, 2 simulated cars, aiortc 1.18"
+ "_run": "2026-12-23, localhost, cars 001 UDP / 002 WS / 003 UDP 5% loss, simulated"
 }
