@@ -6,7 +6,9 @@
   "rc_port": 8444,
   "video": {
     "size": "QVGA",
-    "quality": 14
+    "quality": 14,
+    "level": 255,
+    "stream": true
   },
   "cars": {
     "001": {

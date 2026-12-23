@@ -115,13 +115,17 @@ class UdpLink(asyncio.DatagramProtocol):
         if not d:
             return
         if d[0] == 0x30 and len(d) > 8:            # video fragment
+            # count n is 0 on the fragments of a frame the car streams during readout (v0.9); its last
+            # fragment carries the real count. v0.8 sends the count on every fragment. Both end the same way.
             fid, i, n = d[1] | d[2] << 8, d[3], d[4]
             if fid != self.fid:                     # a newer frame started: the unfinished one is gone
-                if self.fid is not None and len(self.parts) < self.n:
+                if self.fid is not None and self.parts:
                     self.incomplete += 1
-                self.fid, self.parts, self.n = fid, {}, n
+                self.fid, self.parts, self.n = fid, {}, 0
             self.parts[i] = d[8:]
-            if len(self.parts) == self.n:
+            if n:
+                self.n = n
+            if self.n and len(self.parts) == self.n:
                 frame = b"".join(self.parts[k] for k in range(self.n))
                 self.parts, self.n = {}, 0
                 self.car.from_car_video(frame)
@@ -161,8 +165,7 @@ class Car:
             _, self.udp = await loop.create_datagram_endpoint(lambda: UdpLink(self), remote_addr=(self.host, self.udp_port))
             self.ctl = self.udp                     # "car link is up" for the rest of the code
             self.hello()
-            fs, q = self.gw.video
-            self.udp.send(bytes([0x03, FRAMESIZE[fs], q]))
+            self.udp.send(self.gw.video_packet())
             return
         self.ctl = await websockets.connect("ws://%s:%d/ctl" % (self.host, self.ctl_port), max_size=None, compression=None)
         self.vid = await websockets.connect("ws://%s:%d/video" % (self.host, self.vid_port), max_size=None, compression=None)
@@ -170,8 +173,7 @@ class Car:
             sock = ws.transport.get_extra_info("socket")
             if sock is not None:
                 sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-        fs, q = self.gw.video
-        await self.ctl.send(bytes([0x03, FRAMESIZE[fs], q]))   # every car in the heat gets the same video
+        await self.ctl.send(self.gw.video_packet())   # every car in the heat gets the same video
         self.tasks += [asyncio.ensure_future(self.car_ctl_rx()), asyncio.ensure_future(self.car_vid_rx())]
 
     def hello(self):
@@ -322,9 +324,17 @@ class Gateway:
         self.secret = cfg["secret"]
         self.admin = cfg["admin_token"]
         self.video = (cfg.get("video", {}).get("size", "QVGA"), int(cfg.get("video", {}).get("quality", 14)))
+        v = cfg.get("video", {})
+        # v0.9 firmware: camera speed level 0-2 (255 = each car keeps the level its own boot test chose) and
+        # streaming during readout. One value for the whole heat, so every car runs the same camera (AEQUITAS).
+        self.cam_level, self.cam_stream = int(v.get("level", 255)), int(bool(v.get("stream", True)))
         self.cars = {cid: Car(self, cid, c) for cid, c in cfg["cars"].items()}
         self.red_flag = False
         self.page = driving_page()
+
+    def video_packet(self):
+        fs, q = self.video
+        return bytes([0x03, FRAMESIZE[fs], q, self.cam_level & 255, self.cam_stream])
 
     async def loop(self):
         k = 0

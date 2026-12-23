@@ -32,7 +32,7 @@ input[type=range]{width:100%}
 </style></head><body>
 <canvas id="v"></canvas><canvas id="ad" width="1280" height="960"></canvas><div id="flash"></div>
 <div id="rot"><div><b style="color:#0088FF">VEXAR</b><br><span data-he="סובבו את הטלפון לרוחב" data-en="Rotate your phone to landscape"></span></div></div>
-<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span id="hot" class="bad" style="display:none">HOT <b id="tc">-</b>°</span><span style="color:#e6e3dc66">v0.7</span><span id="st">…</span></div>
+<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span id="hot" class="bad" style="display:none">HOT <b id="tc">-</b>°</span><span style="color:#e6e3dc66">v0.9</span><span id="st">…</span></div>
 <div class="pad" id="steer"><div class="knob"></div><div class="lab" data-he="היגוי" data-en="Steer"></div></div>
 <div class="pad" id="thr"><div class="knob"></div><div class="lab" data-he="גז / אחורה" data-en="Throttle"></div></div>
 <div class="bar">
@@ -66,7 +66,7 @@ function connectCtl(){
  ctl.onmessage=e=>{
   if(typeof e.data=='string'){const t=JSON.parse(e.data);if(t.rc){console.log('race control',t);return}
    if(t.tc!=null){$('hot').style.display=t.tc>=75?'':'none';$('tc').textContent=t.tc}   // shown only when the chip runs hot
-   if(t.age!=null)$('cam').title='frame age on the car '+t.age+' ms, max '+t.agx;
+   if(t.age!=null)$('cam').title='frame age on the car '+t.age+' ms, max '+t.agx+(t.sen?' | '+t.sen+' L'+t.lvl+' sensor '+t.sfps+' fps':'')+' | decode '+decMs.toFixed(1)+' ms '+decMode+(decPick?'':'?')+' | screen '+(hz||'?')+' Hz';
    $('bat').textContent=t.bat>2?t.bat.toFixed(2)+'V':'-';$('bat').className=t.bat>2&&t.bat<3.5?'bad':'';
    $('rssi').textContent=t.rssi||'-';$('rssi').className=t.rssi&&t.rssi<-75?'bad':'';
    $('cam').textContent=t.fps.toFixed(0)+(t.cr?' R'+t.cr:'');$('cam').className=t.fps<5?'bad':'';if(t.cls)$('cls').textContent=t.cls+(t.cap?' '+(t.cap/1000).toFixed(2):'')+(t.st<100?' ◆'+t.st+'%':'');$('st').textContent=t.fs?'STOP':'LIVE';$('st').className=t.fs?'bad':'';return;}
@@ -114,12 +114,22 @@ let frames=0,onFrame=null,lastFrame=0;
 // v0.7: newest frame wins. One decode at a time; a frame that arrives during a decode replaces the waiting one,
 // so a slow phone drops frames instead of falling behind, and an older frame can never be drawn after a newer one.
 let pending=null,decoding=false;
+// v0.9: two JPEG decoders; the faster one on this phone wins. ImageDecoder (WebCodecs) skips the Blob, where the
+// browser has it; createImageBitmap is everywhere. The first 30 frames alternate, then the lower median is kept.
+const HAS_ID=typeof ImageDecoder=='function',trial={bm:[],id:[]};let decMode=HAS_ID?'id':'bm',decPick=!HAS_ID,decMs=0,hz=0;
+function decode(data,m){if(m=='id'){const d=new ImageDecoder({data,type:'image/jpeg'});return d.decode().then(r=>{d.close();return r.image})}
+ return createImageBitmap(new Blob([data],{type:'image/jpeg'}))}
+const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
 function decodeNext(){const f=pending;if(!f){decoding=false;return}pending=null;decoding=true;
- createImageBitmap(new Blob([f.data],{type:'image/jpeg'})).then(bm=>{
-  if(cv.width!=bm.width){cv.width=bm.width;cv.height=bm.height;crop()}
-  cx.drawImage(bm,0,0);frames++;lastFrame=performance.now();
+ const m=decPick?decMode:(trial.bm.length<=trial.id.length?'bm':'id'),t0=performance.now();
+ decode(f.data,m).then(bm=>{const w=bm.displayWidth||bm.width,h=bm.displayHeight||bm.height;
+  if(cv.width!=w){cv.width=w;cv.height=h;crop()}
+  cx.drawImage(bm,0,0);frames++;lastFrame=performance.now();const dt=lastFrame-t0;decMs=decMs?decMs*.9+dt*.1:dt;
+  if(!decPick){trial[m].push(dt);if(trial.bm.length>=15&&trial.id.length>=15){decMode=med(trial.id)<med(trial.bm)?'id':'bm';decPick=true}}
   if(onFrame){px.drawImage(bm,0,0,32,24);const d=px.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];onFrame(s/(d.length/4*3),f.t)}
-  bm.close();}).catch(()=>{}).finally(decodeNext)}
+  bm.close();}).catch(()=>{if(m=='id'){decMode='bm';decPick=true}}).finally(decodeNext)}
+// screen refresh: a 120 Hz screen waits half as long for the next refresh as a 60 Hz one. Measured, shown in CAM's tooltip.
+(()=>{let n=0,t0=0;const tick=t=>{if(!t0)t0=t;if(++n==60){hz=Math.round(60000/(t-t0));return}requestAnimationFrame(tick)};requestAnimationFrame(tick)})();
 function connectVid(){
  vid=new WebSocket('ws://'+host+':81/video');vid.binaryType='arraybuffer';
  vid.onclose=()=>setTimeout(connectVid,700);

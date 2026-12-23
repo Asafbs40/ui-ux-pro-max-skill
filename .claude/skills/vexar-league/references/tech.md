@@ -11,6 +11,7 @@
 | Battery | 1S spec pouch with PCM, sealed label, no swelling | visual check + voltage ≤ 4.20 V |
 | Motor / gearing | spec 8520 + spec worm, sealed | seal intact |
 | Firmware | the event's released version (e.g. v0.3), hash shown in the app | the app shows the hash; compare with the release list |
+| Camera | one sensor model for every car in the event (spec: OV5640; earlier XIAO Sense units carry OV2640 or OV3660), camera speed level and sensor fps within 2 fps of the field | the HUD's CAM tooltip shows sensor, level and sensor fps (firmware v0.9+) |
 | Radio | the assigned channel, video power ≤ 25 mW | app + meter |
 | Tyres | spec compound, no additives | smell/touch test; a spare set is issued at random events |
 
@@ -23,4 +24,5 @@ Done by the grid marshal, recorded in `precheck`. A car that fails does not star
 3. Wheelbase scale and magnet height are the same as at tech inspection (only the free setup items may change, and each change is written down).
 4. The firmware hash in the app equals the event release.
 5. The video channel matches the heat sheet, and the picture is clean on the race-control monitor.
-6. Control check: full lock left/right and throttle/brake respond. Live PING ≤ 60 ms in the HUD.
+6. Camera: the CAM tooltip shows the spec sensor, and its sensor fps is within 2 fps of the field.
+7. Control check: full lock left/right and throttle/brake respond. Live PING ≤ 60 ms in the HUD.

@@ -26,6 +26,13 @@
  *     never held behind it (TCP over Wi-Fi holds every byte behind a lost segment until it is resent).
  *     Drive packets older than the last one applied (by seq) are dropped: UDP may reorder them.
  *     Only a gateway that said HELLO with this car's HANGAR_KEY is obeyed.
+ *   - v0.9 (LATENCY_PLAN.md steps 2 and 3): the camera runs faster and the frame leaves while it is still read out.
+ *     Camera speed levels: 0 stock, 1 XCLK 24 MHz, 2 = 1 + the sensor's own clock boost (OV2640 / OV3660 /
+ *     OV5640: the XIAO Sense has shipped all three). At boot the car measures every level for 1.5 s and keeps
+ *     the fastest one that delivers clean frames; it drops to level 0 by itself if the camera stalls.
+ *     Streaming (UDP only): a patched copy of the camera driver (src/cam/cam_hal.c) announces each 1 KB the
+ *     DMA brings in; full 1400-byte fragments go out at once and the last one at the JPEG end marker, without
+ *     waiting for the frame's VSYNC. Fragments carry count 0 until the last one, which carries the real count.
  *
  * Wiring (XIAO pin -> part):
  *   D0  (GPIO1) -> front lights (white LEDs, 220R each)
@@ -48,7 +55,7 @@
 #include "web.h"
 
 // ------------------------------------------------------------------ config
-#define FW_VERSION    "0.8"
+#define FW_VERSION    "0.9"
 #define CAR_ID        "001"
 #define AP_SSID       "VEXAR-" CAR_ID
 #define AP_PASS       "vexar2026"        // 8+ chars; change per car
@@ -64,6 +71,12 @@
 #define HANGAR_KEY    0x56583433UL        // per car; the gateway's config holds the same value. Change per car
 #define PEER_TIMEOUT_MS 2000              // gateway silent this long -> stop sending it video / telemetry
 #define VID_CHUNK     1400                // JPEG bytes per datagram (+8 header): under the 1500 MTU, no IP fragmentation
+
+// camera speed (v0.9)
+#define XCLK_STOCK_HZ 20000000
+#define XCLK_FAST_HZ  24000000              // OV2640 / OV3660 / OV5640 all take 6-27 MHz in
+#define CAM_LEVEL_TOP 2
+#define TUNE_MS       1500                  // measuring time per level at boot
 #define THROTTLE_MAX  100                 // hard ceiling in %; the speed class (below) is the real cap
 #define SERVO_CENTER_US 1500
 #define SERVO_RANGE_US  450               // +/- from centre at full lock
@@ -204,6 +217,17 @@ static volatile bool haveSeq = false;
 static volatile uint32_t udpStale = 0, udpFragFail = 0;
 static bool udpPeerLive() { return udpHasPeer && millis() - udpSeenMs < PEER_TIMEOUT_MS; }
 static volatile int wantQuality = 14;
+// v0.9 camera speed and streaming
+extern "C" void (*vexar_cam_hook)(const camera_fb_t *fb, int what);   // src/cam/cam_hal.c
+static volatile uint8_t camLevel = 0, wantLevel = 255;   // 255: automatic (the boot measurement decides)
+static volatile uint8_t bestLevel = 0;
+static float tuneFps[CAM_LEVEL_TOP + 1] = {0};
+static volatile uint32_t sensorFrames = 0, camBad = 0;   // frames the sensor finished / abandoned (all, sent or not)
+static volatile bool wantStream = true;
+static uint16_t sensorPid = 0;
+static TaskHandle_t videoTaskH = nullptr;
+static portMUX_TYPE camMux = portMUX_INITIALIZER_UNLOCKED;
+static struct { const camera_fb_t *fb; size_t len; uint32_t seq; int what; } camLive = {nullptr, 0, 0, 3};
 
 // ------------------------------------------------------------------ actuators
 static void setSteer(int8_t s) {               // -100..100, + = right
@@ -319,6 +343,7 @@ static void enterFailsafe() {
 }
 
 // ------------------------------------------------------------------ camera
+static void camHook(const camera_fb_t *fb, int what);
 static bool cameraInit() {
   camera_config_t c = {};
   c.ledc_channel = LEDC_CHANNEL_0;
@@ -328,7 +353,7 @@ static bool cameraInit() {
   c.pin_xclk = CAM_PIN_XCLK; c.pin_pclk = CAM_PIN_PCLK; c.pin_vsync = CAM_PIN_VSYNC; c.pin_href = CAM_PIN_HREF;
   c.pin_sccb_sda = CAM_PIN_SIOD; c.pin_sccb_scl = CAM_PIN_SIOC;
   c.pin_pwdn = -1; c.pin_reset = -1;
-  c.xclk_freq_hz = 20000000;
+  c.xclk_freq_hz = XCLK_STOCK_HZ;              // never 16 MHz: that switches the driver to DMA-into-PSRAM, which has no chunk hook
   c.pixel_format = PIXFORMAT_JPEG;
   c.frame_size = FRAMESIZE_QVGA;
   c.jpeg_quality = wantQuality;
@@ -342,69 +367,198 @@ static bool cameraInit() {
   sensor_t *s = esp_camera_sensor_get();
   if (s) {
     s->set_vflip(s, 0); s->set_hmirror(s, 0);
-    s->set_aec2(s, 0);      // night mode off: in low light the OV2640 would otherwise lengthen frames (fps and delay)
+    s->set_aec2(s, 0);      // night mode off: in low light the sensor would otherwise lengthen frames (fps and delay)
+    sensorPid = s->id.PID;
   }
+  vexar_cam_hook = camHook;
   return true;
+}
+
+static const char *sensorName() {
+  switch (sensorPid) {
+    case OV2640_PID: return "OV2640";
+    case OV3660_PID: return "OV3660";
+    case OV5640_PID: return "OV5640";
+    default: return "?";
+  }
+}
+
+// Camera speed level. set_framesize() rewrites the sensor's clocks, so the boost is applied after it, every time.
+//   OV2640: CLKRC bit 7, the internal clock doubler (datasheet: CIF up to 60 fps; QVGA is read in CIF mode).
+//   OV3660: PLL pre-divider /2 instead of /3 (driver stock: SYSCLK 50 MHz, PCLK 10 MHz -> x1.5).
+//   OV5640: PLL multiplier 250 instead of 180 (x1.39). PCLK stays far below what the S3 camera port takes.
+static void applyCamLevel(sensor_t *s, uint8_t lvl, framesize_t fs) {
+  if (lvl > CAM_LEVEL_TOP) lvl = CAM_LEVEL_TOP;
+  s->set_xclk(s, LEDC_TIMER_0, (lvl >= 1 ? XCLK_FAST_HZ : XCLK_STOCK_HZ) / 1000000);
+  s->set_framesize(s, fs);
+  if (lvl >= 2) {
+    switch (sensorPid) {
+      case OV2640_PID: s->set_reg(s, 0x111, 0x80, 0x80); break;     // bank 1 (sensor), reg 0x11 CLKRC
+      case OV3660_PID: s->set_pll(s, 0, 30, 1, 0, 2, 0, 1, 10); break;
+      case OV5640_PID: s->set_pll(s, 0, 250, 4, 0, 2, 2, 1, 4); break;
+      default: break;                                              // unknown sensor: XCLK only
+    }
+  }
+  camLevel = lvl;
+}
+
+// Called by the camera driver task for every 1 KB of a frame (see src/cam/cam_hal.c). Short on purpose.
+static void camHook(const camera_fb_t *fb, int what) {
+  portENTER_CRITICAL(&camMux);
+  if (what == 0) camLive.seq++;
+  camLive.fb = fb; camLive.len = fb->len; camLive.what = what;
+  portEXIT_CRITICAL(&camMux);
+  if (what == 2) sensorFrames++;
+  else if (what == 3) camBad++;
+  if (videoTaskH) xTaskNotifyGive(videoTaskH);
 }
 
 // v0.8: one JPEG as numbered datagrams to the gateway. Header (8 bytes):
 //   0x30, frameId lo, frameId hi, fragment index, fragment count, age lo, age hi (ms, capture -> send), 0
 // No resend. If the radio has no buffer for a fragment (ENOMEM/EAGAIN) the rest of the frame is abandoned:
 // a frame missing a fragment is useless, and the next, newer frame should get the airtime.
-static esp_err_t sendFrameUdp(const uint8_t *buf, size_t len, uint32_t ageMs) {
-  static uint16_t frameId = 0;
+// v0.9: a streamed frame sends count 0 until its last fragment, which carries the real count.
+static uint16_t vidFrameId = 0;
+static esp_err_t sendFragUdp(uint16_t fid, uint8_t idx, uint8_t n, const uint8_t *data, size_t k, uint32_t ageMs) {
   static uint8_t pkt[8 + VID_CHUNK];
-  frameId++;
-  size_t n = (len + VID_CHUNK - 1) / VID_CHUNK;
-  if (n == 0 || n > 255) return ESP_FAIL;
   if (ageMs > 65535) ageMs = 65535;
   struct sockaddr_in to = peerCopy();
+  pkt[0] = 0x30; pkt[1] = fid & 255; pkt[2] = fid >> 8; pkt[3] = idx; pkt[4] = n;
+  pkt[5] = ageMs & 255; pkt[6] = ageMs >> 8; pkt[7] = 0;
+  memcpy(pkt + 8, data, k);
+  int r = -1;
+  for (int tries = 0; tries < 3; tries++) {          // a full TX queue empties in ~1 ms at HT20
+    r = sendto(udpSock, pkt, 8 + k, 0, (struct sockaddr *)&to, sizeof(to));
+    if (r >= 0 || (errno != ENOMEM && errno != EAGAIN)) break;
+    vTaskDelay(1);
+  }
+  if (r < 0) { udpFragFail++; return ESP_FAIL; }
+  return ESP_OK;
+}
+
+static esp_err_t sendFrameUdp(const uint8_t *buf, size_t len, uint32_t ageMs) {
+  size_t n = (len + VID_CHUNK - 1) / VID_CHUNK;
+  if (n == 0 || n > 255) return ESP_FAIL;
+  uint16_t fid = ++vidFrameId;
   for (size_t i = 0; i < n; i++) {
     size_t off = i * VID_CHUNK, k = len - off < VID_CHUNK ? len - off : VID_CHUNK;
-    pkt[0] = 0x30; pkt[1] = frameId & 255; pkt[2] = frameId >> 8; pkt[3] = i; pkt[4] = n;
-    pkt[5] = ageMs & 255; pkt[6] = ageMs >> 8; pkt[7] = 0;
-    memcpy(pkt + 8, buf + off, k);
-    int r = -1;
-    for (int tries = 0; tries < 3; tries++) {        // a full TX queue empties in ~1 ms at HT20
-      r = sendto(udpSock, pkt, 8 + k, 0, (struct sockaddr *)&to, sizeof(to));
-      if (r >= 0 || (errno != ENOMEM && errno != EAGAIN)) break;
-      vTaskDelay(1);
-    }
-    if (r < 0) { udpFragFail++; return ESP_FAIL; }
+    if (sendFragUdp(fid, i, n, buf + off, k, ageMs) != ESP_OK) return ESP_FAIL;
   }
   return ESP_OK;
 }
 
-// video task: push the newest JPEG to the one connected viewer
+static void noteAge(int64_t age) {
+  if (age > 0 && age < 2000000) {
+    ageSumUs += (uint32_t)age; ageN++;
+    if ((uint32_t)age > ageMaxUs) ageMaxUs = (uint32_t)age;
+  }
+}
+
+// One pass of the streaming sender: send what the driver has announced since the last pass.
+// The frame buffer stays the driver's: it is recycled only after the next frame has finished (fb_count 2,
+// GRAB_LATEST), by which time this frame has long been sent up to its end marker.
+static void streamStep() {
+  static uint32_t seq = 0;
+  static const uint8_t *buf = nullptr;
+  static size_t sent = 0, scanned = 0;
+  static uint8_t idx = 0;
+  static bool done = true;
+  static uint16_t fid = 0;
+  static int64_t cap = 0;
+  portENTER_CRITICAL(&camMux);
+  const camera_fb_t *fb = camLive.fb; size_t len = camLive.len; uint32_t sq = camLive.seq; int what = camLive.what;
+  portEXIT_CRITICAL(&camMux);
+  if (!fb) return;
+  if (sq != seq) {                                   // a new frame began (any unfinished one is dropped: newest wins)
+    seq = sq; buf = fb->buf; sent = scanned = 0; idx = 0; done = false; fid = ++vidFrameId;
+    cap = (int64_t)fb->timestamp.tv_sec * 1000000LL + fb->timestamp.tv_usec;
+  }
+  if (done || fb->buf != buf) return;
+  if (what == 3) { done = true; return; }
+  size_t end = len; bool fin = false;
+  // the end marker FF D9 cannot occur inside JPEG data (a data byte 0xFF is always followed by 0x00)
+  for (size_t i = scanned ? scanned - 1 : 0; i + 1 < len; i++) {
+    if (buf[i] == 0xFF && buf[i + 1] == 0xD9) { end = i + 2; fin = true; break; }
+  }
+  scanned = len;
+  if (what == 2 && !fin) { done = true; return; }    // finished without an end marker: a broken frame
+  while (end - sent >= VID_CHUNK || (fin && end > sent)) {
+    size_t k = end - sent < VID_CHUNK ? end - sent : VID_CHUNK;
+    bool last = fin && sent + k == end;
+    if (idx == 255 && !last) { done = true; return; }
+    uint32_t ageMs = (uint32_t)((esp_timer_get_time() - cap) / 1000);
+    if (sendFragUdp(fid, idx, last ? idx + 1 : 0, buf + sent, k, ageMs) != ESP_OK) { sendErrors++; done = true; return; }
+    idx++; sent += k;
+  }
+  if (fin) {
+    done = true; framesSent++; lastFrameBytes = end;
+    noteAge(esp_timer_get_time() - cap);
+  }
+}
+
+// Boot measurement: sensor frames per second at every speed level, then keep the fastest clean one.
+// A level must beat the one below it by 5 % and lose under 5 % of its frames; otherwise it buys nothing.
+static void tuneCamera() {
+  sensor_t *s = esp_camera_sensor_get();
+  if (!s) return;
+  uint8_t best = 0;
+  for (uint8_t l = 0; l <= CAM_LEVEL_TOP; l++) {
+    applyCamLevel(s, l, (framesize_t)wantSize);
+    vTaskDelay(pdMS_TO_TICKS(300));                  // let exposure and the PLL settle
+    uint32_t f0 = sensorFrames, b0 = camBad;
+    vTaskDelay(pdMS_TO_TICKS(TUNE_MS));
+    uint32_t good = sensorFrames - f0, bad = camBad - b0;
+    tuneFps[l] = good * 1000.0f / TUNE_MS;
+    if (good > 0 && bad * 20 < good + bad && tuneFps[l] > tuneFps[best] * 1.05f) best = l;
+  }
+  bestLevel = best;
+  applyCamLevel(s, wantLevel <= CAM_LEVEL_TOP ? wantLevel : best, (framesize_t)wantSize);
+  Serial.printf("camera %s: fps by level %.1f / %.1f / %.1f -> level %u\n", sensorName(), tuneFps[0], tuneFps[1], tuneFps[2], camLevel);
+}
+
+// video task: push the newest JPEG to the one viewer (the gateway over UDP, or a phone over WebSocket)
+static void restartCamera(framesize_t fs, int q) {
+  camResets++;
+  esp_camera_deinit();
+  vTaskDelay(pdMS_TO_TICKS(100));
+  camera_config_t c = camCfg;
+  c.frame_size = fs; c.jpeg_quality = q;
+  esp_camera_init(&c);
+  sensor_t *s = esp_camera_sensor_get();
+  if (s) { s->set_aec2(s, 0); applyCamLevel(s, camLevel, fs); }
+}
+
 static void videoTask(void *) {
-  framesize_t curSize = FRAMESIZE_QVGA;
+  framesize_t curSize = (framesize_t)wantSize;
   int curQ = wantQuality;
+  tuneCamera();
+  uint32_t lastSensor = sensorFrames, lastSensorMs = millis();
   for (;;) {
-    int fd = vidFd;
-    bool udp = udpPeerLive();
-    if (!udp && (fd < 0 || !vidServer)) { vTaskDelay(pdMS_TO_TICKS(20)); continue; }
     sensor_t *s = esp_camera_sensor_get();
-    if (s && (curSize != wantSize || curQ != wantQuality)) {
-      curSize = wantSize; curQ = wantQuality;
-      s->set_framesize(s, curSize);
+    uint8_t lv = wantLevel <= CAM_LEVEL_TOP ? wantLevel : bestLevel;
+    if (s && (curSize != wantSize || curQ != wantQuality || lv != camLevel)) {
+      curSize = (framesize_t)wantSize; curQ = wantQuality;
       s->set_quality(s, curQ);
+      applyCamLevel(s, lv, curSize);                 // also re-applies the frame size (it resets the clocks)
     }
-    camera_fb_t *fb = esp_camera_fb_get();
-    if (!fb) {
-      // camera stalled (loose ribbon, heat, brown-out): after ~1 s of misses, restart it
-      static int misses = 0;
-      camErrors++;
-      if (++misses >= 20) {
-        misses = 0; camResets++;
-        esp_camera_deinit();
-        vTaskDelay(pdMS_TO_TICKS(100));
-        camera_config_t c = camCfg;
-        c.frame_size = curSize; c.jpeg_quality = curQ;
-        esp_camera_init(&c);
-      }
-      vTaskDelay(pdMS_TO_TICKS(50));
+    // stall guard: no finished sensor frame for 1 s -> stock speed, and restart the camera
+    if (sensorFrames != lastSensor) { lastSensor = sensorFrames; lastSensorMs = millis(); }
+    else if (millis() - lastSensorMs > 1000) {
+      if (camLevel > 0) { bestLevel = 0; wantLevel = 255; camLevel = 0; }
+      restartCamera(curSize, curQ);
+      lastSensorMs = millis();
       continue;
     }
+    int fd = vidFd;
+    bool udp = udpPeerLive();
+    if (udp && wantStream) {                         // v0.9: send while the sensor still reads the frame out
+      ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(50));
+      streamStep();
+      continue;
+    }
+    if (!udp && (fd < 0 || !vidServer)) { vTaskDelay(pdMS_TO_TICKS(20)); continue; }
+    camera_fb_t *fb = esp_camera_fb_get();
+    if (!fb) { camErrors++; vTaskDelay(pdMS_TO_TICKS(20)); continue; }
     int64_t cap = (int64_t)fb->timestamp.tv_sec * 1000000LL + fb->timestamp.tv_usec;
     esp_err_t err;
     if (udp) {
@@ -417,13 +571,10 @@ static void videoTask(void *) {
       err = httpd_ws_send_frame_async(vidServer, fd, &f);
     }
     lastFrameBytes = fb->len;
-    // frame age on the car: the driver stamps the frame with esp_timer when it is captured
+    // frame age on the car: the driver stamps the frame with esp_timer when its readout starts
     int64_t age = esp_timer_get_time() - cap;
     esp_camera_fb_return(fb);
-    if (err == ESP_OK && age > 0 && age < 2000000) {
-      ageSumUs += (uint32_t)age; ageN++;
-      if ((uint32_t)age > ageMaxUs) ageMaxUs = (uint32_t)age;
-    }
+    if (err == ESP_OK) noteAge(age);
     if (err != ESP_OK && udp) { sendErrors++; continue; }   // that frame is lost; the next one goes out whole
     if (err != ESP_OK) {
       // weak link: drop this viewer cleanly so the phone reconnects at once
@@ -446,7 +597,8 @@ static esp_err_t indexHandler(httpd_req_t *req) {
 // control packets (binary):
 //   0x01 seqLo seqHi steer(int8) throttle(int8) flags  -> drive (flags bit0 = lights)
 //   0x02 + 8 bytes                                      -> ping, echoed back unchanged
-//   0x03 framesize quality                               -> video settings
+//   0x03 framesize quality [level] [stream]              -> video settings (v0.9: camera speed level 0-2 or 255 auto,
+//                                                           stream 1/0: send frames during readout, UDP only)
 //   0x04 pinLo pinHi op a b                              -> race control (v0.4)
 //        op 1: speed class a (0 ROOKIE, 1 PRO, 2 RACE, 3 OPEN)
 //        op 2: calibration a|b<<8 = mm/s per volt (200..1500)
@@ -494,6 +646,8 @@ static esp_err_t ctlHandler(httpd_req_t *req) {
         uint8_t fs = buf[1];
         if (fs == FRAMESIZE_QVGA || fs == FRAMESIZE_HVGA || fs == FRAMESIZE_VGA) wantSize = (framesize_t)fs;
         wantQuality = constrain((int)buf[2], 8, 40);
+        if (f.len >= 4) wantLevel = buf[3] <= CAM_LEVEL_TOP ? buf[3] : 255;   // v0.9: camera speed level, 255 = automatic
+        if (f.len >= 5) wantStream = buf[4] != 0;
       }
       break;
     case 0x04:
@@ -560,6 +714,8 @@ static void udpTask(void *) {
           uint8_t fs = buf[1];
           if (fs == FRAMESIZE_QVGA || fs == FRAMESIZE_HVGA || fs == FRAMESIZE_VGA) wantSize = (framesize_t)fs;
           wantQuality = constrain((int)buf[2], 8, 40);
+          if (n >= 4) wantLevel = buf[3] <= CAM_LEVEL_TOP ? buf[3] : 255;
+          if (n >= 5) wantStream = buf[4] != 0;
         }
         break;
       case 0x04:
@@ -662,7 +818,7 @@ static void sendTelemetryWork(void *);
 static int buildTelemetry(char *msg, size_t cap);
 static void sendTelemetry() {
   if (udpPeerLive()) {                            // the hangar gateway: one datagram, no task hop needed
-    char msg[360];
+    char msg[520];
     udpSend(msg, buildTelemetry(msg, sizeof(msg)));
   } else if (ctlFd >= 0 && ctlServer) {
     httpd_queue_work(ctlServer, sendTelemetryWork, nullptr);
@@ -671,14 +827,14 @@ static void sendTelemetry() {
 static void sendTelemetryWork(void *) {
   int fd = ctlFd;
   if (fd < 0 || !ctlServer) return;
-  char msg[360];
+  char msg[520];
   int n = buildTelemetry(msg, sizeof(msg));
   httpd_ws_frame_t f = {};
   f.type = HTTPD_WS_TYPE_TEXT; f.payload = (uint8_t *)msg; f.len = n;
   if (httpd_ws_send_frame_async(ctlServer, fd, &f) != ESP_OK) ctlFd = -1;
 }
 static int buildTelemetry(char *msg, size_t cap) {
-  static uint32_t lastFrames = 0, lastMs = 0;
+  static uint32_t lastFrames = 0, lastMs = 0, lastMs0 = 0;
   uint32_t now = millis();
   float fps = lastMs ? (framesSent - lastFrames) * 1000.0f / (now - lastMs) : 0;
   lastFrames = framesSent; lastMs = now;
@@ -690,8 +846,14 @@ static int buildTelemetry(char *msg, size_t cap) {
   }
   uint32_t an = ageN, aSum = ageSumUs, aMax = ageMaxUs;
   ageN = 0; ageSumUs = 0; ageMaxUs = 0;
-  return snprintf(msg, cap,
-      "{\"udp\":%d,\"stale\":%u,\"ff\":%u,\"tc\":%.0f,\"age\":%u,\"agx\":%u,\"fps\":%.1f,\"kb\":%u,\"bat\":%.2f,\"rssi\":%d,\"fs\":%d,\"heap\":%u,\"cam\":%u,\"tx\":%u,\"cr\":%u,"
+  static uint32_t lastSens = 0;
+  float sfps = lastMs0 ? (sensorFrames - lastSens) * 1000.0f / (now - lastMs0) : 0;
+  lastSens = sensorFrames; lastMs0 = now;
+  int k = snprintf(msg, cap, "{\"sen\":\"%s\",\"lvl\":%u,\"sfps\":%.1f,\"tune\":[%.1f,%.1f,%.1f],\"strm\":%d,\"bad\":%u,",
+      sensorName(), (unsigned)camLevel, sfps, tuneFps[0], tuneFps[1], tuneFps[2], (wantStream && udpPeerLive()) ? 1 : 0, (unsigned)camBad);
+  if (k < 0 || (size_t)k >= cap) return 0;
+  return k + snprintf(msg + k, cap - k,
+      "\"udp\":%d,\"stale\":%u,\"ff\":%u,\"tc\":%.0f,\"age\":%u,\"agx\":%u,\"fps\":%.1f,\"kb\":%u,\"bat\":%.2f,\"rssi\":%d,\"fs\":%d,\"heap\":%u,\"cam\":%u,\"tx\":%u,\"cr\":%u,"
       "\"cls\":\"%s\",\"cap\":%u,\"v\":%d,\"st\":%d,\"cal\":%u}",
       udpPeerLive() ? 1 : 0, (unsigned)udpStale, (unsigned)udpFragFail, (float)chipC, (unsigned)(an ? aSum / an / 1000 : 0), (unsigned)(aMax / 1000), fps, (unsigned)(lastFrameBytes / 1024), vbatMeasured ? (float)vbat : 0.0f, rssi, failsafe ? 1 : 0,
       (unsigned)(ESP.getFreeHeap() / 1024), (unsigned)camErrors, (unsigned)sendErrors, (unsigned)camResets,
@@ -738,7 +900,7 @@ void setup() {
 
   startServers();
   bool udpOk = udpStart();
-  if (camOk) xTaskCreatePinnedToCore(videoTask, "video", 6144, nullptr, 3, nullptr, 1);   // core 1: core 0 is the radio's
+  if (camOk) xTaskCreatePinnedToCore(videoTask, "video", 6144, nullptr, 3, &videoTaskH, 1);   // core 1: core 0 is the radio's
 
   Serial.printf("VEXAR v" FW_VERSION " %s ready. Class %s. Camera %s. UDP %s:%d. Open http://%s\n", CAR_ID,
                 CLASSES[speedClass].name, camOk ? "OK" : "FAILED", udpOk ? "on" : "FAILED", UDP_PORT,

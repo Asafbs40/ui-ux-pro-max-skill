@@ -25,3 +25,4 @@ More wins, then more 2nd places, and so on. Then best finish in the last round. 
 
 ## Change log
 - 0.1: initial draft (not yet reviewed by drivers).
+- 0.2: tech inspection: one camera sensor model per event, and sensor fps within 2 fps of the field. A different sensor or camera speed means a different video delay, so it would break AEQUITAS.

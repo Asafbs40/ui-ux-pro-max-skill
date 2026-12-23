@@ -1,8 +1,8 @@
 """End-to-end test of the hangar gateway with three simulated cars (no hardware, no internet).
 
-  001  firmware v0.8, UDP link            (car_sim.py --udp 4211)
+  001  firmware v0.9, UDP link, frames streamed during readout (car_sim.py --udp 4211 --stream 1)
   002  firmware v0.7, WebSocket link       (car_sim.py 8103 8104)
-  003  firmware v0.8, UDP with 5 % loss    (car_sim.py --udp 4213 --loss 0.05): what a bad Wi-Fi spot does
+  003  firmware v0.8 (counts on every fragment), UDP with 5 % loss    (car_sim.py --udp 4213 --loss 0.05): what a bad Wi-Fi spot does
 
 For each car it drives like a remote driver over WebRTC data channels and checks: commands reach the car,
 video arrives and is fresh, the driver cannot send race control or video settings, the gateway failsafe
@@ -143,7 +143,7 @@ async def drive_car(http, car, base, label, loss=False):
         check(label + "gateway_hop_under_5ms", r["gateway_hop_added_p50"] < 5, r["gateway_hop_added_p50"])
     check(label + "video_fresh_p95_under_10ms", pct(transit, 95) < 10, pct(transit, 95))
     if c["transport"] == "udp":
-        check(label + "car_says_hello_fw", c["fw"] == "0.8", c["fw"])
+        check(label + "car_says_hello_fw", c["fw"] in ("0.8", "0.9"), c["fw"])
 
     b0 = c["blocked"]                            # the driver tries race control (RACE, right PIN) and video settings
     ctl.send(bytes([4, 4343 & 255, 4343 >> 8, 1, 2, 0]))
@@ -179,7 +179,7 @@ async def drive_car(http, car, base, label, loss=False):
 
 
 async def main():
-    procs = [subprocess.Popen([PY, os.path.join(HERE, "car_sim.py"), "--udp", "4211"]),
+    procs = [subprocess.Popen([PY, os.path.join(HERE, "car_sim.py"), "--udp", "4211", "--stream", "1"]),
              subprocess.Popen([PY, os.path.join(HERE, "car_sim.py"), "8103", "8104", "30"]),
              subprocess.Popen([PY, os.path.join(HERE, "car_sim.py"), "--udp", "4213", "--loss", "0.05"])]
     await asyncio.sleep(1.0)
@@ -219,7 +219,7 @@ async def main():
         for p in procs:
             p.terminate()
     res["failed"] = fails
-    res["_run"] = "%s, localhost, cars 001 UDP / 002 WS / 003 UDP 5%% loss, simulated" % time.strftime("%Y-%m-%d")
+    res["_run"] = "%s, localhost, cars 001 UDP v0.9 streamed / 002 WS / 003 UDP v0.8 5%% loss, simulated" % time.strftime("%Y-%m-%d")
     json.dump(res, open(os.path.join(HERE, "test_results.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in res.items() if "latency" in k or k == "failed"}, indent=1))
     sys.exit(1 if fails else 0)

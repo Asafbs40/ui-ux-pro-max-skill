@@ -10,7 +10,7 @@ newer than the last one applied, each JPEG sent as numbered fragments of 1400 by
 of video fragments and control datagrams at random, to show what a lossy Wi-Fi does to the link.
 
 Run:  python car_sim.py [ctl_port 8101] [vid_port 8102] [fps 30]
-      python car_sim.py --udp 4210 [--fps 30] [--loss 0.05]
+      python car_sim.py --udp 4210 [--fps 30] [--loss 0.05] [--stream 1]   (--stream 1: v0.9 fragment counts)
 """
 import asyncio
 import random
@@ -115,7 +115,8 @@ CHUNK = 1400
 class UdpSim(asyncio.DatagramProtocol):
     """Firmware v0.8 hangar link (vexar_car.ino: udpTask, sendFrameUdp, sendTelemetry)."""
 
-    def __init__(self, sim, loss):
+    def __init__(self, sim, loss, stream=False):
+        self.stream = stream
         self.sim, self.loss, self.peer, self.seen, self.last_seq, self.fid = sim, loss, None, 0, None, 0
         self.stale = 0
 
@@ -139,7 +140,7 @@ class UdpSim(asyncio.DatagramProtocol):
                 elif time.monotonic() * 1000 - self.sim.last_cmd > FAILSAFE_MS:
                     self.last_seq = None
                 self.seen = time.monotonic()
-                self.send(json.dumps({"hello": "001", "fw": "0.8"}).encode())
+                self.send(json.dumps({"hello": "001", "fw": "0.9" if self.stream else "0.8"}).encode())
             return
         if addr != self.peer:
             return
@@ -174,7 +175,8 @@ class UdpSim(asyncio.DatagramProtocol):
             self.fid = (self.fid + 1) & 0xFFFF
             n = (len(jpg) + CHUNK - 1) // CHUNK
             for i in range(n):
-                self.send(bytes([0x30, self.fid & 255, self.fid >> 8, i, n, 3, 0, 0]) + jpg[i * CHUNK:(i + 1) * CHUNK])
+                cnt = n if (i == n - 1 or not self.stream) else 0   # v0.9 streaming: count only on the last fragment
+                self.send(bytes([0x30, self.fid & 255, self.fid >> 8, i, cnt, 3, 0, 0]) + jpg[i * CHUNK:(i + 1) * CHUNK])
 
     async def telemetry(self):
         while True:
@@ -183,9 +185,9 @@ class UdpSim(asyncio.DatagramProtocol):
                 self.send(json.dumps(self.sim.telemetry(udp=1, stale=self.stale)).encode())
 
 
-async def main_udp(port, fps, loss):
+async def main_udp(port, fps, loss, stream=False):
     s = Sim(fps)
-    u = UdpSim(s, loss)
+    u = UdpSim(s, loss, stream)
     await asyncio.get_running_loop().create_datagram_endpoint(lambda: u, local_addr=("127.0.0.1", port))
     print("car_sim v0.8: UDP :%d  %d fps  loss %.0f %%" % (port, fps, 100 * loss), flush=True)
     await asyncio.gather(s.watchdog(), u.video(), u.telemetry())
@@ -203,6 +205,6 @@ if __name__ == "__main__":
     av = sys.argv[1:]
     if av and av[0] == "--udp":
         opt = dict(zip(av[2::2], av[3::2]))
-        asyncio.run(main_udp(int(av[1]), int(opt.get("--fps", 30)), float(opt.get("--loss", 0))))
+        asyncio.run(main_udp(int(av[1]), int(opt.get("--fps", 30)), float(opt.get("--loss", 0)), opt.get("--stream") == "1"))
     else:
         asyncio.run(main(*[int(x) for x in av]))
