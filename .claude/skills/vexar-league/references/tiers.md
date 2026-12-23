@@ -3,7 +3,7 @@
 Owner decision (2026-12-23), from the owner's infographic "RC championships in three tiers": like weight classes in boxing, each tier has its own races, standings and champion. Drivers start in the simulator, pass qualifying and race drivers at their own level. Every tier races the same sealed S-43 (AEQUITAS). A tier separates drivers by pace, never by equipment.
 
 ## 1. Pathway: simulator to title
-1. **Simulator.** Practice on a digital twin of the hangar track (VEXAR Circuit v2, lap 30.0 m on the 6.0 x 2.5 m table, `vexar-s43/track/README.md`; the infographic said 35 m, the owner set 30 m on 2026-12-23). **10 clean laps in a row** unlock qualifying registration. A simulator time never places a driver in a tier: its physics and video delay are not the real car's.
+1. **Simulator.** Practice on a digital twin of the hangar track (VEXAR Circuit v3, two storeys, lap 30.0 m on the 6.0 x 2.5 m table, `vexar-s43/track/README.md`; the infographic said 35 m, the owner set 30 m on 2026-12-23). **10 clean laps in a row** unlock qualifying registration. A simulator time never places a driver in a tier: its physics and video delay are not the real car's.
 2. **Qualifying.** Three attempts on the real table, in the same car for everyone. Pace = the average of the driver's **best 5 laps**, as a percentage of the reference time R. Only valid laps count (PING ≤ 60 ms for the whole lap).
 3. **Tier choice.** The result sets the lowest tier the driver may enter. Any higher tier is allowed; a lower one is not.
 4. **Monthly league.** Heats of 4 cars, 5 minutes each. Points count only against drivers of the same tier.

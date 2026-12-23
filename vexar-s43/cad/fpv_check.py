@@ -2,7 +2,7 @@
 
 - Poses: firmware/tools/drive_sim.py, class PRO, driver pro, seed 0, 2nd lap (straight at top speed, hardest braking,
   peak lateral g), plus a calibration frame on a flat grid (lines every 100 mm ahead of the lens).
-- Ground: a texture of the real track (track/track_plan.py, 280 mm wide, white edge lines, kerbs) laid under the car.
+- Ground: a texture of the real track (track/track_plan.py, width from TW, white edge lines, kerbs) laid under the car.
 - Camera: lens CAD (26.3, 0, 24.8), tilt 6 deg nose down (NOT moved), OV2640 hfov 55 / vfov 42.65 (4:3).
 - Output per pose: <name>_cam.png = full 4:3 sensor frame, <name>_phone.png = what a landscape phone shows
   (object-fit: cover at 19.5:9 keeps the middle 61.5% of rows).

@@ -1,146 +1,91 @@
-"""VEXAR Circuit v2 ("Spiral") 6.0 x 2.5 m, 30 m lap: centreline, elevation, checks, plan drawing
-with broadcast cameras and sponsor zones.
-Run: python track_plan.py [out.png]   (needs numpy + Pillow)
+"""VEXAR Circuit v3 "Two Storeys": 30 m lap on the 6.0 x 2.5 m table, two floors joined by two ramps.
+Run: python track_plan.py [plan.png [view3d.png]]   (needs numpy + Pillow)
 
-Layout: three concentric rings of track, driven clockwise one after the other (outer -> middle -> inner),
-joined by two S-bend lane changes ("jogs") at the back. From the inner ring the lap climbs a 10 % ramp and
-crosses back to the outer ring on one bridge that passes over both jogs. Lanes are separated by low walls,
-so a ring runs 340 mm (track 280 + wall 60) from its neighbour. One bridge, no tunnels."""
-import math, sys, json
+The centreline (centreline_v3.json, found by search_v3.py) is smoothed with a periodic Fourier series.
+Ground floor -> 10 % ramp up -> upper floor (200 mm) -> 10 % ramp down. The floors cross each other freely,
+so no corner is tighter than ~600 mm (v2 spiral: 280). The upper floor is open-sided and non-metal: no tunnel."""
+import json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 BX, BY = 6000.0, 2500.0          # table, mm
-TW = 280.0                       # track width (~6 car widths, 12 m full scale)
-WALL = 60.0                      # lane wall: 30 mm wall + 15 mm clear each side
-PITCH = TW + WALL                # ring-to-ring centreline distance, 340
-RC = 280.0                       # corner centre radius: inner edge 140 > car turning radius 132
-EX, EY = 760.0, 226.0            # outer ring centreline from the short / long table edges (sets the lap to 30 m)
-XM, DL = 3840.0, 1080.0          # jog positions on the back straight (before the mirror)
-RX, PHIX = 500.0, 45.0           # bridge S: arc radius, angle
-H_BR, RAMP_G, RAMP_R = 80.0, 0.10, 1200.0   # bridge height, ramp grade, slope-break radius (cad/ramp_check.py)
-DS = 5.0                         # sample spacing, mm
-CL = 120.0                       # clothoid easement at each corner entry and exit, mm (see _corner_tangent)
+TW = 320.0                       # track width (7 car widths)
+H_UP, RAMP_G, RAMP_R = 200.0, 0.10, 1200.0   # upper floor height, ramp grade, slope-break radius (cad/ramp_check.py)
+CAR_H, DECK_T = 31.5, 10.0       # car height; deck thickness (assumed)
+_P = np.array(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "centreline_v3.json")))["pts"])
 
 
-class _Turtle:
-    def __init__(self, x, y, hd):
-        self.p = np.array([x, y], float); self.h = math.radians(hd); self.pts = [self.p.copy()]; self.tag = ["straight"]
-
-    def line(self, L, tag="straight"):
-        n = max(1, int(round(L / DS))); d = np.array([math.cos(self.h), math.sin(self.h)])
-        for i in range(1, n + 1):
-            self.pts.append(self.p + d * L * i / n); self.tag.append(tag)
-        self.p = self.pts[-1].copy()
-
-    def arc(self, R, deg, tag="corner"):
-        a = math.radians(deg); n = max(2, int(round(abs(a) * R / DS))); sg = 1 if deg > 0 else -1
-        c = self.p + R * np.array([math.cos(self.h + sg * math.pi / 2), math.sin(self.h + sg * math.pi / 2)])
-        a0 = self.h - sg * math.pi / 2
-        for i in range(1, n + 1):
-            t = a0 + a * i / n; self.pts.append(c + R * np.array([math.cos(t), math.sin(t)])); self.tag.append(tag)
-        self.h += a; self.p = self.pts[-1].copy()
-
-    def clothoid(self, L, k0, k1, tag="corner"):
-        """Easement: curvature changes linearly from k0 to k1 (1/mm, + = left) over length L."""
-        n = max(2, int(round(L / DS))); h = L / n
-        for i in range(n):
-            km = k0 + (k1 - k0) * (i + 0.5) / n
-            self.h += km * h / 2; self.p = self.p + h * np.array([math.cos(self.h), math.sin(self.h)]); self.h += km * h / 2
-            self.pts.append(self.p.copy()); self.tag.append(tag)
-
-    def corner(self, R, deg, L, tag="corner"):
-        """90-degree-type corner with clothoid entry and exit of length L each (L = 0: plain arc)."""
-        sg = 1 if deg > 0 else -1
-        if L <= 0: return self.arc(R, deg, tag)
-        self.clothoid(L, 0.0, sg / R, tag)
-        self.arc(R, deg - sg * math.degrees(L / R), tag)
-        self.clothoid(L, sg / R, 0.0, tag)
-
-    def jog(self, d, R, tag="jog"):
-        ph = math.degrees(math.acos(1 - abs(d) / (2 * R))); sg = 1 if d > 0 else -1
-        self.arc(R, sg * ph, tag); self.arc(R, -sg * ph, tag)
+def _smooth(P, K=40, n=6000, m=3000):
+    """Periodic Fourier fit -> equal-spacing points and exact curvature."""
+    F = np.fft.fft(P[:, 0] + 1j * P[:, 1]) / len(P); f = np.fft.fftfreq(len(P), 1 / len(P)); q = np.abs(f) <= K
+    # keep the shape (harmonics <= K/2) untouched, fade the rest out: no ripple in the curvature, no shrinking
+    fade = 0.5 + 0.5 * np.cos(np.pi * np.clip((np.abs(f[q]) - K / 2) / (K / 2), 0, 1))
+    w, F, f = 2j * np.pi * f[q], F[q] * fade, f[q]
+    ev = lambda u, c: np.exp(2j * np.pi * np.outer(u, f)) @ c
+    u = np.arange(n + 1) / n; z = ev(u, F); s = np.r_[0, np.cumsum(np.abs(np.diff(z)))]
+    v = np.interp(np.arange(m) * s[-1] / m, s, u); z, d, dd = ev(v, F), ev(v, F * w), ev(v, F * w * w)
+    return np.c_[z.real, z.imag], (d.real * dd.imag - d.imag * dd.real) / np.abs(d) ** 3
 
 
-def _corner_tangent():
-    """Distance from the corner's start to the vertex of its two straights (RC for a plain arc)."""
-    t = _Turtle(0.0, 0.0, 0.0); t.corner(RC, 90, CL)
-    return float(t.p[0])                                      # the exit heads +Y; its x is the vertex distance
+C, k = _smooth(_P)
+seg = np.linalg.norm(np.roll(C, -1, 0) - C, axis=1); s = np.r_[0, np.cumsum(seg)][:-1]; LAP = float(seg.sum())
+_th = math.atan(RAMP_G); _lt, _ht = RAMP_R * math.sin(_th), RAMP_R * (1 - math.cos(_th))
+RAMP_L = 2 * _lt + (H_UP - 2 * _ht) / RAMP_G
+FLOOR_L = (LAP - 2 * RAMP_L) / 2                 # each floor
 
 
-TC = _corner_tangent()
+def _ramp(d):
+    """Height d mm after the foot of a ramp."""
+    d = np.clip(d, 0, RAMP_L); u = np.minimum(d, RAMP_L - d)
+    lo = np.where(u < _lt, RAMP_R - np.sqrt(RAMP_R ** 2 - np.minimum(u, _lt) ** 2), _ht + (u - _lt) * RAMP_G)
+    return np.where(d < RAMP_L / 2, lo, H_UP - lo)
 
 
-def _build():
-    x0 = [EX + i * PITCH for i in range(3)]; x1 = [BX - EX - i * PITCH for i in range(3)]
-    y0 = [EY + i * PITCH for i in range(3)]; y1 = [BY - EY - i * PITCH for i in range(3)]
-    Lj = 2 * RC * math.sin(math.acos(1 - PITCH / (2 * RC)))
-    a = math.radians(PHIX); mid = (2 * PITCH - 2 * RX * (1 - math.cos(a))) / math.sin(a)
-    SX = 2 * RX * math.sin(a) + mid * math.cos(a)
-    xl = XM - DL; b = xl; a3 = b + SX
-    t = _Turtle(a3, y0[0], 0.0)
-    t.line(x1[0] - TC - a3, "ramp"); t.corner(RC, 90, CL)
-    for i in range(3):
-        if i: t.line(x1[i] - TC - t.p[0]); t.corner(RC, 90, CL)
-        t.line(y1[i] - y0[i] - 2 * TC); t.corner(RC, 90, CL)
-        t.line(x1[i] - x0[i] - 2 * TC); t.corner(RC, 90, CL)
-        t.line(y1[i] - y0[i] - 2 * TC); t.corner(RC, 90, CL)
-        if i == 0: t.line(XM - Lj - t.p[0]); t.jog(PITCH, RC)
-        if i == 1: t.line(xl - t.p[0]); t.jog(PITCH, RC)
-    t.line(b - t.p[0], "ramp")
-    t.arc(RX, -PHIX, "bridge"); t.line(mid, "bridge"); t.arc(RX, PHIX, "bridge")
-    P = np.array(t.pts[:-1]); tag = np.array(t.tag[:-1])
-    P[:, 1] = BY - P[:, 1]                                   # mirror: long straight to the audience side, clockwise
-    return P, tag
+Z = np.where(s < FLOOR_L + RAMP_L, _ramp(s - FLOOR_L), H_UP - _ramp(s - (LAP - RAMP_L)))
+TAG = np.where(Z <= 0.01, "ground", np.where(Z >= H_UP - 0.01, "upper", np.where(s < FLOOR_L + RAMP_L, "ramp_up", "ramp_down")))
+START_X = 3100.0                                 # start/finish on the front straight, ground floor (cars run +X)
+_i0 = int(np.argmin(np.where((TAG == "ground") & (C[:, 1] < 400), np.abs(C[:, 0] - START_X), 1e9)))
+C, k, Z, TAG, seg = (np.roll(a, -_i0, 0) for a in (C, k, Z, TAG, seg)); s = np.r_[0, np.cumsum(seg)][:-1]
+R = 1 / np.maximum(np.abs(k), 1e-9); iR = int(np.argmin(R))
+TURN_R = 61.5 / math.tan(math.radians(25))       # S-43 rear-axle turning radius at full lock, WB 61.5
+START_Y = float(C[0, 1])
 
 
-def _ramp_h(d):
-    """Height at distance d (mm) from the end of the deck, along a 10 % ramp with R slope breaks."""
-    th = math.atan(RAMP_G); lt = RAMP_R * math.sin(th); ht = RAMP_R * (1 - math.cos(th))
-    lin = (H_BR - 2 * ht) / RAMP_G; L = 2 * lt + lin
-    if d <= 0: return H_BR
-    if d >= L: return 0.0
-    u = L - d
-    if u < lt: return RAMP_R - math.sqrt(RAMP_R ** 2 - u ** 2)
-    if u < lt + lin: return ht + (u - lt) * RAMP_G
-    v = L - u; return H_BR - (RAMP_R - math.sqrt(max(RAMP_R ** 2 - v ** 2, 0)))
+def _pit():
+    """Pit lane inside the front straight, ground floor: S-bend in, straight past the boxes, S-bend out."""
+    off, r, w = 285.0, 400.0, 140.0; ph = math.acos(1 - off / (2 * r)); L = 2 * r * math.sin(ph); x0, x1 = 1650.0, 4350.0
+    y = lambda q: np.where(q < L / 2, r - np.sqrt(np.maximum(r * r - q * q, 0)), off - r + np.sqrt(np.maximum(r * r - (L - q) ** 2, 0)))
+    x = np.arange(x0, x1 + 1, 5.0); q = np.minimum(np.minimum(x - x0, x1 - x), L)
+    base = np.interp(x, *C[(TAG == "ground") & (C[:, 1] < 420)][np.argsort(C[(TAG == "ground") & (C[:, 1] < 420)][:, 0])].T)
+    p = np.c_[x, base + y(q)]
+    return dict(path=p, w=w, x0=x0 + L, x1=x1 - L, y=START_Y + off, boxes=8,
+                length_m=round(float(np.linalg.norm(np.diff(p, axis=0), axis=1).sum()) / 1000, 2))
 
 
-RAMP_L = 2 * RAMP_R * math.sin(math.atan(RAMP_G)) + (H_BR - 2 * RAMP_R * (1 - math.cos(math.atan(RAMP_G)))) / RAMP_G
-C0, TAG0 = _build()
-START_X = 2300.0                                   # start/finish line on the main straight (cars run -X)
-i0 = int(np.argmin(np.where(np.abs(C0[:, 1] - EY) < 1, np.abs(C0[:, 0] - START_X), 1e9)))
-C, TAG = np.roll(C0, -i0, 0), np.roll(TAG0, -i0)   # lap starts on the line
-seg = np.linalg.norm(np.roll(C, -1, 0) - C, axis=1); s = np.concatenate([[0], np.cumsum(seg)])[:-1]; LAP = seg.sum()
-ib = np.where(TAG == "bridge")[0]; sb0, sb1 = s[ib[0]], s[ib[-1]]
-Z = np.array([H_BR if sb0 <= q <= sb1 else _ramp_h(min((sb0 - q) % LAP, (q - sb1) % LAP)) for q in s])
-d1 = (np.roll(C, -1, 0) - np.roll(C, 1, 0)) / 2; d2 = np.roll(C, -1, 0) - 2 * C + np.roll(C, 1, 0)
-k = (d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]) / np.maximum(np.linalg.norm(d1, axis=1) ** 3, 1e-9)
-k = np.convolve(np.concatenate([k[-2:], k, k[:2]]), np.ones(5) / 5, "valid")   # tame the sample noise at arc joints
-R = 1 / np.maximum(np.abs(k), 1e-9)
-iR = int(np.argmin(R))
-TURN_R = 61.5 / math.tan(math.radians(25))          # S-43 rear-axle turning radius at full lock, WB 61.5
+PIT = _pit()
 
 
 def _checks():
-    sub = np.arange(0, len(C), 2); Q, S, H = C[sub], s[sub], Z[sub]
-    D = np.linalg.norm(Q[:, None] - Q[None], axis=2)
-    dsv = np.abs(S[:, None] - S[None]); dsv = np.minimum(dsv, LAP - dsv)
-    over = np.abs(H[:, None] - H[None]) >= 60           # a real overpass: one part on the deck, the other on the floor
-    Dp = np.where((dsv < 1.6 * TW) | over, 1e9, D); i, j = np.unravel_index(np.argmin(Dp), Dp.shape)
-    near = (D < TW) & (dsv >= 1.6 * TW)                 # parts whose surfaces overlap in plan
-    under = float(np.abs(H[:, None] - H[None])[near].min()) if near.any() else None
-    edge = min(C[:, 0].min(), BX - C[:, 0].max(), C[:, 1].min(), BY - C[:, 1].max())
-    tight = (R < 0.95 * RC).sum()
-    return dict(lap_m=round(LAP / 1000, 2), track_width_mm=TW, lane_pitch_mm=PITCH,
-                min_centre_radius_mm=round(float(R[iR])), at=C[iR].round().tolist(),
+    i = np.arange(0, len(C), 2); Q, S, H = C[i], s[i], Z[i]
+    D = np.linalg.norm(Q[:, None] - Q[None], axis=2); d = np.abs(S[:, None] - S[None]); d = np.minimum(d, LAP - d)
+    dz = np.abs(H[:, None] - H[None]); far = d > 900
+    clear = CAR_H + DECK_T + 20                  # one car under a deck, 20 mm spare
+    side = np.where(far & (dz < clear), D, 1e9); a, b = np.unravel_index(np.argmin(side), side.shape)
+    over = far & (D < TW + 40)                   # surfaces incl. parapets overlap in plan
+    under = (far & (H[None] - H[:, None] >= clear) & (D < TW / 2)).any(1)
+    sg = np.sign(np.where(np.abs(k) > 1 / 3000, k, 0)); sg = sg[sg != 0]
+    edge = min(C.min(), BX - C[:, 0].max(), BY - C[:, 1].max())
+    low = C[(Z < clear)]; px = PIT["path"]; mid = px[(px[:, 0] > PIT["x0"]) & (px[:, 0] < PIT["x1"])]
+    pit_gap = float(np.linalg.norm(mid[:, None] - low[None], axis=2).min() - TW / 2 - PIT["w"] / 2)
+    return dict(lap_m=round(LAP / 1000, 2), track_width_mm=TW, min_centre_radius_mm=round(float(R[iR])), at=C[iR].round().tolist(),
                 min_inner_edge_radius_mm=round(float(R[iR] - TW / 2)), car_turn_radius_mm=round(TURN_R),
-                min_gap_between_track_centrelines_mm=round(float(Dp[i, j])), gap_at=[Q[i].round().tolist(), Q[j].round().tolist()],
-                min_height_difference_where_surfaces_overlap_mm=under,
-                min_centreline_to_table_edge_mm=round(float(edge)), bridge_h_mm=H_BR,
-                bridge_deck_m=round((sb1 - sb0) / 1000, 2), ramp_m=round(RAMP_L / 1000, 2),
-                ramp_tags=sorted(set(TAG[(Z > 0) & (Z < H_BR)].tolist())), samples_below_corner_radius=int(tight),
-                corners_90=int(np.sum((TAG == "corner") & (np.roll(TAG, 1) != "corner"))), easement_mm=CL)
+                share_of_lap_tighter_than_800=round(float((R < 800).mean()), 2), direction_changes=int((sg != np.roll(sg, 1)).sum()),
+                min_side_by_side_centrelines_mm=round(float(side[a, b])), side_at=[Q[a].round().tolist(), Q[b].round().tolist()],
+                min_height_where_surfaces_overlap_mm=round(float(dz[over].min())), needed_height_mm=clear,
+                min_centreline_to_table_edge_mm=round(float(edge)), upper_floor_mm=H_UP, ramp_m=round(RAMP_L / 1000, 2),
+                floor_m=round(FLOOR_L / 1000, 2), share_of_lap_under_a_deck=round(float(under.mean()), 2),
+                min_radius_on_ramps_mm=round(float(R[np.char.startswith(TAG, "ramp")].min())),
+                pit_m=PIT["length_m"], pit_to_track_gap_mm=round(pit_gap))
 
 
 info = _checks()
@@ -148,152 +93,149 @@ if __name__ == "__main__":
     print(json.dumps(info))
 
 
-# ------------------------------------------------------------------ pit lane (left end, outside ring 0's left side)
-def _pit():
-    """Pit lane: S-bend out of the left side, straight past the boxes, S-bend back in. Cars run +Y here."""
-    xr = EX; xp = EX - 330.0                       # ring 0 left side, pit lane centreline
-    yA = EY + TC; yB = BY - EY - TC                # straight part of the left side
-    ph = math.acos(1 - (xr - xp) / (2 * RC)); Lj = 2 * RC * math.sin(ph)
-    t = _Turtle(xr, yA, 90.0); t.jog(xr - xp, RC, "pit"); y_in = t.p[1]
-    t.line(yB - Lj - t.p[1], "pit"); y_out = t.p[1]; t.jog(-(xr - xp), RC, "pit")
-    return dict(x=xp, y0=y_in, y1=y_out, w=150.0, boxes=4, path=np.array(t.pts),
-                length_m=round(float(np.sum(np.linalg.norm(np.diff(np.array(t.pts), axis=0), axis=1))) / 1000, 2))
-
-
-PIT = _pit()
-
-# ------------------------------------------------------------------ plan drawing
-SC, MG, LEG = 0.30, 60, 560                       # px/mm, margin px, legend width px
-VOLT, BLUE, SILVER, INK, GREY = (228, 255, 0), (0, 136, 255), (209, 213, 219), (232, 234, 236), (145, 148, 154)
+# ------------------------------------------------------------------ drawings
+VOLT, BLUE, SILVER, INK, GREY, BG = (228, 255, 0), (0, 136, 255), (209, 213, 219), (232, 234, 236), (145, 148, 154), (12, 14, 17)
+GOLD = (230, 190, 40)
 F = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"; FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-f12, f14, f16, f22 = (ImageFont.truetype(F, n) for n in (12, 14, 16, 22)); b14, b18, b26 = (ImageFont.truetype(FB, n) for n in (14, 18, 26))
-
-
-def P(x, y): return (MG + x * SC, MG + (BY - y) * SC)
-
-
-_BR = C[TAG == "bridge"].mean(0)                   # bridge centre
-CAMS = [  # id, x, y, heading deg (0=+X, 90=+Y), half-FOV deg, range mm, label
-    ("C1", 3000, 1250, None, 0, 0, "SKY: truss, 2.4 m, top-down, whole table"),
-    ("C2", 3000, 1250, None, 0, 0, "CABLE: wire cam 1.2 m over the long axis, 0.5-5.5 m travel"),
-    ("C3", START_X - 60, 60, 0, 10, 1100, "GRID: low on the start gantry, head-on to the field"),
-    ("C4", START_X, 20, 90, 14, 330, "FINISH: low at the line, 30 mm, high-fps photo finish"),
-    ("C5", _BR[0] + 120, BY - 40, 260, 30, 760, "BRIDGE: 120 mm, a car over and two under in one frame"),
-    ("C6", 5960, 1250, 180, 32, 700, "SPIRAL: right end, 200 mm, three rings side by side"),
-    ("C7", 1640, 1250, 0, 40, 450, "INFIELD: 15 mm kerb cam in the inner ring"),
-    ("C8", 520, 2440, 300, 28, 600, "JOG: back-left, the lane changes from outside"),
-    ("C9", 120, 1250, 0, 34, 420, "PIT: 120 mm, boxes, releases, penalties"),
-    ("C10", 3000, -40, None, 0, 0, "DRIVERS: race room, faces + phones (PiP)"),
-]
-SPON = [  # id, rect in mm (x0, y0, x1, y1), colour, label
-    ("T", (START_X - 90, 60, START_X + 90, 380), (230, 190, 40), "TITLE: start/finish gantry + line"),
-    ("T", (1840, 1155, 2460, 1345), (230, 190, 40), "TITLE: infield logo (sky cam)"),
-    ("T", (3540, 1155, 4160, 1345), (230, 190, 40), "TITLE: infield logo (sky cam)"),
-    ("S1", (2850, 1210, 3150, 1290), (230, 90, 60), "S1 infield centre + bridge parapets"),
-    ("S2", (5640, 1060, 5760, 1440), (90, 160, 230), "S2 right-end barrier boards"),
-    ("S3", (140, 2225, 520, 2335), (150, 110, 220), "S3 back-left corner boards"),
-    ("S5", (40, PIT["y0"], 120, PIT["y1"]), (240, 140, 200), "S5 pit building + pit wall"),
-    ("S6", (5500, 60, 5900, 140), (240, 240, 240), "S6 timing tower + fastest-lap graphic"),
-    ("S7", (0, -70, 6000, -20), (200, 200, 120), "S7 table skirt (audience side) + driver room"),
+CAMS = [  # id, x, y, label
+    ("C1", 3000, 1250, "SKY: truss, 2.4 m, whole table"),
+    ("C2", 5500, 1250, "CABLE: 1.2 m over the long axis, 0.5-5.5 m travel"),
+    ("C3", 3900, 60, "GRID: low, head-on to the field"),
+    ("C4", START_X, 30, "FINISH: low at the line, 30 mm, high-fps"),
+    ("C5", 2150, 2440, "RAMPS: back-left, cars climbing and descending together"),
+    ("C6", 5940, 1250, "TOWER: right end, 150 mm, both floors in one frame"),
+    ("C7", 60, 1250, "UNDER: left end, ground floor seen from the side"),
+    ("C8", 3000, 1900, "ESSES: upper floor, low over the parapet"),
+    ("C9", 3000, 760, "PIT: 120 mm, boxes, releases, penalties"),
 ]
 
 
-def offset(Cx, d):
-    t = np.roll(Cx, -1, 0) - np.roll(Cx, 1, 0); t /= np.linalg.norm(t, axis=1, keepdims=True)
-    n = np.stack([-t[:, 1], t[:, 0]], 1); return Cx + n * d
+def _col(z, a=(58, 74, 100), b=(150, 156, 166)):
+    t = z / H_UP; return tuple(int(p + (q - p) * t) for p, q in zip(a, b))
 
 
-def band(dr, pts, w, col, closed=False):
-    xy = [P(*p) for p in pts]
-    if closed: xy = xy + xy[:1]
-    dr.line(xy, fill=col, width=max(1, int(w * SC)), joint="curve")
-    r = w * SC / 2
-    for q in xy[::6]: dr.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=col)
+def _edge(d):
+    t = np.roll(C, -1, 0) - np.roll(C, 1, 0); t /= np.linalg.norm(t, axis=1, keepdims=True)
+    return C + d * np.c_[-t[:, 1], t[:, 0]]
+
+
+def _floor(dr, P, sc, sel, labels=True):
+    """Draw the parts of the lap in `sel`, lowest first."""
+    n = len(C); L, Rr, Lo, Ro = _edge(TW / 2), _edge(-TW / 2), _edge(TW / 2 + 20), _edge(-TW / 2 - 20)
+    order = [i for i in np.argsort(np.round(Z / 4), kind="stable") if sel[i]]
+    for lv in sorted(set(np.round(Z[order] / 4))):
+        ids = [i for i in order if round(Z[i] / 4) == lv]
+        for A, B, c, a, b in ((Lo, Ro, INK if lv > 2 else (92, 96, 104), 0, 1), (L, Rr, None, -2, 3)):
+            for i in ids:
+                i, j = (i + a) % n, (i + b) % n; dr.polygon([P(*A[i]), P(*A[j]), P(*B[j]), P(*B[i])], fill=c or _col(Z[i]))
+    for i in range(0, n, 24):
+        if sel[i] and sel[(i + 9) % n]:
+            hidden = Z[i] < 150 and sel.all() and (np.linalg.norm(C[Z > Z[i] + 60] - C[i], axis=1) < TW / 2 + 20).any()
+            if not hidden: dr.line([P(*C[i]), P(*C[(i + 9) % n])], fill=(215, 218, 224), width=2)
+
+
+def _arrows(dr, P, sel, step=0.09, w=5):
+    for f in np.arange(0.03, 1, step):
+        i = int(f * len(C)); a, b = C[i], C[(i + 12) % len(C)]
+        if not sel[i]: continue
+        if sel.all() and Z[i] < 150 and (np.linalg.norm(C[Z > Z[i] + 60] - C[i], axis=1) < TW / 2 + 60).any(): continue
+        t = (b - a) / np.linalg.norm(b - a); m = np.array([-t[1], t[0]])
+        dr.line([P(*a), P(*b)], fill=VOLT, width=w); dr.polygon([P(*(b + t * 75)), P(*(b - m * 50)), P(*(b + m * 50))], fill=VOLT)
+
+
+def _start(dr, P):
+    for j in range(10):
+        for q in range(2):
+            x, y = START_X + (q - 1) * 24, START_Y - TW / 2 + j * TW / 10
+            dr.rectangle([*P(x, y + TW / 10), *P(x + 24, y)], fill=(255, 255, 255) if (j + q) % 2 else (0, 0, 0))
+    for j in range(4):
+        gx, gy = START_X - 170 - j * 180, START_Y + (75 if j % 2 else -75); dr.line([P(gx, gy - 50), P(gx, gy + 50)], fill=INK, width=3)
+
+
+def _pitdraw(dr, P, sc):
+    pts = [P(*p) for p in PIT["path"]]
+    for w, c in ((PIT["w"] + 24, (92, 96, 104)), (PIT["w"], (36, 48, 66))): dr.line(pts, fill=c, width=int(w * sc), joint="curve")
+    for j in range(PIT["boxes"]):
+        x = PIT["x0"] + (j + .5) * (PIT["x1"] - PIT["x0"]) / PIT["boxes"]
+        dr.rectangle([*P(x - 65, PIT["y"] + 60), *P(x + 65, PIT["y"] + 5)], outline=BLUE, width=2)
 
 
 def draw(out):
-    W, H = int(BX * SC + 2 * MG + LEG), int(BY * SC + 2 * MG + 70)
-    im = Image.new("RGB", (W, H), (12, 14, 17)); dr = ImageDraw.Draw(im)
-    dr.rectangle([*P(0, BY), *P(BX, 0)], fill=(33, 37, 42), outline=GREY, width=2)
-    n = len(C); onb = TAG == "bridge"; ramp = Z > 0.5
-    # walls first (a wide light band under the whole lap), then the racing surface
-    band(dr, C, TW + WALL, (92, 96, 104), True); band(dr, C, TW, (52, 55, 60), True)
-    # pit lane
-    pp = PIT["path"]; band(dr, pp, PIT["w"] + 30, (92, 96, 104)); band(dr, pp, PIT["w"], (44, 47, 52))
-    for j in range(PIT["boxes"]):
-        y = PIT["y0"] + 40 + j * (PIT["y1"] - PIT["y0"] - 80) / max(1, PIT["boxes"] - 1)
-        dr.rectangle([*P(PIT["x"] - 260, y + 45), *P(PIT["x"] - 90, y - 45)], outline=BLUE, width=1)
-    # kerbs on corner insides (alternate red/white)
-    for side in (1, -1):
-        e = offset(C, side * (TW / 2 - 6))
-        for i in range(0, n, 3):
-            if R[i] < 900 and np.sign(k[i]) == side and not onb[i]:
-                q = P(*e[i]); dr.ellipse([q[0] - 2.5, q[1] - 2.5, q[0] + 2.5, q[1] + 2.5], fill=(210, 40, 40) if (i // 6) % 2 else (240, 240, 240))
-    # ramps tinted, then the bridge deck drawn last on top with its parapets
-    rp = C[ramp & ~onb]
-    for q in rp[::2]:
-        a = P(*q); r = TW * SC / 2 * 0.98; dr.ellipse([a[0] - r, a[1] - r, a[0] + r, a[1] + r], fill=(62, 66, 74))
-    bl = C[onb]
-    band(dr, bl, TW + 60, (14, 16, 19)); band(dr, bl, TW + 34, (125, 130, 138)); band(dr, bl, TW, (66, 70, 78))
-    for side in (1, -1):
-        e = offset(C, side * (TW / 2 + 12))[onb]; dr.line([P(*p) for p in e], fill=INK, width=2)
-    # the two jogs pass under the deck: show their centrelines through it
-    for i in np.where(TAG == "jog")[0][::4]:
-        q = P(*C[i]); dr.ellipse([q[0] - 1.6, q[1] - 1.6, q[0] + 1.6, q[1] + 1.6], fill=VOLT)
-    # centre dashes
-    for i in range(0, n, 24):
-        if not onb[i]: dr.line([P(*C[i]), P(*C[min(i + 10, n - 1)])], fill=(120, 124, 130), width=2)
-    # start line + grid (cars run -X on the main straight, so the grid is to the right of the line)
+    W, H = 2300, 1840; im = Image.new("RGB", (W, H), BG); dr = ImageDraw.Draw(im); f = lambda z, b=0: ImageFont.truetype(FB if b else F, z)
+    def pane(ox, oy, sc):
+        P = lambda x, y: (ox + x * sc, oy + (BY - y) * sc); dr.rectangle([*P(0, BY), *P(BX, 0)], fill=(27, 30, 35), outline=GREY, width=2); return P
+    dr.text((50, 24), "VEXAR CIRCUIT v3  TWO STOREYS", font=f(34, 1), fill=INK)
+    dr.text((50, 70), "table 6.0 x 2.5 m   |   lap %.1f m   |   track %d mm wide   |   tightest corner R %d mm (v2: 280)   |   upper floor %d mm"
+            % (LAP / 1000, TW, info["min_centre_radius_mm"], H_UP), font=f(20), fill=SILVER)
+    sc = .27; P = pane(50, 120, sc); al = np.ones(len(C), bool)
+    low = Z < 150; _floor(dr, P, sc, al)
+    im2 = im.copy(); _pitdraw(dr, P, sc)
+    # upper floor back on top of the pit lane where it crosses
+    m = Image.new("L", im.size, 0); md = ImageDraw.Draw(m)
+    for q in C[Z > 60][::3]: a = P(*q); r = (TW / 2 + 20) * sc; md.ellipse([a[0] - r, a[1] - r, a[0] + r, a[1] + r], fill=255)
+    for q in C[(TAG == "ground") & (C[:, 1] < 420)][::3]: a = P(*q); r = (TW / 2 + 5) * sc; md.ellipse([a[0] - r, a[1] - r, a[0] + r, a[1] + r], fill=255)
+    im.paste(im2, (0, 0), m); dr = ImageDraw.Draw(im); _start(dr, P); _arrows(dr, P, al)
+    for cid, x, y, _ in CAMS:
+        a = P(x, y); dr.ellipse([a[0] - 15, a[1] - 15, a[0] + 15, a[1] + 15], fill=BLUE, outline=INK, width=2); dr.text(a, cid, font=f(13, 1), fill=INK, anchor="mm")
+    lx, y = 1710, 120
+    dr.text((lx, y), "LAP ORDER", font=f(20, 1), fill=VOLT); y += 32
+    for t in ("1  Start: front straight, ground floor", "2  Ground floor, anticlockwise, %.1f m" % (FLOOR_L / 1000), "3  Ramp up, 10 %%, %.1f m" % (RAMP_L / 1000),
+              "4  Upper floor: left end, front, right end, back", "5  Ramp down, back to the ground floor"): dr.text((lx, y), t, font=f(16), fill=INK); y += 25
+    y += 16; dr.text((lx, y), "BROADCAST CAMERAS", font=f(20, 1), fill=BLUE); y += 32
+    for cid, _, _, t in CAMS:
+        a, _, b = t.partition(": "); dr.text((lx, y), f"{cid}  {a}", font=f(16, 1), fill=INK); dr.text((lx + 130, y), b[:52], font=f(14), fill=SILVER); y += 25
+    y += 16; dr.text((lx, y), "COLOUR = HEIGHT", font=f(20, 1), fill=INK); y += 32
+    for j in range(200): dr.line([lx + j * 2, y, lx + j * 2, y + 22], fill=_col(j), width=2)
+    dr.text((lx, y + 28), "ground", font=f(14), fill=SILVER); dr.text((lx + 400, y + 28), "200 mm", font=f(14), fill=SILVER, anchor="ra")
+    y0 = 860
+    for ox, t, sel in ((50, "GROUND FLOOR + ramp feet", Z < 100), (1180, "UPPER FLOOR + ramp tops", Z >= 100)):
+        dr.text((ox, y0), t, font=f(20, 1), fill=INK); Q = pane(ox, y0 + 32, .178); _floor(dr, Q, .178, sel); _arrows(dr, Q, sel, .06, 4)
+        if ox == 50: _pitdraw(dr, Q, .178); _start(dr, Q); dr.text(Q(4300, 690), "PIT, 8 boxes", font=f(16, 1), fill=BLUE, anchor="mm")
+    y0 = 1390; dr.text((50, y0), "HEIGHT ALONG THE LAP (from the start line; height exaggerated)", font=f(20, 1), fill=INK)
+    X = lambda q: 60 + q / LAP * 2160; Y = lambda z: y0 + 260 - z * .9
+    dr.polygon([(X(0), Y(0))] + [(X(a), Y(b)) for a, b in zip(s, Z)] + [(X(LAP), Y(0))], fill=(40, 52, 72)); dr.line([(X(a), Y(b)) for a, b in zip(s, Z)], fill=VOLT, width=4)
+    for m_ in range(0, 31, 5): dr.text((X(min(m_ * 1000, LAP)), Y(0) + 10), f"{m_} m", font=f(16), fill=SILVER, anchor="ma")
+    dr.text((50, H - 90), "Audience side = bottom edge of each plan. Upper floor: open sides, non-metal deck and posts, clear parapets, LED strips underneath.", font=f(18), fill=SILVER)
+    dr.text((50, H - 60), "Design drawing. Not built or tested on a real table.", font=f(18), fill=GREY)
+    im.save(out)
+
+
+def draw3d(out):
+    """Painter's-order 3D view from the audience side."""
+    A = 2; W, H = 2200 * A, 1150 * A; im = Image.new("RGB", (W, H), BG); dr = ImageDraw.Draw(im); eye = np.array([2500., -4300., 3900.]); tgt = np.array([3000., 1230., 0.])
+    fw = (tgt - eye) / np.linalg.norm(tgt - eye); r = np.cross(fw, [0, 0, 1.]); r /= np.linalg.norm(r); u = np.cross(r, fw)
+    def P(x, y, z=0.): v = np.array([x, y, z]) - eye; d = v @ fw; return (W / 2 + v @ r / d * W * 1.0, H * .53 - v @ u / d * W * 1.0)
+    dr.polygon([P(0, 0), P(BX, 0), P(BX, BY), P(0, BY)], fill=(30, 33, 39)); dr.polygon([P(0, 0), P(BX, 0), P(BX, 0, -140), P(0, 0, -140)], fill=(19, 21, 25))
+    L, Rr = _edge(TW / 2), _edge(-TW / 2); Lo, Ro = _edge(TW / 2 + 15), _edge(-TW / 2 - 15); n = len(C); st = 4; items = []
+    for i in range(0, n, st):
+        j = (i + st) % n; dep = (np.r_[C[i], Z[i]] - eye) @ fw
+        items.append((round(Z[i] / 25), -dep, i, j))
+        if Z[i] > 60:   # shadow
+            dr.polygon([P(*L[i]), P(*L[j]), P(*Rr[j]), P(*Rr[i])], fill=(19, 21, 25))
+    pit = PIT["path"]; dv = np.gradient(pit, axis=0); dv /= np.linalg.norm(dv, axis=1, keepdims=True); nn = np.c_[-dv[:, 1], dv[:, 0]] * PIT["w"] / 2
+    dr.polygon([P(*p) for p in np.r_[pit + nn, (pit - nn)[::-1]]], fill=(36, 50, 72))
+    posts = [(E[i], Z[i]) for i in range(0, n, 96) if Z[i] > 50 for E in (Lo, Ro)
+             if np.linalg.norm(C[Z < Z[i] - 60] - E[i], axis=1).min() > TW / 2 + 15]
+    drawn_posts = False
+    for lv, _, i, j in sorted(items):
+        if lv >= 2 and not drawn_posts:           # all posts, over the ground floor and under every deck
+            drawn_posts = True
+            for q, zq in posts: dr.line([P(*q, 0), P(*q, zq)], fill=(120, 126, 136), width=5 * A)
+        z0, z1 = Z[i], Z[j]; wall = 22
+        t = 10 if z0 > 5 else 0
+        sh = _col(z0, (62, 78, 104), (158, 164, 174)); back, front = (L, Rr) if L[i][1] > Rr[i][1] else (Rr, L)
+        for E, c in ((back, (205, 212, 222)),): dr.polygon([P(*E[i], z0), P(*E[j], z1), P(*E[j], z1 + wall), P(*E[i], z0 + wall)], fill=c)
+        dr.polygon([P(*L[i], z0), P(*L[j], z1), P(*Rr[j], z1), P(*Rr[i], z0)], fill=sh)
+        if (i // st) % 8 < 4: dr.line([P(*C[i], z0), P(*C[j], z1)], fill=(235, 238, 242), width=2 * A)
+        e = front; dr.polygon([P(*e[i], z0 - t), P(*e[j], z1 - t), P(*e[j], z1 + wall), P(*e[i], z0 + wall)], fill=VOLT if z0 > 100 else BLUE)
     for j in range(10):
-        a = P(START_X, EY - TW / 2 + j * TW / 10); dr.rectangle([a[0] - 4, a[1] - TW / 10 * SC, a[0] + 4, a[1]], fill=(255, 255, 255) if j % 2 else (0, 0, 0))
-    for j in range(4):
-        gx = START_X + 160 + j * 170; gy = EY + (60 if j % 2 else -60)
-        dr.line([P(gx, gy - 45), P(gx, gy + 45)], fill=INK, width=2)
-    # direction arrows, one per ring + the bridge
-    for frac in (0.08, 0.38, 0.62, 0.82, 0.97):
-        i = int(frac * n); a, b = C[i], C[(i + 10) % n]; dr.line([P(*a), P(*b)], fill=VOLT, width=4)
-        tt = (b - a) / np.linalg.norm(b - a); nr = np.array([-tt[1], tt[0]])
-        dr.polygon([P(*(b + tt * 60)), P(*(b - nr * 40)), P(*(b + nr * 40))], fill=VOLT)
-    # sponsors
-    for sid, (x0, y0, x1, y1), col, lab in SPON:
-        dr.rectangle([*P(x0, y1), *P(x1, y0)], outline=col, width=3)
-        q = P((x0 + x1) / 2, (y0 + y1) / 2); dr.text(q, sid, font=b18 if sid == "T" else b14, fill=col, anchor="mm")
-    # cameras
-    for cid, x, y, hd, hf, rg, lab in CAMS:
-        q = P(x, y)
-        if hd is not None:
-            a0, a1 = math.radians(hd - hf), math.radians(hd + hf)
-            pts = [q] + [P(x + rg * math.cos(a), y + rg * math.sin(a)) for a in np.linspace(a0, a1, 12)]
-            ov = Image.new("RGBA", im.size); ImageDraw.Draw(ov).polygon(pts, fill=(0, 136, 255, 55), outline=(0, 160, 255, 200))
-            im.paste(ov, (0, 0), ov); dr = ImageDraw.Draw(im)
-        if cid == "C2":
-            dr.line([P(500, 1250), P(5500, 1250)], fill=BLUE, width=2); q = P(5500, 1250)
-        
-        dr.ellipse([q[0] - 13, q[1] - 13, q[0] + 13, q[1] + 13], fill=BLUE, outline=INK, width=2)
-        dr.text(q, cid, font=f12, fill=(255, 255, 255), anchor="mm")
-    dr.text(P(_BR[0] + 600, _BR[1] - 60), "BRIDGE h 80 mm (jogs dotted below)", font=b14, fill=INK, anchor="mm")
-    dr.text(P(START_X, EY + 230), "START / FINISH", font=b14, fill=INK, anchor="mm")
-    dr.text(P(PIT["x"], PIT["y1"] + 330), "PIT - 4 boxes", font=f12, fill=INK, anchor="mm")
-    dr.text((MG, H - 50), "AUDIENCE SIDE (front)", font=b14, fill=GREY)
-    dr.text((MG, 16), "VEXAR CIRCUIT v2 SPIRAL  6.0 x 2.5 m  |  lap %.1f m  |  track %d mm  |  corner R %d mm (car needs %d)  |  1:43 FPV"
-            % (LAP / 1000, TW, RC, round(TURN_R)), font=b18, fill=INK)
-    # legend
-    lx = int(BX * SC + 2 * MG); y = MG
-    dr.text((lx, y), "LAP ORDER", font=b18, fill=VOLT); y += 28
-    for line in ("1 start, main straight (front), outer ring", "2 jog in at the back -> middle ring",
-                 "3 jog in at the back -> inner ring", "4 10 % ramp up, bridge over both jogs",
-                 "5 ramp down onto the outer ring"):
-        dr.text((lx, y), line, font=f12, fill=INK); y += 19
-    y += 14; dr.text((lx, y), "BROADCAST CAMERAS", font=b18, fill=BLUE); y += 28
-    for cid, *_, lab in CAMS: dr.text((lx, y), f"{cid}  {lab}", font=f12, fill=INK); y += 19
-    dr.text((lx, y), "+ every car's FPV as onboard (relayed, never a 2nd link)", font=f12, fill=INK); y += 30
-    dr.text((lx, y), "SPONSORS (virtual, added to video)", font=b18, fill=(230, 190, 40)); y += 28
-    seen = set()
-    for sid, _, col, lab in SPON:
-        if lab in seen: continue
-        seen.add(lab); dr.text((lx, y), lab, font=f12, fill=col); y += 19
+        y = START_Y - TW / 2 + j * TW / 10; dr.polygon([P(START_X - 20, y, 1), P(START_X + 20, y, 1), P(START_X + 20, y + 32, 1), P(START_X - 20, y + 32, 1)], fill=(255, 255, 255) if j % 2 else (0, 0, 0))
+    im = im.resize((W // A, H // A), Image.LANCZOS); dr = ImageDraw.Draw(im)
+    dr.text((50, 36), "VEXAR CIRCUIT v3  TWO STOREYS", font=ImageFont.truetype(FB, 38), fill=INK)
+    dr.text((50, 88), "%.0f m lap on 6.0 x 2.5 m   |   blue edge: ground floor   |   volt edge: upper floor, 200 mm" % (LAP / 1000), font=ImageFont.truetype(F, 22), fill=SILVER)
     im.save(out)
 
 
 if __name__ == "__main__" and len(sys.argv) > 1:
     draw(sys.argv[1])
+    if len(sys.argv) > 2: draw3d(sys.argv[2])

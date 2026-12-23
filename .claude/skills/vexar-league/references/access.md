@@ -18,6 +18,10 @@ v0.3 (owner, 2026-12-23): the single Racer plan becomes three tiers. Pathway, pl
 - **Entry pace.** The qualifying pace sets the lowest tier allowed: ≤ 103% R Elite, 103–110% R Pro or higher, above 110% R any tier (`tiers.md`). Choosing up is allowed, choosing down is not.
 - **Fair use.** The daily cap counts started sessions only. A session cut by a technical fault (car or link) is refunded to the daily count.
 
+## Planned: training hour, $9.90 (owner, 2026-12-23; not built, not live)
+- 60 minutes of driving on the real track, no subscription needed, used in any split (9 min, then 21 min leaves 30), **no expiry date**.
+- Rules, build tasks and the open cost check: `vexar-s43/WORKPLAN.md`, item 1.
+
 ## Hard guardrails
 - `paymentsLive=false` until an attorney and an accountant sign off. Until then the subscription button explains the pilot and charges nothing.
 - **Cash prizes = open legal question. Do not switch on without written advice.** Paid entry plus a prize can count as a prohibited game, lottery or betting under the Israeli Penal Law (sections 224–235). The attorney decides the structure: skill-only format, a separate prize sponsor, or no cash prizes and trophies or credit instead.

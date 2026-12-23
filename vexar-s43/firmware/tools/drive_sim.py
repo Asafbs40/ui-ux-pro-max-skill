@@ -2,7 +2,7 @@
 only sees the delayed video, through the firmware's own speed control.
 
 What is modelled
-- Track: centreline and width from track/track_plan.py (v2 spiral, 30.0 m, 280 mm wide; v1 was a 14.73 m figure-8).
+- Track: centreline and width from track/track_plan.py (v3 two storeys, 30.06 m, 320 mm wide; ramp grade is not modelled).
 - Firmware driveUpdate() (v0.5; FW_V04 reproduces v0.4), line for line, at 5 ms: class cap -> duty (cap / cal / VBAT_ASSUME),
   throttle slew (ROOKIE), the v_est speed model and the steering assist steerLimit().
   Commands reach it 5 ms after the driver moves (measured ping/2), on every finger move.
@@ -144,7 +144,7 @@ def locate(p, i0, win=40):
 
 
 # ---------------------------------------------------------------- driver
-PP = dict(look=0.35, dly=1.2, cap=2.0)                     # pursuit look-ahead: best of a 27-point grid on the v2 track (PRO, pro+average); v1 was 0.50/1.2/9.0
+PP = dict(look=0.35, dly=1.2, cap=1.0)                     # pursuit look-ahead for the v3 track; SPEED.md picks the best of 5 settings per cell
 DRIVERS = {   # reaction s, latency prediction share, steer noise (share of lock), corner g, brake m/s2 assumed
     "rookie": dict(h=0.20, comp=0.0, noise=0.10, a_g=0.45, brake=2.5, look=0.40),
     "average": dict(h=0.15, comp=0.4, noise=0.06, a_g=0.60, brake=3.0, look=0.35),
