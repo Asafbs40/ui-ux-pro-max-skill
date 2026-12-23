@@ -17,7 +17,7 @@ League drivers in Israel first. They drive from a landscape phone, remotely or t
 
 ## Primary function
 
-A 1:43 car drives the VEXAR Circuit (14.73 m figure-8, 280 mm wide, one bridge) while streaming the driver-camera view to the phone. **Latency is the only criterion for every technical choice.**
+A 1:43 car drives the VEXAR Circuit (v2 spiral: 30.0 m lap on the 6.0 x 2.5 m table, 280 mm wide, three rings, one bridge) while streaming the driver-camera view to the phone. **Latency is the only criterion for every technical choice.**
 
 ## Non-negotiable constraints
 

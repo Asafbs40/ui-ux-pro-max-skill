@@ -2,7 +2,7 @@
 only sees the delayed video, through the firmware's own speed control.
 
 What is modelled
-- Track: centreline and width from track/track_plan.py (figure-8, 14.73 m, 280 mm wide).
+- Track: centreline and width from track/track_plan.py (v2 spiral, 30.0 m, 280 mm wide; v1 was a 14.73 m figure-8).
 - Firmware driveUpdate() (v0.5; FW_V04 reproduces v0.4), line for line, at 5 ms: class cap -> duty (cap / cal / VBAT_ASSUME),
   throttle slew (ROOKIE), the v_est speed model and the steering assist steerLimit().
   Commands reach it 5 ms after the driver moves (measured ping/2), on every finger move.
@@ -128,12 +128,14 @@ NRM = np.c_[-TAN[:, 1], TAN[:, 0]]                          # left of the drivin
 SEG = np.linalg.norm(np.roll(C, -1, 0) - C, axis=1)
 S = np.concatenate([[0], np.cumsum(SEG)])[:-1]
 LAP = float(SEG.sum())
+STEP = LAP / N                                              # mm per centreline sample (9.4 on the v1 track, 5 on v2)
 RAD = T.R.astype(float)
 K = T.k.astype(float)                                       # signed curvature (+ = left bend)
 TW = T.TW
 
 
 def locate(p, i0, win=40):
+    win = int(round(win * 9.4 / STEP))                      # windows were tuned in samples of 9.4 mm
     idx = (i0 + np.arange(-win, win + 1)) % N
     d = np.linalg.norm(C[idx] - p, axis=1)
     i = int(idx[np.argmin(d)])
@@ -142,7 +144,7 @@ def locate(p, i0, win=40):
 
 
 # ---------------------------------------------------------------- driver
-PP = dict(look=0.50, dly=1.2, cap=9.0)                      # pursuit look-ahead: best of a grid search (noise-free, ROOKIE/PRO/RACE)
+PP = dict(look=0.35, dly=1.2, cap=2.0)                     # pursuit look-ahead: best of a 27-point grid on the v2 track (PRO, pro+average); v1 was 0.50/1.2/9.0
 DRIVERS = {   # reaction s, latency prediction share, steer noise (share of lock), corner g, brake m/s2 assumed
     "rookie": dict(h=0.20, comp=0.0, noise=0.10, a_g=0.45, brake=2.5, look=0.40),
     "average": dict(h=0.15, comp=0.4, noise=0.06, a_g=0.60, brake=3.0, look=0.35),
@@ -219,7 +221,7 @@ def simulate(cls, drv, laps=5, seed=0, vbat_true=3.9, vbat_measured=None, mu=0.9
                 # (lower steering gain keeps the loop stable): delay = video ~0.12 + reaction
                 Ld = 110.0 + max(ov, 300.0) * (PP["look"] + PP["dly"] * (0.12 + D["h"]) * (1 - D["comp"]))
                 # ...but never across a bend: a driver aims along the road, not at a chord through the infield
-                near = np.arange(oi, oi + int(Ld / 9.4) + 2) % N
+                near = np.arange(oi, oi + int(Ld / STEP) + 2) % N
                 Ld = min(Ld, max(110.0, PP["cap"] * float(RAD[near].min())))
                 si = S[oi] + Ld
                 ti = int(np.searchsorted(S, si % LAP)) % N
@@ -232,7 +234,7 @@ def simulate(cls, drv, laps=5, seed=0, vbat_true=3.9, vbat_measured=None, mu=0.9
                 stick = expo_inv(u, fw.expo) + noise                  # the driver has learnt the curve; noise is in the thumb
                 steer = max(-100, min(100, round(stick * 100)))
                 # speed: slowest feasible speed over the road ahead
-                ahead = np.arange(oi, oi + int((ov * 1.2 + 400) / 9.4) + 2) % N
+                ahead = np.arange(oi, oi + int((ov * 1.2 + 400) / STEP) + 2) % N
                 dist = (S[ahead] - S[oi]) % LAP
                 vreq = np.sqrt(D["a_g"] * G * RAD[ahead] / 1000.0) * 1000.0
                 vt = float(np.min(np.sqrt(vreq ** 2 + 2 * D["brake"] * 1000.0 * dist)))

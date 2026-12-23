@@ -67,7 +67,7 @@ def wordmark(sp, w_px, h_px, tag=True):
 
 # ------------------------------------------------------------------ geometry
 def track_distance(X, Y):
-    """Distance (mm) from points to the nearest track centreline (both legs of the figure-8)."""
+    """Distance (mm) from points to the nearest track centreline (any part of the lap)."""
     import track_plan as T
     from scipy.spatial import cKDTree
     C = T.C
@@ -95,7 +95,8 @@ def validate(cfg):
         d, T = track_distance(X, Y)
         need = T.TW / 2 + KERB + MARGIN
         P = T.PIT
-        in_pit = ((X <= P["x0"]) & (X >= P["x1"]) & (np.abs(Y - P["y"]) <= P["w"] / 2 + MARGIN)).any()
+        from scipy.spatial import cKDTree
+        in_pit = bool((cKDTree(P["path"]).query(np.stack([np.ravel(X), np.ravel(Y)], 1))[0] <= P["w"] / 2 + KERB + MARGIN).any())
         on_table = (X.min() >= 0) and (X.max() <= 6000) and (Y.min() >= 0) and (Y.max() <= 2500)
         ok = bool(d.min() >= need and on_table and not in_pit)
         rep.append(dict(id=sl["id"], clearance_mm=round(float(d.min() - T.TW / 2 - KERB), 1), ok=ok))
