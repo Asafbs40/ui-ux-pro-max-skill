@@ -1,13 +1,14 @@
-"""Rolls the S-43 (GT-R shell) over the bridge ramp profile and reports the smallest gap
-between the underside and the ground: approach (nose into a concave break), breakover
-(belly over a convex crest) and departure (tail).
+"""Rolls the S-43 over the real ramps of the current track (track/track_plan.py) and reports the smallest gap
+between the underside and the ground: approach (nose into a concave break), breakover (belly over a convex crest)
+and departure (tail).
 
-The underside comes from the built GLB (out_v2/VEXAR_S43_v2.glb): lowest point of every
-non-wheel part per 1 mm of length. Ramp: 10 % grade (track/README.md), 80 mm high, with the
-breaks rounded to radius R (0 = sharp). Front suspension is checked at droop -0.3, static and
-full bump +0.75 (the body drops that much at the front axle).
+The underside comes from the built GLB (out_v2/VEXAR_S43_v2.glb): lowest point of every non-wheel part per 1 mm of
+length, once for the bare chassis (the pass/fail result) and once with the shell. The ramps bend in plan, so a car on the
+inside line climbs the same height over a shorter distance: three lines are rolled (inside, centre, outside; the car's edge
+at the track edge). Front suspension: droop -0.3, static, full bump +0.75 (the body drops that much at the front axle).
+Left/right twist of the bending ramp (about 0.15 mm at the wheels) is not in the gap: keep more than that.
 
-Run: python ramp_check.py   (needs trimesh, numpy)"""
+Run: python ramp_check.py [v1]   (needs trimesh, numpy). "v1" = the old generic 10 % / 80 mm profile, sweeping R."""
 import json
 import math
 import os
@@ -20,12 +21,16 @@ WB, R_TYRE = 61.5, 7.5
 GRADE, HEIGHT = 0.10, 80.0
 
 
-def underside(glb=os.path.join(HERE, "..", "out_v2", "VEXAR_S43_v2.glb")):
+SKIP = ("tyre", "rim", "cap_", "letters")
+SHELL = ("body_ref",)
+
+
+def underside(shell=True, glb=os.path.join(HERE, "..", "out_v2", "VEXAR_S43_v2.glb")):
     import trimesh
     sc = trimesh.load(glb)
     prof = {}
     for name in sc.graph.nodes_geometry:
-        if name.startswith(("tyre", "rim", "cap_", "letters")):
+        if name.startswith(SKIP if shell else SKIP + SHELL):
             continue
         T, gn = sc.graph[name]
         v = trimesh.transformations.transform_points(sc.geometry[gn].vertices, T)
@@ -61,13 +66,13 @@ def ground(R):
 
 def wheel_centre(Wc, W, g):
     """Height of a wheel centre at Wc resting on the profile (circle of R_TYRE on the ground)."""
-    m = np.abs(W - Wc) < R_TYRE
+    a, b = np.searchsorted(W, (Wc - R_TYRE + 1e-6, Wc + R_TYRE - 1e-6)); m = slice(a, b)
     return np.max(g[m] + np.sqrt(np.maximum(R_TYRE ** 2 - (W[m] - Wc) ** 2, 0)))
 
 
-def run(R, bump, ux, uz, W, g):
+def run(R, bump, ux, uz, W, g, step=1.0):
     worst = (1e9, None, None)
-    for Wf in np.arange(-150, W[-1] - 300, 1.0):              # front axle position, driving +W
+    for Wf in np.arange(W[0] + 150, W[-1] - 300 if R is not None else W[-1] - 60, step):              # front axle position, driving +W
         hf = wheel_centre(Wf, W, g)
         Wr = Wf - WB
         for _ in range(3):                                     # rear axle a wheelbase behind, along the body
@@ -85,7 +90,7 @@ def run(R, bump, ux, uz, W, g):
     return worst
 
 
-def main():
+def main_v1():
     ux, uz = underside()
     flat = float(uz.min())
     print(f"underside lowest point on flat ground: {flat:.2f} mm at x {ux[np.argmin(uz)]:.1f}")
@@ -99,8 +104,44 @@ def main():
             row[f"bump {bump:+.2f}"] = f"{gap:.2f} ({where} x {x:.0f})"
         out.append(row)
         print(row)
-    json.dump(out, open(os.path.join(HERE, "..", "out_v2", "ramp_check.json"), "w"), indent=1)
+
+
+def track_profiles():
+    """(ramp, line, W, height, steepest grade) along each ramp for the inside, centre and outside lines."""
+    sys.path.insert(0, os.path.join(HERE, "..", "track"))
+    import track_plan as T
+    e_max = T.TW / 2 - 23.0
+    so = (T.s + T.S_START) % T.LAP; o = np.argsort(so)
+    for ramp, s0 in (("up", T.RAMP_UP0), ("down", T.RAMP_DN1 - T.RAMP_L)):
+        s = np.arange(s0 - 300, s0 + T.RAMP_L + 300, 0.2)
+        z = T._ramp(s - s0) if ramp == "up" else T._ramp(T.RAMP_DN1 - s)
+        kap = np.interp(s, so[o], T.k[o], period=T.LAP)
+        for line, e in (("inside", e_max), ("centre", 0.0), ("outside", -e_max)):
+            f = 1 - np.sign(kap) * e * kap                     # length of the line per mm of centreline
+            W = np.r_[0, np.cumsum((f[1:] + f[:-1]) / 2 * np.diff(s))]
+            yield ramp, line, W, z, float(np.abs(np.gradient(z, W)).max())
+
+
+def job(a):
+    shell, ramp, line, bump, W, g, slope = a
+    ux, uz = underside(shell)
+    gap, x, _ = run(None, bump, ux, uz, W, g, step=2.0)
+    return dict(part="with shell" if shell else "chassis", ramp=ramp, line=line, grade_pct=round(100 * slope, 1), bump=bump, gap_mm=round(gap, 2), at_x=round(x))
+
+
+def main():
+    from multiprocessing import Pool
+    J = [(sh, r, l, b, W, g, m) for sh in (False, True) for r, l, W, g, m in track_profiles() for b in (-0.3, 0.0, 0.75)]
+    with Pool(min(4, os.cpu_count() or 1)) as p:
+        rows = p.map(job, J)
+    for q in rows:
+        print(q)
+    worst = {part: {b: min(q["gap_mm"] for q in rows if q["part"] == part and q["bump"] == b) for b in (-0.3, 0.0, 0.75)} for part in ("chassis", "with shell")}
+    flat = {part: round(float(underside(part != "chassis")[1].min()), 2) for part in worst}
+    ok = min(worst["chassis"].values()) > 0.15
+    print("flat ground:", flat, "worst:", worst, "PASS" if ok else "FAIL")
+    json.dump(dict(flat_ground_mm=flat, worst_mm=worst, chassis_pass=ok, rows=rows), open(os.path.join(HERE, "..", "out_v2", "ramp_check.json"), "w"), indent=1)
 
 
 if __name__ == "__main__":
-    main()
+    main_v1() if "v1" in sys.argv else main()

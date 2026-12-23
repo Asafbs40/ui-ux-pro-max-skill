@@ -2,7 +2,7 @@
 only sees the delayed video, through the firmware's own speed control.
 
 What is modelled
-- Track: centreline and width from track/track_plan.py (v3 two storeys, 30.06 m, 320 mm wide; ramp grade is not modelled).
+- Track: centreline and width from track/track_plan.py (v3 two storeys, 30.06 m, 320 mm wide; ramp grade and crests are modelled).
 - Firmware driveUpdate() (v0.5; FW_V04 reproduces v0.4), line for line, at 5 ms: class cap -> duty (cap / cal / VBAT_ASSUME),
   throttle slew (ROOKIE), the v_est speed model and the steering assist steerLimit().
   Commands reach it 5 ms after the driver moves (measured ping/2), on every finger move.
@@ -132,6 +132,9 @@ STEP = LAP / N                                              # mm per centreline 
 RAD = T.R.astype(float)
 K = T.k.astype(float)                                       # signed curvature (+ = left bend)
 TW = T.TW
+_Z = np.asarray(getattr(T, "Z", np.zeros(N)), float)
+GRADE = (np.roll(_Z, -1) - np.roll(_Z, 1)) / (2 * STEP)     # height gained per mm of centreline
+VCURV = (np.roll(GRADE, -1) - np.roll(GRADE, 1)) / (2 * STEP)   # 1/mm: + in a sag, - over a crest
 
 
 def locate(p, i0, win=40):
@@ -180,7 +183,7 @@ def simulate(cls, drv, laps=5, seed=0, vbat_true=3.9, vbat_measured=None, mu=0.9
     lock_t, spins, spin = 0.0, 0, False
     max_alat, max_e, limited_t, top_v = 0.0, 0.0, 0.0, 0.0
     alat_hist = []
-    log = []
+    log, e_now = [], 0.0
     v_top_est = (fw.cap or 1e9)
     v_top_est = min(v_top_est, CAL_DEFAULT * vbat_true * fw.dutyLimit()) if fw.cap else CAL_DEFAULT * vbat_true
     while len(lap_times) < laps and t < t_max:
@@ -261,12 +264,16 @@ def simulate(cls, drv, laps=5, seed=0, vbat_true=3.9, vbat_measured=None, mu=0.9
         a_long = (v_ss - v) / tau / 1000.0                                # m/s2
         kap = math.tan(math.radians(delta)) / CAR["wb"]                    # 1/mm
         a_lat = (v / 1000.0) ** 2 * kap * 1000.0                          # m/s2
-        sliding = abs(a_lat) > mu * G
+        # ramps: grade along the line actually driven, and the load change on sags and crests (gn = normal load / mass)
+        line = 1.0 / max(0.3, 1 - e_now * K[i_trk])
+        grade = GRADE[i_trk] * line * math.cos(psi - math.atan2(TAN[i_trk, 1], TAN[i_trk, 0]))
+        gn = max(0.2 * G, G + VCURV[i_trk] * line ** 2 * v * v / 1000.0)
+        sliding = abs(a_lat) > mu * gn
         if sliding:
-            kap = math.copysign(mu * G / max((v / 1000.0) ** 2, 1e-6) / 1000.0, kap)
-            a_lat = math.copysign(mu * G, a_lat)
+            kap = math.copysign(mu * gn / max((v / 1000.0) ** 2, 1e-6) / 1000.0, kap)
+            a_lat = math.copysign(mu * gn, a_lat)
             slide_t += dt
-        a_lim = mu * G * CAR["rear_share"] * math.sqrt(max(0.0, 1 - (a_lat / (mu * G)) ** 2))
+        a_lim = mu * gn * CAR["rear_share"] * math.sqrt(max(0.0, 1 - (a_lat / (mu * gn)) ** 2))
         if a_long < -a_lim and v > 100:
             # the self-locking worm holds the rear wheels to the motor: asking for more deceleration than the rear
             # tyres can give locks them, and a locked rear tyre has no side grip left. Cornering (> 0.25 g) -> spin.
@@ -274,7 +281,7 @@ def simulate(cls, drv, laps=5, seed=0, vbat_true=3.9, vbat_measured=None, mu=0.9
             if abs(a_lat) > 0.25 * G:
                 spin = True
         a_long = max(-a_lim, min(a_lim, a_long))
-        v = max(0.0, v + a_long * 1000.0 * dt)
+        v = max(0.0, v + (a_long - G * grade) * 1000.0 * dt)               # climbing slows the car, descending pushes it
         psi += v * kap * dt
         x += v * math.cos(psi) * dt
         y += v * math.sin(psi) * dt
@@ -285,6 +292,7 @@ def simulate(cls, drv, laps=5, seed=0, vbat_true=3.9, vbat_measured=None, mu=0.9
         t += dt
         # ---- track position, laps, offs
         i_new, e = locate(np.array([x, y]), i_trk)
+        e_now = e
         ds = (S[i_new] - S[i_trk]) % LAP
         if ds > LAP / 2:
             ds -= LAP
@@ -299,7 +307,7 @@ def simulate(cls, drv, laps=5, seed=0, vbat_true=3.9, vbat_measured=None, mu=0.9
             off_at.append((round(float(S[i_trk])), round(float(RAD[i_trk])), int(np.sign(e) * np.sign(K[i_trk])), round(v), round(a_lat / G, 2)))
             x, y = C[i_trk]
             psi = math.atan2(TAN[i_trk, 1], TAN[i_trk, 0])
-            v, delta, roll = 0.0, 0.0, 0
+            v, delta, roll, e_now = 0.0, 0.0, 0, 0.0
             fw.vEst = 0.0
         if s_prog >= LAP * (len(lap_times) + 1):
             lap_times.append(t - lap_start)

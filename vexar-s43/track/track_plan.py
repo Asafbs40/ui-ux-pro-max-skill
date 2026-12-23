@@ -2,7 +2,7 @@
 Run: python track_plan.py [plan.png [view3d.png]]   (needs numpy + Pillow)
 
 The centreline (centreline_v3.json, found by search_v3.py) is smoothed with a periodic Fourier series.
-Ground floor -> 10 % ramp up -> upper floor (200 mm) -> 10 % ramp down. The floors cross each other freely,
+Ground floor -> 9 % ramp up -> upper floor (250 mm) -> 9 % ramp down. The floors cross each other freely,
 so no corner is tighter than ~600 mm (v2 spiral: 280). The upper floor is open-sided and non-metal: no tunnel."""
 import json, math, os, sys
 import numpy as np
@@ -10,8 +10,11 @@ from PIL import Image, ImageDraw, ImageFont
 
 BX, BY = 6000.0, 2500.0          # table, mm
 TW = 320.0                       # track width (7 car widths)
-H_UP, RAMP_G, RAMP_R = 200.0, 0.10, 1200.0   # upper floor height, ramp grade, slope-break radius (cad/ramp_check.py)
-CAR_H, DECK_T = 31.5, 10.0       # car height; deck thickness (assumed)
+H_UP, RAMP_G, RAMP_R = 250.0, 0.09, 2000.0   # upper floor height, ramp grade, slope-break radius (cad/ramp_check.py)
+CAR_H, DECK_T = 31.5, 10.0       # car height; deck thickness (sized in deck.py)
+RAIL_H, RAIL_T = 40.0, 2.0       # clear guard rail, both sides of everything raised, and the outer side of the ground floor
+RAMP_UP0, RAMP_DN1 = 13000.0, 29600.0        # foot of the up-ramp / down-ramp on the stored centreline: the pair that
+                                             # gives the most height where the floors cross
 _P = np.array(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "centreline_v3.json")))["pts"])
 
 
@@ -31,7 +34,7 @@ C, k = _smooth(_P)
 seg = np.linalg.norm(np.roll(C, -1, 0) - C, axis=1); s = np.r_[0, np.cumsum(seg)][:-1]; LAP = float(seg.sum())
 _th = math.atan(RAMP_G); _lt, _ht = RAMP_R * math.sin(_th), RAMP_R * (1 - math.cos(_th))
 RAMP_L = 2 * _lt + (H_UP - 2 * _ht) / RAMP_G
-FLOOR_L = (LAP - 2 * RAMP_L) / 2                 # each floor
+GROUND_L, UPPER_L = LAP - RAMP_DN1 + RAMP_UP0, RAMP_DN1 - RAMP_UP0 - 2 * RAMP_L
 
 
 def _ramp(d):
@@ -41,10 +44,12 @@ def _ramp(d):
     return np.where(d < RAMP_L / 2, lo, H_UP - lo)
 
 
-Z = np.where(s < FLOOR_L + RAMP_L, _ramp(s - FLOOR_L), H_UP - _ramp(s - (LAP - RAMP_L)))
-TAG = np.where(Z <= 0.01, "ground", np.where(Z >= H_UP - 0.01, "upper", np.where(s < FLOOR_L + RAMP_L, "ramp_up", "ramp_down")))
+Z = np.minimum(_ramp(s - RAMP_UP0), _ramp(RAMP_DN1 - s))
+_mid = (RAMP_UP0 + RAMP_DN1) / 2
+TAG = np.where(Z <= 0.01, "ground", np.where(Z >= H_UP - 0.01, "upper", np.where(s < _mid, "ramp_up", "ramp_down")))
 START_X = 3100.0                                 # start/finish on the front straight, ground floor (cars run +X)
 _i0 = int(np.argmin(np.where((TAG == "ground") & (C[:, 1] < 400), np.abs(C[:, 0] - START_X), 1e9)))
+S_START = float(s[_i0])
 C, k, Z, TAG, seg = (np.roll(a, -_i0, 0) for a in (C, k, Z, TAG, seg)); s = np.r_[0, np.cumsum(seg)][:-1]
 R = 1 / np.maximum(np.abs(k), 1e-9); iR = int(np.argmin(R))
 TURN_R = 61.5 / math.tan(math.radians(25))       # S-43 rear-axle turning radius at full lock, WB 61.5
@@ -69,7 +74,7 @@ def _checks():
     i = np.arange(0, len(C), 2); Q, S, H = C[i], s[i], Z[i]
     D = np.linalg.norm(Q[:, None] - Q[None], axis=2); d = np.abs(S[:, None] - S[None]); d = np.minimum(d, LAP - d)
     dz = np.abs(H[:, None] - H[None]); far = d > 900
-    clear = CAR_H + DECK_T + 20                  # one car under a deck, 20 mm spare
+    clear = max(CAR_H, RAIL_H) + DECK_T + 20     # a car (or a ramp's rail) under a deck, 20 mm spare
     side = np.where(far & (dz < clear), D, 1e9); a, b = np.unravel_index(np.argmin(side), side.shape)
     over = far & (D < TW + 40)                   # surfaces incl. parapets overlap in plan
     under = (far & (H[None] - H[:, None] >= clear) & (D < TW / 2)).any(1)
@@ -83,7 +88,7 @@ def _checks():
                 min_side_by_side_centrelines_mm=round(float(side[a, b])), side_at=[Q[a].round().tolist(), Q[b].round().tolist()],
                 min_height_where_surfaces_overlap_mm=round(float(dz[over].min())), needed_height_mm=clear,
                 min_centreline_to_table_edge_mm=round(float(edge)), upper_floor_mm=H_UP, ramp_m=round(RAMP_L / 1000, 2),
-                floor_m=round(FLOOR_L / 1000, 2), share_of_lap_under_a_deck=round(float(under.mean()), 2),
+                ground_floor_m=round(GROUND_L / 1000, 2), upper_floor_m=round(UPPER_L / 1000, 2), rail_mm=RAIL_H, share_of_lap_under_a_deck=round(float(under.mean()), 2),
                 min_radius_on_ramps_mm=round(float(R[np.char.startswith(TAG, "ramp")].min())),
                 pit_m=PIT["length_m"], pit_to_track_gap_mm=round(pit_gap))
 
@@ -179,30 +184,30 @@ def draw(out):
         a = P(x, y); dr.ellipse([a[0] - 15, a[1] - 15, a[0] + 15, a[1] + 15], fill=BLUE, outline=INK, width=2); dr.text(a, cid, font=f(13, 1), fill=INK, anchor="mm")
     lx, y = 1710, 120
     dr.text((lx, y), "LAP ORDER", font=f(20, 1), fill=VOLT); y += 32
-    for t in ("1  Start: front straight, ground floor", "2  Ground floor, anticlockwise, %.1f m" % (FLOOR_L / 1000), "3  Ramp up, 10 %%, %.1f m" % (RAMP_L / 1000),
+    for t in ("1  Start: front straight, ground floor", "2  Ground floor, anticlockwise, %.1f m" % (GROUND_L / 1000), "3  Ramp up, 9 %%, %.1f m" % (RAMP_L / 1000),
               "4  Upper floor: left end, front, right end, back", "5  Ramp down, back to the ground floor"): dr.text((lx, y), t, font=f(16), fill=INK); y += 25
     y += 16; dr.text((lx, y), "BROADCAST CAMERAS", font=f(20, 1), fill=BLUE); y += 32
     for cid, _, _, t in CAMS:
         a, _, b = t.partition(": "); dr.text((lx, y), f"{cid}  {a}", font=f(16, 1), fill=INK); dr.text((lx + 130, y), b[:52], font=f(14), fill=SILVER); y += 25
     y += 16; dr.text((lx, y), "COLOUR = HEIGHT", font=f(20, 1), fill=INK); y += 32
-    for j in range(200): dr.line([lx + j * 2, y, lx + j * 2, y + 22], fill=_col(j), width=2)
-    dr.text((lx, y + 28), "ground", font=f(14), fill=SILVER); dr.text((lx + 400, y + 28), "200 mm", font=f(14), fill=SILVER, anchor="ra")
+    for j in range(200): dr.line([lx + j * 2, y, lx + j * 2, y + 22], fill=_col(j / 200 * H_UP), width=2)
+    dr.text((lx, y + 28), "ground", font=f(14), fill=SILVER); dr.text((lx + 400, y + 28), "%d mm" % H_UP, font=f(14), fill=SILVER, anchor="ra")
     y0 = 860
     for ox, t, sel in ((50, "GROUND FLOOR + ramp feet", Z < 100), (1180, "UPPER FLOOR + ramp tops", Z >= 100)):
         dr.text((ox, y0), t, font=f(20, 1), fill=INK); Q = pane(ox, y0 + 32, .178); _floor(dr, Q, .178, sel); _arrows(dr, Q, sel, .06, 4)
         if ox == 50: _pitdraw(dr, Q, .178); _start(dr, Q); dr.text(Q(4300, 690), "PIT, 8 boxes", font=f(16, 1), fill=BLUE, anchor="mm")
     y0 = 1390; dr.text((50, y0), "HEIGHT ALONG THE LAP (from the start line; height exaggerated)", font=f(20, 1), fill=INK)
-    X = lambda q: 60 + q / LAP * 2160; Y = lambda z: y0 + 260 - z * .9
+    X = lambda q: 60 + q / LAP * 2160; Y = lambda z: y0 + 270 - z * .8
     dr.polygon([(X(0), Y(0))] + [(X(a), Y(b)) for a, b in zip(s, Z)] + [(X(LAP), Y(0))], fill=(40, 52, 72)); dr.line([(X(a), Y(b)) for a, b in zip(s, Z)], fill=VOLT, width=4)
     for m_ in range(0, 31, 5): dr.text((X(min(m_ * 1000, LAP)), Y(0) + 10), f"{m_} m", font=f(16), fill=SILVER, anchor="ma")
-    dr.text((50, H - 90), "Audience side = bottom edge of each plan. Upper floor: open sides, non-metal deck and posts, clear parapets, LED strips underneath.", font=f(18), fill=SILVER)
+    dr.text((50, H - 90), "Audience side = bottom edge of each plan. Upper floor: open sides, non-metal deck and posts, 40 mm clear guard rails, LED strips underneath.", font=f(18), fill=SILVER)
     dr.text((50, H - 60), "Design drawing. Not built or tested on a real table.", font=f(18), fill=GREY)
     im.save(out)
 
 
 def draw3d(out):
     """Painter's-order 3D view from the audience side."""
-    A = 2; W, H = 2200 * A, 1150 * A; im = Image.new("RGB", (W, H), BG); dr = ImageDraw.Draw(im); eye = np.array([2500., -4300., 3900.]); tgt = np.array([3000., 1230., 0.])
+    A = 2; W, H = 2200 * A, 1150 * A; im = Image.new("RGB", (W, H), BG); dr = ImageDraw.Draw(im, "RGBA"); eye = np.array([2500., -4300., 3900.]); tgt = np.array([3000., 1230., 0.])
     fw = (tgt - eye) / np.linalg.norm(tgt - eye); r = np.cross(fw, [0, 0, 1.]); r /= np.linalg.norm(r); u = np.cross(r, fw)
     def P(x, y, z=0.): v = np.array([x, y, z]) - eye; d = v @ fw; return (W / 2 + v @ r / d * W * 1.0, H * .53 - v @ u / d * W * 1.0)
     dr.polygon([P(0, 0), P(BX, 0), P(BX, BY), P(0, BY)], fill=(30, 33, 39)); dr.polygon([P(0, 0), P(BX, 0), P(BX, 0, -140), P(0, 0, -140)], fill=(19, 21, 25))
@@ -214,25 +219,32 @@ def draw3d(out):
             dr.polygon([P(*L[i]), P(*L[j]), P(*Rr[j]), P(*Rr[i])], fill=(19, 21, 25))
     pit = PIT["path"]; dv = np.gradient(pit, axis=0); dv /= np.linalg.norm(dv, axis=1, keepdims=True); nn = np.c_[-dv[:, 1], dv[:, 0]] * PIT["w"] / 2
     dr.polygon([P(*p) for p in np.r_[pit + nn, (pit - nn)[::-1]]], fill=(36, 50, 72))
-    posts = [(E[i], Z[i]) for i in range(0, n, 96) if Z[i] > 50 for E in (Lo, Ro)
-             if np.linalg.norm(C[Z < Z[i] - 60] - E[i], axis=1).min() > TW / 2 + 15]
+    import deck
+    supports = deck.supports()
     drawn_posts = False
     for lv, _, i, j in sorted(items):
         if lv >= 2 and not drawn_posts:           # all posts, over the ground floor and under every deck
             drawn_posts = True
-            for q, zq in posts: dr.line([P(*q, 0), P(*q, zq)], fill=(120, 126, 136), width=5 * A)
-        z0, z1 = Z[i], Z[j]; wall = 22
+            for sp in supports:
+                a, b, zq = sp["a"], sp["b"], sp["z"] - 10
+                for q in (a, b): dr.line([P(*q, 0), P(*q, zq)], fill=(120, 126, 136), width=6 * A)
+                dr.line([P(*a, zq - 15), P(*b, zq - 15)], fill=(98, 104, 114), width=8 * A)
+        z0, z1 = Z[i], Z[j]; wall = RAIL_H if z0 > 1 else 14
         t = 10 if z0 > 5 else 0
         sh = _col(z0, (62, 78, 104), (158, 164, 174)); back, front = (L, Rr) if L[i][1] > Rr[i][1] else (Rr, L)
-        for E, c in ((back, (205, 212, 222)),): dr.polygon([P(*E[i], z0), P(*E[j], z1), P(*E[j], z1 + wall), P(*E[i], z0 + wall)], fill=c)
+        glass = (200, 222, 240, 60)                 # clear rail: tinted panel + bright top edge
+        dr.polygon([P(*back[i], z0), P(*back[j], z1), P(*back[j], z1 + wall), P(*back[i], z0 + wall)], fill=glass)
+        dr.line([P(*back[i], z0 + wall), P(*back[j], z1 + wall)], fill=(225, 232, 240), width=2 * A)
         dr.polygon([P(*L[i], z0), P(*L[j], z1), P(*Rr[j], z1), P(*Rr[i], z0)], fill=sh)
         if (i // st) % 8 < 4: dr.line([P(*C[i], z0), P(*C[j], z1)], fill=(235, 238, 242), width=2 * A)
-        e = front; dr.polygon([P(*e[i], z0 - t), P(*e[j], z1 - t), P(*e[j], z1 + wall), P(*e[i], z0 + wall)], fill=VOLT if z0 > 100 else BLUE)
+        e = front; dr.polygon([P(*e[i], z0 - t), P(*e[j], z1 - t), P(*e[j], z1 + 5), P(*e[i], z0 + 5)], fill=VOLT if z0 > 100 else BLUE)
+        dr.polygon([P(*e[i], z0 + 5), P(*e[j], z1 + 5), P(*e[j], z1 + wall), P(*e[i], z0 + wall)], fill=glass)
+        dr.line([P(*e[i], z0 + wall), P(*e[j], z1 + wall)], fill=(225, 232, 240), width=2 * A)
     for j in range(10):
         y = START_Y - TW / 2 + j * TW / 10; dr.polygon([P(START_X - 20, y, 1), P(START_X + 20, y, 1), P(START_X + 20, y + 32, 1), P(START_X - 20, y + 32, 1)], fill=(255, 255, 255) if j % 2 else (0, 0, 0))
     im = im.resize((W // A, H // A), Image.LANCZOS); dr = ImageDraw.Draw(im)
     dr.text((50, 36), "VEXAR CIRCUIT v3  TWO STOREYS", font=ImageFont.truetype(FB, 38), fill=INK)
-    dr.text((50, 88), "%.0f m lap on 6.0 x 2.5 m   |   blue edge: ground floor   |   volt edge: upper floor, 200 mm" % (LAP / 1000), font=ImageFont.truetype(F, 22), fill=SILVER)
+    dr.text((50, 88), "%.0f m lap on 6.0 x 2.5 m   |   blue edge: ground floor   |   volt edge: upper floor, %d mm   |   clear guard rails, 40 mm" % (LAP / 1000, H_UP), font=ImageFont.truetype(F, 22), fill=SILVER)
     im.save(out)
 
 

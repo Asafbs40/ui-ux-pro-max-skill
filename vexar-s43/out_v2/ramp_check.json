@@ -1,38 +1,345 @@
-[
- {
-  "R_mm": 0,
-  "bump -0.30": "0.31 (nose x -20)",
-  "bump +0.00": "-0.09 (nose x -20)",
-  "bump +0.75": "-1.09 (nose x -20)"
+{
+ "flat_ground_mm": {
+  "chassis": 2.3,
+  "with shell": 1.84
  },
- {
-  "R_mm": 200,
-  "bump -0.30": "0.54 (nose x -20)",
-  "bump +0.00": "0.14 (nose x -20)",
-  "bump +0.75": "-0.86 (nose x -20)"
+ "worst_mm": {
+  "chassis": {
+   "-0.3": 2.02,
+   "0.0": 2.0,
+   "0.75": 1.11
+  },
+  "with shell": {
+   "-0.3": 1.67,
+   "0.0": 1.28,
+   "0.75": 0.29
+  }
  },
- {
-  "R_mm": 400,
-  "bump -0.30": "0.78 (nose x -20)",
-  "bump +0.00": "0.38 (nose x -20)",
-  "bump +0.75": "-0.62 (nose x -20)"
- },
- {
-  "R_mm": 800,
-  "bump -0.30": "1.26 (nose x -20)",
-  "bump +0.00": "0.87 (nose x -20)",
-  "bump +0.75": "-0.13 (nose x -20)"
- },
- {
-  "R_mm": 1200,
-  "bump -0.30": "1.59 (nose x -20)",
-  "bump +0.00": "1.19 (nose x -20)",
-  "bump +0.75": "0.21 (nose x -20)"
- },
- {
-  "R_mm": 1600,
-  "bump -0.30": "1.75 (nose x -20)",
-  "bump +0.00": "1.36 (nose x -20)",
-  "bump +0.75": "0.37 (nose x -20)"
- }
-]
+ "chassis_pass": true,
+ "rows": [
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "inside",
+   "grade_pct": 11.3,
+   "bump": -0.3,
+   "gap_mm": 2.02,
+   "at_x": 70
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "inside",
+   "grade_pct": 11.3,
+   "bump": 0.0,
+   "gap_mm": 2.0,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "inside",
+   "grade_pct": 11.3,
+   "bump": 0.75,
+   "gap_mm": 1.11,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 2.1,
+   "at_x": 70
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 2.09,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 1.2,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 2.14,
+   "at_x": 70
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 2.15,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 1.26,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "inside",
+   "grade_pct": 11.4,
+   "bump": -0.3,
+   "gap_mm": 2.09,
+   "at_x": 70
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "inside",
+   "grade_pct": 11.4,
+   "bump": 0.0,
+   "gap_mm": 2.03,
+   "at_x": 18
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "inside",
+   "grade_pct": 11.4,
+   "bump": 0.75,
+   "gap_mm": 1.19,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 2.1,
+   "at_x": 70
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 2.09,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 1.2,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 2.11,
+   "at_x": 70
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 2.1,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 1.21,
+   "at_x": -12
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "inside",
+   "grade_pct": 11.3,
+   "bump": -0.3,
+   "gap_mm": 1.67,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "inside",
+   "grade_pct": 11.3,
+   "bump": 0.0,
+   "gap_mm": 1.28,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "inside",
+   "grade_pct": 11.3,
+   "bump": 0.75,
+   "gap_mm": 0.29,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 1.85,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 1.46,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 0.47,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 1.96,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 1.57,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 0.58,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "inside",
+   "grade_pct": 11.4,
+   "bump": -0.3,
+   "gap_mm": 1.82,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "inside",
+   "grade_pct": 11.4,
+   "bump": 0.0,
+   "gap_mm": 1.43,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "inside",
+   "grade_pct": 11.4,
+   "bump": 0.75,
+   "gap_mm": 0.44,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 1.85,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 1.46,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 0.47,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 1.87,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 1.47,
+   "at_x": -20
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 0.49,
+   "at_x": -20
+  }
+ ]
+}
