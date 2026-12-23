@@ -12,7 +12,7 @@ class T(unittest.TestCase):
 
     def test_free_cannot_book(self):
         r = allocate({"open": "16:00", "close": "17:00", "cars": ["C1"], "users": U, "bookings": [{"user": "f", "car": "C1", "at": "16:00"}]})
-        self.assertEqual(r["rejected"][0]["why"], "booking needs the Racer plan")
+        self.assertEqual(r["rejected"][0]["why"], "booking needs a paid plan")
 
     def test_booking_beats_standby(self):
         r = allocate({"open": "16:00", "close": "16:10", "cars": ["C1"], "users": U,
@@ -34,6 +34,18 @@ class T(unittest.TestCase):
         self.assertTrue(race_eligible(U[0])[0])
         self.assertEqual(race_eligible(U[0], cash_prize=True)[1], "cash prizes pending legal review")
         self.assertEqual(race_eligible({"plan": "racer", "age": 16, "guardian_consent": True}, True, True)[1], "cash-prize races are 18+")
+
+    def test_tier_caps_and_horizon(self):
+        users = [{"id": "e", "plan": "elite", "age": 30}, {"id": "a", "plan": "amateur", "age": 30}]
+        r = allocate({"open": "16:00", "close": "17:00", "cars": ["C1"], "users": users,
+                      "bookings": [{"user": "e", "car": "C1", "at": "16:00", "hours_ahead": 20},
+                                   {"user": "a", "car": "C1", "at": "16:08", "hours_ahead": 30}]})
+        self.assertEqual(r["slots"][0]["user"], "e")
+        self.assertEqual(r["rejected"][0]["why"], "booked too far ahead for this plan")
+
+    def test_own_tier_only(self):
+        self.assertEqual(race_eligible({"plan": "pro", "age": 30}, tier="Elite"), (False, "a driver races only their own tier"))
+        self.assertEqual(race_eligible({"plan": "elite", "age": 30}, tier="Elite"), (True, ""))
 
 
 if __name__ == "__main__":

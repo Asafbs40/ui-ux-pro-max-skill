@@ -132,7 +132,7 @@ X=0 בסרן הקדמי, חיובי לאחור. Y חיובי לשמאל. Z=0 ב�
 - `cad/gears.py`: worm וגלגל הליקלי
 - `cad/ref/V2.stl`: החופה כרפרנס
 - `out_v2/VEXAR_S43_v2.glb`: הרכבה עם חופה
-- `out_v2/VEXAR_S43_v2_chassis.step`: שלדה בלבד ל‑CAD
+- `out_v2/VEXAR_S43_v2_chassis.step.gz`: שלדה בלבד ל‑CAD (בגיט דחוס, כי הקובץ 48 MB; `gunzip -k`)
 - `out_v2/checks.txt`, `report.json`, `mass.json`, `renders/`
 - `viewer_v2/`: התצוגה
 
@@ -548,3 +548,19 @@ Owner, 2026-12-22: "this is the new branding, apply it everywhere." Source: `../
 - **Gate** (`shell_check.py ref/RX1.stl`): PASS. Wall p5 1.00, magnets F/R PASS, clearance min 0.49, camera view covered 41.3 % (was 48.4 %: the lower cowl opens the view). All 4 lamp paths are CLEAR. PA12 mass is 8.9 g (was 9.6 g).
 - Renders: `out_v2/renders/rx1_v36_{front,rear}.jpg`, the profile before/after in `rx1_v36_profile.png`, and the painted faces in `rx1_v36_faces.png`.
 - Not verified: the three.js livery still shows streaky paint edges (a vertex-colour resolution limit), and the Blender finals were not re-rendered.
+
+## v3.8: no custom PCB, stock modules and a routed harness (owner, 2026-12-23)
+Owner: "Why a board from JLC? Cancel it. Find suitable parts online and adapt the chassis."
+- **One 6061-T6 plate, 1.6 mm** (SendCutSend 0.063" stock) replaces the 0.9 plate + 0.1 film + 0.6 wiring PCB. The stack is the same thickness, so no interface height moves (camera, ride height, kingpins). Kingpin hole 1.12 in the plate.
+- **Motor driver: Pololu MP6550 carrier #4733** (12.7 × 15.2, 2.5 A limit). It stands on edge right of the cockpit (x 18.0–33.2; the pod's front wall reaches x 33.6 at WB 59), bonded with VHB to a new 0.8 cockpit wall with a 0.8 ledge. A 220 µF cap sits on VIN/GND.
+- **3V3 from the XIAO's own regulator.** The separate buck-boost and the switch are gone; the battery plug is the switch.
+- **In-line PicoBlade plugs** (2p battery, 3p front lamps, 4p rear pod) and an SPMA2000 servo lead. Each plug has a different pin count, so none can go in the wrong socket.
+- **Pre-wired 0603 LEDs** on PA12 carriers (`lamp_carrier_front/rear`) replace the FR4 lamp boards.
+- **Harness: 22 wires + 4 sill drops, 721 mm in all**, routed by `harness_route.py`, a 3D search through the free space of the model (0.25 mm voxels, shell included, one wire at a time; wires may touch but never pass through each other). The occupancy is the union of the model at steer 0, ±12 and ±25, so no wire sits in the steering's sweep. A final pass against the exact shell mesh keeps every wire ≥ 0.32 from the shell (the gate wants 0.3). The pod plug's 4 contacts are one row at the PicoBlade 1.25 pitch; the old diagonal put contact 4 outside the plug, 0.04 from the shell.
+- **The pod-side wires** (motor, rear LEDs) are routed again at WB 59 and 66 (`harness_routes_wb59.json`, `_wb66.json`), because they cross chassis parts on the way to the moving pod and no single shift fits. The model takes the nearest stored route. Cut them to the WB-66 length: motor leads 12 mm, rear LED pairs 68 / 54 mm.
+- **Cockpit cover:** a 2.1 × 3.3 wiring notch in the right wall over the XIAO 3V3 pin (the VCC lead left through the wall).
+- **`_path` (wire solids):** a sweep round a turn tighter than its radius gave an invalid solid, and booleans on it returned garbage (a 2.6 mm³ wire "overlapping" a screw by 11 mm³). It now drops points closer than one diameter, tries fillet radii from large to none and keeps the first valid sweep; all 28 wires are valid at WB 59 / 61.5 / 66.
+- **Gate** (`shell_check.py ref/GX1.stl`): **PASS**. Clearance min 0.33 (front tyre at steer −20 / bump 0.6, as before); the nearest wires are the sill drops at 0.34. Walls p5 0.97, magnets F/R PASS, camera view covered 47.3 %.
+- **Checks:** exact centreline check (`hcheck`): no wire inside any part; worst wire-to-wire −0.034 mm (touching, at tessellation level). OCC overlap of all new parts and wires at WB 59 / 61.5 / 66 and steer 0 / ±25 (the routes before the last shell pass also at ±12): no wire enters a part; what remains is the motor leads at the motor tabs (that is the solder joint), the M1.4 screws in their cockpit pilot holes (0.03) and the antenna in its groove (0.0014), both from before. Wire-to-wire OCC overlaps are all under 0.2 mm³ (touching). DfAM: the new parts pass (lamp carriers 0 %, cockpit cradle wall 0.8).
+- **Open:** the Pololu pinout and price are not verified (pololu.com is not reachable from here); PicoBlade is 1 A per pin against a 2.5 A motor peak (check the heat, or double the pins); the slack loop of the pod-side wires at short wheelbase is not modelled; `pod_housing` (4.4 % of its surface under 0.8) and `cockpit_cover` (2.2 %) were already thin before v3.8 and stay open. `mass.py` is for v1 and was not rerun.
+- Image: `out_v2/renders/s43_v38_harness_map.png`.

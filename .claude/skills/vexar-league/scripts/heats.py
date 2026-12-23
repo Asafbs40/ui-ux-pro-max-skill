@@ -6,7 +6,7 @@ Input JSON:
  "drivers": [{"id": "d1", "team": "t1", "latency_ms": 38, "qual_ms": 14280}, ...]}
 qual_ms missing -> seeded by latency (pre-qualifying).
 Rules (references/formats.md, race-control.md):
-- at most 6 cars per heat (video channels, track width)
+- at most 6 cars per heat (video channels, track width); "max_cars": 4 for the monthly tier league
 - snake split from the qualifying order
 - in one heat, slowest minus fastest latency <= 20 ms; drivers over 60 ms are not eligible
 - team-mates are kept apart where possible (swap with a neighbour of the same seed rank)
@@ -77,7 +77,8 @@ def improve(heats):
 
 def allocate(data):
     ok, out = eligible(data["drivers"])
-    n = max(1, math.ceil(len(ok) / MAX_CARS))
+    cap = min(MAX_CARS, int(data.get("max_cars", MAX_CARS)))   # monthly tier league: 4 (tiers.md)
+    n = max(1, math.ceil(len(ok) / cap))
     order = seed(ok)
     rank = {d["id"]: i for i, d in enumerate(order)}
     heats = [sorted(h, key=lambda d: rank[d["id"]]) for h in improve(snake(order, n))]

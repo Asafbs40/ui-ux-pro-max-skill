@@ -3,15 +3,20 @@
 
 Input JSON:
 {"open": "16:00", "close": "20:00", "cars": ["C1","C2"],
- "users": [{"id": "u1", "plan": "racer"|"free", "age": 15, "guardian_consent": true}],
- "bookings": [{"user": "u1", "car": "C1", "at": "16:00"}],      # racers only, ahead of time
+ "users": [{"id": "u1", "plan": "free"|"amateur"|"pro"|"elite", "age": 15, "guardian_consent": true}],
+ "bookings": [{"user": "u1", "car": "C1", "at": "16:00", "hours_ahead": 30}],   # paid plans only
+
  "standby": [{"user": "u2", "arrived": "16:02"}]}                # in arrival order
 Output: the day's slot table and who drives when. Rules: references/access.md.
 """
 import json, sys
 
 SESSION, TURN = 5, 3
-CAP = {"free": 2, "racer": 4}
+# v0.3 tiers (references/tiers.md); "racer" is the v0.2 name of Amateur
+# free drive is the same for every paid tier; the tiers differ in included track hours (tiers.md)
+CAP = {"free": 2, "amateur": 4, "racer": 4, "pro": 4, "elite": 4}
+BOOK_AHEAD_H = {"amateur": 24, "racer": 24, "pro": 24, "elite": 24}
+TIER_OF_PLAN = {"amateur": "Amateur", "racer": "Amateur", "pro": "Pro", "elite": "Elite"}
 
 
 def mins(hhmm):
@@ -44,7 +49,8 @@ def allocate(day):
         s = next((s for s in table if s["car"] == b["car"] and s["at"] == b["at"]), None)
         why = None
         if not u: why = "unknown user"
-        elif u["plan"] != "racer": why = "booking needs the Racer plan"
+        elif u["plan"] not in BOOK_AHEAD_H: why = "booking needs a paid plan"
+        elif b.get("hours_ahead", 0) > BOOK_AHEAD_H[u["plan"]]: why = "booked too far ahead for this plan"
         elif not can_drive(u): why = "guardian consent missing"
         elif s is None or s["user"]: why = "slot not available"
         elif used[u["id"]] >= CAP[u["plan"]]: why = "daily cap reached"
@@ -65,9 +71,11 @@ def allocate(day):
     return {"slots": table, "rejected": rejected, "sessions": used}
 
 
-def race_eligible(u, cash_prize=False, legal_ok=False):
-    """League race entry: Racer plan; cash-prize races also need 18+ and the legal sign-off."""
-    if u.get("plan") != "racer": return False, "Racer plan required"
+def race_eligible(u, cash_prize=False, legal_ok=False, tier=None):
+    """League race entry: a paid plan, and only the round of the driver's own tier; cash-prize races also need
+    18+ and the legal sign-off."""
+    if u.get("plan") not in TIER_OF_PLAN: return False, "a paid plan is required"
+    if tier is not None and TIER_OF_PLAN[u["plan"]] != tier: return False, "a driver races only their own tier"
     if not can_drive(u): return False, "guardian consent missing"
     if cash_prize and not legal_ok: return False, "cash prizes pending legal review"
     if cash_prize and u.get("age", 0) < 18: return False, "cash-prize races are 18+"

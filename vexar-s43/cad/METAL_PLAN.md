@@ -12,7 +12,7 @@
 | CG and rollover | Heavy parts high up (cockpit, pod top) raise the CG. The rollover limit is ~1.25 g today. |
 | League fairness | Mass is performance. The race class needs a minimum weight with ballast, or one spec. |
 | RF | Metal within ~15 mm of the antenna detunes it. Pod (5.5 mm) and cockpit (on the antenna spine) are inside that zone. |
-| Shorts | Metal on the PCB or around the motor can (pod) can short pads or terminals. |
+| Shorts | Metal around the XIAO pads, the driver module or the motor can (pod) can short pads or terminals. Since v3.8 the plate is bare 6061 under the modules: every module sits on VHB or PA12, never directly on the plate. |
 | Cost | SLM is 10–20× the price of MJF, and every bore needs post-machining. |
 
 **Conclusion:** metal where it shows and where it does not hurt. Plastic where it absorbs impact, sits near the antenna or touches electronics.

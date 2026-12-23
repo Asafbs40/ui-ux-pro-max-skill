@@ -74,13 +74,16 @@ M = dict(
     letters=mat("tyre_letters", srgb("#E4FF00"), 0.0, 0.55),
     copper=mat("copper", srgb("#c9773d"), 1.0, 0.3),
 )
+HARNESS = {"bat": "#d11f1f", "drv": "#2a6fd6", "servo": "#ff9f1c", "front": "#f2f2f2", "pod": "#ffcc00",
+           "motor": "#3a3a3a", "rear": "#b87333", "drop_BAT": "#d11f1f", "drop_D0": "#f2f2f2", "drop_D1": "#ff9f1c",
+           "drop_D2": "#2a6fd6", "drop_D3": "#7b3fd0", "drop_D4": "#ffcc00"}
 WIRE = {"D0": "#f2f2f2", "D1": "#ff9f1c", "D2": "#2a6fd6", "D3": "#7b3fd0", "D4": "#ffcc00", "D5": "#1aa89c", "GND": "#111111", "BAT": "#d11f1f"}
 def pick(n):
     if n == "chassis_plate_al": return M["anod"]
     if n.startswith("plate_engrave"): return M["alu_bright"]
-    if n == "chassis_iso_film": return M["film"]
-    if n in ("pcb_chassis", "lamp_board_front", "lamp_board_rear"): return M["mask"]
-    if n.startswith("cu_top") or n.startswith("cu_vias") or n in ("battery_pads", "xiao_pads", "motor_tabs"): return M["gold"]
+    if n in ("lamp_carrier_front", "lamp_carrier_rear"): return M["mask"]
+    if n in ("xiao_pads", "motor_tabs"): return M["gold"]
+    if n == "motor_driver": return mat("pololu", srgb("#1f4fa0"), 0, 0.45, coat=0.4)
     if n in ("bridge_plate", "worm_cover", "deck_badge"): return M["alu"]
     if n in ("screws_ti", "kingpins", "stub_axle_L", "stub_axle_R", "rear_axle", "tie_rods", "thrust_ball", "springs_front", "front_bulkhead", "pod_screws"): return M["ti"]
     if n.startswith(("mag_studs", "mag_nuts")): return M["oxide"]
@@ -100,8 +103,8 @@ def pick(n):
     if n == "battery_label": return M["label"]
     if n in ("tail_badge",): return M["ceramic"]
     if n == "tail_badge_mark": return M["alu_bright"]
-    if n in ("drv8833", "buckboost", "xiao_parts", "battery_pcm", "camera", "power_switch_body"): return M["chip"]
-    if n in ("pcb_caps", "pcb_passives"): return M["cap"]
+    if n in ("xiao_parts", "battery_pcm", "camera"): return M["chip"]
+    if n == "driver_cap": return M["cap"]
     if n == "xiao_stack": return M["mask_blue"]
     if n in ("xiao_shield", "xiao_usb"): return M["shield"]
     if n == "camera_lens": return M["lens"]
@@ -113,11 +116,13 @@ def pick(n):
     if n == "pod_grommets": return M["silicone"]
     if n == "bump_orings": return M["oring"]
     if n == "worm_wheel": return M["pom"]
-    if n == "power_switch": return M["shield"]
     if n == "antenna": return M["copper"]
     if n == "wire_antenna_coax": return mat("coax", srgb("#e6e3dc"), 0, 0.5)
     if n == "wire_camera_flex": return M["film"]
-    if n.startswith("wire_h_"): return mat("w_" + n, srgb(WIRE[n[7:]]), 0, 0.45, coat=0.3)
+    if n.startswith("wire_"):
+        k = n[5:]
+        c = "#111111" if k.endswith(("_gnd", "_n")) or k == "drop_GND" else HARNESS.get(k.split("_")[0] if not k.startswith("drop_") else k, "#2a2a2a")
+        return mat("w_" + n, srgb(c), 0, 0.45, coat=0.3)
     if n == "wire_servo_lead": return mat("w_servo", srgb("#ff9f1c"), 0, 0.45)
     if n == "wire_motor_leads": return mat("w_mot", srgb("#d11f1f"), 0, 0.45)
     if n.startswith("wire_"): return mat("w_" + n, srgb("#151515"), 0, 0.45)

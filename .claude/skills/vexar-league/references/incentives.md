@@ -20,7 +20,7 @@ Clean rate = clean laps / valid laps, counted over the last 50 valid laps, so on
 ## Weekly
 - **Time Attack challenge:** one twist a week (30% power cap, reverse layout, lights-only night run, wet = low-grip tyres). The best clean lap counts.
 - **Sector owners:** the fastest clean time in each sector gets that driver's number on the track map in the app and on the trackside board at that corner.
-- **Wildcard:** the best Time Attack driver on the Free plan (licence Silver+) gets a free entry to the next league round (non-cash class only) and 1 month of Racer for free. Ties go to whoever set the time first.
+- **Wildcard:** the best Time Attack driver on the Free plan (licence Silver+) gets a free entry to the next league round (non-cash class only) and 1 month of Amateur for free. Ties go to whoever set the time first.
 - Rankings reset weekly. Licences never reset.
 
 ## Monthly
@@ -28,5 +28,5 @@ Clean rate = clean laps / valid laps, counted over the last 50 valid laps, so on
 
 ## Guardrails
 - Public boards show car number + display name only. Minors are included (no money involved), with guardian consent as usual.
-- A perk never costs money and can't be bought. The Racer plan gives booking, not faster cars or easier licences.
+- A perk never costs money and can't be bought. A paid plan gives booking, track time and its tier championship, not faster cars or easier licences.
 - No streaks, no "you will lose it" nudges, no notifications sent automatically.

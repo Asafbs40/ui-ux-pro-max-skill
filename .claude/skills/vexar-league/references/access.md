@@ -1,16 +1,21 @@
-# Access, free drive and subscription (RULES_VERSION 0.2)
+# Access, free drive and subscription (RULES_VERSION 0.3)
 
 ## Plans
-| | Free (registered) | Racer, $19 / month |
-|---|---|---|
-| Free drive on an open slot | yes, standby only | yes, can book up to 24 h ahead |
-| Sessions per day | 2 | 4 |
-| Session length | 5 min + 3 min turnaround (battery swap, car reset) | same |
-| League race entry (heats, finals, points) | no | yes |
-| Cash-prize races | no | yes, **18+ only**, and only once the legal review is done |
+v0.3 (owner, 2026-12-23): the single Racer plan becomes three tiers. Pathway, placement, championships and prizes: `tiers.md`.
+
+| | Free (registered) | Amateur, $19 / month | Pro, $34 / month | Elite, $219 / month |
+|---|---|---|---|---|
+| Simulator | yes (gate to qualifying) | 10 h / month | unlimited | unlimited |
+| Qualifying sessions | n/a | 1 / month | 2 / month | 4 / month |
+| Free drive on an open slot | standby only, 2 a day | book up to 24 h ahead, 4 a day | same | same |
+| Included track hours | n/a | n/a | 1 / month | 8 / month |
+| Session length | 5 min + 3 min turnaround (battery swap, car reset) | same | same | same |
+| League race entry | no | the Amateur league | the Pro league | the Elite league |
+| Cash-prize races | no | **18+ only**, and only after legal review | same | same |
 
 - **Why 5 minutes.** A 1S pouch in the S-43 gives about 8–10 min of hard driving. 5 min leaves margin, so the battery never sags in the middle of a session. Sag would raise latency, and latency rules everything.
-- **Slot = one car (or one station) × one time window.** Booked slots go to Racers first. Open slots are filled from the standby queue in arrival order. A no-show releases the slot after 60 s.
+- **Slot = one car (or one station) × one time window.** Booked slots go to paid plans first. Open slots are filled from the standby queue in arrival order. A no-show releases the slot after 60 s.
+- **Entry pace.** The qualifying pace sets the lowest tier allowed: ≤ 103% R Elite, 103–110% R Pro or higher, above 110% R any tier (`tiers.md`). Choosing up is allowed, choosing down is not.
 - **Fair use.** The daily cap counts started sessions only. A session cut by a technical fault (car or link) is refunded to the daily count.
 
 ## Hard guardrails

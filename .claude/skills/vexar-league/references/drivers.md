@@ -9,10 +9,9 @@
 - Team standings: the best 2 drivers of the team in each round (`team_standings` in `standings.py`).
 - Team-mates are split across heats where possible (`heats.py`). A driver may change team only between seasons.
 
-## Classes
-- **Rookie**: the first 3 events, or rating < 1200.
-- **Pro**: everyone else.
-- **Junior**: under 16 (an extra standings table, same races).
+## Tiers (v0.3; replaces the Rookie/Pro classes)
+- **Amateur / Pro / Elite**, placed by real-car qualifying pace and chosen by the driver within the allowed zone (`tiers.md`).
+- **Junior**: under 16, an extra standings table inside each tier (trophies only).
 
 ## Rating (Elo-style, multiplayer)
 - Start at 1200. After each final, the result is treated as head-to-head pairs, each pair scored 1 / 0.5 / 0. K = 24 / (n − 1).
@@ -20,7 +19,9 @@
 
 ## Data model (sketch)
 - `team(id, name, season)`
-- `driver(id, display_name, car_number, team_id, birth_year, guardian_consent, contact_private, rating, created_at)`
+- `driver(id, display_name, car_number, team_id, birth_year, guardian_consent, contact_private, rating, tier, plan, created_at)`
+- `qualifying(driver_id, event_id, pace_pct_r, clean_laps, sim_gate_passed)`
+- `prize_fund(season, tier, kind{world,regional}, region, amount_usd, source{escrow,sponsor}, verified_at)`: a prize is shown only when a row covers it
 - `car(serial, driver_id, wb_mm, fw_version, last_tech_at, status)`
 - `event(id, name, date, venue, rules_version)`
 - `session(id, event_id, kind{practice,qual,heat,final_a,final_b}, started_at)`

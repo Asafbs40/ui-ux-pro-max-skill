@@ -48,6 +48,7 @@ Architecture (decisions and why):
 Coordinates (mm): X 0 at the front axle, + rearward; Y + = left; Z 0 = ground.
 Run:  python s43v2.py [out_dir]
 """
+import glob
 import json
 import math
 import os
@@ -64,8 +65,6 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "brand_vec.js
     BRAND = json.load(_f)
 
 
-_ROUTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pcb_routes.json")
-PCB_NETS = json.load(open(_ROUTES)) if os.path.exists(_ROUTES) else {"pads": {}, "routes": [], "vias": {}}
 
 
 def brand_solid(key, origin, x_dir, normal, width, depth, scale_ref=None):
@@ -94,14 +93,16 @@ TRACK_F, TRACK_R = 33.0, 37.0        # front 33: tyre tucks 1 mm inside the arch
 TYRE_W = 5.5
 
 # ---------------------------------------------------------------- PCB chassis
-PCB_Z0, PCB_T = 3.6, 1.6          # v3.4: the chassis STACK (was one 1.6 FR4 board); every interface z is unchanged
+PCB_Z0, PCB_T = 3.6, 1.6          # v3.8: one 6061-T6 1.6 plate (was a 0.9 plate + film + 0.6 wiring PCB); every interface z is unchanged
 PCB_Z1 = PCB_Z0 + PCB_T
-# v3.4 owner: "the lower chassis should be metal, not PCB". Stack, bottom to top:
-#   6061-T6 plate 0.9, hard black anodise (insulating), laser-engraved underside art (bright aluminium)
-#   polyimide film 0.1 (PSA both sides): no short even if the anodise is scratched
-#   4-layer 0.6 wiring PCB (F signals / In1 GND / In2 BAT+VSYS / B GND), matte black mask
-# Plate bonded to GND at the 4 cockpit-leg screws (anodise masked under the plated rings): it never floats (RF).
-AL_T, ISO_T = 0.9, 0.1
+# v3.4 owner: "the lower chassis should be metal, not PCB".
+# v3.8 owner (2026-12-23): "why a board from JLC? cancel it, find suitable parts online". The custom wiring PCB
+# is gone. The stack is now ONE stock sheet: 6061-T6 1.6 (0.063", a standard laser-cut stock), hard black anodise,
+# laser-engraved underside art. 1.6 = the old 0.9 + 0.1 + 0.6, so no interface z moves (camera, ride height,
+# kingpins, pod slots). The electronics are off-the-shelf modules on a hand-made harness: Pololu MP6550 driver
+# carrier, the XIAO's own buck for 3V3, pre-wired 0603 LEDs, Molex PicoBlade in-line plugs.
+# Plate bonded to GND under one cockpit-leg screw (anodise masked there, tinned GND loop): it never floats (RF).
+AL_T, ISO_T = 1.6, 0.0
 AL_Z1 = PCB_Z0 + AL_T              # 4.5
 WB_Z0 = AL_Z1 + ISO_T              # 4.6: wiring board bottom
 WB_T = PCB_Z1 - WB_Z0              # 0.6
@@ -189,35 +190,10 @@ def _board_layer(z0, z1, kp_d=None):
 
 
 def chassis_plate():
-    """v3.4: 6061-T6 0.9 plate, the structural chassis. The 4 deg caster pins press into it
-    (drilled at 4 deg, reamed Ø0.98 for the Ø1.0 pin: steel in aluminium, stiffer than a solder joint in FR4;
-    modelled as the vertical envelope 1.0/cos4 + 0.9 tan4 = 1.07)."""
-    return _board_layer(PCB_Z0, AL_Z1, kp_d=1.08)
-
-
-def iso_film():
-    return _board_layer(AL_Z1, WB_Z0)
-
-
-def pcb():
-    """v3.4: the 0.6 wiring board on the plate (the same outline, the same holes)."""
-    return _board_layer(WB_Z0, PCB_Z1)
-
-
-def _pcb_v33_unused():
-    p = poly_plate(list(board_poly().exterior.coords)[:-1], PCB_Z0, PCB_Z1)
-    # gear-well channel, open at the rear: the pod's worm well runs in it (lateral guide)
-    p = p.cut(box(WB_RANGE[0] - 4.7, 80, MOTOR_Y - 3.8, MOTOR_Y + 3.4, PCB_Z0 - 1, PCB_Z1 + 1))
-    for x0, x1, y in POD_SLOTS:
-        p = p.cut(cq.Workplane("XY").center((x0 + x1) / 2, y).slot2D(x1 - x0 + 1.5, 1.5, 0)
-                  .extrude(PCB_T + 2).translate((0, 0, PCB_Z0 - 1)))
-    for x, y in PCB_HOLES:
-        p = p.cut(cyl_z(1.5, PCB_Z0 - 1, PCB_Z1 + 1, x, y))
-    for x, y in KP_HOLES:                       # v2.7: Ø1.15 PTH, square to the board; the 4 deg caster pin is soldered in a jig
-        p = p.cut(cyl_z(KP_PTH_D, PCB_Z0 - 1, PCB_Z1 + 1, x, y))
-    for y in (6.6, -6.6):                                                         # front magnet studs: hex-key access
-        p = p.cut(cyl_z(2.3, PCB_Z0 - 1, PCB_Z1 + 1, MAG_F_X, y))
-    return p
+    """v3.8: 6061-T6 1.6 plate, the structural chassis. The 4 deg caster pins press into it
+    (drilled at 4 deg, reamed Ø0.98 for the Ø1.0 pin: 1.6 of steel in aluminium, more grip than the 0.9 plate;
+    modelled as the vertical envelope 1.0/cos4 + 1.6 tan4 = 1.12)."""
+    return _board_layer(PCB_Z0, AL_Z1, kp_d=1.12)
 
 
 def pcb_mask_edges():
@@ -321,34 +297,6 @@ def skid_buttons():
     return union_all(cyl_z(2.6, PCB_Z0 - SKID_H, PCB_Z0, x, y).faces("<Z").edges().fillet(0.3) for x, y in SKIDS)
 
 
-# ---------------------------------------------------------------- PCB components (top side)
-# v3.5 owner: "build the layout so assembly is simple and quick". Each module ends in a keyed plug on the
-# chassis PCB, different pin counts so none can go in the wrong socket. (x0, x1, y0, y1, z0, z1)
-CONN = dict(servo=(18.4, 22.8, 9.4, 13.4, PCB_Z1, PCB_Z1 + 4.3),
-            front=(-7.5, -3.5, -2.0, 2.0, PCB_Z1, PCB_Z1 + 4.3),
-            pod=(13.4, 23.4, -15.3, -10.9, PCB_Z1, PCB_Z1 + 6.0))
-
-
-def pcb_components():
-    """DRV8833 (WQFN-16 4x4, both bridges paralleled = 3 A), power switch, battery
-    JST-PH, servo/LED pads, bulk caps. Drawn as their real envelopes."""
-    z = PCB_Z1
-    parts = {
-        "drv8833": box(29.8, 33.8, -9.0, -5.0, z, z + 0.8),           # 0.8 high: the motor can passes over it
-        "cap_bulk": box(26.0, 29.5, -8.0, -5.2, z, z + 1.9),          # 220 uF polymer tantalum, case B, motor rail
-        # v3.5: TPS63802 + inductor and the ESP-rail cap moved forward, clear of the motor outputs to the pod plug
-        "buckboost": box(8.0, 11.0, -12.6, -10.6, z, z + 0.9).union(box(11.2, 13.2, -12.6, -10.6, z, z + 1.0)),
-        "cap_esp": box(9.6, 12.8, -15.0, -13.4, z, z + 1.6),
-        "switch": box(28.0, 34.7, -16.0, -13.4, z, z + 1.5),           # SS-12D07-class slide switch at the sill
-        "batt_pads": box(55.8, 56.8, 2.2, 6.2, z, z + 0.05),          # PCB side of the cell connector
-        # v3.5 quick assembly: every module plugs in (envelopes approximate, confirm against the JST drawings)
-        "conn_servo": box(*CONN["servo"]),                              # JST-SH 3p vertical, servo
-        "conn_front": box(*CONN["front"]),                              # JST-SH 2p vertical, front lamp board
-        "conn_pod": box(*CONN["pod"]),                                  # JST-PH 4p vertical, rear pod: motor + rear lamps
-    }
-    return parts
-
-
 def button_screws():
     """DIN 912 M1.4 A2 socket cap screws, polished (Ø2.5 x 1.4 head, 1.3 hex) on the visible faces:
     bridge plate, cockpit legs (the crash box and the spine leg are screwed from below)."""
@@ -361,60 +309,37 @@ def button_screws():
     return union_all(out)
 
 
-PASSIVES = [(34.6, -5.6), (34.6, -6.8), (36.4, -5.6), (36.4, -6.8),      # v3.3: the four below the DRV8833 moved aside,
-            (34.6, -8.0), (36.4, -8.0), (24.4, -14.0), (26.0, -14.0)]    # the motor outputs run there (pcb_route.py)
+# ---------------------------------------------------------------- v3.8 off-the-shelf electronics (no custom PCB)
+# (x 18.0-33.2: the pod's front wall comes to x 33.6 at WB 59)
+# Pololu #4733 MP6550 single brushed DC motor driver carrier: 0.5" x 0.6" (12.7 x 15.2), 0.5 g, VIN 1.8-22 V,
+# 2.5 A current limit (2 k ISET on the carrier), ~2 A continuous. It stands on its long edge in the free cabin
+# space right of the cockpit (shell 19-24 mm above the plate there), bonded with 0.6 VHB to the cockpit's
+# right wall, components facing out. The 220 uF polymer cap is soldered across its VIN/GND holes.
+DRV = dict(x0=18.0, x1=33.2, yb=-9.8, t=0.8, z0=PCB_Z1 + 0.8, h=12.7)        # 0.6 VHB between board and wall (-9.0..-8.4)
 
 
-def pcb_copper():
-    """v3.3: the chassis wiring, from pcb_routes.json (pcb_route.py). One solid per net group:
-    F.Cu traces + pads just under the mask (0.035), In2 power 0.5 below the top, In1 GND plane, vias."""
-    from shapely.geometry import LineString, Polygon, box as sbox
-    from shapely.ops import unary_union
-    T = 0.035
-    def solid(geom, z0):
-        polys = list(geom.geoms) if hasattr(geom, "geoms") else [geom]
-        out = []
-        for p in polys:
-            if p.is_empty or p.area < 1e-4:
-                continue
-            p = p.simplify(0.005)
-            w = cq.Workplane("XY").polyline(list(p.exterior.coords)[:-1]).close()
-            for h in p.interiors:
-                w = w.polyline(list(h.coords)[:-1]).close()
-            out.append(w.extrude(T).translate((0, 0, z0)))
-        return union_all(out)
-    grp = lambda n: {"AOUT1": "motor", "AOUT2": "motor", "GND": "gnd", "VSYS": "vsys", "BAT": "bat"}.get(n.split("_")[0], n.split("_")[0])
-    groups = {}
-    for r in PCB_NETS["routes"]:
-        g = LineString(r["path"]).buffer(r["width"] / 2, cap_style=1, join_style=1)
-        groups.setdefault((r["layer"], grp(r["net"])), []).append(g)
-    for k, (x, y, w_, h_, net) in PCB_NETS["pads"].items():
-        groups.setdefault(("F", grp(net)), []).append(sbox(x - w_ / 2, y - h_ / 2, x + w_ / 2, y + h_ / 2))
-    out = {}
-    for (layer, g), geoms in groups.items():
-        z0 = PCB_Z1 if layer == "F" else PCB_Z1 - 0.4 - T        # v3.4: F.Cu on the core; In2 0.4 under the top of the 0.6 board
-        out[f"cu_{'top' if layer == 'F' else 'in2'}_{g}"] = solid(unary_union(geoms), z0)
-    plane = Polygon(PCB_NETS["gnd_plane"], PCB_NETS["gnd_holes"])
-    out["cu_in1_gnd_plane"] = solid(plane, PCB_Z1 - 0.2 - T)
-    vias = []
-    for net, vs in PCB_NETS["vias"].items():
-        out[f"cu_vias_{net.lower()}"] = union_all(cyl_z(0.6, WB_Z0, PCB_Z1, x, y).cut(cyl_z(0.3, PCB_Z0 - 1, PCB_Z1 + 1, x, y)) for x, y in vs)
-    return out
+def motor_driver():
+    d = DRV
+    board = box(d["x0"], d["x1"], d["yb"], d["yb"] + d["t"], d["z0"], d["z0"] + d["h"])
+    chip = box(23.8, 28.8, d["yb"] - 0.9, d["yb"], d["z0"] + 4.2, d["z0"] + 9.2)            # MP6550 QFN + passives zone
+    return board.union(chip)
 
 
-def pcb_passives():
-    """0402/0603 resistors and MLCCs around the driver and the regulator (real envelopes)."""
-    z = PCB_Z1
-    spots = [(x, y, 0) for x, y in PASSIVES] + [(24.6, -9.0, 1)]
-    out = []
-    for x, y, rot in spots:
-        dx, dy = (0.8, 0.4) if rot == 0 else (0.4, 0.8)
-        out.append(box(x - dx, x + dx, y - dy, y + dy, z, z + 0.45))
-    return union_all(out)
+def driver_cap():
+    d = DRV
+    return box(18.6, 22.1, d["yb"] - 1.9, d["yb"] - 0.05, d["z0"] + 0.6, d["z0"] + 3.4)     # 220 uF polymer, case B, on VIN/GND
 
 
-def switch_knob():
-    return box(30.6, 32.0, -16.6, -16.0, PCB_Z1 + 0.4, PCB_Z1 + 1.1)
+# Molex PicoBlade 1.25 in-line pairs (51021 receptacle + 51047 plug), different pin counts so nothing mis-plugs:
+# 2p battery (unchanged), 3p front lamps (one pin blank), 4p rear pod (motor + rear lamps).
+# The servo keeps its own JST-SHR plug, mated to a Spektrum SPMA2000 ultra-micro extension cut to length.
+PLUGS = dict(servo=(18.4, 22.8, 9.4, 13.4, PCB_Z1 + 0.05, PCB_Z1 + 4.3),
+             front=(-2.2, 3.4, -5.0, 5.0, PCB_Z1 + 0.05, PCB_Z1 + 3.25),
+             pod=(22.4, 32.4, -15.2, -12.0, PCB_Z1 + 5.4, PCB_Z1 + 12.6))     # pod front wall is at x 33.6 at WB 59
+
+
+def inline_plugs():
+    return {k: box(*v) for k, v in PLUGS.items()}
 
 
 # ---------------------------------------------------------------- front: crash box, lights, bulkhead
@@ -838,7 +763,12 @@ def cockpit_module():
     spine = (cq.Workplane("XZ").polyline(fin).close().extrude(20, both=True)
              .intersect(box(50, 70, sp["y0"], sp["y1"], zd - 1, 30)))
     spine = spine.cut(_path([(55.0, 12.0, ANT_PTS[0][2])] + ANT_PTS[:2], 1.25))   # coax + element groove
-    cm = union_all(legs + [deck, cradle, cheeks, shelf, spine])
+    # v3.8 driver cradle: a 0.8 backing wall off the front-right leg + a 0.8 ledge; the Pololu carrier sits
+    # on the ledge and is bonded to the wall with 0.6 VHB (3M 4910 class). Wall stops at x 23.4: the servo is ahead.
+    dz0 = DRV["z0"]
+    dcr = union_all([box(23.4, DRV["x1"], -8.4, -7.6, z0, dz0 + DRV["h"] - 0.5),          # 0.8 = the MJF minimum wall
+                     box(23.4, DRV["x1"], DRV["yb"] - 0.4, -7.8, z0, dz0)])
+    cm = union_all(legs + [deck, cradle, cheeks, shelf, spine, dcr])
     for x, y in LEGS:
         cm = cm.cut(cyl_z(1.1, z0 - 1, zd + 3, x, y))
     cm = cm.cut(brand_solid("wordmark", (sp["x1"], (sp["y0"] + sp["y1"]) / 2, 21.4), (0, 0, 1), (1, 0, 0), 9.0, 0.2))
@@ -878,6 +808,8 @@ def cockpit_cover():
     inn = box(c["x0"] - 1, c["x1"] + 1, c["y0"] + c["t"], c["y1"] - c["t"], c["z0"] - 1, c["z1"] - tt).edges("|X and >Z").fillet(0.4)   # 0.4: keeps 0.8 through the R1.5 crown corner
     cv = out.cut(inn)
     cv = cv.cut(box(c["x0"] + 0.4, 50.2, c["y1"] - 2, c["y1"] + 1, c["z0"] - 1, 19.6).edges("|Y").fillet(0.5))   # wiring window, left wall
+    # v3.8: the driver's VCC lead leaves the XIAO 3V3 pin (right row, pin 12, x 46.45) under the right wall
+    cv = cv.cut(box(45.4, 47.5, c["y0"] - 1, c["y0"] + c["t"] + 0.3, c["z0"] - 1, 19.4).edges("|Y").fillet(0.4))
     for k in range(5):                                                                # louvres over the USB end of the shield
         x = 45.2 + 1.6 * k
         cv = cv.cut(box(x, x + 0.8, 0.6, 10.6, c["z1"] - 2, c["z1"] + 1).edges("|Z").fillet(0.39))
@@ -957,35 +889,52 @@ def sphere(p, d):
 
 
 def _path(pts, d):
-    """Wire/tube along a polyline: one smooth swept solid (valid, no boolean seams)."""
-    path = cq.Wire.makePolygon([cq.Vector(*p) for p in pts])
-    try:
-        path = path.fillet(min(1.2, d * 1.5))
-    except Exception:
-        pass
-    p0, p1 = cq.Vector(*pts[0]), cq.Vector(*pts[1])
+    """Wire/tube along a polyline: one smooth swept solid (valid, no boolean seams).
+    A sweep around a turn tighter than its own radius gives an invalid solid, and booleans on that return
+    garbage (a 2.6 mm3 wire "intersecting" a screw by 11 mm3). So: drop interior points closer than d to the
+    last kept one, try fillet radii from large to none, keep the first valid sweep; last resort is a chain of
+    cylinders and balls (valid by construction)."""
+    q = [pts[0]]
+    for p_ in pts[1:-1]:
+        if math.dist(p_, q[-1]) >= d:
+            q.append(p_)
+    if math.dist(pts[-1], q[-1]) < d and len(q) > 1:
+        q.pop()
+    q.append(pts[-1])
+    p0, p1 = cq.Vector(*q[0]), cq.Vector(*q[1])
     circ = cq.Wire.makeCircle(d / 2, p0, (p1 - p0).normalized())
-    return cq.Workplane("XY").add(cq.Solid.sweep(circ, [], path, transitionMode="round"))
+    for fr in (min(1.2, d * 1.5), d * 0.8, None):
+        path = cq.Wire.makePolygon([cq.Vector(*p_) for p_ in q])
+        if fr:
+            try:
+                path = path.fillet(fr)
+            except Exception:
+                continue
+        try:
+            s = cq.Solid.sweep(circ, [], path, transitionMode="round")
+        except Exception:
+            continue
+        if s.isValid() and s.Volume() > 0:
+            return cq.Workplane("XY").add(s)
+    parts = []
+    for a_, b_ in zip(q[:-1], q[1:]):
+        v = cq.Vector(*b_) - cq.Vector(*a_)
+        if v.Length > 1e-6:
+            parts.append(cq.Solid.makeCylinder(d / 2, v.Length, cq.Vector(*a_), v.normalized()))
+    parts += [cq.Solid.makeSphere(d / 2, cq.Vector(*p_), angleDegrees1=-90) for p_ in q[1:-1]]
+    return cq.Workplane("XY").add(parts[0].fuse(*parts[1:]).clean() if len(parts) > 1 else parts[0])
+
+
+_HARNESS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "harness_routes.json")
 
 
 def wiring():
+    """v3.8: hand-made harness of stock wire (no wiring PCB). The bundle paths come from harness_route.py
+    (a 3D search through the free space of this model, shell included), stored in harness_routes.json."""
     w = {}
     zd = DECK_Z
     xi = XIAO
     zx = zd + DECK_T                                   # XIAO underside
-    # v3.3 XIAO -> PCB harness: 8 single 30 AWG silicone wires (OD 0.5). D0..D5 leave the XIAO's castellated pads
-    # (left edge, 2.54 pitch), BAT+ / BAT- its back pads; out through the cover's wiring window, down outside the
-    # cradle and the deck notch, onto the pad strip on the left sill (pcb_route.py). D1 and D0 cross in the air:
-    # D1 rides the outer row.
-    hp = PCB_NETS["pads"]
-    zw = zx + 1.0 + 2.4 + 0.5                                                       # mid main board (castellations)
-    src = {"GND": (34.3, 13.6), "BAT": (35.0, 13.6)}
-    src.update({f"D{k}": (xi["x0"] + 2.89 + k * 2.54, xi["yc"] + xi["w"] / 2) for k in range(6)})
-    for net, (xs, ys) in src.items():
-        xp, yp = hp[f"H_{net}"][0], hp[f"H_{net}"][1]
-        yr = 16.05 if net in ("D1", "D4") else 15.5                                 # v3.7 both rows 0.55 inboard (GT-R sill); v3.5: D4 crosses D2/D3 in the air, outer row
-        z0 = zw if net.startswith("D") else zx + 3.0
-        w[f"h_{net}"] = _path([(xs, ys, z0), (xs, yr, z0), (xp, yr, 8.0), (xp, yr, 6.4), (xp, yp, PCB_Z1 + 0.25)], 0.5)
     # camera flex: 75 mm FPC from the module back over to the Sense connector
     c = CAM
     zf = zx + 2.4                                      # between the Sense board's SD slot and the XIAO board
@@ -993,30 +942,33 @@ def wiring():
         box(c["x0"] + c["d"] + 0.85, c["x0"] + c["d"] + 1.0, -3.0, 3.0, zf, c["zc"] - 2.0),     # behind the camera shelf
         box(c["x0"] + c["d"] + 0.85, xi["x0"] + xi["l"] - 2.0, -3.0, 3.0, zf, zf + 0.15)])
     # antenna coax Ø1.13 from the XIAO U.FL to the spine
-    sp = SPINE
-    # v3.3: from the real U.FL (x0 + 1.6, y1 - 2.0), dressed along the left board edge above BOOT, under the cockpit cover
     zc = zx + 1.0 + 2.4 + 1.0 + 1.3
     w["antenna_coax"] = _path([(xi["x0"] + 1.6, 12.5, zc), (xi["x0"] + 2.6, 13.9, zc), (55.6, 13.9, zc), (55.6, 12.0, zc - 0.6),
                                (55.6, 12.0, ANT_PTS[0][2]), (ANT_PTS[0][0] - 0.6, 12.0, ANT_PTS[0][2])], 1.13)
-    # servo lead: 3 wires from the servo's left flank down to PCB pads
-    w["servo_lead"] = _path([(20.0, SERVO["w"] / 2 + 0.4, PCB_Z1 + 5.0), (20.6, 10.4, PCB_Z1 + 6.6),
-                             (20.6, 11.4, PCB_Z1 + 4.4)], 1.0)                     # v3.5 into the JST-SH 3p plug
-    # motor leads: front terminals straight down to the driver pads
-    w["motor_leads"] = _path([(MOTOR_X0 - 0.4, MOTOR_Y - 2.0, MOTOR_Z + 2.0), (MOTOR_X0 - 2.6, -12.0, MOTOR_Z + 1.0),
-                              (MOTOR_X0 - 2.6, -12.4, 13.0), (20.4, -12.4, 13.0), (20.4, -12.4, PCB_Z1 + 6.1)], 0.9)   # v3.5 into the pod plug
-    # rear lamp leads: PCB -> over the worm housing -> tail plate
-    # rear lamp leads ride on the pod (over the tail plate and the motor can) and join the
-    # motor leads at the front: one slack loop to the PCB, so the pod can slide 7 mm
-    w["rear_lamp_leads"] = _path([(REAR_LED_X - 0.6, -6.0, REAR_LED_Z + 0.05), (WB + 4.8, -6.0, REAR_LED_Z + 0.05),
-                                  (WB + 4.8, -6.0, 16.75), (MOTOR_X0 + 1.0, -6.0, 16.75),
-                                  (MOTOR_X0 - 2.0, -6.0, 16.5), (MOTOR_X0 - 2.6, -12.8, 15.0),
-                                  (MOTOR_X0 - 2.6, -13.9, 13.6), (16.4, -13.9, 13.6), (16.4, -13.9, PCB_Z1 + 6.1)], 0.8)   # v3.5 into the pod plug
-    # battery leads into the JST-PH
-    b = BATT
-    w["battery_leads"] = _path([(b["x0"] + b["l"] - 0.2, 4.2, 10.6), (55.4, 4.2, 10.6)], 1.0).union(
-        _path([(56.3, 4.2, 9.9), (56.3, 4.2, PCB_Z1 + 0.6)], 1.0))
-    # front lamp board leads: behind the board, down to PCB pads behind the crash box
-    w["front_lamp_leads"] = _path([(LED_X + 1.2, 0.0, 9.4), (-5.5, 0.0, 9.4), (-5.5, 0.0, PCB_Z1 + 4.4)], 0.8)   # v3.5 into the JST-SH 2p
+    if os.path.exists(_HARNESS) and os.environ.get("VEXAR_NO_HARNESS") is None:
+        dwb = WB - WB_NOM                              # routed at WB_NOM; the pod side rides with the pod
+        _POD_ROUTES = {WB_NOM: {}}
+        for fn in glob.glob(os.path.join(os.path.dirname(_HARNESS), "harness_routes_wb*.json")):
+            d = json.load(open(fn))
+            _POD_ROUTES[float(d["wb"])] = {q["name"]: q["pts"] for q in d["routes"]}
+        for r in json.load(open(_HARNESS))["routes"]:
+            pts = [tuple(q) for q in r["pts"]]
+            if r["name"].startswith(("motor_", "rear_led_")) and dwb:
+                # the pod moves with the wheelbase and these wires cross chassis parts on the way to it, so no
+                # single shift law fits: harness_route.py routes them again at WB 59 and 66
+                # (harness_routes_wb*.json). Use the stored route at the nearest WB; between stored ones the
+                # residual is tapered along the wire (pod end moves, plug end stays).
+                near = min(_POD_ROUTES, key=lambda k: abs(k - WB))
+                pts = [tuple(q) for q in _POD_ROUTES[near].get(r["name"], r["pts"])]
+                res = WB - near
+                if res:
+                    seg = [math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+                    tot, s, out = sum(seg) or 1.0, 0.0, []
+                    for i, (x, y, z) in enumerate(pts):
+                        out.append((x + res * (1 - s / tot), y, z))
+                        if i < len(seg): s += seg[i]
+                    pts = out
+            w[r["name"]] = _path(pts, r["d"])
     return w
 
 
@@ -1402,29 +1354,22 @@ def build(with_body=True, steer=0.0):
     mot, mtabs = motor()
     xpcb, xshield, xusb, xpads, xmisc = xiao_stack()
     cam, lens = camera()
-    comps = pcb_components()
     cover, cover_fills = cockpit_cover()
     mf_s, mf_c = mag_studs_front()
     mr_s, mr_c = mag_studs_rear()
     parts = [
-        ("chassis_plate_al", chassis_plate(), "#1d1f22", "v3.4 6061-T6 0.9 mm chassis plate, hard black anodise, CNC/laser cut, bonded to GND at the 4 cockpit-leg screws"),
-        ("chassis_iso_film", iso_film(), "#8a5a1c", "v3.4 polyimide film 0.1 mm, PSA both sides: insulates the wiring board from the plate"),
-        ("pcb_chassis", pcb(), BLACK, "v3.4 0.6 mm 4-layer FR4 wiring board on the plate, matte black mask, ENIG"),
+        ("chassis_plate_al", chassis_plate(), "#1d1f22", "v3.8 6061-T6 1.6 mm (0.063\" stock) chassis plate, laser cut, hard black anodise, bonded to GND under one cockpit-leg screw; no wiring PCB"),
         ("plate_engrave_lockup", underside_gold(), SILVER, "Laser-engraved through the black anodise (bright aluminium): VEXAR Micro Motorsport lockup, S-43, No. 001, wheelbase scale (modelled 0.05 proud for the render)"),
         ("plate_engrave_lines", underside_lines(), SILVER, "Laser-engraved: lockup swooshes, diamond-cut edge line, pocket outlines"),
         ("skid_buttons", skid_buttons(), "#1a1b1d", "6x printed PA12 skid buttons, 1.3 proud, replaceable: protect the silver"),
-        ("drv8833", comps["drv8833"], "#0b0c0d", "TI DRV8833 WQFN-16 4x4, bridges paralleled (3 A)"),
-        ("pcb_passives", pcb_passives(), "#8a6d3b", "0603 resistors / MLCCs"),
+        ("motor_driver", motor_driver(), "#1f4fa0", "v3.8 Pololu #4733 MP6550 motor driver carrier 12.7x15.2 (stock), on edge right of the cockpit, VHB-bonded; 2.5 A limit"),
+        ("driver_cap", driver_cap(), "#8a6d3b", "v3.8 220 uF 6.3 V polymer cap (stock) soldered across the carrier's VIN/GND"),
         ("screws_ti", button_screws(), TITAN, "5x DIN 912 M1.4 A2 socket cap screws, polished (stock)"),
-        ("pcb_caps", comps["cap_bulk"].union(comps["cap_esp"]), "#8a6d3b", "220 uF polymer (motor rail) + 100 uF (ESP rail)"),
-        ("buckboost", comps["buckboost"], "#0b0c0d", "TPS63802 buck-boost 3.3 V for ESP32 + camera, isolated from the motor rail"),
-        ("power_switch", comps["switch"].union(switch_knob()), "#c8ccd2", "Slide switch at the sill"),
-        ("battery_pads", comps["batt_pads"], GOLD, "Cell pigtail pads (the cell itself swaps on the in-line 1.25 mm plug)"),
-        ("connectors", union_all([comps["conn_servo"], comps["conn_front"], comps["conn_pod"]]), "#efe9dc",
-         "v3.5 quick assembly: JST-SH 3p servo, JST-SH 2p front lamps, JST-PH 4p rear pod (motor + rear lamps), keyed"),
+        ("connectors", union_all(list(inline_plugs().values())), "#efe9dc",
+         "v3.8 in-line plugs (stock): Spektrum SPMA2000 lead on the servo's JST-SHR, Molex PicoBlade 3p front lamps, 4p rear pod (motor + rear lamps); keyed by pin count"),
         ("crash_box", crash_box(), PA12, "MJF PA12 front crash box: lamp board + 2 magnets"),
-        ("lamp_board_front", lamp_board_front(), BLACK, "0.8 mm FR4 lamp board"),
-        ("leds_front", leds_front(), "#f5f6f8", "2x side-view white LED (0603 class)"),
+        ("lamp_carrier_front", lamp_board_front(), BLACK, "v3.8 MJF PA12 lamp carrier 0.8, dyed black (was an FR4 lamp board)"),
+        ("leds_front", leds_front(), "#f5f6f8", "2x pre-wired 0603 white LEDs on micro litz wire (stock), bonded to the carrier"),
         ("magnets_front", magnets_front(), "#9aa0a8", "2x Ø3x1.5 N52 magnets"),
         ("mag_studs_front", mf_s, OXIDE, "2x DIN 913 M2x8 set screws, 45H black oxide, 0.9 hex below (height adjust, stock)"),
         ("mag_nuts_front", mf_c, OXIDE, "2x DIN 934 M2 steel nuts, black zinc: magnet seat (stock; v3.3 was bright A2)"),
@@ -1477,8 +1422,8 @@ def build(with_body=True, steer=0.0):
         ("rear_axle", rear_axle(), TITAN, "Ø2 silver-steel rod (stock), cut, flat filed, spool, M2x0.4 thread both ends (v3 wheel nuts)"),
         ("bearings_rear", bearings_rear(), "#e6e6e6", "2x MR52ZZ"),
         ("rear_hubs", rear_hubs(), SILVER, "2x stock nickel-plated brass M2 hex standoffs s4, drilled Ø2, bonded: drive the rims' hex bores (v3: reach 1.6 past the wheel plane into the rim)"),
-        ("lamp_board_rear", lamp_board_rear(), BLACK, "0.8 mm FR4 rear lamp board"),
-        ("leds_rear", leds_rear(), "#e0242b", "2x red LED (tail + brake)"),
+        ("lamp_carrier_rear", lamp_board_rear(), BLACK, "v3.8 MJF PA12 rear lamp carrier 0.8, dyed black (was an FR4 lamp board)"),
+        ("leds_rear", leds_rear(), "#e0242b", "2x pre-wired 0603 red LEDs on micro litz wire (stock): tail + brake"),
         ("magnets_rear", magnets_rear(), "#9aa0a8", "2x Ø3x1.5 N52 magnets"),
         ("mag_studs_rear", mr_s, OXIDE, "2x DIN 913 M2x10 set screws, 45H black oxide (height adjust, stock)"),
         ("mag_nuts_rear", mr_c, OXIDE, "2x DIN 934 M2 steel nuts, black zinc: magnet seat (stock; v3.3 was bright A2)"),
@@ -1491,11 +1436,14 @@ def build(with_body=True, steer=0.0):
             "worm_cover": 0.3, "rack_bar": 0.2, "knuckle_L": 0.2, "knuckle_R": 0.2, "bump_collars": 0.1}
     parts = [(n, drop_slivers(soften(wp, SOFT[n])) if n in SOFT and os.environ.get("VEXAR_SHARP") is None else wp, c, d)
              for n, wp, c, d in parts]
-    for name, solid in pcb_copper().items():
-        parts.append((name, solid, "#b87333", "v3.3 chassis wiring in copper (pcb_route.py): 4-layer, F.Cu signals, In1 GND plane, In2 BAT/VSYS"))
     for name, solid in wiring().items():
-        hcol = {"h_GND": "#1a1a1a", "h_BAT": "#d22b2b", "h_D0": "#f2f2f2", "h_D1": "#f5b400", "h_D2": "#2a6fd6",
-                "h_D3": "#7a3fd0", "h_D4": "#e86a1a", "h_D5": "#2fa84f"}
+        net = name.split("_")[0] if not name.startswith("drop_") else name[5:]
+        hcol = {"bat": "#d22b2b", "drv": "#2a6fd6", "servo": "#f5b400", "front": "#f2f2f2", "pod": "#e86a1a",
+                "motor": "#3a3a3a", "rear": "#b87333", "GND": "#1a1a1a", "BAT": "#d22b2b", "D0": "#f2f2f2",
+                "D1": "#f5b400", "D2": "#2a6fd6", "D3": "#7a3fd0", "D4": "#e86a1a"}
+        hcol = {name: hcol[net]} if net in hcol else {}
+        if name.endswith(("_gnd", "_n")):
+            hcol = {name: "#1a1a1a"}
         col = hcol.get(name) or ("#c08a2d" if name == "camera_flex" else ("#e6e3dc" if name == "antenna_coax" else "#2a6fd6"))
         parts.append((f"wire_{name}", solid, col, "wiring"))
     for name, solid in wheels(steer):
@@ -1571,6 +1519,10 @@ def main(out_dir):
         if not name.startswith("body_"):
             chassis.add(wp, name=name)
     chassis.export(os.path.join(out_dir, "VEXAR_S43_v2_chassis.step"))
+    import gzip, shutil                      # the raw STEP is ~48 MB: git keeps the .gz (repo limit 45 MB)
+    with open(os.path.join(out_dir, "VEXAR_S43_v2_chassis.step"), "rb") as fi, \
+            gzip.open(os.path.join(out_dir, "VEXAR_S43_v2_chassis.step.gz"), "wb", 9) as fo:
+        shutil.copyfileobj(fi, fo)
     bb = assy.toCompound().BoundingBox()
     if body:
         bb = bb.add(body[0][1].val().BoundingBox())

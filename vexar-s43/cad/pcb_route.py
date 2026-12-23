@@ -1,3 +1,5 @@
+# OBSOLETE since v3.8 (2026-12-23): the custom wiring PCB was cancelled; s43v2.py no longer reads pcb_routes.json.
+# The harness is routed by harness_route.py -> harness_routes.json. Kept for the record.
 """VEXAR S-43 chassis PCB: net list and a small grid router (v3.3).
 
 The chassis PCB is the wiring loom: every wire from the XIAO harness, the cell, the servo, the motor

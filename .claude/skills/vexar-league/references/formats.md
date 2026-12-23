@@ -1,4 +1,6 @@
-# Formats and points (RULES_VERSION 0.1)
+# Formats and points (RULES_VERSION 0.3)
+
+Each tier (Amateur, Pro, Elite) runs its own championship with its own standings (`tiers.md`). The monthly league uses heats of 4 cars and 5 minutes. The regional championship and finals use the event day below. Cars are drawn by lot before every heat.
 
 ## Event day
 1. **Tech inspection** (`tech.md`): a car that fails does not race until it is fixed.
@@ -25,4 +27,5 @@ More wins, then more 2nd places, and so on. Then best finish in the last round. 
 
 ## Change log
 - 0.1: initial draft (not yet reviewed by drivers).
+- 0.3 (2026-12-23, owner's infographic): three tiers with their own championships (Amateur $19, Pro $34, Elite $219 a month). Pathway: simulator → qualifying (best 5 average) → tier choice (up, never down) → monthly league in heats of 4 → regional championship (top 16) → World Final. Prizes are designed, not live (`tiers.md`). Replaces the Rookie/Pro classes.
 - 0.2: tech inspection: one camera sensor model per event, and sensor fps within 2 fps of the field. A different sensor or camera speed means a different video delay, so it would break AEQUITAS.
