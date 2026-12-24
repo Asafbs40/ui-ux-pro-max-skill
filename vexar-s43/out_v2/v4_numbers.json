@@ -4,16 +4,16 @@
   "motor_cage": 0.76,
   "thermal_pad": 0.08,
   "cage_screws": 0.14,
-  "servo_clamp": 0.19,
+  "servo_clamp": 0.17,
   "harness_lid": 0.26,
-  "side_boxes": 0.39
+  "side_boxes": 0.33
  },
  "replaced_g": {
   "front_bulkhead": 0.42,
   "bridge_plate": 0.26,
   "worm_cover": 0.12
  },
- "mass_change_g": 1.71,
+ "mass_change_g": 1.63,
  "bridge_arm": {
   "section_mm2": 4.44,
   "I_mm4": 1.07,

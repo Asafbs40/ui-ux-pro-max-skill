@@ -8,19 +8,20 @@ Owner: "I want the shell to look exactly like this, only without Subaru's symbol
 
 | | Value |
 |---|---|
-| Size | 107.4 x 43.5 x 28.1 mm, top at z 32.6 |
+| Size | 107.4 x 43.5 x 28.2 mm, top at z 32.6 |
 | Scale | 1:41 (24.4 mm per metre), so the body meets the chassis' wheelbase (61.5) and rear track (37) undistorted |
-| Mass | 9.0 g PA12 (calculated) |
-| Wall | p5 0.84, median 1.20 mm |
+| Mass | 9.1 g PA12 (calculated) |
+| Wall | p5 0.80, median 1.20 mm |
 | Colour | plain white; no grooves or painted lines on the curves |
 | Emblem | Apex V, 5.8 mm wide in the lower intake; 0.45 mm relief on the boot lid. Thinnest bar 0.42 mm |
 
 - **Measured:** side and front three-quarter, from two photos whose cameras were solved together (1.5 px error). **Not measured:** rear face and plan view, which are not in the photos and are drawn from the car type.
 - **Roof:** 1.4 mm lower than the photo, at the owner's request. The limit is the camera (top z 29.6).
+- **Side intakes (owner's picture, 2026-12-24), both sides:** between the door and the rear arch. A 1.3 mm deep ramp, a leaning lip that fades into the arch, one blade, a fin below and a kick on the sill. The slots are open right through (about 3 x 4 mm each, two per side): on the right they sit beside the motor, on the left beside the electronics. The car is not wider (43.5). `side_intake()` and `si_slot()` in `shell_wr1.py`. The cooling effect is not measured. The black honeycomb in the picture is not modelled: at 1:41 its holes would be under the 1.5 mm print minimum.
 - **Chassis changes for it:** front track 33 -> 35 mm, left shoulder of the cockpit cover leans in, 15-spoke rims, thin M1.6 hexagon wheel nuts. The camera did not move. The wider front track raises the steering scrub from 3.1 to 4.1 mm, so the servo works about 32% harder (calculated, not tested).
 - **Liveries (pictures only):** team `out_v2/renders/wr1_team_hero.jpg`, blue `wr1_blue_hero.jpg`, signature `wr1_signature_hero.jpg`.
 - **Legal hold:** this is a real car's design. Removing the badges does not clear it. Not to be sold or published until the attorney clears it or a licence exists.
-- **Gate:** `python shell_check.py ref/WR1.stl`. Result: PASS on 2026-12-24: smallest gap 0.34 mm (cockpit cover), tyres 0.44 at full steer and bump, camera view 36.8% covered (GT-R reference about 42%)
+- **Gate:** `python shell_check.py ref/WR1.stl`. Result: PASS on 2026-12-24: smallest gap 0.35 mm (cockpit cover), tyres 0.44 at full steer and bump, camera view 36.8% covered (GT-R reference about 42%)
 - Nothing has been printed or driven yet.
 
 

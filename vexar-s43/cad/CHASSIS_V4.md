@@ -1,5 +1,7 @@
 # S-43 chassis v4.0 (2026-12-24)
 
+**Superseded by v4.1, see `CHASSIS_V41.md`.** This page is the base it builds on.
+
 ![S-43 v4.0](../out_v2/renders/s43_v40_hero.jpg)
 
 Owner: "תמשיך בשיפור השאסי בדיוק כמו המלצתך". Six changes, inspired by the look of small aluminium race chassis; our own shapes, nothing copied.

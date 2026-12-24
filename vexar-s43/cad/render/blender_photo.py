@@ -78,7 +78,7 @@ M = dict(
 def pick(n):
     if n == "chassis_plate_al": return M["anod"]
     if n.startswith("plate_engrave"): return M["alu_bright"]
-    if n in ("lamp_carrier_front", "lamp_carrier_rear"): return M["mask"]
+    if n == "cell_guard": return M["mask"]
     if n in ("xiao_pads", "motor_tabs"): return M["gold"]
     if n == "motor_driver": return mat("pololu", srgb("#1f4fa0"), 0, 0.45, coat=0.4)
     if n in ("front_bridge", "motor_cage"): return M["accent"]

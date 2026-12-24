@@ -12,12 +12,12 @@
   "note": ""
  },
  "mass": {
-  "value": "9.0 g PA12",
+  "value": "9.1 g PA12",
   "result": "INFO",
   "note": "proposal <= 12 g for the GT-R class"
  },
  "wall": {
-  "value": "p5 0.81 / p50 1.20 / p95 3.17 mm",
+  "value": "p5 0.80 / p50 1.20 / p95 3.53 mm",
   "result": "PASS",
   "note": ""
  },
@@ -34,7 +34,13 @@
  "tightest": [
   {
    "part": "cockpit_cover",
-   "gap": 0.34,
+   "gap": 0.35,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "cockpit_module",
+   "gap": 0.42,
    "steer": 0,
    "bump": 0.0
   },
@@ -51,26 +57,20 @@
    "bump": 0.6
   },
   {
-   "part": "cockpit_cover_fill",
-   "gap": 0.6,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
    "part": "magnets_front",
    "gap": 0.6,
    "steer": 0,
    "bump": 0.0
   },
   {
-   "part": "magnets_rear",
-   "gap": 0.7,
+   "part": "cockpit_cover_fill",
+   "gap": 0.61,
    "steer": 0,
    "bump": 0.0
   },
   {
-   "part": "cockpit_module",
-   "gap": 0.71,
+   "part": "magnets_rear",
+   "gap": 0.7,
    "steer": 0,
    "bump": 0.0
   },
@@ -82,7 +82,7 @@
   }
  ],
  "clearance": {
-  "value": "min 0.34 (cockpit_cover)",
+  "value": "min 0.35 (cockpit_cover)",
   "result": "PASS",
   "note": ""
  },

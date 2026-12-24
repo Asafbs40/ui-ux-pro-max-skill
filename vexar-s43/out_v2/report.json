@@ -24,7 +24,7 @@
     {
       "part": "chassis_plate_al",
       "note": "v3.8 6061-T6 1.6 mm (0.063\" stock) chassis plate, laser cut, hard black anodise, bonded to GND under one cockpit-leg screw; no wiring PCB",
-      "volume_mm3": 3273.48,
+      "volume_mm3": 2460.05,
       "bbox": [
         -12.4,
         71.0,
@@ -37,11 +37,11 @@
     {
       "part": "plate_engrave_lockup",
       "note": "Laser-engraved through the black anodise (bright aluminium): VEXAR Micro Motorsport lockup, S-43, No. 001, wheelbase scale (modelled 0.05 proud for the render)",
-      "volume_mm3": 1.79,
+      "volume_mm3": 1.73,
       "bbox": [
         26.48,
         69.41,
-        -10.38,
+        -8.7,
         12.5,
         3.55,
         3.6
@@ -128,26 +128,13 @@
     {
       "part": "crash_box",
       "note": "MJF PA12 front crash box: lamp board + 2 magnets",
-      "volume_mm3": 238.7,
+      "volume_mm3": 326.43,
       "bbox": [
         -12.4,
         -6.9,
-        -10.6,
-        10.6,
-        5.2,
-        11.6
-      ]
-    },
-    {
-      "part": "lamp_carrier_front",
-      "note": "v3.8 MJF PA12 lamp carrier 0.8, dyed black (was an FR4 lamp board)",
-      "volume_mm3": 111.36,
-      "bbox": [
-        -12.2,
-        -11.4,
         -12.0,
         12.0,
-        6.0,
+        5.2,
         11.8
       ]
     },
@@ -232,7 +219,7 @@
     {
       "part": "servo_clamp",
       "note": "v4.0 MJF PA12 servo clamp: strap + two slotted cheeks, 2x M1.4 from below",
-      "volume_mm3": 184.67,
+      "volume_mm3": 165.09,
       "bbox": [
         9.2,
         17.6,
@@ -451,6 +438,19 @@
       ]
     },
     {
+      "part": "cell_guard",
+      "note": "v4.1 0.25 black FR4 (G10) sheet, laser/knife cut, bonded on the ladder plate under the cell: puncture and edge guard",
+      "volume_mm3": 141.91,
+      "bbox": [
+        24.0,
+        54.4,
+        -4.8,
+        13.9,
+        5.2,
+        5.45
+      ]
+    },
+    {
       "part": "battery_pcm",
       "note": "Cell protection board + tabs under black kapton (v3.3)",
       "volume_mm3": 271.1,
@@ -505,7 +505,7 @@
     {
       "part": "cockpit_module",
       "note": "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine",
-      "volume_mm3": 1807.17,
+      "volume_mm3": 1600.91,
       "bbox": [
         17.8,
         58.31,
@@ -518,10 +518,10 @@
     {
       "part": "cockpit_cover",
       "note": "v3.3 MJF PA12 cockpit cover, dyed black, vapour-smoothed satin, 0.8 walls / 1.05 top: Apex V emblem + coachline debossed 0.25, louvres, BOOT/RESET pin holes; RF-transparent over the U.FL",
-      "volume_mm3": 518.38,
+      "volume_mm3": 380.77,
       "bbox": [
-        33.4,
-        55.0,
+        34.0,
+        54.4,
         -4.25,
         15.45,
         16.1,
@@ -570,7 +570,7 @@
     {
       "part": "harness_lid",
       "note": "v4.0 MJF PA12 harness lid over the deck wires, held by the two front cockpit screws",
-      "volume_mm3": 260.54,
+      "volume_mm3": 240.49,
       "bbox": [
         18.3,
         33.2,
@@ -739,10 +739,10 @@
     {
       "part": "pod_housing",
       "note": "MJF PA12 rear pod gearbox, isolated",
-      "volume_mm3": 1573.75,
+      "volume_mm3": 1467.37,
       "bbox": [
         36.1,
-        76.2,
+        76.8,
         -17.05,
         16.5,
         3.1,
@@ -919,19 +919,6 @@
       ]
     },
     {
-      "part": "lamp_carrier_rear",
-      "note": "v3.8 MJF PA12 rear lamp carrier 0.8, dyed black (was an FR4 lamp board)",
-      "volume_mm3": 47.62,
-      "bbox": [
-        76.0,
-        76.8,
-        -12.4,
-        12.4,
-        10.5,
-        12.9
-      ]
-    },
-    {
       "part": "leds_rear",
       "note": "2x pre-wired 0603 red LEDs on micro litz wire (stock): tail + brake",
       "volume_mm3": 1.92,
@@ -986,7 +973,7 @@
     {
       "part": "tail_badge",
       "note": "v3.3 black zirconia (3Y-TZP) 0.5 badge, polished, laser-cut: AEQUITAS laser mark. Not metal: the antenna element is 5.0 mm above (keep-out 15)",
-      "volume_mm3": 87.24,
+      "volume_mm3": 66.37,
       "bbox": [
         65.6,
         75.9,
@@ -1584,20 +1571,20 @@
     {
       "part": "body_ref",
       "note": "Shell WR1.stl (WR-1, 1999 WRC coupe type, MJF PA12)",
-      "volume_mm3": 16488.65,
+      "volume_mm3": 16644.89,
       "bbox": [
         -23.48,
         83.95,
-        -21.72,
-        21.73,
-        4.51,
+        -21.74,
+        21.74,
+        4.48,
         32.64
       ]
     },
     {
       "part": "body_strike_pads",
       "note": "4x \u00d84.4 x 0.5 steel strike discs bonded in the shell",
-      "volume_mm3": 50.25,
+      "volume_mm3": 50.29,
       "bbox": [
         -11.3,
         72.2,

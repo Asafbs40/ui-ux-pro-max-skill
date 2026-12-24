@@ -51,7 +51,36 @@ def poly_sd(u, v, P):
     return np.where(ins, -d, d)
 
 
-def skin(x, y, z, extras=True, floor=True):
+# Side intakes (owner's picture, 2026-12-24), both sides, between the door and the rear arch: a ramp sinks into the panel, a leaning pod lip stands proud
+# behind it and fades into the arch, one blade across, a fin below, a kick on the sill. The slot is open right through (air to the motor on the right,
+# to the electronics on the left). SIDE_MAX: the pod may not make the car wider than its arches.
+SI_Z, SI_RAMP, SI_DEEP, SI_OUT, SIDE_MAX = (.350, .785), .30, .052, .046, .888
+si_x = lambda z: 1.830 + (z - .355) * .52                    # leaning mouth line
+SI_BLADE = .572
+
+
+def side_intake(x, y, z, side, body):
+    u = x - si_x(z); zc, hz = (SI_Z[0] + SI_Z[1]) / 2, (SI_Z[1] - SI_Z[0]) / 2
+    ramp = np.maximum(np.maximum(side - SI_DEEP * np.clip(1 + u / SI_RAMP, 0, 1) - y, u - .004), np.abs(z - zc) - hz)
+    body = smax(body, -np.maximum(ramp, -u - SI_RAMP), .010)
+    out = np.minimum(side + SI_OUT * np.clip(1 - u / .34, 0, 1) ** 1.2, SIDE_MAX)
+    zt = SI_Z[1] + .030 + .10 * np.clip(u, 0, .4)             # top edge climbs to the rear
+    pod = smax(smax(y - out, -u, .010), np.maximum(z - zt, SI_Z[0] - .030 - z), .022); pod = np.maximum(pod, np.maximum(u - .36, side - .06 - y))
+    body = smin(body, pod, .012)
+    lead = np.clip(1 + u / .235, 0, 1)
+    bl = np.maximum(np.maximum(np.abs(z - SI_BLADE - .06 * u) - .0175, y - np.minimum(side - .012 + .036 * lead, SIDE_MAX)), np.maximum(np.maximum(-.235 - u, u - .02), side - .10 - y))
+    fin = smax(smax(poly_sd(x, z, [(1.500, .296), (1.90, .308), (1.93, .368), (1.80, .368)]), y - np.minimum(side + .030, SIDE_MAX), .014), side - .06 - y, .004)
+    kick = smax(smax(poly_sd(x, z, [(1.70, .186), (2.20, .186), (2.20, .345), (2.06, .318)]), y - np.minimum(.892 - (z - .20) * .20, SIDE_MAX), .014), .78 - y, .004)
+    return smin(np.minimum(body, bl), np.minimum(fin, kick), .008)
+
+
+def si_slot():
+    """the open slot, plane (x, z): two windows, one above and one below the blade"""
+    q = lambda a, b: sg.Polygon([(si_x(a) - .128, a), (si_x(a) - .006, a), (si_x(b) - .006, b), (si_x(b) - .128, b)]).buffer(-.012).buffer(.012, 8)
+    return unary_union([q(SI_Z[0] + .022, SI_BLADE - .024), q(SI_BLADE + .012, SI_Z[1] - .020)])
+
+
+def skin(x, y, z, extras=True, floor=True, intake=True):
     f_up = -.868 + .108 * y ** 2 + .40 * y ** 4 + np.clip(z - .55, 0, None) * .30                        # nose with lamps and grille
     f_bu = -.950 + .10 * y ** 2 + .43 * y ** 4 + np.clip(.40 - z, 0, None) * .12                         # bumper
     r_up = 3.345 - .16 * y ** 2 - .33 * y ** 4 - np.clip(z - .80, 0, None) * .35
@@ -73,6 +102,7 @@ def skin(x, y, z, extras=True, floor=True):
     zr = ROOF(x + .22 * y ** 2 * np.clip((x - 2.0) / .5, 0, 1)) - .034 * (y / .5) ** 2.4
     gh = smax(smax((ws - x) * .46, y - gs, .045), (zp - zr) * ROOF_K * np.where(x > 2.3, .80, .98), .055); gh = np.maximum(gh, .80 - z); body = smin(body, gh, .028)
     if not extras: return body
+    if intake: body = side_intake(x, y, z, side, body)
     # bonnet scoop and roof vent: volumes that grow out of the surface, mouth cut in step 2
     sx = np.clip((x + .21) / .46, 0, 1); hw = .285 - .05 * sx
     sc = smax(z - (HOOD(x) + .054 * (1 - sx) ** .85), (y - hw) * .8, .05); sc = np.maximum(smax(sc, -.215 + .12 * y ** 2 - x, .010), x - .26); body = smin(body, np.maximum(sc, .70 - z), .024)
@@ -194,8 +224,8 @@ def grid(h):
     s = h / S; x = np.arange(-1.02, 3.50, s); n = int(np.ceil(.95 / s)); y = (np.arange(-n, n) + .5) * s; z = np.arange(.15, 1.44, s); return x, y, z
 
 
-def sample(ax, extras=True, floor=True):
-    x, y, z = ax; h = len(y) // 2; F = np.concatenate([skin(x[a:a + 60, None, None], y[None, h:, None], z[None, None, :], extras, floor).astype(np.float32) for a in range(0, len(x), 60)]); return np.concatenate([F[:, ::-1], F], 1)
+def sample(ax, extras=True, floor=True, intake=True):
+    x, y, z = ax; h = len(y) // 2; F = np.concatenate([skin(x[a:a + 60, None, None], y[None, h:, None], z[None, None, :], extras, floor, intake).astype(np.float32) for a in range(0, len(x), 60)]); return np.concatenate([F[:, ::-1], F], 1)
 
 
 def outer(ax):
@@ -213,6 +243,7 @@ def outer(ax):
     for d, cs in cut.items(): body = body - (m3.Manifold.batch_boolean(cs, m3.OpType.Add) - iso(G + d, ax))
     # mouths of the scoop and the roof vent
     body = body - prism(R([(-.216, .843), (.216, .843), (.208, .873), (-.208, .873)], .010), "yz", -.30, -.165) - prism(R([(-.112, ROOF_MOUTH[0]), (.112, ROOF_MOUTH[0]), (.100, ROOF_MOUTH[1]), (-.100, ROOF_MOUTH[1])], .011), "yz", 1.0, 1.125)
+    body = body - prism(si_slot(), "xz", .60, 1.0) - prism(si_slot(), "xz", -1.0, -.60)
     # slats
     sl = []
     for zc, w, x0 in [(z, .30, -.838) for z in (.605,)] + [(z, .315, -.918) for z in (.316, .369, .422)]:
@@ -234,6 +265,7 @@ def classify(c):
     for n, (sh, rg) in lens.items(): m = shapely.contains_xy(B2(sh.buffer(-.0066)), *uv["yz"].T) & (c[:, 0] > rg[0]) & (c[:, 0] < rg[1]) & (g != 4); g[m] = 2
     m = shapely.contains_xy(badge().buffer(.0004), *uv["yz"].T) & (c[:, 0] < -.834) & (c[:, 0] > PLATE_X - .0006); g[m] = 3
     m = shapely.contains_xy(unary_union(list(logo().values())).buffer(.0003), *uv["yz"].T) & (c[:, 0] < PLATE_X - .0004); g[m] = 5
+    m = shapely.contains_xy(si_slot().buffer(.0004), *uv["xz"].T) & (np.abs(c[:, 1]) > .55); g[m] = 3
     d = c - REAR_C; uv2 = np.c_[c[:, 1], d @ REAR_UP]; n_ = np.abs(d @ REAR_N) < .08; art = rear_art()
     m = n_ & shapely.contains_xy(art, *uv2.T); g[m] = 5
     m = (np.abs(c[:, 1]) < .2162) & (c[:, 0] > -.23) & (c[:, 0] < -.163) & (c[:, 2] > .8428) & (c[:, 2] < .8732); m |= (np.abs(c[:, 1]) < .1122) & (c[:, 0] > 1.06) & (c[:, 0] < 1.127) & (c[:, 2] > ROOF_MOUTH[0] - .0002) & (c[:, 2] < ROOF_MOUTH[1] + .0002); g[m] = 3; g[g == 4] = 0      # the grooves around the lamps take the body colour
@@ -275,7 +307,7 @@ def screen_cut():
 
 def hollow(body, G, ax, files):
     from scipy.spatial import cKDTree
-    Gi = true_dist(sample(ax, floor=False), ax); w = WALL / S; x, y, z = ax
+    Gi = np.maximum(true_dist(sample(ax, floor=False), ax), true_dist(sample(ax, floor=False, intake=False), ax)); w = WALL / S; x, y, z = ax      # the cavity ignores the intake pods: their lips stay solid
     cav = iso(Gi + w, ax)
     deep = {.010: [], .040: [], .060: []}
     for n, pl, sh, rg, d in CUTS:
@@ -291,7 +323,7 @@ def hollow(body, G, ax, files):
         for d, cs in deep.items():      # a pocket may not break into the wall behind a grille, plate or vent either
             if cs: pk = pk - (m3.Manifold.batch_boolean(cs, m3.OpType.Add) - iso(Gi + d + .70 / S, ax))
         cav = cav + (pk ^ (cav + pk0))
-    out = body - cav - screen_cut() - prism(B2(DUCT), "yz", -.90, -.56) - prism(DIFF, "yz", 3.15, 3.6)      # windscreen open for the camera
+    out = body - cav - screen_cut() - prism(B2(DUCT), "yz", -.90, -.56) - prism(DIFF, "yz", 3.15, 3.6) - prism(si_slot(), "xz", .60, 1.0) - prism(si_slot(), "xz", -1.0, -.60)      # windscreen open for the camera
     pads = prism(unary_union([sg.Point(PAD[0] / S, k * PAD[1] / S).buffer(2.9 / S, 32) for k in (1, -1)]), "xy", PAD[2] / S, .95)     # rear strike pads hang under the boot lid
     return out + (pads ^ iso(Gi + .3 / S, ax))
 

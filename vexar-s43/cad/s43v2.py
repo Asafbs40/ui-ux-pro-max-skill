@@ -54,6 +54,9 @@ import math
 import os
 import sys
 
+import lattice
+from shapely.geometry import Point, Polygon, box as sbox
+from shapely.ops import unary_union
 import cadquery as cq
 
 import gears
@@ -206,7 +209,41 @@ def chassis_plate():
     p = _board_layer(PCB_Z0, AL_Z1, kp_d=1.12)
     for x, y in CSK_XY:
         p = p.cut(cq.Workplane("XY").add(cq.Solid.makeCone(CSK_D / 2, CSK_D / 2 - CSK_H, CSK_H, cq.Vector(x, y, PCB_Z0), cq.Vector(0, 0, 1))))
-    return p
+    return lattice.cut(p, plate_windows(), "XY", PCB_Z0 - 1, PCB_Z1 + 1)
+
+
+PLATE_RAIL, PLATE_RIB = 2.6, 2.0        # v4.1 ladder frame: metal left along every edge and hole, and rib width
+
+
+def _board_voids():
+    from shapely.geometry import Point, LineString, box as sbox
+    v = [sbox(WB_RANGE[0] - 4.7, MOTOR_Y - 3.8, 80, MOTOR_Y + 3.4)]
+    v += [LineString([(x0, y), (x1, y)]).buffer(0.75) for x0, x1, y in POD_SLOTS]
+    v += [Point(x, y).buffer(CSK_D / 2 if (x, y) in CSK_XY else 0.75) for x, y in PCB_HOLES]
+    v += [Point(x, y).buffer(KP_PTH_D / 2) for x, y in KP_HOLES]
+    return v + [Point(MAG_F_X, y).buffer(1.15) for y in (6.6, -6.6)]
+
+
+def plate_windows():
+    """v4.1: the plate is a ladder frame like a real car's: rails along the edges, a cross beam between the kingpins,
+    an X under the servo, a solid nameplate that carries the lockup, an X under the cell. The cell is covered by cell_guard()."""
+    from shapely.geometry import Point, box as sbox
+    from shapely.ops import unary_union
+    g = board_poly().difference(unary_union(_board_voids())).buffer(-PLATE_RAIL)
+    keep = [Point(x, y).buffer(2.0) for x, y in SKIDS]
+    keep += [sbox(-6.4, min(s * 6.4, s * 11), -2.4, max(s * 6.4, s * 11)) for s in (1, -1)]      # bridge feet
+    keep += [sbox(-1.3, -20, 1.3, 20), sbox(24.6, -20, 35.2, 20), sbox(50.6, -20, 80, 20)]       # kingpin beam, nameplate, tail (slots, scale)
+    ribs = [[(0, 9.5), (24.6, -9.5)], [(0, -9.5), (24.6, 9.5)],                                  # X: kingpins -> cockpit
+            [(-9, 0), (0, 0)],
+            [(35.2, 14.0), (50.6, -5.5)], [(35.2, -5.5), (50.6, 14.0)],                          # X under the cell
+            [(36.4, -14.5), (43.5, -11.5)], [(43.5, -11.5), (50.6, -14.5)]]
+    return lattice.windows(g, ribs, PLATE_RIB, keep, r=0.8, amin=4.0)
+
+
+def cell_guard():
+    """v4.1: 0.25 mm black FR4 (G10) sheet bonded on the ladder, in the 0.4 air gap under the cell: nothing from the track can
+    reach the pouch through the windows, and the cell never rests on a metal edge."""
+    return box(24.0, 54.4, -4.8, 13.9, PCB_Z1, PCB_Z1 + 0.25).edges("|Z").fillet(1.0)
 
 
 def flush_screws():
@@ -247,8 +284,8 @@ def underside_gold():
     items = [
         brand_solid("lockup_word", _lockup_origin(), (0, 1, 0), o, LOCKUP_W, -GOLD_T),
         brand_solid("lockup_tag", _lockup_origin(), (0, 1, 0), o, LOCKUP_W, -GOLD_T),
-        text_solid("S-43", (42.0, 7.5, z), (0, 1, 0), o, 2.4, -GOLD_T),
-        text_solid("No. 001", (46.5, -7.0, z), (0, 1, 0), o, 2.0, -GOLD_T),
+        text_solid("S-43", (60.2, 1.6, z), (0, 1, 0), o, 2.4, -GOLD_T),
+        text_solid("No. 001", (56.4, 4.4, z), (0, 1, 0), o, 1.7, -GOLD_T),
         text_solid("WHEELBASE", (65.0 - 0.5, 1.4, z), (0, 1, 0), o, 0.9, -GOLD_T, bold=False),
     ]
     # wheelbase scale beside the left rear slot: the screw head is the pointer
@@ -530,11 +567,8 @@ def servo_clamp():
         # front edge raked: high at the strap, low at the front, like a side pod
         cheek = cheek.cut(cq.Workplane("XZ").polyline([(9.0, 9.4), (9.0, zs + 2), (14.8, zs + 2), (14.8, zs + 0.95)]).close()
                           .extrude(12, both=True))
-        for k in range(3):
-            x = 10.0 + k * 2.4
-            top = 8.2 + k * 1.35
-            slot = [(x, 7.0), (x + 1.0, 7.0), (x + 1.9, top + 0.6), (x + 0.9, top)]
-            cheek = cheek.cut(cq.Workplane("XZ").polyline(slot).close().extrude(12, both=True))
+        side = Polygon([(9.2, PCB_Z1), (17.6, PCB_Z1), (17.6, zs + 0.05), (14.2, zs + 0.05), (9.2, 9.55)]).buffer(-0.95, join_style=2)
+        cheek = lattice.cut(cheek, lattice.windows(side, lattice.raked(9.6, 17.0, 6.0, 13.0, 2.75), 0.9, r=0.3), "XZ", -12, 12)      # v4.1 ribs
         x, y = SCLAMP_XY[0][0], s * SCLAMP_XY[0][1]
         foot = cyl_z(3.0, PCB_Z1, PCB_Z1 + 3.0, x, y).union(box(x - 1.5, x + 1.5, *sorted((s * 8.6, y)), PCB_Z1, PCB_Z1 + 3.0))
         c = c.union(cheek).union(foot).cut(cyl_z(1.1, PCB_Z1 - 1, PCB_Z1 + 2.4, x, y))
@@ -774,7 +808,7 @@ def side_box():
                                       (s["x0"], zt - 2.4)]).close().extrude(-(s["y1"] - s["y0"])).translate((0, s["y0"], 0)))
     for k in range(9):
         x = 22.8 + k * 2.9
-        w = w.cut(cq.Workplane("XZ").polyline([(x, 6.4), (x + 1.3, 6.4), (x + 2.9, 11.4), (x + 1.6, 11.4)]).close().extrude(-30))
+        w = w.cut(cq.Workplane("XZ").polyline([(x, 5.6), (x + 2.0, 5.6), (x + 4.08, 12.1), (x + 2.08, 12.1)]).close().extrude(-30))      # v4.1: 0.9 ribs
     rail = box(20.8, s["x1"], 15.5, s["y1"], zd, zt).cut(box(32.4, 50.2, 15.3, 17.0, zd - 1, zt + 1))
     return w.union(rail).union(side_box_right())
 
@@ -787,8 +821,8 @@ def side_box_right():
     w = (cq.Workplane("XZ").polyline([(20.6, 4.7), (33.0, 4.7), (33.0, 17.4), (29.0, 17.4), (18.0, 13.8), (18.0, 11.4)]).close()
          .extrude(0.8).translate((0, -16.5, 0)))
     for k in range(4):
-        x = 20.6 + k * 2.9
-        w = w.cut(cq.Workplane("XZ").polyline([(x, 7.2), (x + 1.3, 7.2), (x + 2.9, 12.2), (x + 1.6, 12.2)]).close().extrude(30))
+        x = 20.7 + k * 2.7
+        w = w.cut(cq.Workplane("XZ").polyline([(x, 6.6), (x + 1.8, 6.6), (x + 3.4, 11.6), (x + 1.6, 11.6)]).close().extrude(30))
     return floor.union(w)
 
 
@@ -810,8 +844,8 @@ def cockpit_module():
     cheeks = union_all(box(c["x0"] + 0.6, c["x0"] + c["d"] + 0.4, *sorted((sg * (c["s"] / 2 + 0.05), sg * (c["s"] / 2 + 0.9))),
                            zd, cz0 + c["s"] - 1.2) for sg in (1, -1))
     shelf = box(c["x0"] + 0.6, c["x0"] + c["d"] + 0.4, -c["s"] / 2 - 0.9, c["s"] / 2 + 0.9, zd, cz0)
-    shelf = shelf.cut(box(c["x0"] + 1.6, c["x0"] + c["d"] - 0.6, -2.6, 2.6, zd + DECK_T + 0.8, cz0 - 0.8)
-                      .edges("|X").fillet(0.6))                                   # window, saves 40 %
+    # v4.1: truss tower. Until v4.0 the "window" here was a sealed cavity (no opening at all): MJF powder would have stayed inside
+    shelf = shelf.cut(box(c["x0"] + 1.6, c["x0"] + c["d"] - 0.6, -4.15, 4.15, zd + DECK_T + 0.8, cz0 - 1.6))
     # v2.6: the cradle's top (seat + cheeks) is pitched with the camera; the pedestal below stays square to the deck
     seat = cam_tilt(cheeks.union(box(c["x0"] + 0.6, c["x0"] + c["d"] + 0.4, -c["s"] / 2 - 0.9, c["s"] / 2 + 0.9, cz0 - 1.4, cz0)))
     seat = seat.intersect(box(c["x0"] - 2, c["x0"] + c["d"] + 0.4, -10, 10, cz0 - 2.2, 40))
@@ -914,17 +948,16 @@ def cockpit_cover():
     debossed 0.25 and paint-filled (V silver, swooshes volt + signal blue), inside a 0.6 volt coachline. Pin holes over BOOT and RESET."""
     c = COVER
     out = box(c["x0"], c["x1"], c["y0"], c["y1"], c["z0"], c["z1"]).edges(">Z").fillet(c["r"])
+    out = out.intersect(box(c["x0"] + 0.6, c["x1"] - 0.6, -40, 40, 0, 40))      # v4.1: the R1.5 thinned the open rims to 0.4; the thin 0.6 is gone
     tt = c["t"] + 0.25                                      # top 1.05: keeps 0.8 under the 0.25 deboss (DfAM rule)
     inn = box(c["x0"] - 1, c["x1"] + 1, c["y0"] + c["t"], c["y1"] - c["t"], c["z0"] - 1, c["z1"] - tt).edges("|X and >Z").fillet(0.4)   # 0.4: keeps 0.8 through the R1.5 crown corner
     if COVER_LEAN:
         out, inn = out.cut(_lean(0.07)), inn.cut(_lean(0.88))      # 0.07 further in: 0.3 mm air to the shell's side-window wall; wall 0.81
     cv = out.cut(inn)
-    cv = cv.cut(box(c["x0"] + 0.4, 50.2, c["y1"] - 2, c["y1"] + 1, c["z0"] - 1, 19.6).edges("|Y").fillet(0.5))   # wiring window, left wall
+    cv = cv.cut(box(c["x0"] - 2, 50.2, c["y1"] - 2, c["y1"] + 1, c["z0"] - 1, 19.6).edges("|Y").fillet(0.5))   # wiring window, left wall; v4.1 open to the front (a 0.4 post stood there, under the print minimum)
     # v3.8: the driver's VCC lead leaves the XIAO 3V3 pin (right row, pin 12, x 46.45) under the right wall
     cv = cv.cut(box(45.4, 47.5, c["y0"] - 1, c["y0"] + c["t"] + 0.3, c["z0"] - 1, 19.4).edges("|Y").fillet(0.4))
-    for k in range(5):                                                                # louvres over the USB end of the shield
-        x = 45.2 + 1.6 * k
-        cv = cv.cut(box(x, x + 0.8, 0.6, 10.6, c["z1"] - 2, c["z1"] + 1).edges("|Z").fillet(0.39))
+    # v4.1: the louvres became chevron ribs, light_cover()
     for y in (12.4, -1.2):                                                            # BOOT / RESET pin holes
         cv = cv.cut(cyl_z(1.0, c["z1"] - 2, c["z1"] + 1, 50.2, y))
     ex, ey, ew = COVER_EMBLEM
@@ -1218,7 +1251,7 @@ def pod_housing():
         ys2 = sorted((s * 8.0, s * 13.7))
         cheeks.append(box(WB + 1.9, WB + 3.9, *ys2, zb0, AZ + 2.2))
     tail = box(WB + 1.9, REAR_LED_X + 0.2, -13.0, 13.0, TAIL_Z + 3.3, TAIL_Z + 4.5)
-    tail = tail.cut(box(WB + 6.0, REAR_LED_X - 2.0, -6.0, 6.0, TAIL_Z + 3.0, TAIL_Z + 5.0).edges("|Z").fillet(1.0))
+    tail = tail.cut(box(WB + 6.0, REAR_LED_X - 2.0, -9.2, 9.2, TAIL_Z + 3.0, TAIL_Z + 5.0).edges("|Z").fillet(1.0))
     pillar = box(WB + 1.9, WB + 3.9, -6.0, 6.0, min(MOTOR_Z + 1.4, TAIL_Z + 3.3), max(MOTOR_Z + 1.4, TAIL_Z + 3.4))
     posts = union_all(cyl_z(CUP_D, MAG_R_BOSS[0], MAG_R_BOSS[1], MAG_R_X, y) for y in MAG_R_Y)
     posts = posts.union(union_all(box(MAG_R_X - CUP_D / 2, MAG_R_X + CUP_D / 2, *sorted((s * 12.0, s * 14.0)),
@@ -1258,7 +1291,7 @@ def tail_badge():
     cover and the rear lamp board."""
     z0 = TAIL_Z + 4.5
     b = box(WB + 4.1, REAR_LED_X - 0.1, -12.6, 12.6, z0, z0 + 0.5).edges("|Z").fillet(0.6)
-    b = b.cut(box(WB + 6.0, REAR_LED_X - 2.0, -6.0, 6.0, z0 - 1, z0 + 1).edges("|Z").fillet(1.0))
+    b = b.cut(box(WB + 6.0, REAR_LED_X - 2.0, -9.2, 9.2, z0 - 1, z0 + 1).edges("|Z").fillet(1.0))
     for y in MAG_R_Y:
         b = b.cut(cyl_z(5.0, z0 - 1, z0 + 1, MAG_R_X, y))
     b = _brk(b, 0.1)
@@ -1515,6 +1548,79 @@ def drop_slivers(wp, min_vol=0.01):
     return cq.Workplane("XY").add(cq.Compound.makeCompound(keep) if len(keep) > 1 else keep[0])
 
 
+# ---------------------------------------------------------------- v4.1 ribs instead of full walls (removes material only)
+def light_crash_box(p):
+    """Front lamp carrier printed in one with the crash box, as a raked grille."""
+    lb = lamp_board_front()
+    z0, z1 = PCB_Z1 + 2.2, 10.6
+    keep = [sbox(s * 11.0 - 1.4, 0, s * 11.0 + 1.4, 30) for s in (1, -1)]                        # LED seats
+    reg = sbox(-11.2, z0, 11.2, z1)
+    ribs = [[(s * x, z0 - 0.5), (s * (x + 1.9), z1 + 0.5)] for s in (1, -1) for x in (1.0, 4.0, 7.0)]
+    lb = lattice.cut(lb, lattice.windows(reg, ribs, 1.4, keep), "YZ", LED_X - 1, LED_X + 2)
+    return p.union(lb)
+
+
+def light_pod(p):
+    """Rear lamp carrier in one with the tail; the cross beam behind the axle becomes a truss; motor tube with raked ribs."""
+    foot = box(REAR_LED_X - 1.0, REAR_LED_X + 0.8, -12.4, 12.4, TAIL_Z + 3.3, TAIL_Z + 4.5)
+    p = p.union(lamp_board_rear().union(foot))
+    # beam, y between the worm well and the left bearing cheek
+    keep = [sbox(y - 1.6, 0, y + 1.6, 9.2) for _, y in POD_REL[1:]]                              # screw pilots
+    keep += [sbox(-20, TAIL_Z + 3.1, 20, TAIL_Z + 4.7)]                                          # tail plate root
+    reg = sbox(-5.2, PCB_Z1 + 1.5, 12.4, MOTOR_Z + 0.5)
+    ribs = lattice.warren(-5.2, 12.4, 6.0, 9.4, 5) + [[(y, 10.0), (y + 1.2, 14.0)] for y in (-2.6, 0.6, 3.8, 7.0, 10.2)]
+    p = lattice.cut(p, lattice.windows(reg, ribs, 1.0, keep, r=0.3), "YZ", WB + 1.8, WB + 4.0)
+    # tail plate: open to 1.8 round the edge, two raked ribs; the badge above has the same middle window
+    # motor tube, outer (right) side: rings stay round the can
+    reg = sbox(MOTOR_X0 + 0.7, MOTOR_Z - 3.4, MOTOR_X1 - 1.6, MOTOR_Z + 1.9)
+    bx = CAGE_XY[0][0]
+    keep = [sbox(bx - 2.0, MOTOR_Z - 2.6, bx + 2.0, 30)]
+    ribs = lattice.raked(MOTOR_X0 + 0.7, MOTOR_X1 - 1.6, MOTOR_Z - 3.4, MOTOR_Z + 1.9, 3.1)
+    return lattice.cut(p, lattice.windows(reg, ribs, 1.1, keep), "XZ", MOTOR_Y - 7.5, MOTOR_Y - 2.0)
+
+
+def light_cockpit(p):
+    """Camera tower: A-truss front and rear, raked window in each side."""
+    x0 = CAM["x0"] + 0.6
+    zb, zt = DECK_Z + DECK_T + 0.8, CAM["zc"] - CAM["s"] / 2 - 1.6
+    reg = sbox(-4.15, zb, 4.15, zt)
+    p = lattice.cut(p, lattice.windows(reg, [[(-4.4, zb - 0.3), (0, zt + 0.3)], [(4.4, zb - 0.3), (0, zt + 0.3)]], 1.0, r=0.35), "YZ", x0 - 0.2, x0 + 5.2)
+    reg = sbox(x0 + 1.0, zb, x0 + 4.0, zt)
+    return lattice.cut(p, lattice.windows(reg, [], 0.9), "XZ", -5.4, 5.4)
+
+
+def light_cover(p):
+    """Rib cage over the XIAO: roof frame with the coachline, the emblem on its own plaque, chevron ribs behind it, raked ribs on the sides."""
+    c = COVER
+    ex, ey, ew = COVER_EMBLEM
+    z0, z1 = c["z1"] - 2.0, c["z1"] + 1
+    roof = sbox(c["x0"] + 3.0, c["y0"] + 3.0, c["x1"] - 3.0, c["y1"] - 3.0)
+    plaque = sbox(c["x0"], ey - ew / 2 - 0.5, 44.2, ey + ew / 2 + 0.5)
+    pins = [Point(50.2, y).buffer(1.3) for y in (12.4, -1.2)]
+    chev = [[(x + 1.9, ey - 9), (x, ey), (x + 1.9, ey + 9)] for x in (44.9, 47.3, 49.7)]
+    p = lattice.cut(p, lattice.windows(roof, chev, 0.95, [plaque] + pins, r=0.3, amin=1.0), "XY", z0, z1)
+    # right wall
+    reg = sbox(c["x0"] + 1.5, c["z0"] + 0.9, c["x1"] - 1.5, c["z1"] - 1.9)
+    keep = [sbox(44.5, 0, 48.4, 20.3)]                                                           # VCC lead opening
+    ribs = lattice.raked(c["x0"] + 1.5, c["x1"] - 1.5, c["z0"] + 0.9, c["z1"] - 1.9, 2.9)
+    p = lattice.cut(p, lattice.windows(reg, ribs, 0.9, keep, r=0.3), "XZ", c["y0"] - 1, c["y0"] + 1.0)
+    # left wall: over the wiring window up to the shoulder, and the panel behind it
+    reg = unary_union([sbox(c["x0"] + 1.5, 20.5, c["x1"] - 1.5, 21.8), sbox(51.1, c["z0"] + 0.9, c["x1"] - 1.5, 21.8)])
+    return lattice.cut(p, lattice.windows(reg, lattice.raked(c["x0"] + 1.5, c["x1"] - 1.5, 17.0, 22.3, 2.9), 0.9, r=0.3, amin=1.0), "XZ", c["y1"] - 2.6, c["y1"] + 1)
+
+
+def light_lid(p):
+    """Raked ribs on the arm that crosses to the driver and on the nose; the badge keeps its solid seat."""
+    z0, z1 = LID_Z
+    reg = sbox(22.0, -4.0, 26.1, 5.6)
+    p = lattice.cut(p, lattice.windows(reg, [[(21, y), (27, y + 1.9)] for y in (-5.0, -2.2, 0.6, 3.4)], 0.9, r=0.3), "XY", z1 - 1.5, z1 + 1)
+    reg = sbox(-4.0, z0 + 1.0, 9.5, z1 - 2.6)
+    return lattice.cut(p, lattice.windows(reg, [[(y, z0), (y + 1.4, z1 - 1.5)] for y in (-4.6, -1.8, 1.0, 3.8, 6.6)], 0.9, r=0.3, amin=1.0), "YZ", 17.8, 19.6)
+
+
+LIGHT = {"crash_box": light_crash_box, "pod_housing": light_pod, "cockpit_module": light_cockpit, "cockpit_cover": light_cover, "harness_lid": light_lid}
+
+
 def build(with_body=True, steer=0.0):
     sh, _ = steering_state(steer)
     mot, mtabs = motor()
@@ -1534,7 +1640,6 @@ def build(with_body=True, steer=0.0):
         ("connectors", union_all(list(inline_plugs().values())), "#1b1c1e",
          "v4.0: each mated plug wrapped in black PET tape (it also locks the pair against vibration). v3.8 in-line plugs (stock): Spektrum SPMA2000 lead on the servo's JST-SHR, Molex PicoBlade 3p front lamps, 4p rear pod (motor + rear lamps); keyed by pin count"),
         ("crash_box", crash_box(), PA12, "MJF PA12 front crash box: lamp board + 2 magnets"),
-        ("lamp_carrier_front", lamp_board_front(), BLACK, "v3.8 MJF PA12 lamp carrier 0.8, dyed black (was an FR4 lamp board)"),
         ("leds_front", leds_front(), "#f5f6f8", "2x pre-wired 0603 white LEDs on micro litz wire (stock), bonded to the carrier"),
         ("magnets_front", magnets_front(), "#9aa0a8", "2x Ø3x1.5 N52 magnets"),
         ("mag_studs_front", mf_s, OXIDE, "2x DIN 913 M2x8 set screws, 45H black oxide, 0.9 hex below (height adjust, stock)"),
@@ -1558,6 +1663,7 @@ def build(with_body=True, steer=0.0):
         ("servo_slider", servo_slider(sh), "#3a3f45", "servo slider"),
         ("rack_bar", drop_slivers(rack_bar(sh)), PA12, "MJF PA12 rack bar on the servo slider"),
         ("tie_rods", tie_rods(steer), TITAN, "2x Ø0.8 music wire (stock), Z-bend ends"),
+        ("cell_guard", cell_guard(), "#101214", "v4.1 0.25 black FR4 (G10) sheet, laser/knife cut, bonded on the ladder plate under the cell: puncture and edge guard"),
         ("battery_pcm", battery_pcm(), "#151618", "Cell protection board + tabs under black kapton (v3.3)"),
         ("battery", battery(), "#1b1c1f", "Re-wrapped in matte black PVC heat-shrink (v3.3). 1S LiPo ~300 mAh, >=15C RC-rated, 702030 class (31.7x19.9x7.6 incl. swell)"),
         ("battery_connector", box(55.3, 57.3, 2.1, 6.3, 9.8, 12.4), "#151618", "2-pin 1.25 mm in-line connector: cell swaps without soldering"),
@@ -1595,7 +1701,6 @@ def build(with_body=True, steer=0.0):
         ("rear_axle", rear_axle(), TITAN, "Ø2 silver-steel rod (stock), cut, flat filed, spool, both ends turned to M1.6x0.35 (wheel nuts)"),
         ("bearings_rear", bearings_rear(), "#e6e6e6", "2x MR52ZZ"),
         ("rear_hubs", rear_hubs(), SILVER, "2x stock nickel-plated brass M2 hex standoffs s4, drilled Ø2, bonded: drive the rims' hex bores (v3: reach 1.6 past the wheel plane into the rim)"),
-        ("lamp_carrier_rear", lamp_board_rear(), BLACK, "v3.8 MJF PA12 rear lamp carrier 0.8, dyed black (was an FR4 lamp board)"),
         ("leds_rear", leds_rear(), "#e0242b", "2x pre-wired 0603 red LEDs on micro litz wire (stock): tail + brake"),
         ("magnets_rear", magnets_rear(), "#9aa0a8", "2x Ø3x1.5 N52 magnets"),
         ("mag_studs_rear", mr_s, OXIDE, "2x DIN 913 M2x10 set screws, 45H black oxide (height adjust, stock)"),
@@ -1609,6 +1714,7 @@ def build(with_body=True, steer=0.0):
             "rack_bar": 0.2, "knuckle_L": 0.2, "knuckle_R": 0.2, "bump_collars": 0.1}
     parts = [(n, drop_slivers(soften(wp, SOFT[n])) if n in SOFT and os.environ.get("VEXAR_SHARP") is None else wp, c, d)
              for n, wp, c, d in parts]
+    parts = [(n, drop_slivers(LIGHT[n](wp)) if n in LIGHT else wp, c, d) for n, wp, c, d in parts]      # v4.1 ribs, after the soft edges
     for name, solid in wiring().items():
         # v4.0: every wire is black; the net is told by a printed sleeve at each end (WORKSHOP.md), not by the jacket colour
         col = "#c08a2d" if name == "camera_flex" else "#141517"

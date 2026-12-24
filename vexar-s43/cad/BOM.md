@@ -80,20 +80,20 @@
 | 39 | Fasteners | Nuts | DIN 934 M2 steel, black zinc | 4 | 0.03 | 0.12 | E | [link](https://accu-components.com/us/) |
 | 40 | Fasteners | Magnets | N52 disc dia 3 x 1.5, Ni-Cu-Ni | 4 | 0.15 | 0.60 | Q | [link](https://www.jc-magnetics.com/Magnet-N52-3mmx1_5mm-Discs) |
 | 41 | Fasteners | Adhesives | Loctite 638 + 243, CA | 1 | 0.30 | 0.30 | E | [link](https://www.mcmaster.com/loctite/) |
-| 42 | Chassis | Chassis plate | 6061-T6 1.6 (0.063" stock), laser cut, hard black anodise, laser engraved; no wiring PCB | 1 | 6.50 | 6.50 | E | [link](https://sendcutsend.com/materials/6061-aluminum) |
+| 42 | Chassis | Chassis plate | 6061-T6 1.6 (0.063" stock), laser cut as a ribbed ladder frame (v4.1), hard black anodise, laser engraved; no wiring PCB | 1 | 6.50 | 6.50 | E | [link](https://sendcutsend.com/materials/6061-aluminum) |
 | 43 | Chassis | Front bridge | CNC 6061-T6, one piece (plate + legs + ribs), signal-blue hard anodise, laser mark | 1 | 14.00 | 14.00 | E | [link](https://www.pcbway.com/rapid-prototyping/cnc-machining/) |
 | 44 | Chassis | Motor cage | CNC 6061-T6, one piece (worm cover + clamp + fins), signal-blue hard anodise, laser mark | 1 | 14.00 | 14.00 | E | [link](https://www.pcbway.com/rapid-prototyping/cnc-machining/) |
 | 45 | Chassis | Thermal pad | silicone 0.5 sheet, cut 14.5 x 5.2 | 1 | 0.10 | 0.10 | E | [link](https://www.digikey.com/en/products/filter/thermal-pads-sheets/218) |
-| 46 | Chassis | Deck badge | 6061 0.5, black anodise, laser engraved | 1 | 0.80 | 0.80 | E | [link](https://sendcutsend.com/materials/6061-aluminum) |
-| 47 | Chassis | Tail badge | black zirconia 3Y-TZP 0.5, laser cut + mark | 1 | 3.00 | 3.00 | E | no source yet |
-| 48 | Printed | Cockpit module | MJF PA12: cell cage, XIAO cradle, camera, antenna spine, two slotted side boxes | 1 | 6.00 | 6.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 49 | Printed | Servo clamp | MJF PA12, strap + slotted cheeks | 1 | 1.50 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 50 | Printed | Harness lid | MJF PA12, over the deck wires | 1 | 1.50 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 51 | Printed | Cockpit cover | MJF PA12 dyed black, vapour smoothed | 1 | 6.00 | 6.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 52 | Printed | Cover enamel fill | volt / blue / silver, hand filled | 1 | 0.30 | 0.30 | E | no source yet |
-| 53 | Printed | Crash box | MJF PA12, holds the front lamp carrier + 2 magnets | 1 | 2.50 | 2.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 54 | Printed | Lamp carriers | MJF PA12 0.8, dyed black, front + rear (were FR4 lamp boards) | 2 | 0.30 | 0.60 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 55 | Printed | Rear pod gearbox | MJF PA12 | 1 | 3.00 | 3.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 46 | Chassis | Cell guard | black FR4 (G10) sheet 0.25, 30.4 x 18.7, bonded on the ladder plate under the cell | 1 | 0.15 | 0.15 | E | no source yet |
+| 47 | Chassis | Deck badge | 6061 0.5, black anodise, laser engraved | 1 | 0.80 | 0.80 | E | [link](https://sendcutsend.com/materials/6061-aluminum) |
+| 48 | Chassis | Tail badge | black zirconia 3Y-TZP 0.5, laser cut + mark | 1 | 3.00 | 3.00 | E | no source yet |
+| 49 | Printed | Cockpit module | MJF PA12: cell cage, XIAO cradle, camera, antenna spine, two slotted side boxes | 1 | 6.00 | 6.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 50 | Printed | Servo clamp | MJF PA12, strap + slotted cheeks | 1 | 1.50 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 51 | Printed | Harness lid | MJF PA12, over the deck wires | 1 | 1.50 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 52 | Printed | Cockpit cover | MJF PA12 dyed black, vapour smoothed; rib cage (v4.1) | 1 | 6.00 | 6.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 53 | Printed | Cover enamel fill | volt / blue / silver, hand filled | 1 | 0.30 | 0.30 | E | no source yet |
+| 54 | Printed | Crash box | MJF PA12, front lamp grille printed in one piece (v4.1) + 2 magnets | 1 | 2.50 | 2.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 55 | Printed | Rear pod gearbox | MJF PA12, truss beam, rear lamp carrier printed in one piece (v4.1) | 1 | 3.00 | 3.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
 | 56 | Printed | Rack bar | MJF PA12 on the servo slider | 1 | 1.00 | 1.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
 | 57 | Printed | Skid buttons | MJF PA12, 1.3 proud | 6 | 0.25 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
 | 58 | Printed | Tyres | TPU 85A (MJF/SLS) or cast urethane 30-40A | 4 | 1.50 | 6.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
@@ -102,10 +102,10 @@
 | 61 | Titanium | Knuckles L/R | Ti-6Al-4V SLM, bores reamed | 2 | 10.00 | 20.00 | E | [link](https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting) |
 | 62 | Fasteners | Wheel nuts | Thin hexagon nut M1.6 ISO 4035 / DIN 439-B, A2 | 4 | 0.10 | 0.40 | E | [link](https://accu-components.com/us/) |
 
-**Per car: $239.45** (stock $100.95, custom $138.50; of which $175.65 is estimate or unverified SKU). **100 cars: $23,945.**
+**Per car: $239.00** (stock $100.95, custom $138.05; of which $175.20 is estimate or unverified SKU). **100 cars: $23,900.**
 <!-- BOM:END -->
 
-## מ-214$ ל-239$
+## מ-214$ ל-239$ (v4.1)
 | שלב | $ |
 |---|---|
 | v3.9 | 214.48 |
@@ -114,7 +114,9 @@
 | v4.0 | 234.78 |
 | עדכון מחיר: בקר מנוע 5.95 ← 4.63 | −1.32 |
 | עדכון מחיר: מאריך סרוו 3.00 ← 8.99 | +5.99 |
-| **היום** | **239.45** |
+| v4.1: תושבות הפנסים אוחדו לקופסת הריסוק ולפוד | −0.60 |
+| v4.1: יריעת מגן מתחת לסוללה | +0.15 |
+| **היום** | **239.00** |
 
 ## איפה הכסף
 - **טיטניום** (4 חישוקים, 2 פרקים): 68$, הסעיף הגדול ביותר, וכולו הערכה. לגרסת Garage אפשר חישוקים ופרקים מ‑PA12: AEQUITAS נשמר כל עוד כל מכוניות המקצה זהות.
