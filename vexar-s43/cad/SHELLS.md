@@ -8,9 +8,9 @@ Owner: "I want the shell to look exactly like this, only without Subaru's symbol
 
 | | Value |
 |---|---|
-| Size | 107.4 x 43.5 x 28.2 mm (44.0 over the rear wheel nuts), top at z 32.6 |
+| Size | 104.1 x 43.5 x 28.2 mm (44.0 over the rear wheel nuts), top at z 32.6 |
 | Scale | 1:41 (24.4 mm per metre), so the body meets the chassis' wheelbase (61.5) undistorted |
-| Mass | 9.3 g PA12 (calculated) |
+| Mass | 9.1 g PA12 (calculated) |
 | Wall | p5 0.82, median 1.20 mm |
 | Colour | plain white; no grooves or painted lines on the curves |
 | Emblem | Apex V, 5.8 mm wide in the lower intake; 8.1 x 5.4 mm on the flat face between the tail lamps, 0.6 mm proud, main stroke 0.66 mm, 0.4 at the tips of the outer swoosh (owner, 2026-12-24). The front one still has 0.42 mm bars |
@@ -21,13 +21,15 @@ Owner: "I want the shell to look exactly like this, only without Subaru's symbol
   - bonnet: one calm bulge whose edges run straight from the inner lamp corner to the foot of the screen (`bonnet_form()`), near-rectangular vents with a raised rim and one blade, a wide short scoop;
   - rear screen: wider towards the boot, with five louvres. Each is a real 0.9 mm step (`lou_zone()`). It is closed, not an opening;
   - wider cabin and wing; wider, shorter roof vent.
-  - Not copied: our nose is about 0.15 m (real scale) longer than the picture, because the crash box and magnets sit in it; headlamps, bumper blades and exhaust are not modelled.
+  - bonnet slope and nose (owner, 2026-12-24, second pass): the top line was measured from the side picture with both wheel centres laid on ours. The bonnet now climbs about 10 degrees (was about 5.5) and the nose is 3.8 mm shorter, as in the picture. Our whole line sits 1 mm lower than the picture's, evenly, so that it meets the lamps and the belt line;
+  - shoulder line (owner's red line): `SHOULDER` runs from the lamp over the front arch and along the door in one calm rise. No hump at the mirror;
+  - Not copied: headlamps, bumper blades and exhaust are not modelled.
 - **Side intakes, both sides:** the door skin rolls inwards to a tall leaning slot, a frame flush with the body behind it, one blade. Open right through: air to the motor on the right, to the electronics on the left. The cooling effect is not measured (`side_intake()`, `si_solids()`).
 - **Wheels on the zero line (owner, 2026-12-24):** the tyre's outer face is level with the arch lip at the top of the arch, front (21.03 mm from the centre line) and rear (21.69). `TRACK_F` 36.56, `TRACK_R` 37.88. The lip keeps its natural curve, so the tyre is up to 0.15 mm proud of it, or behind it, elsewhere. A hidden bevel behind the front lip gives the steered tyre room at full bump.
 - **Chassis changes for it:** front track 33 -> 36.56 mm, rear 37 -> 37.88, left shoulder of the cockpit cover leans in, 15-spoke rims, thin M1.6 hexagon wheel nuts. The camera did not move. The wider front track raises the steering scrub from 3.1 to 4.9 mm: the servo works about 57 % harder than at 33 mm and 19 % harder than at 35 (calculated in proportion to scrub, **not tested**). If the steering feels slow on the first car, bring the front track in first.
 - **Colours are pictures only:** metallic blue body, white rims, dark bonnet panel, scoops, wing, mirrors and splitter (`render/studio_wr1.py`, `LOOK=blue|white`). The printed part is one plain colour; the dark parts need paint or film. The earlier team and signature pictures (`wr1_team_hero.jpg`, `wr1_signature_hero.jpg`) show the shell before this redesign.
 - **Legal hold:** this is a real car's design. Removing the badges does not clear it. Not to be sold or published until the attorney clears it or a licence exists.
-- **Gate:** `python shell_check.py ref/WR1.stl`. Result: PASS on 2026-12-24: smallest gap 0.33 mm (camera module), tyres 0.41 in steering and full bump, camera view 37.3% covered (GT-R reference about 42%)
+- **Gate:** `python shell_check.py ref/WR1.stl`. Result: PASS on 2026-12-24: smallest gap 0.33 mm (camera module), tyres 0.37 in steering and full bump, camera view 43.2% covered (37.3% before the steeper bonnet) (GT-R reference about 42%)
 - Nothing has been printed or driven yet.
 
 

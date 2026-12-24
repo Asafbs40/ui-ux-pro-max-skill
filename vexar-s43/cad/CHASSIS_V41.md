@@ -34,7 +34,7 @@ The plate and the nose are about half as stiff as before. That is the price of t
 Thicker rails were compared: 1.8 mm rails kept 40 % at -29 % metal, 2.6 mm (chosen) 48 % at -25 %, 3.0 mm 53 % at -22 %.
 
 ## Checks on the final CAD
-- Shell gate PASS: smallest gap 0.35 mm (cockpit cover), camera view 36.8 % covered, unchanged. Later the same day the shell was redesigned and the track widened to 36.56 / 37.88 mm so the wheels sit on the zero line: smallest gap 0.33 mm, view 37.3 % covered (`SHELLS.md`).
+- Shell gate PASS: smallest gap 0.35 mm (cockpit cover), camera view 36.8 % covered, unchanged. Later the same day the shell was redesigned and the track widened to 36.56 / 37.88 mm so the wheels sit on the zero line: smallest gap 0.33 mm, view 43.2 % covered (`SHELLS.md`).
 - No new overlap at 0 and +-25 deg. At wheelbase 59 two insulated motor wires touch (0.19 mm3); none new at 66.
 - Ramps PASS with the same clearance: 2.00 mm, 1.11 at full bump.
 - Print rule (0.8 wall): every printed part passes except the pod (4.7 % of the surface under 0.8; v4.0 3.6 %). The thin places are the ones v4.0 already had, round the motor seat and the cage screw. The cover, flagged in v4.0, now passes.

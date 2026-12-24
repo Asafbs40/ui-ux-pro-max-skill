@@ -2,7 +2,7 @@
  "stl": "WR1.stl",
  "wb": 61.5,
  "size": {
-  "value": "L 107.4 W 43.5 top 32.7, width over rear arches 43.5",
+  "value": "L 104.1 W 43.5 top 32.7, width over rear arches 43.5",
   "result": "INFO",
   "note": "scale rule >= 44.5; the clearance check below is the real test"
  },
@@ -12,17 +12,17 @@
   "note": ""
  },
  "mass": {
-  "value": "9.3 g PA12",
+  "value": "9.1 g PA12",
   "result": "INFO",
   "note": "proposal <= 12 g for the GT-R class"
  },
  "wall": {
-  "value": "p5 0.82 / p50 1.20 / p95 3.53 mm",
+  "value": "p5 0.84 / p50 1.20 / p95 3.47 mm",
   "result": "PASS",
   "note": ""
  },
  "magnet_F": {
-  "value": "needs top z 17.7, stud range 14.7-20.7",
+  "value": "needs top z 17.0, stud range 14.7-20.7",
   "result": "PASS",
   "note": ""
  },
@@ -39,26 +39,26 @@
    "bump": 0.0
   },
   {
-   "part": "tyre_front_L",
-   "gap": 0.41,
-   "steer": -20,
-   "bump": 0.6
-  },
-  {
    "part": "tyre_front_R",
-   "gap": 0.41,
+   "gap": 0.37,
    "steer": 20,
    "bump": 0.6
   },
   {
-   "part": "cockpit_cover",
-   "gap": 0.65,
+   "part": "tyre_front_L",
+   "gap": 0.38,
+   "steer": -25.0,
+   "bump": 0.6
+  },
+  {
+   "part": "magnets_front",
+   "gap": 0.57,
    "steer": 0,
    "bump": 0.0
   },
   {
-   "part": "magnets_front",
-   "gap": 0.66,
+   "part": "cockpit_cover",
+   "gap": 0.65,
    "steer": 0,
    "bump": 0.0
   },
@@ -87,7 +87,7 @@
   "note": ""
  },
  "camera": {
-  "value": "37.3 % of the view covered",
+  "value": "43.2 % of the view covered",
   "result": "INFO",
   "note": "GT-R V2 reference ~42 %"
  },

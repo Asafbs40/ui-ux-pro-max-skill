@@ -30,8 +30,8 @@ def paint():
         return k.outputs[0]
     x, y, z = p.outputs; ay = n.new("ShaderNodeMath"); ay.operation = "ABSOLUTE"; l.new(y, ay.inputs[0]); ay = ay.outputs[0]
     mir = m("MULTIPLY", m("MULTIPLY", m("GREATER_THAN", ay, .715), m("GREATER_THAN", z, .885)), m("LESS_THAN", x, 1.0)); wing = m("MULTIPLY", m("GREATER_THAN", x, 2.86), m("MAXIMUM", m("GREATER_THAN", z, 1.03), m("MULTIPLY", m("GREATER_THAN", z, .952), m("GREATER_THAN", ay, .575))))
-    lip = m("MULTIPLY", m("LESS_THAN", x, -.55), m("LESS_THAN", z, .243)); k = m("MAXIMUM", m("MAXIMUM", mir, wing), lip)
-    rise = m("MINIMUM", m("MAXIMUM", m("MULTIPLY", m("SUBTRACT", ay, .235), 1.6), 0.0), .245); bon = m("MULTIPLY", m("MULTIPLY", m("GREATER_THAN", x, m("ADD", rise, -.345)), m("LESS_THAN", x, .62)), m("MULTIPLY", m("LESS_THAN", ay, .672), m("MULTIPLY", m("GREATER_THAN", z, .78), m("LESS_THAN", z, .915))))      # dark rear bonnet panel with the scoop
+    lip = m("MULTIPLY", m("LESS_THAN", x, -.40), m("LESS_THAN", z, .243)); k = m("MAXIMUM", m("MAXIMUM", mir, wing), lip)
+    rise = m("MINIMUM", m("MAXIMUM", m("MULTIPLY", m("SUBTRACT", ay, .235), 1.6), 0.0), .245); bon = m("MULTIPLY", m("MULTIPLY", m("GREATER_THAN", x, m("ADD", rise, -.345)), m("LESS_THAN", x, .62)), m("MULTIPLY", m("LESS_THAN", ay, .672), m("MULTIPLY", m("GREATER_THAN", z, .78), m("LESS_THAN", z, .935))))      # dark rear bonnet panel with the scoop
     rv = m("MULTIPLY", m("MULTIPLY", m("GREATER_THAN", x, 1.0), m("LESS_THAN", x, 1.485)), m("MULTIPLY", m("LESS_THAN", ay, .205), m("GREATER_THAN", z, 1.20))); k = m("MAXIMUM", k, m("MAXIMUM", bon, rv))
     mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"; l.new(k, mx.inputs["Factor"]); mx.inputs["A"].default_value = (*lin(LOOK[0]), 1); mx.inputs["B"].default_value = (*lin("#17191c"), 1); l.new(mx.outputs["Result"], n["Principled BSDF"].inputs["Base Color"]); return q
 
