@@ -90,7 +90,7 @@ WB_RANGE = (59.0, 66.0)         # 7 mm: the rear pod slides in PCB slots -> fits
 # v3.9 (2026-12-24): the shell is scaled to the chassis, not the other way round (owner: "widen the shell, do not narrow the chassis").
 # WR1 needs one change: front track 33 -> 35 (stub axles 1.0 longer per side), so the front tyre fills the wide rally arch.
 _SHELL = os.path.basename(os.environ.get("VEXAR_BODY_STL", "WR1.stl")).split("_")[0].split(".")[0]
-SHELL_SET = {"WR1": dict(WB=WB_NOM, TRACK_F=35.0, TRACK_R=37.0)}.get(_SHELL, dict(WB=WB_NOM, TRACK_F=33.0, TRACK_R=37.0))
+SHELL_SET = {"WR1": dict(WB=WB_NOM, TRACK_F=36.56, TRACK_R=37.88)}.get(_SHELL, dict(WB=WB_NOM, TRACK_F=33.0, TRACK_R=37.0))
 v1.SPOKES = 15 if _SHELL == "WR1" else 5
 WB = float(os.environ.get("VEXAR_WB", SHELL_SET["WB"]))
 assert WB_RANGE[0] - 1e-6 <= WB <= WB_RANGE[1] + 1e-6, f"wheelbase {WB} outside {WB_RANGE}"
