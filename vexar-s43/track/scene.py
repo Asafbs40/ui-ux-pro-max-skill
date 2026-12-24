@@ -1,11 +1,11 @@
 """Photoreal 1:1 scene of VEXAR Circuit v3 (Blender 4.5 as a Python module, bpy, Cycles).
 
     python scene.py -- <outdir> <shots, comma separated> <samples>          RES=1920x1080 EXP=0 SCENERY=1
-    shots: overview, cams, car, cartop, carramp, C1..C9, fpv, fpv2, fpv3
+    shots: overview, cams, car, cartop, carramp, C1..C9, fpv, fpv2, fpv3, fpv4 (fpv, fpv2, fpv3 in the city, fpv4 in the desert), rally, street, stage, blvd; RALLY=0: all tarmac
 
 Everything is built in millimetres from track_plan.py / deck.py and scaled once (0.001); the cars are the CAD model
 out_v2/VEXAR_S43_v2.glb (chassis, no shell) at the same scale, so sizes in the picture are the real sizes.
-Scenery: a Negev landscape in light foam (no metal). It stays off the lanes, the pit, the ad slots and out from under the decks'
+Scenery: left half Negev desert with a cast rally road (rally.py), right half a city at night with a street (street.py), all light foam (no metal). It stays off the lanes, the pit, the ad slots and out from under the decks'
 clear height. Smooth, matt, low-detail shapes on purpose: busy texture makes the car's JPEG frames bigger, which costs latency."""
 import json, math, os, sys
 import numpy as np
@@ -16,7 +16,9 @@ g = {"__file__": os.path.join(HERE, "..", "cad", "render", "blender_photo.py"), 
 exec(compile(_photo, "blender_photo", "exec"), g)                      # imports the car, gives it its materials
 import bpy, mathutils
 sys.argv = ["x"]; sys.path.insert(0, HERE)
-import track_plan as T, deck as D
+import track_plan as T, deck as D, rally as RY
+RALLY = os.environ.get("RALLY", "1") == "1"; STAGE = RY.MASK if RALLY else np.zeros(len(T.C), bool); RZ = RY.height(T.s) if RALLY else np.zeros(len(T.C))      # rally stage: rally.py
+_kh = np.unwrap(np.arctan2(*(np.roll(T.C, -1, 0) - np.roll(T.C, 1, 0)).T[::-1])); _kk = np.roll(_kh, -15) - np.roll(_kh, 15); _kk = ((_kk + math.pi) % (2 * math.pi) - math.pi) / (30 * T.LAP / len(T.C)); KS = np.convolve(np.r_[_kk[-25:], _kk, _kk[:25]], np.ones(51) / 51, "valid")
 sc, mat, srgb, root = bpy.context.scene, g["mat"], g["srgb"], g["root"]
 V = mathutils.Vector; rng = np.random.default_rng(7)
 
@@ -34,7 +36,7 @@ def place(i, e=0.0, name="car_i"):
     """Car with its front axle at centreline sample i, e mm left of the centreline, following the slope."""
     n = len(T.C); step = T.LAP / n; j = (i - int(61.5 / step)) % n
     def P(q):
-        t = T.C[(q + 1) % n] - T.C[q - 1]; t = t / np.linalg.norm(t); c = T.C[q] + e * np.array([-t[1], t[0]]); return np.r_[c, T.Z[q]]
+        t = T.C[(q + 1) % n] - T.C[q - 1]; t = t / np.linalg.norm(t); c = T.C[q] + e * np.array([-t[1], t[0]]); return np.r_[c, T.Z[q] + RZ[q]]
     f, r = P(i), P(j); d = V(f - r).normalized()
     left = V((0, 0, 1)).cross(d).normalized(); up = d.cross(left)
     M = mathutils.Matrix((-d, -left, up)).transposed().to_4x4(); M.translation = V(f / 1000 + np.array([0, 0, .0002]))
@@ -52,7 +54,7 @@ def mesh(name, v, f, m, smooth=False, col=None):
 
 
 TN = np.roll(T.C, -1, 0) - np.roll(T.C, 1, 0); TN /= np.linalg.norm(TN, axis=1, keepdims=True); NR = np.c_[-TN[:, 1], TN[:, 0]]
-def pt(i, e, dz): return np.c_[T.C[i] + e * NR[i], T.Z[i] + dz]
+def pt(i, e, dz): return np.c_[T.C[i] + e * NR[i], T.Z[i] + RZ[i] + dz]
 
 
 def runs(mask):
@@ -88,33 +90,37 @@ def tube(name, a, b, ra, rb, m, k=14):
 
 
 NIGHT = os.environ.get("MOOD", "night") == "night"      # the look only: same lamps on the road in both moods (see README)
-asphalt = mat("asphalt", srgb("#43474d"), 0, .82); asphalt2 = mat("pit_asphalt", srgb("#34383e"), 0, .85); white = mat("line_white", srgb("#eef0f2"), 0, .6)
+asphalt = mat("asphalt", srgb("#3c4046"), 0, .74); import street as ST; _nt = asphalt.node_tree; _rgb = _nt.nodes.new("ShaderNodeRGB"); _rgb.outputs[0].default_value = (*srgb("#3c4046"), 1); ST.grain(_nt, _rgb.outputs[0], 26, .86, 1.12)
+asphalt2 = mat("pit_asphalt", srgb("#34383e"), 0, .85); white = mat("line_white", srgb("#eef0f2"), 0, .6)
 ply = mat("birch_ply", srgb("#1b1e23" if NIGHT else "#c9a877"), 0, .55); post = mat("post_wood", srgb("#2a2d32"), 0, .5); volt = mat("volt", srgb("#E4FF00"), 0, .4); blue = mat("blue", srgb("#0088FF"), 0, .4)
 if NIGHT:                                   # light lines on the outside of the decks, below the road surface: never on the driver's own road, but the upper deck's line is visible from the ground floor
-    volt = mat("volt_line", srgb("#E4FF00"), 0, .4, emit=srgb("#E4FF00"), estr=1.6); blue = mat("blue_line", srgb("#0088FF"), 0, .4, emit=srgb("#0088FF"), estr=2.2)
+    blue = mat("blue_line", srgb("#0088FF"), 0, .4, emit=srgb("#0088FF"), estr=2.2)
+conc, rockp = mat("concrete", srgb("#83868b"), 0, .85), mat("rock_post", srgb("#8c7559"), 0, .95)
 black = mat("chk_black", srgb("#0c0e11"), 0, .5); led = mat("led", (1, 1, 1), 0, .5, emit=(1, .97, .92), estr=float(os.environ.get("LED", 9)))
 rail = mat("clear_rail", (.9, .96, 1), 0, .03); rail.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = .10
 trim = mat("rail_edge", srgb("#dfeaf2"), 0, .2); tcol = mat("table_skirt", srgb("#15181c"), 0, .6)
 
 W2 = T.TW / 2; up = T.Z > 1; allm = np.ones(len(T.C), bool); high = T.Z > 125
-ribbon("road", ~up, [(-W2, 1.0), (W2, 1.0)], asphalt); ribbon("road_up", up, [(-W2, .5), (W2, .5)], asphalt)
-for sg in (-1, 1): ribbon("edge", allm, [(sg * (W2 - 12), 1.6), (sg * (W2 - 4), 1.6)], white)
-dash = np.arange(len(T.C)) % 24 < 9; ribbon("dash", dash, [(-3, 1.6), (3, 1.6)], white, 1)
+ribbon("road", ~up & ~STAGE, [(-W2, 1.0), (W2, 1.0)], asphalt); ribbon("road_up", up & ~STAGE, [(-W2, .5), (W2, .5)], asphalt)
+for sg in (-1, 1): ribbon("edge", allm & ~STAGE, [(sg * (W2 - 12), 1.6), (sg * (W2 - 4), 1.6)], white)
+dash = np.arange(len(T.C)) % 24 < 9; ribbon("dash", dash & ~STAGE, [(-3, 1.6), (3, 1.6)], white, 1)
 dk = T.Z > 11; ribbon("deck", dk, [(-W2 - 20, -.6), (W2 + 20, -.6), (W2 + 20, -10), (-W2 - 20, -10)], ply, 1)
-for nm, mk, m in (("fascia_up", high, volt), ("fascia_low", up & ~high, blue)):
-    for sg in (-1, 1): ribbon(nm, mk, [(sg * (W2 + 20), -10), (sg * (W2 + 22), -10), (sg * (W2 + 22), -.8 if NIGHT else 2), (sg * (W2 + 20), -.8 if NIGHT else 2)], m)
+for nm, mk, m in (("fascia", up, conc),):
+    for sg in (-1, 1): ribbon(nm, mk & ~STAGE, [(sg * (W2 + 20), -10), (sg * (W2 + 22), -10), (sg * (W2 + 22), -.8 if NIGHT else 2), (sg * (W2 + 20), -.8 if NIGHT else 2)], m)
+trimd = mat("rail_edge_desert", srgb("#a8957a"), 0, .8)
 # guard rails: both sides of everything raised, outer side (right of an anticlockwise lap) of the ground floor where it runs by the table edge
 edge = np.minimum.reduce([T.C[:, 0], T.BX - T.C[:, 0], T.C[:, 1], T.BY - T.C[:, 1]]) < 330
 for sg, mk in ((1, up), (-1, up | edge)):
     ribbon("rail", mk, [(sg * (W2 + 7), 0), (sg * (W2 + 9), 0), (sg * (W2 + 9), T.RAIL_H), (sg * (W2 + 7), T.RAIL_H)], rail)
-    ribbon("rail_top", mk, [(sg * (W2 + 6.5), T.RAIL_H), (sg * (W2 + 9.5), T.RAIL_H), (sg * (W2 + 9.5), T.RAIL_H + 1.5), (sg * (W2 + 6.5), T.RAIL_H + 1.5)], trim)
+    for mk_, m_ in ((mk & ~STAGE, trim), (mk & STAGE, trimd)): ribbon("rail_top", mk_, [(sg * (W2 + 6.5), T.RAIL_H), (sg * (W2 + 9.5), T.RAIL_H), (sg * (W2 + 9.5), T.RAIL_H + 1.5), (sg * (W2 + 6.5), T.RAIL_H + 1.5)], m_)
 if NIGHT: ribbon("deck_under", dk, [(-W2 - 19, -10.4), (W2 + 19, -10.4)], mat("under_white", srgb("#f1f2f3"), 0, .9))      # white underside: bounces light onto the ground floor
-ribbon("under_led", T.Z > 90, [(-5, -11), (5, -11)], led)
+for e_ in ((-115, 0, 115) if RALLY else (0,)): ribbon("under_led", T.Z > 90, [(e_ - 5, -11), (e_ + 5, -11)], led)      # three strips: a gravel-coloured road sends back less light than tarmac
 U = D.supports()
 for u in U:
     a, b, z = np.array(u["a"]), np.array(u["b"]), u["z"] - 10
-    for q in (a, b): tube("post", (*q, 0), (*q, z), 10, 10, post)
-    c = (a + b) / 2; box("beam", (*c, z - 15), (np.linalg.norm(b - a) + 20, 20, 30), post, math.atan2(*(b - a)[::-1]))
+    c = (a + b) / 2; pm = rockp if RALLY and c[0] < RY.SPLIT_X else conc
+    for q in (a, b): tube("post", (*q, 0), (*q, z), 10, 10, pm)
+    box("beam", (*c, z - 15), (np.linalg.norm(b - a) + 20, 20, 30), pm, math.atan2(*(b - a)[::-1]))
 p = T.PIT["path"]; dv = np.gradient(p, axis=0); dv /= np.linalg.norm(dv, axis=1, keepdims=True); nn = np.c_[-dv[:, 1], dv[:, 0]] * T.PIT["w"] / 2; n = len(p)
 mesh("pit", np.r_[np.c_[p + nn, np.full(n, .5)], np.c_[p - nn, np.full(n, .5)]], [(q, q + 1, n + q + 1, n + q) for q in range(n - 1)], asphalt2)
 for j in range(T.PIT["boxes"]):
@@ -129,6 +135,8 @@ gy = (T.START_Y - W2 - 24, T.START_Y + W2 + 24)
 for y in gy: box("gantry", (GX_, y, 85), (18, 14, 170), black)
 if not (SCENERY and os.environ.get("DRESS", "1") == "1"): box("gantry_top", (GX_, T.START_Y, 176), (22, gy[1] - gy[0] + 14, 34), black); box("gantry_line", (GX_, T.START_Y, 158), (23, gy[1] - gy[0] + 14, 4), volt)
 for j in range(5): box("start_light", (GX_ - 12, T.START_Y - 80 + 40 * j, 178), (3, 16, 16), g["M"]["led_r"])
+if RALLY:
+    import street as ST; ST.rally(globals())
 # table and hangar floor
 box("table", (3000, 1250, -45), (6000, 2500, 89), tcol); mesh("base", [(0, 0, -.2), (6000, 0, -.2), (6000, 2500, -.2), (0, 2500, -.2)], [(0, 1, 2, 3)], mat("ground", srgb("#a8967c"), 0, .95))
 mesh("hangar", [(-9000, -9000, -900), (15000, -9000, -900), (15000, 12000, -900), (-9000, 12000, -900)], [(0, 1, 2, 3)], mat("hangar_floor", srgb("#1a1d21"), 0, .45))
@@ -158,13 +166,15 @@ if SCENERY:
     mesa = np.floor(H / 34) * 34 + 34 * np.clip((H / 34 % 1 - .55) / .45, 0, 1) ** 1.5; H = .35 * H + .65 * mesa          # soft rock terraces
     H = H.reshape(X.shape)
     for _ in range(2): H[1:-1, 1:-1] = (H[1:-1, 1:-1] * 4 + H[:-2, 1:-1] + H[2:, 1:-1] + H[1:-1, :-2] + H[1:-1, 2:]) / 8
+    cx = RY.SPLIT_X + 26 * np.sin(Q[:, 1] / 61) + 14 * np.sin(Q[:, 1] / 23 + 1); CITY = (Q[:, 0] > cx) if RALLY else np.zeros(len(Q), bool); wc = np.clip((Q[:, 0] - cx + 170) / 170, 0, 1).reshape(X.shape); wc = wc * wc * (3 - 2 * wc) if RALLY else 0 * wc; H = H * (1 - wc) + 3.0 * wc      # flat city, dunes run out before it
     H = np.where(d.reshape(X.shape) <= 0, -.1, H); ny, nx = X.shape
-    a, b, c = (np.array(srgb(h)) for h in (("#57483e", "#6b4a3a", "#8a6650") if NIGHT else ("#a8967c", "#a98767", "#cdbda2"))); t = np.clip(H.ravel() / 150, 0, 1)[:, None]
+    a, b, c = (np.array(srgb(h)) for h in (("#77644c", "#836a4d", "#a58d6b") if NIGHT else ("#a8967c", "#a98767", "#cdbda2"))); t = np.clip(H.ravel() / 150, 0, 1)[:, None]
     band = (.5 + .5 * np.sin(H.ravel() / 7.0))[:, None] * np.clip(t * 4, 0, 1) * .22
     col = np.where(t < .5, a + (b - a) * t * 2, b + (c - b) * (t * 2 - 1)) * (1 - band)
-    sand = mat("sand", (1, 1, 1), 0, .95); nt = sand.node_tree; vc = nt.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "col"; nt.links.new(vc.outputs[0], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    sand = mat("sand", (1, 1, 1), 0, .95); nt = sand.node_tree; vc = nt.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "col"; import street as ST; ST.grain(nt, vc.outputs[0], 38, .80, 1.18, .5)
     k = (np.arange(ny - 1)[:, None] * nx + np.arange(nx - 1)[None]).ravel()
-    mesh("terrain", np.c_[Q, H.ravel()], np.c_[k, k + 1, k + nx + 1, k + nx], sand, True, col)
+    mesh("terrain", np.c_[Q, H.ravel()], (F_ := np.c_[k, k + 1, k + nx + 1, k + nx])[~CITY[k]], sand, True, col)
+    if CITY.any(): mesh("terrain_city", np.c_[Q, H.ravel()], F_[CITY[k]], ST.paving(globals()))
     # planting: only where nothing passes above; heights are true 1:43 (palm 8-10 m, acacia 4-5 m, shrub 1 m)
     leaf, leaf2, trunk, stone = mat("palm_leaf", srgb("#33452c" if NIGHT else "#5d7a3a"), 0, .8), mat("acacia_leaf", srgb("#3d4a30" if NIGHT else "#6f7f45"), 0, .9), mat("trunk", srgb("#6b4f35"), 0, .9), mat("limestone", srgb("#8d7a68" if NIGHT else "#d8c3a0"), 0, .9)
     camd = np.min([np.hypot(Q[:, 0] - c[1], Q[:, 1] - c[2]) for c in T.CAMS if c[3] < 1000], 0)
@@ -193,24 +203,26 @@ if SCENERY:
                 tt = np.clip(((Q - s_[:2]) @ v_) / (v_ @ v_), k0, 1); sight |= np.hypot(*(Q - (s_[:2] + tt[:, None] * v_)).T) < 62
     used = [np.array([1545., 1290.]), np.array([1545., 1200.])] if NIGHT else []
     def spots(n_, need_d, need_r, gap, sector=None):
-        ok = ~((Q[:, 0] > 760) & (Q[:, 0] < 1440) & (Q[:, 1] > 740) & (Q[:, 1] < 1220)) & (Q[:, 1] > 420) & (Q[:, 0] > 60) & (Q[:, 0] < 5940) & (d > need_d) & (dr > need_r) & (camd > 130) & (postd > 45) & ~(sight & (need_d >= 30)); idx = np.where(ok)[0]; got = 0
+        ok = ~((Q[:, 0] > 760) & (Q[:, 0] < 1440) & (Q[:, 1] > 740) & (Q[:, 1] < 1220)) & ~(wc.ravel() > .3) & (Q[:, 1] > 420) & (Q[:, 0] > 60) & (Q[:, 0] < 5940) & (d > need_d) & (dr > need_r) & (camd > 130) & (postd > 45) & ~(sight & (need_d >= 30)); idx = np.where(ok)[0]; got = 0
         for q in rng.permutation(idx):
             if all(np.hypot(*(Q[q] - u_[:2])) > gap for u_ in used): used.append(Q[q]); got += 1; yield Q[q][0], Q[q][1], max(0, hz[q])
             if got >= n_: return
     for x, y, z in spots(16, 30, 85, 105): palm(x, y, z, rng.uniform(150, 215))
     for x, y, z in spots(20, 30, 60, 95): acacia(x, y, z, rng.uniform(80, 115))
     if DRESS:
-        for x, y, h in ((4500, 1590, 190), (4690, 1650, 165), (4690, 1370, 185), (4500, 1400, 150)): palm(x, y, 0, h)
+        for x, y, h in ((895, 1500, 190), (1310, 1645, 165), (925, 1640, 150), (1325, 1500, 175)): palm(x, y, 0, h)
         clear = lambda x, y: min(np.hypot(*(T.C[T.Z <= 70] - [x, y]).T).min() - W2, np.hypot(*(T.PIT["path"] - [x, y]).T).min() - 70) > 12
         DR.build(globals())
-    ok = np.where((d > 14) & (cap > 60) & (camd > 60) & (postd > 25))[0]
-    for q in rng.choice(ok, 300): ico((*Q[q], max(0, hz[q]) + 2), rng.uniform(5, 15), stone if rng.random() < .6 else leaf2, .7, .16, 1)
+        if RALLY: ST.city(globals())
+    ok = np.where((d > 14) & (wc.ravel() < .5) & (cap > 60) & (camd > 60) & (postd > 25))[0]
+    for q in rng.choice(ok, 420): ico((*Q[q], max(0, hz[q]) + 2), rng.uniform(5, 15), stone if rng.random() < .6 else leaf2, .7, .16, 1)
     # backdrop: three layers of matt desert ridges on a board behind the table (audience is at the front)
     for y, hh, cc, sd in ((2850, 760, "#34303f" if NIGHT else "#b3a8a4", 1), (2720, 520, "#201f2d" if NIGHT else "#a08e80", 2), (2590, 300, "#12131b" if NIGHT else "#8f7862", 3)):
         x = np.linspace(-900, 6900, 160); r2 = np.random.default_rng(sd); ph = r2.uniform(0, 6, 5); z = hh * (.62 + .2 * np.sin(x / 900 + ph[0]) + .12 * np.sin(x / 390 + ph[1]) + .05 * np.sin(x / 140 + ph[2])); z = .5 * z + .5 * np.round(z / (hh * .14)) * hh * .14
-        z = z * (.62 if NIGHT else 1); mesh("ridge", np.r_[np.c_[x, np.full(160, y), np.full(160, -90)], np.c_[x, np.full(160, y), z]], [(q, q + 1, 161 + q, 160 + q) for q in range(159)], mat("ridge%d" % sd, srgb(cc), 0, 1))
+        z = z * (.62 if NIGHT else 1); z = z * (np.clip((3500 - x) / 900, .02, 1) if RALLY else 1); mesh("ridge", np.r_[np.c_[x, np.full(160, y), np.full(160, -90)], np.c_[x, np.full(160, y), z]], [(q, q + 1, 161 + q, 160 + q) for q in range(159)], mat("ridge%d" % sd, srgb(cc), 0, 1))
     sky = mat("sky_board", srgb("#c3cfd8"), 0, 1); mesh("sky", [(-1200, 2950, -90), (7200, 2950, -90), (7200, 2950, 1150), (-1200, 2950, 1150)], [(0, 1, 2, 3)], sky)
     if NIGHT: DR.dusk(globals())
+    if RALLY: ST.skyline(globals())
     # check: no scenery vertex inside the space a car needs (lane + rails, from the road up to 60 mm); cars are 30 mm high
     P_ = np.concatenate([np.array([tuple(o.matrix_world @ v.co) for v in o.data.vertices]) for o in sc.objects if o.type == "MESH" and o.name.startswith(("terrain", "blob", "frond", "trunk", "dr_", "sign"))]) * 1000
     c6, z6 = T.C[::6], T.Z[::6]; bad = ctl = 0
@@ -262,7 +274,7 @@ def look(p, t, fov=None, f=None, fstop=None, focus=None):
 
 hero = at(3050, 1290, True); i_ramp = at(2080, 1650, False)
 fh, dh, lh = place(hero, 30); place((hero - 95) % N, -45); fr, drr, lr = place(i_ramp, 0)
-for i, e in ((at(3900, 250, False), 40), (at(3650, 250, False), -50), (at(5700, 1500, True), 0), (at(2400, 2250, False), -20), (at(700, 1900, True), 25)): place(i, e)
+for i, e in ((at(3900, 250, False), 40), (at(3650, 250, False), -50), (at(5700, 1500, True), 0), (at(2400, 2250, False), -20), (at(700, 1900, True), 25), (at(2300, 1290, True), 20), (at(3560, 1050, True), -30), (at(560, 2060, False), 15), (at(4700, 2250, False), 20), (at(4500, 2010, True), 0)): place(i, e)
 xp = T.PIT['path']; o = bpy.data.objects.new('car_pit', None); o.instance_type = 'COLLECTION'; o.instance_collection = car; sc.collection.objects.link(o)      # one car in its pit box
 o.matrix_world = mathutils.Matrix.Translation((3.55, (T.PIT['y'] + 32) / 1000, .0008)) @ mathutils.Matrix.Rotation(math.pi, 4, 'Z')
 cam_models("cams" in SHOTS)
@@ -304,11 +316,18 @@ for s in sorted(SHOTS, key=lambda q: q == "pan"):      # pan last: it leaves the
     for o in sc.objects:                       # a camera must not film its own body
         if o.name.startswith(("cam_b", "cam_l", "ray")): o.hide_render = s[0] == "C" or s.startswith(("fpv", "car")) or (o.name.startswith("ray") and s != "cams")
     r.resolution_x, r.resolution_y = map(int, RES)
-    if s in ("overview", "cams"): look((2.35, -4.1, 2.45) if s == "overview" else (3.0, -3.7, 3.9), (3.0, 1.35, .24) if s == "overview" else (3.0, 1.55, .1), f=30)
+    if s in ("overview", "cams"): look((3.0, -3.55, 2.05) if s == "overview" else (3.0, -3.7, 3.9), (3.0, 1.35, .24) if s == "overview" else (3.0, 1.55, .1), f=26 if s == "overview" else 30)
     elif s == "car": look(fh + dh * .135 + lh * -.10 + [0, 0, .062], fh - dh * .030 + lh * .006 + [0, 0, .013], f=42, fstop=13)
     elif s == "carramp": look(fr + drr * .30 + lr * .17 + [0, 0, .10], fr - drr * .01 + [0, 0, .02], f=62, fstop=13)
     elif s == "pan":           # a real pan: the car does 1.6 m/s, shutter 1/60 s, so the background moves 27 mm and the wheels turn 27 mm / tyre radius
         ip = at(3750, 900, True); f_, d2, l2 = place(ip, 40, "car_pan"); o = bpy.data.objects["car_pan"]; DR.spin(globals(), f_, d2, l2, o)
+    elif s == "rally":         # low, on the crest of the second roller
+        i_ = at(2300, 1290, True); f0 = np.r_[T.C[i_], T.Z[i_] + RZ[i_]] / 1000; d0 = np.r_[TN[i_], 0]; l0 = np.r_[NR[i_], 0]; look(f0 + d0 * .24 + l0 * -.08 + [0, 0, .050], f0 - d0 * .035 + [0, 0, .016], f=40, fstop=11)
+    elif s == "stage": look((3.0, -1.15, 1.25), (3.0, 1.35, .10), f=26)
+    elif s == "street":        # a car on the flyover, the city behind it
+        i_ = at(4500, 2010, True); f0 = np.r_[T.C[i_], T.Z[i_]] / 1000; d0 = np.r_[TN[i_], 0]; l0 = np.r_[NR[i_], 0]; look(f0 + d0 * .125 + l0 * .145 + [0, 0, .034], f0 - d0 * .035 + [0, 0, .037], f=28, fstop=11)
+    elif s == "blvd": look((5.62, .42, .62), (4.62, 1.32, .08), f=26)
+    elif s == "dunes": look((.42, .10, .74), (1.13, 1.42, .08), f=27)
     elif s == "plinth": look((1.705, 1.115, .165), (1.545, 1.295, .026), f=44, fstop=11)
     elif s == "lounge": look((3.235, .29, .155), (3.50, .66, .088), f=30)
     elif s == "low": look(fh + dh * .20 - lh * .075 + [0, 0, .024], fh - dh * .02 + [0, 0, .015], f=52, fstop=10)
@@ -316,7 +335,7 @@ for s in sorted(SHOTS, key=lambda q: q == "pan"):      # pan last: it leaves the
     elif s == "infield": look((1.75, -1.0, .92), (1.17, 1.15, .06), f=38)
     elif s == "cartop": look(fh - dh * .03 + [0, 0, .95], fh - dh * .0301, f=50); cam.rotation_euler = (0, 0, math.atan2(dh[1], dh[0]))
     elif s.startswith("fpv"):
-        i_fpv = at(*{"fpv": (4300, 480, True), "fpv2": (5650, 800, False), "fpv3": (3600, 1500, False)}[s]); n_ = len(T.C); f_ = np.r_[T.C[i_fpv], T.Z[i_fpv]] / 1000; d2 = np.r_[TN[i_fpv], 0]; look(f_ - d2 * .0263 + [0, 0, .0248], f_ + d2 * 1.0 - d2 * .0263 + [0, 0, .0248 - math.tan(math.radians(6))], fov=55)
+        i_fpv = at(*{"fpv": (4300, 480, True), "fpv2": (5650, 800, False), "fpv3": (3600, 1500, False), "fpv4": (1150, 2250, False)}[s]); n_ = len(T.C); f_ = np.r_[T.C[i_fpv], T.Z[i_fpv]] / 1000; d2 = np.r_[TN[i_fpv], 0]; look(f_ - d2 * .0263 + [0, 0, .0248], f_ + d2 * 1.0 - d2 * .0263 + [0, 0, .0248 - math.tan(math.radians(6))], fov=55)
     else:
         q = next(c for c in T.CAMS if c[0] == s); look(np.array(q[1:4]) / 1000, np.array(q[4]) / 1000, fov=q[5])
         if s == "C1": cam.rotation_euler = (0, 0, 0)

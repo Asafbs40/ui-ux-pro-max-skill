@@ -9,7 +9,7 @@ R, O = sys.argv[1:3]; im = lambda n: Image.open(os.path.join(R, n + ".png")).con
 F = lambda s, b=True: ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf" % ("-Bold" if b else ""), s)
 BG, BL, SI, W = "#0C0E11", "#0088FF", "#D1D5DB", "#ffffff"
 save = lambda a, n: a.save(os.path.join(O, n), quality=90)
-a = im("overview"); w, h = a.size; save(a.crop((0, int(h * .13), w, int(h * .87))), "vexar_circuit_scene.jpg"); save(im("car"), "s43_on_track.jpg")
+a = im("overview"); w, h = a.size; save(a.crop((0, int(h * .20), w, int(h * .79))), "vexar_circuit_scene.jpg"); save(im("car"), "s43_on_track.jpg")
 
 # 1:1 top view with dimensions; the lines come from projected 3D points, not from hand-placed pixels
 a = im("cartop"); d = ImageDraw.Draw(a); w, h = a.size; q = js("cartop"); b = q["box"]; P = {k: (x * w, (1 - y) * h) for k, (x, y) in q["px"].items()}
@@ -44,8 +44,8 @@ def best(i):
     c = [(v["signs"][i]["px_high_1080"], v["signs"][i]["frame_pct"], k) for k, v in VIS.items() if i in v["signs"] and v["signs"][i]["px_high_1080"] >= 40 and v["signs"][i]["frame_pct"] >= .3 and (i, k) not in TURNED]      # our own floor for "clear"
     return sorted(c, key=lambda q: -q[1])
 HEB = {"T_arch": "שער הזינוק, שני הצדדים", "T_podium": "קיר הפודיום", "S4_arch": "שער מעל הקומה העליונה, סקטור 2", "S5_pitwall": "קיר הפיטס, שני הצדדים", "S7_garage": "מבנה הפיטס, מעל הדלתות", "S6_tower": "מגדל הזמנים, ארבעה צדדים", "S1_ramp": "דופן הרמפה העולה", "S2_curve": "דופן הקומה העליונה, חזית ימין", "S3_curve": "דופן הקומה העליונה, חזית שמאל", "S3_back": "שלט חוצות מאחורי השולחן", "S7_skirt": "חזית השולחן, צד הקהל",
-       "T_infield_W": "לוגו על הקרקע, לולאה שמאלית", "T_infield_E": "לוגו על הקרקע, לולאה ימנית", "S1_bridge": "לוגו על הקרקע, בין הרמפות", "S2_end": "לוגו על הקרקע, קצה ימני", "S3_corner": "לוגו על הקרקע, ליד היציע"}
-ENG = {"T_infield_W": "ground logo, left loop", "T_infield_E": "ground logo, right loop", "S1_bridge": "ground logo, between the ramps", "S2_end": "ground logo, right end", "S3_corner": "ground logo, by the grandstand"}
+       "T_infield_W": "לוגו על הקרקע, לולאה שמאלית", "T_infield_E": "לוגו על הקרקע, לולאה ימנית", "S1_bridge": "לוגו על הקרקע, בין הרמפות", "S2_end": "לוגו על הקרקע, קצה ימני", "S3_corner": "לוגו על הקרקע, ליד הפודיום"}
+ENG = {"T_infield_W": "ground logo, left loop", "T_infield_E": "ground logo, right loop", "S1_bridge": "ground logo, between the ramps", "S2_end": "ground logo, right end", "S3_corner": "ground logo, by the podium"}
 TX = {"en": dict(t="VEXAR Circuit: sponsor positions", s="Every logo is added to the video only. In the hangar the boards stay plain matt grey, so a position can change sponsor between races.", a="What viewers see", b="The real board in the hangar", h=("Code", "Position", "Package", "Cameras that show it clearly"), pk={"TITLE": "Title", "LOCAL": "Per event"}, ev="billboard behind the table", no="edited clips and photos; not clear from C1-C9", n="Clear = at least 40 px high and 0.3% of the frame, right way up. px = sign height in a 1080p frame; % = share of the frame.\nCalculated in the 3D model; not yet measured on a real broadcast. All positions are open: no sponsor has signed."),
       "he": dict(t="VEXAR Circuit: מקומות לספונסרים", s="כל לוגו מתווסף לווידאו בלבד. בהנגר השלטים נשארים אפורים וחלקים, ולכן אפשר להחליף ספונסר בין מרוץ למרוץ.", a="מה שהצופים רואים", b="השלט האמיתי בהנגר", h=("קוד", "מקום", "חבילה", "מצלמות שמראות אותו ברור"), pk={"TITLE": "ראשי", "LOCAL": "לפי אירוע"}, ev="שלט חוצות מאחורי השולחן", no="קליפים ותמונות ערוכות; לא ברור מ-C1–C9", n="ברור = לפחות 40 פיקסלים גובה ו-0.3% מהפריים, בכיוון הקריאה. px = גובה השלט בפריים 1080p; % = חלק מהפריים.\nחושב במודל התלת-ממד, עוד לא נמדד בשידור אמיתי. כל המקומות פנויים: אין ספונסר חתום.")}
 for lang, X in TX.items():
@@ -67,5 +67,5 @@ for lang, X in TX.items():
         if not b_: tx(x, y, X["no"], F(20, False), SI)
     [tx(M, s.size[1] - 62 + 30 * j, l_, F(17, False), SI) for j, l_ in enumerate(X["n"].split("\n"))]; save(s, f"vexar_sponsor_positions_{lang}.jpg")
 g = 12; s = Image.new("RGB", (1920, 1080 + g), BG)      # four close-ups on one sheet
-for i, n in enumerate(("low", "pan", "lounge", "plinth")): s.paste(im(n).resize((954, 540), Image.LANCZOS), ((i % 2) * 966, (i // 2) * (540 + g)))
+for i, n in enumerate(("rally", "street", "dunes", "blvd")): s.paste(im(n).resize((954, 540), Image.LANCZOS), ((i % 2) * 966, (i // 2) * (540 + g)))
 save(s, "vexar_circuit_details.jpg"); save(im("start"), "vexar_circuit_start.jpg"); save(im("infield"), "vexar_circuit_infield.jpg")

@@ -135,6 +135,16 @@ TW = T.TW
 _Z = np.asarray(getattr(T, "Z", np.zeros(N)), float)
 GRADE = (np.roll(_Z, -1) - np.roll(_Z, 1)) / (2 * STEP)     # height gained per mm of centreline
 VCURV = (np.roll(GRADE, -1) - np.roll(GRADE, 1)) / (2 * STEP)   # 1/mm: + in a sag, - over a crest
+MU_AT = None                                                # tyre mu per centreline sample (track/rally.py), None = one value everywhere
+
+
+def set_surface(mu_at=None, extra_z=None):
+    """A second surface on part of the lap: its grip per centreline sample and its height above the plan."""
+    global MU_AT, GRADE, VCURV
+    MU_AT = mu_at
+    z = _Z + (0 if extra_z is None else extra_z)
+    GRADE = (np.roll(z, -1) - np.roll(z, 1)) / (2 * STEP)
+    VCURV = (np.roll(GRADE, -1) - np.roll(GRADE, 1)) / (2 * STEP)
 
 
 def locate(p, i0, win=40):
@@ -239,7 +249,8 @@ def simulate(cls, drv, laps=5, seed=0, vbat_true=3.9, vbat_measured=None, mu=0.9
                 # speed: slowest feasible speed over the road ahead
                 ahead = np.arange(oi, oi + int((ov * 1.2 + 400) / STEP) + 2) % N
                 dist = (S[ahead] - S[oi]) % LAP
-                vreq = np.sqrt(D["a_g"] * G * RAD[ahead] / 1000.0) * 1000.0
+                # drivers know the surface: they lower the target lateral g in proportion to its grip
+                vreq = np.sqrt(D["a_g"] * (1.0 if MU_AT is None else MU_AT[ahead] / MU_EST) * G * RAD[ahead] / 1000.0) * 1000.0
                 vt = float(np.min(np.sqrt(vreq ** 2 + 2 * D["brake"] * 1000.0 * dist)))
                 if ov > vt + 40:
                     thr = 0                                     # lift: the firmware brakes (both low-side on)
@@ -268,6 +279,8 @@ def simulate(cls, drv, laps=5, seed=0, vbat_true=3.9, vbat_measured=None, mu=0.9
         line = 1.0 / max(0.3, 1 - e_now * K[i_trk])
         grade = GRADE[i_trk] * line * math.cos(psi - math.atan2(TAN[i_trk, 1], TAN[i_trk, 0]))
         gn = max(0.2 * G, G + VCURV[i_trk] * line ** 2 * v * v / 1000.0)
+        if MU_AT is not None:
+            mu = float(MU_AT[i_trk])
         sliding = abs(a_lat) > mu * gn
         if sliding:
             kap = math.copysign(mu * gn / max((v / 1000.0) ** 2, 1e-6) / 1000.0, kap)

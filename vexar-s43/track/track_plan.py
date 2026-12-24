@@ -168,7 +168,7 @@ def _pitdraw(dr, P, sc):
 def draw(out):
     W, H = 2300, 1840; im = Image.new("RGB", (W, H), BG); dr = ImageDraw.Draw(im); f = lambda z, b=0: ImageFont.truetype(FB if b else F, z)
     def pane(ox, oy, sc):
-        P = lambda x, y: (ox + x * sc, oy + (BY - y) * sc); dr.rectangle([*P(0, BY), *P(BX, 0)], fill=(27, 30, 35), outline=GREY, width=2); return P
+        P = lambda x, y: (ox + x * sc, oy + (BY - y) * sc); dr.rectangle([*P(0, BY), *P(BX / 2, 0)], fill=(58, 47, 35)); dr.rectangle([*P(BX / 2, BY), *P(BX, 0)], fill=(27, 32, 40)); dr.rectangle([*P(0, BY), *P(BX, 0)], outline=GREY, width=2); return P
     dr.text((50, 24), "VEXAR CIRCUIT v3  TWO STOREYS", font=f(34, 1), fill=INK)
     dr.text((50, 70), "table 6.0 x 2.5 m   |   lap %.1f m   |   track %d mm wide   |   tightest corner R %d mm (v2: 280)   |   upper floor %d mm"
             % (LAP / 1000, TW, info["min_centre_radius_mm"], H_UP), font=f(20), fill=SILVER)
@@ -201,6 +201,7 @@ def draw(out):
     dr.polygon([(X(0), Y(0))] + [(X(a), Y(b)) for a, b in zip(s, Z)] + [(X(LAP), Y(0))], fill=(40, 52, 72)); dr.line([(X(a), Y(b)) for a, b in zip(s, Z)], fill=VOLT, width=4)
     for m_ in range(0, 31, 5): dr.text((X(min(m_ * 1000, LAP)), Y(0) + 10), f"{m_} m", font=f(16), fill=SILVER, anchor="ma")
     dr.text((50, H - 90), "Audience side = bottom edge of each plan. Upper floor: open sides, non-metal deck and posts, 40 mm clear guard rails, LED strips underneath.", font=f(18), fill=SILVER)
+    dr.text((50, H - 120), "Brown half: desert, cast rally road (rally.py).  Blue-grey half: city street, tarmac; the start grid and the pit boxes are on tarmac.", font=f(18), fill=SILVER)
     dr.text((50, H - 60), "Design drawing. Not built or tested on a real table.", font=f(18), fill=GREY)
     im.save(out)
 
@@ -210,7 +211,7 @@ def draw3d(out):
     A = 2; W, H = 2200 * A, 1150 * A; im = Image.new("RGB", (W, H), BG); dr = ImageDraw.Draw(im, "RGBA"); eye = np.array([2500., -4300., 3900.]); tgt = np.array([3000., 1230., 0.])
     fw = (tgt - eye) / np.linalg.norm(tgt - eye); r = np.cross(fw, [0, 0, 1.]); r /= np.linalg.norm(r); u = np.cross(r, fw)
     def P(x, y, z=0.): v = np.array([x, y, z]) - eye; d = v @ fw; return (W / 2 + v @ r / d * W * 1.0, H * .53 - v @ u / d * W * 1.0)
-    dr.polygon([P(0, 0), P(BX, 0), P(BX, BY), P(0, BY)], fill=(30, 33, 39)); dr.polygon([P(0, 0), P(BX, 0), P(BX, 0, -140), P(0, 0, -140)], fill=(19, 21, 25))
+    dr.polygon([P(0, 0), P(BX / 2, 0), P(BX / 2, BY), P(0, BY)], fill=(62, 50, 37)); dr.polygon([P(BX / 2, 0), P(BX, 0), P(BX, BY), P(BX / 2, BY)], fill=(30, 35, 43)); dr.polygon([P(0, 0), P(BX, 0), P(BX, 0, -140), P(0, 0, -140)], fill=(19, 21, 25))
     L, Rr = _edge(TW / 2), _edge(-TW / 2); Lo, Ro = _edge(TW / 2 + 15), _edge(-TW / 2 - 15); n = len(C); st = 4; items = []
     for i in range(0, n, st):
         j = (i + st) % n; dep = (np.r_[C[i], Z[i]] - eye) @ fw
