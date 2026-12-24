@@ -21,6 +21,7 @@
   - Elements: primary lockup, Apex V emblem, horizontal wordmark, colourways team/blue/mono, race numerals and team badge.
   - Brand v1 (falcon head, teal `#268E93`) is retired: never use it in new work.
   - On the live driving HUD, yellow is reserved for flags (safety), so the UI accent there is Signal Blue.
+- **The track is locked** (owner, 2026-12-24: "תנעל סופית את המסלול הזה"): line, floors, scenery, cameras and sponsor positions. No change without the owner's explicit request. `python track/lock.py check` must pass; `lock.py write` only on such a request.
 - The camera is fixed at x 26.3, z 24.8, tilt 6° ("אל תעביר את המיקום מצלמה").
 - Owner-facing replies are in Hebrew. Code and identifiers stay in English.
 - Release limits:

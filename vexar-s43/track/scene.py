@@ -1,7 +1,7 @@
 """Photoreal 1:1 scene of VEXAR Circuit v3 (Blender 4.5 as a Python module, bpy, Cycles).
 
     python scene.py -- <outdir> <shots, comma separated> <samples>          RES=1920x1080 EXP=0 SCENERY=1
-    shots: overview, cams, car, cartop, carramp, C1..C9, fpv, fpv2, fpv3, fpv4 (fpv, fpv2, fpv3 in the city, fpv4 in the desert), rally, street, stage, blvd; RALLY=0: all tarmac; LOOK=mature: realistic, grown-up set (mature.py)
+    shots: overview, cams, car, cartop, carramp, C1..C9, fpv, fpv2, fpv3, fpv4 (fpv, fpv2, fpv3 in the city, fpv4 in the desert), rally, street, stage, blvd; RALLY=0: all tarmac; LOOK=locked (default, the owner-approved look) or classic (the older set) (mature.py)
 
 Everything is built in millimetres from track_plan.py / deck.py and scaled once (0.001); the cars are the CAD model
 out_v2/VEXAR_S43_v2.glb (chassis, no shell) at the same scale, so sizes in the picture are the real sizes.
@@ -89,7 +89,8 @@ def tube(name, a, b, ra, rb, m, k=14):
     return mesh(name, np.r_[ring(a, ra), ring(b, rb)], [(q, (q + 1) % k, k + (q + 1) % k, k + q) for q in range(k)] + [tuple(range(k))[::-1], tuple(range(k, 2 * k))], m, smooth=False)
 
 
-MATURE = os.environ.get("LOOK", "") == "mature"; import mature as MT      # the grown-up set, see mature.py
+ads_ = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "broadcast", "ads.json"))); SLOTS = ads_["slots"] + ads_["retired_slots"]
+MATURE = os.environ.get("LOOK", "locked") != "classic"; import mature as MT      # the grown-up set, see mature.py
 NIGHT = os.environ.get("MOOD", "night") == "night"      # the look only: same lamps on the road in both moods (see README)
 asphalt = mat("asphalt", srgb("#3c4046"), 0, .74); import street as ST; _nt = asphalt.node_tree; _rgb = _nt.nodes.new("ShaderNodeRGB"); _rgb.outputs[0].default_value = (*srgb("#3c4046"), 1); ST.grain(_nt, _rgb.outputs[0], 26, .86, 1.12)
 asphalt2 = mat("pit_asphalt", srgb("#34383e"), 0, .85); white = mat("line_white", srgb("#eef0f2"), 0, .6)
@@ -148,13 +149,13 @@ mesh("hangar", [(-9000, -9000, -900), (15000, -9000, -900), (15000, 12000, -900)
 
 # ---- scenery
 if SCENERY:
-    ADS = [s for s in json.load(open(os.path.join(HERE, "..", "broadcast", "ads.json")))["slots"] if s["kind"] == "ground"]
+    ADS = [s for s in SLOTS if s["kind"] == "ground"]
     R_ = 12.5; gx, gy_ = np.arange(0, 6000.1, R_), np.arange(0, 2500.1, R_); X, Y = np.meshgrid(gx, gy_); Q = np.c_[X.ravel(), Y.ravel()]
     def dist(A): return np.concatenate([np.sqrt(((q[:, None] - A[None]) ** 2).sum(2).min(1)) for q in np.array_split(Q, 60)])
     raised = T.C[T.Z > 1][::6]; zr = T.Z[T.Z > 1][::6]
     d = np.minimum(dist(T.C[T.Z <= 70][::6]) - W2 - 24, dist(T.PIT["path"][::6]) - T.PIT["w"] / 2 - 22)
     import dressing as DR
-    DRESS = os.environ.get("DRESS", "1") == "1"; SIGNS = [s for s in json.load(open(os.path.join(HERE, "..", "broadcast", "ads.json")))["slots"] if s["kind"] == "board"]; GROUND = ADS
+    DRESS = os.environ.get("DRESS", "1") == "1"; SIGNS = [s for s in SLOTS if s["kind"] == "board"]; GROUND = ADS
     if MATURE: SIGNS = [s for s in SIGNS if s["id"] in MT.BOARDS]; ADS = GROUND = []
     if DRESS and not MATURE:
         for x0, x1, y0, y1 in DR.PADS: d = np.minimum(d, np.hypot(np.maximum(np.abs(Q[:, 0] - (x0 + x1) / 2) - (x1 - x0) / 2, 0), np.maximum(np.abs(Q[:, 1] - (y0 + y1) / 2) - (y1 - y0) / 2, 0)) - 10)
@@ -200,7 +201,7 @@ if SCENERY:
         for q in range(5): A = q * 1.256; r = h * .33; ico((x + math.cos(A) * h * .3, y + math.sin(A) * h * .3, z + h * rng.uniform(.84, .95)), r, leaf2, .3, .1)
         ico((x, y, z + h * .97), h * .36, leaf2, .3, .1)
     # keep trees out of the line of sight from the camera that sells a ground logo to that logo (and off the plinth car)
-    cam_ = {c[0]: np.array(c[1:4], float) for c in T.CAMS}; slot_ = {s["id"]: s for s in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "broadcast", "ads.json")))["slots"]}; sight = np.zeros(len(Q), bool)
+    cam_ = {c[0]: np.array(c[1:4], float) for c in T.CAMS}; slot_ = {s["id"]: s for s in SLOTS}; sight = np.zeros(len(Q), bool)
     for cid, sid in (("C5", "S1_bridge"), ("C2", "T_infield_E"), ("C2", "S2_end")):
         sl = slot_[sid]; A = math.radians(sl["rot"]); w2, h2 = sl["size"][0] / 2, sl["size"][1] / 2
         for uu in np.linspace(-1, 1, 9):

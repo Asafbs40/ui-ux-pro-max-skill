@@ -109,7 +109,7 @@ def encode(dirn, out, fps=FPS):
 
 
 def main():
-    cfg = V.load(); assert all(r["ok"] for r in V.validate(cfg)), V.validate(cfg)
+    cfg = V.load(); cfg["slots"] += cfg["retired_slots"]; assert all(r["ok"] for r in V.validate(cfg)), V.validate(cfg)
     os.makedirs(TMP, exist_ok=True); os.makedirs(OUT, exist_ok=True)
     P = poses()
     if os.environ.get("VADS_N"): P = P[::max(1, len(P) // int(os.environ["VADS_N"]))]   # quick look

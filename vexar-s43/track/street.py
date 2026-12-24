@@ -81,7 +81,7 @@ def rally(e):
     # ---- rock faces hung on the deck edges. Only where the lane below keeps 95 mm; scene.py checks every vertex against the car space
     rk = mat("cliff", (1, 1, 1), 0, .95); vc = rk.node_tree.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "col"; grain(rk.node_tree, vc.outputs[0], 55, .72, 1.2, 1.0); low = T.Z < 180; cc = [np.array(srgb(h)) for h in ("#a08a6b", "#8a7459", "#74604a", "#8d775b", "#6b5844", "#5a4a3a")]
     board = {1: np.zeros(n_, bool), -1: np.zeros(n_, bool)}                  # no rock where a sponsor board is fixed to the deck edge
-    for sl in json.load(open(os.path.join(e["HERE"], "..", "broadcast", "ads.json")))["slots"]:
+    for sl in e["SLOTS"]:
         if "toward" not in sl: continue
         ix = np.arange(*sl["track"]) if "track" in sl else np.where((T.Z > 249) & (T.C[:, 0] > sl["track_x"][0]) & (T.C[:, 0] < sl["track_x"][1]) & (T.C[:, 1] < 700))[0]
         board[1 if (NR[ix] @ (np.array(sl["toward"]) - T.C[ix].mean(0))).mean() > 0 else -1][ix] = True

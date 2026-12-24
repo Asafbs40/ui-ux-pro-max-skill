@@ -1,4 +1,4 @@
-"""LOOK=mature: realistic, grown-up scenery for VEXAR Circuit (needs LOOK=mature in scene.py). Same track, decks and half road / half rally.
+"""The locked look (default; LOOK=classic brings the older set back): realistic, grown-up scenery for VEXAR Circuit. Same track, decks and half road / half rally.
 
 Chosen for the driver's eye, 25 mm above the road: things that pass close by at an even rhythm (barrier posts, lamps, markers) give speed,
 chevrons announce the corners, and one landmark per sector says where you are (hotel, petrol station, ruin, canyon).
@@ -11,7 +11,7 @@ import math, os
 import numpy as np
 from PIL import Image, ImageDraw
 
-BOARDS = ("T_arch", "S4_arch", "S5_pitwall", "S6_tower", "S7_skirt")      # five large places instead of nineteen
+BOARDS = ("T_arch", "S4_arch", "S5_pitwall", "S6_tower", "S1_skirt", "S2_skirt", "S3_skirt")      # five large places instead of nineteen
 STY = {"TITLE": ("#E4FF00", "#0C0E11"), **{k: ("#0f1114", "#D1D5DB") for k in ("S1", "S2", "S3", "S4", "S5", "S6", "S7", "LOCAL")}}
 RUIN = (1190., 1420., 104.)                                                # x, y, height of its hill
 
@@ -228,11 +228,17 @@ def city(e, room, A, C_, place, zat=None):
         for s in (-1, 1): A.tube((x + s * w * .27, cy, 0), (x + s * w * .27, cy, 84), 3.6, 3.6, "white_m", 14); A.box((x + s * w * .27, cy, 6), (56, 15, 5), "slab"); [A.box((x + s * w * .27 + q * 16, cy, 24), (11, 8, 34), "metal") for q in (-1, 1)]; [A.box((x + s * w * .27 + q * 16, cy - 4.3, 32), (8, .6, 8), "ice_m") for q in (-1, 1)]
         bx, by, bw, bd = x, y + d * .33, w * .74, d * .27; A.box((bx, by, 60), (bw + 8, bd + 8, 5), "white_m"); A.box((bx, by + 3, 30), (bw - 2, bd - 8, 56), "metal"); face("dr_lobby", (bx - bw / 2, by - bd / 2), (bx + bw / 2, by - bd / 2), 2, 57, lobby, [(0, 0), (bw / 300, 0), (bw / 300, 1), (0, 1)])
     # ---- infield quarter
+    def blocks(x, y, w, d):                                                     # no building in front of the start, finish and pit cameras
+        for c in T.CAMS:
+            if c[0] not in ("C3", "C4", "C9"): continue
+            a, v = np.array(c[1:3], float), np.array(c[4][:2], float) - c[1:3]; s = np.array(grid(x, y, w, d)) - a; r = np.hypot(*s.T)
+            if ((r < 700) & (s @ (v / np.linalg.norm(v)) > r * math.cos(math.radians(c[5] / 2 + 4)))).any(): return True
+        return False
     W = ("conc_w", "bronze", "lime", "graph"); plan = [(4560, 1215, 210, 150), (4560, 1420, 210, 170), (4600, 800, 252, 130), (4710, 1655, 216, 150), (4860, 640, 180, 110), (5190, 640, 180, 110), (5330, 1010, 150, 190), (5330, 1330, 150, 210), (5280, 1680, 180, 170), (4170, 1330, 130, 100), (5030, 1980, 180, 70), (4860, 1130, 180, 144), (4870, 1400, 180, 150), (5060, 880, 180, 144), (5060, 1560, 144, 144)] + [(rng.uniform(3500, 5920), rng.uniform(480, 2440), *((144, 110), (110, 144), (108, 90), (90, 72))[q // 150]) for q in range(600)]; k = 0
     for x, y, w, d in plan:
         if hit(x, y, w, d) or np.hypot(x - 4420, y - 1000) < 70 + max(w, d) / 2: continue
         h = room(grid(x, y, w, d), 400); fl = min(int((h - 22) // FL), 3 if 4400 < x < 5450 and 700 < y < 1800 else 2)
-        if fl < 1: continue
+        if fl < 1 or blocks(x, y, w, d): continue
         bld(x, y, w, d, fl, (2, 0, 3, 1)[k % 4], W[(k * 3 + k // 4) % 4], 3.); k += 1
     # ---- the avenue behind the table; the hotel is the landmark of the back straight
     x = 3060.; q = 0

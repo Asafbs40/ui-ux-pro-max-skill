@@ -1,0 +1,10 @@
+"""The track is locked (owner, 2026-12-24: "תנעל סופית את המסלול הזה").   python lock.py check   -> exit 1 if anything that defines it changed.
+python lock.py write "<owner's words>"   -> a new lock; only on the owner's explicit request."""
+import hashlib, json, os, sys
+H = os.path.dirname(os.path.abspath(__file__)); L = os.path.join(H, "LOCK.json")
+FILES = ["centreline_v3.json", "track_plan.py", "scene.py", "mature.py", "street.py", "rally.py", "dressing.py", "deck.py", "../broadcast/ads.json"]
+now = {f: hashlib.sha256(open(os.path.join(H, f), "rb").read()).hexdigest() for f in FILES}
+if sys.argv[1:2] == ["write"]:
+    json.dump({"locked": sys.argv[2], "files": now}, open(L, "w"), indent=1, ensure_ascii=False); print("locked", len(now), "files")
+else:
+    old = json.load(open(L)); bad = [f for f in FILES if old["files"].get(f) != now[f]]; print("track lock:", "CHANGED " + ", ".join(bad) if bad else "OK, %d files unchanged" % len(FILES)); sys.exit(bool(bad))
