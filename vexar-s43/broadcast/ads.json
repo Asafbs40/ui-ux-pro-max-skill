@@ -1,5 +1,5 @@
 {
- "_doc": "VEXAR virtual advertising inventory. No sponsor is printed on the track: every sponsor appears only in video. Slots of kind board are real, plain white panels on the set; the logo is added in the video. Coordinates in mm on the track plan (track/track_plan.py). Sponsor names are placeholders until each sponsor approves its mark; artwork is set in our own type (no third-party logo files).",
+ "_doc": "VEXAR virtual advertising inventory. No sponsor is printed on the track: every sponsor appears only in video. Slots of kind board are real, plain matt grey panels on the set; the logo is added in the video. Coordinates in mm on the track plan (track/track_plan.py). Sponsor names are placeholders until each sponsor approves its mark; artwork is set in our own type (no third-party logo files).",
  "feeds": {
   "driver_live": "the driver's phone. Car-fixed slots only (hood), drawn on the phone over the video. 0 ms added. No ground logos: they need a live car pose and a misplaced logo in the driver's view is a hazard",
   "broadcast": "broadcast cameras C1-C9 (fixed or encoded). Ground slots and graphics, composited on the broadcast PC. Adds about one frame to the broadcast only, never to a driver",
