@@ -51,8 +51,8 @@
 | 10 | Electronics | Front LEDs | pre-wired 0603 white on micro litz (EVE Modeler T0603 class) | 2 | 0.40 | 0.80 | E | no source yet |
 | 11 | Electronics | Rear LEDs | pre-wired 0603 red on micro litz (EVE Modeler L0603 class): tail + brake | 2 | 0.40 | 0.80 | E | no source yet |
 | 12 | Electronics | Harness resistors | axial 1/8 W in heat-shrink: 2 LED resistors + 100k/100k cell divider at the XIAO | 4 | 0.02 | 0.08 | E | [link](https://www.lcsc.com/search?q=axial%20resistor%201%2F8W) |
-| 13 | Electronics | Harness wire | 30 AWG Kynar wire-wrap OD 0.50 (signals) + 28 AWG PTFE OD 0.66 (power), routed by harness_route.py | 1 | 0.40 | 0.40 | E | [link](https://www.mcmaster.com/wire/) |
-| 14 | Electronics | Harness sundries | 1 mm heat-shrink, 0.6 VHB strip (driver), tinned GND loop under one leg screw | 1 | 0.15 | 0.15 | E | [link](https://www.mcmaster.com/heat-shrink-tubing/) |
+| 13 | Electronics | Harness wire | black: 30 AWG Kynar wire-wrap OD 0.50 (signals) + 28 AWG PTFE OD 0.66 (power), routed by harness_route.py | 1 | 0.40 | 0.40 | E | [link](https://www.mcmaster.com/wire/) |
+| 14 | Electronics | Harness sundries | 1 mm heat-shrink, printed wire sleeves, black PET tape round the plugs, 0.6 VHB strip (driver), tinned GND loop under one leg screw | 1 | 0.15 | 0.15 | E | [link](https://www.mcmaster.com/heat-shrink-tubing/) |
 | 15 | Power | Battery 1S LiPo | 702030 class ~300 mAh, >=15C, WITH PCM | 1 | 9.10 | 9.10 | SV | [link](https://ampul.eu/en/battery/4616-li-pol-battery-300mah-37v-702030-25c) |
 | 16 | Power | Battery finish | matte black PVC heat-shrink + kapton + silver foil label | 1 | 0.20 | 0.20 | E | [link](https://www.mcmaster.com/heat-shrink-tubing/) |
 | 17 | Drive | Servo | Spektrum SPMSA2005 linear, 1.8 g, 16x15x8.2, 9.1 mm stroke, JST-SH | 1 | 22.99 | 22.99 | Q | [link](https://www.horizonhobby.com/product/a2005-ultra-micro-analog-1.8g-linear-aircraft-servo/SPMSA2005.html) |
@@ -72,34 +72,37 @@
 | 31 | Front | Stub axles | silver-steel dia 2.0 rod, cut + M2x0.4 | 2 | 0.15 | 0.30 | E | [link](https://www.mcmaster.com/drill-rod/) |
 | 32 | Front | Tie rods | music wire dia 0.8, Z-bend | 2 | 0.05 | 0.10 | E | [link](https://www.mcmaster.com/music-wire/) |
 | 33 | Front | Bump collars | brass top-hat, turned from dia 3.2 rod | 2 | 0.80 | 1.60 | E | [link](https://www.pcbway.com/rapid-prototyping/cnc-machining/) |
-| 34 | Fasteners | Socket cap screws | DIN 912 M1.4 A2, polished (length not set in docs) | 5 | 0.20 | 1.00 | SV | [link](https://accu-components.com/us/metric-cap-head-screws/3774-SSCF-M1-4-5-A2) |
-| 35 | Fasteners | Pan-head screws | DIN 7985 M1.4 A2 (pod) | 3 | 0.20 | 0.60 | SV | [link](https://accu-components.com/us/) |
-| 36 | Fasteners | Set screws | DIN 913 M2x8 black 45H (front magnets) | 2 | 0.10 | 0.20 | E | [link](https://www.mcmaster.com/din-913-set-screws) |
-| 37 | Fasteners | Set screws | DIN 913 M2x10 black 45H (rear magnets) | 2 | 0.10 | 0.20 | E | [link](https://www.mcmaster.com/din-913-set-screws) |
-| 38 | Fasteners | Nuts | DIN 934 M2 steel, black zinc | 4 | 0.03 | 0.12 | E | [link](https://accu-components.com/us/) |
-| 39 | Fasteners | Magnets | N52 disc dia 3 x 1.5, Ni-Cu-Ni | 4 | 0.15 | 0.60 | Q | [link](https://www.jc-magnetics.com/Magnet-N52-3mmx1_5mm-Discs) |
-| 40 | Fasteners | Adhesives | Loctite 638 + 243, CA | 1 | 0.30 | 0.30 | E | [link](https://www.mcmaster.com/loctite/) |
-| 41 | Chassis | Chassis plate | 6061-T6 1.6 (0.063" stock), laser cut, hard black anodise, laser engraved; no wiring PCB | 1 | 6.50 | 6.50 | E | [link](https://sendcutsend.com/materials/6061-aluminum) |
-| 42 | Chassis | Bridge plate | 6061-T6 1.0, brushed, engraved | 1 | 1.20 | 1.20 | E | [link](https://sendcutsend.com/materials/6061-aluminum) |
-| 43 | Chassis | Worm cover | 6061 0.8, brushed, engraved | 1 | 1.00 | 1.00 | E | [link](https://sendcutsend.com/materials/6061-aluminum) |
-| 44 | Chassis | Deck badge | 6061 0.5, brushed, engraved | 1 | 0.80 | 0.80 | E | [link](https://sendcutsend.com/materials/6061-aluminum) |
-| 45 | Chassis | Tail badge | black zirconia 3Y-TZP 0.5, laser cut + mark | 1 | 3.00 | 3.00 | E | no source yet |
-| 46 | Printed | Cockpit module | MJF PA12: cell cage, XIAO cradle, camera, antenna spine | 1 | 6.00 | 6.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 47 | Printed | Cockpit cover | MJF PA12 dyed black, vapour smoothed | 1 | 6.00 | 6.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 48 | Printed | Cover enamel fill | volt / blue / silver, hand filled | 1 | 0.30 | 0.30 | E | no source yet |
-| 49 | Printed | Crash box | MJF PA12, holds the front lamp carrier + 2 magnets | 1 | 2.50 | 2.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 50 | Printed | Lamp carriers | MJF PA12 0.8, dyed black, front + rear (were FR4 lamp boards) | 2 | 0.30 | 0.60 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 51 | Printed | Rear pod gearbox | MJF PA12 | 1 | 3.00 | 3.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 52 | Printed | Rack bar | MJF PA12 on the servo slider | 1 | 1.00 | 1.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 53 | Printed | Skid buttons | MJF PA12, 1.3 proud | 6 | 0.25 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 54 | Printed | Tyres | TPU 85A (MJF/SLS) or cast urethane 30-40A | 4 | 1.50 | 6.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 55 | Printed | Tyre sidewall print | pad print, volt ink | 4 | 0.25 | 1.00 | E | no source yet |
-| 56 | Titanium | Rims | Ti-6Al-4V SLM, polished | 4 | 12.00 | 48.00 | E | [link](https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting) |
-| 57 | Titanium | Knuckles L/R | Ti-6Al-4V SLM, bores reamed | 2 | 10.00 | 20.00 | E | [link](https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting) |
-| 58 | Titanium | Front bulkhead | Ti-6Al-4V SLM, bead blast, holes reamed | 1 | 10.00 | 10.00 | E | [link](https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting) |
-| 59 | Fasteners | Wheel nuts | Thin hexagon nut M1.6 ISO 4035 / DIN 439-B, A2 | 4 | 0.10 | 0.40 | E | [link](https://accu-components.com/us/) |
+| 34 | Fasteners | Socket cap screws | DIN 912 M1.4 A2, polished: 5 chassis + 2 motor cage (length not set in docs) | 7 | 0.20 | 1.40 | SV | [link](https://accu-components.com/us/metric-cap-head-screws/3774-SSCF-M1-4-5-A2) |
+| 35 | Fasteners | Countersunk screws | DIN 965 M1.4 A2, flush under the plate: crash box 2, servo clamp 2, spine leg 1 | 5 | 0.20 | 1.00 | SV | [link](https://accu-components.com/us/) |
+| 36 | Fasteners | Pan-head screws | DIN 7985 M1.4 A2 (pod) | 3 | 0.20 | 0.60 | SV | [link](https://accu-components.com/us/) |
+| 37 | Fasteners | Set screws | DIN 913 M2x8 black 45H (front magnets) | 2 | 0.10 | 0.20 | E | [link](https://www.mcmaster.com/din-913-set-screws) |
+| 38 | Fasteners | Set screws | DIN 913 M2x10 black 45H (rear magnets) | 2 | 0.10 | 0.20 | E | [link](https://www.mcmaster.com/din-913-set-screws) |
+| 39 | Fasteners | Nuts | DIN 934 M2 steel, black zinc | 4 | 0.03 | 0.12 | E | [link](https://accu-components.com/us/) |
+| 40 | Fasteners | Magnets | N52 disc dia 3 x 1.5, Ni-Cu-Ni | 4 | 0.15 | 0.60 | Q | [link](https://www.jc-magnetics.com/Magnet-N52-3mmx1_5mm-Discs) |
+| 41 | Fasteners | Adhesives | Loctite 638 + 243, CA | 1 | 0.30 | 0.30 | E | [link](https://www.mcmaster.com/loctite/) |
+| 42 | Chassis | Chassis plate | 6061-T6 1.6 (0.063" stock), laser cut, hard black anodise, laser engraved; no wiring PCB | 1 | 6.50 | 6.50 | E | [link](https://sendcutsend.com/materials/6061-aluminum) |
+| 43 | Chassis | Front bridge | CNC 6061-T6, one piece (plate + legs + ribs), signal-blue hard anodise, laser mark | 1 | 14.00 | 14.00 | E | [link](https://www.pcbway.com/rapid-prototyping/cnc-machining/) |
+| 44 | Chassis | Motor cage | CNC 6061-T6, one piece (worm cover + clamp + fins), signal-blue hard anodise, laser mark | 1 | 14.00 | 14.00 | E | [link](https://www.pcbway.com/rapid-prototyping/cnc-machining/) |
+| 45 | Chassis | Thermal pad | silicone 0.5 sheet, cut 14.5 x 5.2 | 1 | 0.10 | 0.10 | E | [link](https://www.digikey.com/en/products/filter/thermal-pads-sheets/218) |
+| 46 | Chassis | Deck badge | 6061 0.5, black anodise, laser engraved | 1 | 0.80 | 0.80 | E | [link](https://sendcutsend.com/materials/6061-aluminum) |
+| 47 | Chassis | Tail badge | black zirconia 3Y-TZP 0.5, laser cut + mark | 1 | 3.00 | 3.00 | E | no source yet |
+| 48 | Printed | Cockpit module | MJF PA12: cell cage, XIAO cradle, camera, antenna spine, two slotted side boxes | 1 | 6.00 | 6.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 49 | Printed | Servo clamp | MJF PA12, strap + slotted cheeks | 1 | 1.50 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 50 | Printed | Harness lid | MJF PA12, over the deck wires | 1 | 1.50 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 51 | Printed | Cockpit cover | MJF PA12 dyed black, vapour smoothed | 1 | 6.00 | 6.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 52 | Printed | Cover enamel fill | volt / blue / silver, hand filled | 1 | 0.30 | 0.30 | E | no source yet |
+| 53 | Printed | Crash box | MJF PA12, holds the front lamp carrier + 2 magnets | 1 | 2.50 | 2.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 54 | Printed | Lamp carriers | MJF PA12 0.8, dyed black, front + rear (were FR4 lamp boards) | 2 | 0.30 | 0.60 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 55 | Printed | Rear pod gearbox | MJF PA12 | 1 | 3.00 | 3.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 56 | Printed | Rack bar | MJF PA12 on the servo slider | 1 | 1.00 | 1.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 57 | Printed | Skid buttons | MJF PA12, 1.3 proud | 6 | 0.25 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 58 | Printed | Tyres | TPU 85A (MJF/SLS) or cast urethane 30-40A | 4 | 1.50 | 6.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 59 | Printed | Tyre sidewall print | pad print, volt ink | 4 | 0.25 | 1.00 | E | no source yet |
+| 60 | Titanium | Rims | Ti-6Al-4V SLM, polished | 4 | 12.00 | 48.00 | E | [link](https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting) |
+| 61 | Titanium | Knuckles L/R | Ti-6Al-4V SLM, bores reamed | 2 | 10.00 | 20.00 | E | [link](https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting) |
+| 62 | Fasteners | Wheel nuts | Thin hexagon nut M1.6 ISO 4035 / DIN 439-B, A2 | 4 | 0.10 | 0.40 | E | [link](https://accu-components.com/us/) |
 
-**Per car: $214.48** (stock $94.78, custom $119.70; of which $155.31 is estimate or unverified SKU). **100 cars: $21,448.**
+**Per car: $234.78** (stock $96.28, custom $138.50; of which $175.61 is estimate or unverified SKU). **100 cars: $23,478.**
 <!-- BOM:END -->
 
 ## איפה הכסף

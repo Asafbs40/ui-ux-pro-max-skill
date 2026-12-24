@@ -13,6 +13,7 @@
   - Owner's rules for it: **widen the shell, never narrow the chassis** ("תרחיב את החופה אל תצמצם את השאסי"); roof 1.4 mm lower than the photo (`ROOF_K`); **no emphasised lines** anywhere, neither grooves nor paint ("תוריד את ההדגשות של הקימורים"); plain white when printed.
   - Our Apex V is on it in two places only, both printed in one piece: small in the lower intake, and as a relief on the boot lid. The three brand liveries (`cad/render/wr1_art.py`: team, blue, signature) are pictures so far.
   - Wheel nuts: plain thin hexagon M1.6, not the big cap nut.
+- **Chassis v4.0 (owner, 2026-12-24): `cad/CHASSIS_V4.md`.** One accent colour on the chassis: only the CNC front bridge and motor cage are signal blue. All wires black, under the harness lid. Clean underside. No metal within 15 mm of the antenna, no brake-disc or exhaust dummies.
   - Open legal flag for the attorney: WR-1 reproduces a real car's body (Subaru Impreza WRC99). Do not sell or publish it until the attorney clears it or a licence exists. This conflicts with "no copies of real cars' bodies" above; the owner's decision is recorded and the conflict is reported to them. The same hold covers GX-1 (Nissan GT-R).
   - RX-1 "Negev" (`cad/ref/RX1.stl`, `cad/shell_rx1.py`) is parked: kept in the repo, not developed further.
   - Subaru SB03 is a reference study only.

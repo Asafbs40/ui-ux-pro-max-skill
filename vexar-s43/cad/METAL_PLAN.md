@@ -41,6 +41,10 @@
 - **Pod and cockpit:** MJF PA12 vapour-smoothed in satin black, with laser-marked text. A non-conductive metal-look finish is possible: PVD-look paint, tested for RF before use.
 - **Shells:** no chrome and no metallic paint near the antenna zone (rear glass / roof behind the cockpit).
 
+## v4.0 (2026-12-24)
+
+The Ti front bulkhead and the sheet bridge plate became one CNC 6061 part, and the worm cover became the CNC 6061 motor cage. Aluminium, not titanium, for the cage: it conducts heat about 20 times better (6061 ~167 W/mK, Ti-6Al-4V ~7). Everything else in this plan stands. See `CHASSIS_V4.md`.
+
 ## League (proposal)
 
 - **Spec class:** the same materials for everyone, a minimum car weight with ballast in a fixed pocket, and the spec tyre.

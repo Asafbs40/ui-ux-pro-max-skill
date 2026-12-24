@@ -10,7 +10,7 @@ a **share of surface area** (v2.9b; a plain triangle count over-weighted the fin
 
 | Material | Process | Parts | Min wall / min hole (rule) | Finish |
 |---|---|---|---|---|
-| Plastic | **MJF PA12**, dyed black, vapour smoothed | pod_housing, cockpit_module, crash_box, front_bulkhead, knuckles, rack_bar, skid_buttons | 0.8 / 1.5 mm | satin, bead blast before smoothing |
+| Plastic | **MJF PA12**, dyed black, vapour smoothed | pod_housing, cockpit_module, crash_box, servo_clamp, harness_lid, rack_bar, skid_buttons | 0.8 / 1.5 mm | satin, bead blast before smoothing |
 | Plastic, fine | **SLA tough resin** (teal) | wheel caps (eagle engraved 0.3, paint-filled) | 0.3 / 0.5 mm | paint, clear coat |
 | Not printed | turned brass / stock silicone / pad print | bump collars (brass, Ø3.2 rod), pod isolators (silicone 40A washers), tyre sidewall wordmark (pad-printed) | n/a | n/a |
 | Rubber | **TPU 85A** (SLS/MJF, e.g. Ultrasint 88A) or **cast urethane/silicone** in an SLA mould | tyres, pod isolators | 1.0 / 1.5 mm (printed TPU) | matte |

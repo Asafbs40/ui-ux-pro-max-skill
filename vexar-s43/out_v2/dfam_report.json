@@ -18,14 +18,14 @@
   "part": "crash_box",
   "process": "MJF PA12",
   "watertight": true,
-  "vol_mm3": 217.3,
+  "vol_mm3": 238.7,
   "bbox": [
    5.5,
    21.2,
    6.4
   ],
   "wall_p02": 0.8,
-  "pct_below_min": 0.3,
+  "pct_below_min": 0.4,
   "min_wall_rule": 0.8,
   "desc": "MJF PA12 front crash box: lamp board + 2 magnets"
  },
@@ -45,19 +45,19 @@
   "desc": "v3.8 MJF PA12 lamp carrier 0.8, dyed black (was an FR4 lamp board)"
  },
  {
-  "part": "front_bulkhead",
-  "process": "SLM Ti-6Al-4V",
-  "watertight": false,
-  "vol_mm3": 95.1,
+  "part": "servo_clamp",
+  "process": "MJF PA12",
+  "watertight": true,
+  "vol_mm3": 184.7,
   "bbox": [
-   3.2,
-   20.4,
-   5.7
+   8.4,
+   24.0,
+   9.2
   ],
-  "wall_p02": 0.85,
-  "pct_below_min": 0.0,
-  "min_wall_rule": 0.4,
-  "desc": "SLM Ti-6Al-4V legs under the bridge plate (v3.1, was MJF PA12): bead blast, M1.4 holes reamed; sits on NPTH pads with no copper under the legs"
+  "wall_p02": 0.9,
+  "pct_below_min": 0.9,
+  "min_wall_rule": 0.8,
+  "desc": "v4.0 MJF PA12 servo clamp: strap + two slotted cheeks, 2x M1.4 from below"
  },
  {
   "part": "knuckle_L",
@@ -108,14 +108,14 @@
   "part": "cockpit_module",
   "process": "MJF PA12",
   "watertight": true,
-  "vol_mm3": 1428.9,
+  "vol_mm3": 1807.1,
   "bbox": [
-   37.7,
-   26.8,
-   23.3
+   40.5,
+   35.3,
+   23.8
   ],
   "wall_p02": 0.8,
-  "pct_below_min": 0.6,
+  "pct_below_min": 0.3,
   "min_wall_rule": 0.8,
   "desc": "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine"
  },
@@ -123,29 +123,44 @@
   "part": "cockpit_cover",
   "process": "MJF PA12",
   "watertight": true,
-  "vol_mm3": 538.3,
+  "vol_mm3": 518.4,
   "bbox": [
    21.6,
    19.7,
    7.7
   ],
-  "wall_p02": 0.7,
-  "pct_below_min": 2.2,
+  "wall_p02": 0.53,
+  "pct_below_min": 2.8,
   "min_wall_rule": 0.8,
   "desc": "v3.3 MJF PA12 cockpit cover, dyed black, vapour-smoothed satin, 0.8 walls / 1.05 top: Apex V emblem + coachline debossed 0.25, louvres, BOOT/RESET pin holes; RF-transparent over the U.FL"
+ },
+ {
+  "part": "harness_lid",
+  "process": "MJF PA12",
+  "watertight": true,
+  "vol_mm3": 260.5,
+  "bbox": [
+   14.9,
+   24.2,
+   4.2
+  ],
+  "wall_p02": 0.8,
+  "pct_below_min": 1.2,
+  "min_wall_rule": 0.8,
+  "desc": "v4.0 MJF PA12 harness lid over the deck wires, held by the two front cockpit screws"
  },
  {
   "part": "pod_housing",
   "process": "MJF PA12",
   "watertight": true,
-  "vol_mm3": 1521.1,
+  "vol_mm3": 1573.6,
   "bbox": [
    40.1,
-   33.0,
+   33.5,
    14.3
   ],
-  "wall_p02": 0.3,
-  "pct_below_min": 4.4,
+  "wall_p02": 0.6,
+  "pct_below_min": 3.6,
   "min_wall_rule": 0.8,
   "desc": "MJF PA12 rear pod gearbox, isolated"
  },
@@ -168,7 +183,7 @@
   "part": "rim_front_L",
   "process": "SLM Ti-6Al-4V",
   "watertight": true,
-  "vol_mm3": 170.1,
+  "vol_mm3": 156.2,
   "bbox": [
    11.0,
    4.7,
@@ -195,32 +210,17 @@
   "desc": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A"
  },
  {
-  "part": "cap_front_L",
-  "process": "SLM Ti-6Al-4V",
-  "watertight": true,
-  "vol_mm3": 15.9,
-  "bbox": [
-   3.8,
-   1.8,
-   3.8
-  ],
-  "wall_p02": 0.4,
-  "pct_below_min": 0.2,
-  "min_wall_rule": 0.4,
-  "desc": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, the V laser-marked, signal-blue anodised (v3, one part for all 4 wheels)"
- },
- {
   "part": "rim_rear_L",
   "process": "SLM Ti-6Al-4V",
   "watertight": true,
-  "vol_mm3": 207.8,
+  "vol_mm3": 192.5,
   "bbox": [
    11.0,
    5.1,
    11.0
   ],
   "wall_p02": 0.45,
-  "pct_below_min": 0.1,
+  "pct_below_min": 0.0,
   "min_wall_rule": 0.4,
   "desc": "metal-printed Ti-6Al-4V rim (SLM), polished silver"
  },
@@ -240,25 +240,10 @@
   "desc": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A"
  },
  {
-  "part": "cap_rear_L",
-  "process": "SLM Ti-6Al-4V",
-  "watertight": true,
-  "vol_mm3": 15.9,
-  "bbox": [
-   3.8,
-   1.8,
-   3.8
-  ],
-  "wall_p02": 0.4,
-  "pct_below_min": 0.2,
-  "min_wall_rule": 0.4,
-  "desc": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, the V laser-marked, signal-blue anodised (v3, one part for all 4 wheels)"
- },
- {
   "part": "rim_front_R",
   "process": "SLM Ti-6Al-4V",
   "watertight": true,
-  "vol_mm3": 170.1,
+  "vol_mm3": 156.2,
   "bbox": [
    11.0,
    4.7,
@@ -285,32 +270,17 @@
   "desc": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A"
  },
  {
-  "part": "cap_front_R",
-  "process": "SLM Ti-6Al-4V",
-  "watertight": true,
-  "vol_mm3": 15.9,
-  "bbox": [
-   3.8,
-   1.8,
-   3.8
-  ],
-  "wall_p02": 0.4,
-  "pct_below_min": 0.2,
-  "min_wall_rule": 0.4,
-  "desc": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, the V laser-marked, signal-blue anodised (v3, one part for all 4 wheels)"
- },
- {
   "part": "rim_rear_R",
   "process": "SLM Ti-6Al-4V",
   "watertight": true,
-  "vol_mm3": 207.8,
+  "vol_mm3": 192.5,
   "bbox": [
    11.0,
    5.1,
    11.0
   ],
   "wall_p02": 0.45,
-  "pct_below_min": 0.1,
+  "pct_below_min": 0.0,
   "min_wall_rule": 0.4,
   "desc": "metal-printed Ti-6Al-4V rim (SLM), polished silver"
  },
@@ -328,20 +298,5 @@
   "pct_below_min": 0.1,
   "min_wall_rule": 1.0,
   "desc": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A"
- },
- {
-  "part": "cap_rear_R",
-  "process": "SLM Ti-6Al-4V",
-  "watertight": true,
-  "vol_mm3": 15.9,
-  "bbox": [
-   3.8,
-   1.8,
-   3.8
-  ],
-  "wall_p02": 0.4,
-  "pct_below_min": 0.2,
-  "min_wall_rule": 0.4,
-  "desc": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, the V laser-marked, signal-blue anodised (v3, one part for all 4 wheels)"
  }
 ]

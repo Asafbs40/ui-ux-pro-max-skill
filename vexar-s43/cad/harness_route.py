@@ -25,7 +25,7 @@ from scipy import ndimage   # noqa: E402
 from skimage.graph import MCP_Geometric   # noqa: E402
 
 P = 0.25
-X0, X1, Y0, Y1, Z0, Z1 = -13.0, 79.0, -17.0, 17.0, m.PCB_Z1, 27.0
+X0, X1, Y0, Y1, Z0, Z1 = -13.0, 79.0, -18.5, 18.5, m.PCB_Z1, 27.0
 xs = np.arange(X0, X1, P) + P / 2
 ys = np.arange(Y0, Y1, P) + P / 2
 zs = np.arange(Z0, Z1, P) + P / 2
@@ -128,6 +128,11 @@ BUNDLES = [
 SKIP = ("wire_bat", "wire_ctl", "wire_servo", "wire_front", "wire_pod", "wire_motor", "wire_rear")
 
 
+# parts that move with the steering: the others are voxelised once (steer 0), the union is the same
+MOVING = ("servo_slider", "rack_bar", "tie_rods", "knuckle_", "stub_axle_", "bearings_front", "rim_front", "tyre_front", "cap_front", "letters_front")
+_STATIC = []
+
+
 def voxelise(meshes, shell):
     occ = np.zeros((len(xs), len(ys), len(zs)), bool)
     for name, mesh in meshes.items():
@@ -148,6 +153,9 @@ def voxelise(meshes, shell):
         idx = np.floor((sp - [X0, Y0, Z0]) / P).astype(int)
         ok = (idx >= 0).all(1) & (idx < occ.shape).all(1)
         occ[tuple(idx[ok].T)] = True
+    if _STATIC:                                        # shell and plan limits do not change with the steering
+        return occ | _STATIC[0]
+    parts_occ = occ.copy()
     # shell ceiling: everything above the shell's first inner surface over each column is blocked
     X, Y = np.meshgrid(xs, ys, indexing="ij")
     o = np.c_[X.ravel(), Y.ravel(), np.full(X.size, Z0 + 0.05)]
@@ -183,6 +191,7 @@ def voxelise(meshes, shell):
     bp = m.board_poly().buffer(0.45).union(sbox(36.0, -16.6, 79.0, 16.6))     # the rear pod overhangs the plate
     inplan = np.array([[bp.contains(Point(x, y)) for y in ys] for x in xs])
     occ |= ~inplan[:, :, None]
+    _STATIC.append(occ & ~parts_occ)
     return occ
 
 
@@ -333,18 +342,26 @@ def shell_push_files():
 STEERS = (0.0, 12.0, -12.0, 25.0, -25.0)      # 25 = the steering stop (shell_check STEER_MAX)
 
 
+def _pose(steer):
+    out = {}
+    for name, wp, _, _ in m.build(with_body=False, steer=steer):
+        if name.startswith(SKIP) or (steer != 0 and not name.startswith(MOVING)):
+            continue
+        v, t = wp.val().tessellate(0.05, 0.3) if len(wp.vals()) == 1 else m.cq.Compound.makeCompound(wp.vals()).tessellate(0.05, 0.3)
+        out[name] = ([(q.x, q.y, q.z) for q in v], t)
+    return steer, out
+
+
 def main():
     t0 = time.time()
     shell = m.body_mesh()
     # the steering sweeps the rack, tie rods, knuckles and front wheels: the free space is what stays free over
     # the whole lock-to-lock travel, so the occupancy is the union of the model at these steer angles
     occ = None
-    for steer in STEERS:
-        parts = [p for p in m.build(with_body=False, steer=steer) if not p[0].startswith(SKIP)]
-        meshes = {}
-        for name, wp, _, _ in parts:
-            v, t = wp.val().tessellate(0.05, 0.3) if len(wp.vals()) == 1 else m.cq.Compound.makeCompound(wp.vals()).tessellate(0.05, 0.3)
-            meshes[name] = trimesh.Trimesh([(q.x, q.y, q.z) for q in v], t, process=True)
+    from multiprocessing import get_context
+    pool = get_context("fork").Pool(int(os.environ.get("HARNESS_JOBS", "3")))
+    for steer, meshes in pool.imap(_pose, STEERS):             # in order: steer 0 first
+        meshes = {n: trimesh.Trimesh(v, f, process=True) for n, (v, f) in meshes.items()}
         o = voxelise(meshes, shell)
         occ = o if occ is None else (occ | o)
         print(f"steer {steer:+.0f}: {len(meshes)} parts, {time.time() - t0:.0f}s")

@@ -58,6 +58,7 @@ M = dict(
     blue_enamel=mat("blue_enamel", srgb("#0088FF"), 0.0, 0.3, coat=0.5),
     silver_enamel=mat("silver_enamel", srgb("#D1D5DB"), 0.6, 0.3, coat=0.5),
     blue_anod=mat("ti_blue_anod", srgb("#0a63c2"), 1.0, 0.28),
+    accent=mat("blue_hard_anodise", srgb("#0077e6"), 1.0, 0.33),        # v4.0: the ONE accent on the chassis
     ceramic=mat("zirconia_black", srgb("#0c0c0d"), 0.0, 0.12, coat=1.0),
     chip=mat("ic_epoxy", srgb("#111214"), 0.0, 0.5),
     cap=mat("mlcc", srgb("#8a6d3b"), 0.0, 0.45),
@@ -74,18 +75,17 @@ M = dict(
     letters=mat("tyre_letters", srgb("#E4FF00"), 0.0, 0.55),
     copper=mat("copper", srgb("#c9773d"), 1.0, 0.3),
 )
-HARNESS = {"bat": "#d11f1f", "drv": "#2a6fd6", "servo": "#ff9f1c", "front": "#f2f2f2", "pod": "#ffcc00",
-           "motor": "#3a3a3a", "rear": "#b87333", "drop_BAT": "#d11f1f", "drop_D0": "#f2f2f2", "drop_D1": "#ff9f1c",
-           "drop_D2": "#2a6fd6", "drop_D3": "#7b3fd0", "drop_D4": "#ffcc00"}
-WIRE = {"D0": "#f2f2f2", "D1": "#ff9f1c", "D2": "#2a6fd6", "D3": "#7b3fd0", "D4": "#ffcc00", "D5": "#1aa89c", "GND": "#111111", "BAT": "#d11f1f"}
 def pick(n):
     if n == "chassis_plate_al": return M["anod"]
     if n.startswith("plate_engrave"): return M["alu_bright"]
     if n in ("lamp_carrier_front", "lamp_carrier_rear"): return M["mask"]
     if n in ("xiao_pads", "motor_tabs"): return M["gold"]
     if n == "motor_driver": return mat("pololu", srgb("#1f4fa0"), 0, 0.45, coat=0.4)
-    if n in ("bridge_plate", "worm_cover", "deck_badge"): return M["alu"]
-    if n in ("screws_ti", "kingpins", "stub_axle_L", "stub_axle_R", "rear_axle", "tie_rods", "thrust_ball", "springs_front", "front_bulkhead", "pod_screws"): return M["ti"]
+    if n in ("front_bridge", "motor_cage"): return M["accent"]
+    if n in ("front_bridge_mark", "motor_cage_mark", "deck_badge_mark"): return M["silver_enamel"]
+    if n == "deck_badge": return M["anod"]
+    if n == "thermal_pad": return M["silicone"]
+    if n in ("screws_ti", "kingpins", "stub_axle_L", "stub_axle_R", "rear_axle", "tie_rods", "thrust_ball", "springs_front", "flush_screws", "cage_screws", "pod_screws"): return M["ti"]
     if n.startswith(("mag_studs", "mag_nuts")): return M["oxide"]
     if n in ("magnets_front", "magnets_rear"): return M["ti"]
     if n in ("bump_collars", "kingpin_bushes", "worm", "rear_hubs"): return M["brass"]
@@ -98,7 +98,7 @@ def pick(n):
     if n == "cockpit_cover_fill": return M["volt"]
     if n == "cockpit_cover_fill_blue": return M["blue_enamel"]
     if n == "cockpit_cover_fill_v": return M["silver_enamel"]
-    if n == "connectors": return mat("jst", srgb("#efe9dc"), 0, 0.5)
+    if n == "connectors": return M["pvc"]            # plugs wrapped in black tape
     if n in ("battery",): return M["pvc"]
     if n == "battery_label": return M["label"]
     if n in ("tail_badge",): return M["ceramic"]
@@ -117,14 +117,7 @@ def pick(n):
     if n == "bump_orings": return M["oring"]
     if n == "worm_wheel": return M["pom"]
     if n == "antenna": return M["copper"]
-    if n == "wire_antenna_coax": return mat("coax", srgb("#e6e3dc"), 0, 0.5)
     if n == "wire_camera_flex": return M["film"]
-    if n.startswith("wire_"):
-        k = n[5:]
-        c = "#111111" if k.endswith(("_gnd", "_n")) or k == "drop_GND" else HARNESS.get(k.split("_")[0] if not k.startswith("drop_") else k, "#2a2a2a")
-        return mat("w_" + n, srgb(c), 0, 0.45, coat=0.3)
-    if n == "wire_servo_lead": return mat("w_servo", srgb("#ff9f1c"), 0, 0.45)
-    if n == "wire_motor_leads": return mat("w_mot", srgb("#d11f1f"), 0, 0.45)
     if n.startswith("wire_"): return mat("w_" + n, srgb("#151515"), 0, 0.45)
     return M["pa12"]
 for o in sc.objects:
@@ -171,10 +164,19 @@ SH = {  # name: (cam pos m, target m, focal, fstop)
     "low":   ((0.032, 0.190, 0.022), (0.030, 0.0, 0.013), 85, 16),
     "detail":((-0.045, 0.095, 0.080), (0.036, 0.003, 0.017), 100, 11),
 }
+SH.update({
+    "front": ((-0.150, 0.075, 0.075), (0.016, 0.0, 0.010), 85, 16),
+    "motor": ((0.135, -0.125, 0.100), (0.050, -0.006, 0.013), 85, 16),
+    "side":  ((0.010, 0.190, 0.050), (0.034, 0.004, 0.011), 90, 16),
+    "belly": ((0.031, 0.0, 0.330), (0.031, 0.0, 0.0), 85, 22),
+})
 for s in SHOTS:
     p, t, f, fs = SH[s]
+    root.rotation_euler = (math.pi if s == "belly" else 0, 0, 0)      # belly: the car on its back
+    root.location = (0, 0, 0.032 if s == "belly" else 0)
     cam.location = p; d = mathutils.Vector(t) - mathutils.Vector(p)
     cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
-    cam_d.lens = f; cam_d.dof.aperture_fstop = fs; cam_d.dof.focus_distance = d.length
+    cam_d.lens = f; cam_d.dof.aperture_fstop = fs * float(os.environ.get("FSTOP_X", "1")); cam_d.dof.focus_distance = d.length
+    sc.view_settings.exposure = float(os.environ.get("EXP", "-2.6")) + dict(motor=-1.3, rear=-1.2).get(s, 0)       # the cage faces the key light
     sc.render.filepath = os.path.join(OUT, f"s43_photo_{s}.png")
     bpy.ops.render.render(write_still=True); print("@done", s, flush=True)
