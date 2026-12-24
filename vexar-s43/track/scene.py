@@ -123,7 +123,7 @@ for j in range(4): box("grid", (T.START_X - 170 - j * 180, T.START_Y + (75 if j 
 GX_ = T.START_X + 80
 gy = (T.START_Y - W2 - 24, T.START_Y + W2 + 24)
 for y in gy: box("gantry", (GX_, y, 85), (18, 14, 170), black)
-box("gantry_top", (GX_, T.START_Y, 176), (22, gy[1] - gy[0] + 14, 34), black); box("gantry_line", (GX_, T.START_Y, 158), (23, gy[1] - gy[0] + 14, 4), volt)
+if not (SCENERY and os.environ.get("DRESS", "1") == "1"): box("gantry_top", (GX_, T.START_Y, 176), (22, gy[1] - gy[0] + 14, 34), black); box("gantry_line", (GX_, T.START_Y, 158), (23, gy[1] - gy[0] + 14, 4), volt)
 for j in range(5): box("start_light", (GX_ - 12, T.START_Y - 80 + 40 * j, 178), (3, 16, 16), g["M"]["led_r"])
 # table and hangar floor
 box("table", (3000, 1250, -45), (6000, 2500, 89), tcol); mesh("base", [(0, 0, -.2), (6000, 0, -.2), (6000, 2500, -.2), (0, 2500, -.2)], [(0, 1, 2, 3)], mat("ground", srgb("#a8967c"), 0, .95))
@@ -136,6 +136,10 @@ if SCENERY:
     def dist(A): return np.concatenate([np.sqrt(((q[:, None] - A[None]) ** 2).sum(2).min(1)) for q in np.array_split(Q, 60)])
     raised = T.C[T.Z > 1][::6]; zr = T.Z[T.Z > 1][::6]
     d = np.minimum(dist(T.C[T.Z <= 70][::6]) - W2 - 24, dist(T.PIT["path"][::6]) - T.PIT["w"] / 2 - 22)
+    import dressing as DR
+    DRESS = os.environ.get("DRESS", "1") == "1"; SIGNS = [s for s in json.load(open(os.path.join(HERE, "..", "broadcast", "ads.json")))["slots"] if s["kind"] == "board"]; GROUND = ADS
+    if DRESS:
+        for x0, x1, y0, y1 in DR.PADS: d = np.minimum(d, np.hypot(np.maximum(np.abs(Q[:, 0] - (x0 + x1) / 2) - (x1 - x0) / 2, 0), np.maximum(np.abs(Q[:, 1] - (y0 + y1) / 2) - (y1 - y0) / 2, 0)) - 10)
     for s in ADS:
         w, h = s["size"] if s["rot"] in (0, 180) else s["size"][::-1]
         d = np.minimum(d, np.hypot(np.maximum(np.abs(Q[:, 0] - s["c"][0]) - w / 2, 0), np.maximum(np.abs(Q[:, 1] - s["c"][1]) - h / 2, 0)) - 12)
@@ -176,21 +180,25 @@ if SCENERY:
         ico((x, y, z + h * .97), h * .36, leaf2, .3, .1)
     used = []
     def spots(n_, need_d, need_r, gap, sector=None):
-        ok = (Q[:, 1] > 420) & (Q[:, 0] > 60) & (Q[:, 0] < 5940) & (d > need_d) & (dr > need_r) & (camd > 130) & (postd > 45); idx = np.where(ok)[0]; got = 0
+        ok = ~((Q[:, 0] > 760) & (Q[:, 0] < 1440) & (Q[:, 1] > 740) & (Q[:, 1] < 1220)) & (Q[:, 1] > 420) & (Q[:, 0] > 60) & (Q[:, 0] < 5940) & (d > need_d) & (dr > need_r) & (camd > 130) & (postd > 45); idx = np.where(ok)[0]; got = 0
         for q in rng.permutation(idx):
             if all(np.hypot(*(Q[q] - u_[:2])) > gap for u_ in used): used.append(Q[q]); got += 1; yield Q[q][0], Q[q][1], max(0, hz[q])
             if got >= n_: return
-    for x, y, z in spots(9, 34, 85, 130): palm(x, y, z, rng.uniform(150, 215))
-    for x, y, z in spots(9, 34, 60, 120): acacia(x, y, z, rng.uniform(80, 115))
+    for x, y, z in spots(16, 30, 85, 105): palm(x, y, z, rng.uniform(150, 215))
+    for x, y, z in spots(20, 30, 60, 95): acacia(x, y, z, rng.uniform(80, 115))
+    if DRESS:
+        for x, y, h in ((4500, 1590, 190), (4860, 1585, 165), (4870, 1400, 205), (4500, 1400, 150)): palm(x, y, 0, h)
+        clear = lambda x, y: min(np.hypot(*(T.C[T.Z <= 70] - [x, y]).T).min() - W2, np.hypot(*(T.PIT["path"] - [x, y]).T).min() - 70) > 12
+        DR.build(globals())
     ok = np.where((d > 14) & (cap > 60) & (camd > 60) & (postd > 25))[0]
-    for q in rng.choice(ok, 150): ico((*Q[q], max(0, hz[q]) + 2), rng.uniform(5, 15), stone if rng.random() < .6 else leaf2, .7, .16, 1)
+    for q in rng.choice(ok, 300): ico((*Q[q], max(0, hz[q]) + 2), rng.uniform(5, 15), stone if rng.random() < .6 else leaf2, .7, .16, 1)
     # backdrop: three layers of matt desert ridges on a board behind the table (audience is at the front)
     for y, hh, cc, sd in ((2850, 760, "#b3a8a4", 1), (2720, 520, "#a08e80", 2), (2590, 300, "#8f7862", 3)):
         x = np.linspace(-900, 6900, 160); r2 = np.random.default_rng(sd); ph = r2.uniform(0, 6, 5); z = hh * (.62 + .2 * np.sin(x / 900 + ph[0]) + .12 * np.sin(x / 390 + ph[1]) + .05 * np.sin(x / 140 + ph[2])); z = .5 * z + .5 * np.round(z / (hh * .14)) * hh * .14
         mesh("ridge", np.r_[np.c_[x, np.full(160, y), np.full(160, -90)], np.c_[x, np.full(160, y), z]], [(q, q + 1, 161 + q, 160 + q) for q in range(159)], mat("ridge%d" % sd, srgb(cc), 0, 1))
     sky = mat("sky_board", srgb("#c3cfd8"), 0, 1); mesh("sky", [(-1200, 2950, -90), (7200, 2950, -90), (7200, 2950, 1150), (-1200, 2950, 1150)], [(0, 1, 2, 3)], sky)
     # check: no scenery vertex inside the space a car needs (lane + rails, from the road up to 60 mm); cars are 30 mm high
-    P_ = np.concatenate([np.array([tuple(o.matrix_world @ v.co) for v in o.data.vertices]) for o in sc.objects if o.type == "MESH" and o.name.startswith(("terrain", "blob", "frond", "trunk"))]) * 1000
+    P_ = np.concatenate([np.array([tuple(o.matrix_world @ v.co) for v in o.data.vertices]) for o in sc.objects if o.type == "MESH" and o.name.startswith(("terrain", "blob", "frond", "trunk", "dr_", "sign"))]) * 1000
     c6, z6 = T.C[::6], T.Z[::6]; bad = ctl = 0
     for q in np.array_split(P_, 200):
         dd = np.hypot(q[:, None, 0] - c6[None, :, 0], q[:, None, 1] - c6[None, :, 1]); over = q[:, 2][:, None] - z6[None]; hit = dd < W2 + 9
@@ -245,6 +253,31 @@ def studio(c, side):      # soft key + rim just for the close-ups of the car (a 
         o = area(loc, c, sz, sz, W_, col); o.visible_camera = False
 if "car" in SHOTS: studio(fh, dh * .8 - lh * .6)
 if "carramp" in SHOTS: studio(fr, drr * .8 + lr * .6)
+def measure(nx=240, ny=135):
+    """What each camera really sees: per sign % of the frame and the height in pixels at 1080p, and how much of the lap the set hides. Ray casting, rails excluded (clear)."""
+    for o in sc.objects:
+        if o.name.startswith(("rail", "cam_", "ray", "led", "car_")): o.hide_viewport = True
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); out = {}
+    for cid, x, y, z, t_, fov, _ in T.CAMS:
+        p_ = V((x, y, z)) / 1000; f_ = (V(t_) / 1000 - p_).normalized(); r_ = f_.cross(V((0, 0, 1))) if cid != "C1" else V((1, 0, 0)); r_.normalize(); u_ = r_.cross(f_) if cid != "C1" else V((0, 1, 0)); f_ = f_ if cid != "C1" else V((0, 0, -1))
+        tx = math.tan(math.radians(fov / 2)); ty = tx * .5625; hit = {}; ys = {}
+        for j in range(ny):
+            b = 1 - 2 * (j + .5) / ny
+            for i in range(nx):
+                ok, _l, _n, _i, o, _m = sc.ray_cast(dg, p_, f_ + r_ * (tx * (2 * (i + .5) / nx - 1)) + u_ * (ty * b))
+                if ok and o.name.startswith("sign:"): k = o.name[5:].split(".")[0]; hit[k] = hit.get(k, 0) + 1; ys.setdefault(k, {}).setdefault(i, []).append(j)
+        seen = hid = other = 0
+        for i in range(0, len(T.C), 10):
+            v = V((*T.C[i], T.Z[i] + 15)) / 1000 - p_; w_ = v.dot(f_)
+            if w_ <= 0 or abs(v.dot(r_)) > tx * w_ or abs(v.dot(u_)) > ty * w_: continue
+            ok, l_, _n, _i, o, _m = sc.ray_cast(dg, p_, v)
+            if not ok or (l_ - p_).length > v.length - .02: seen += 1
+            elif o.name.startswith(("dr_", "sign", "terrain", "blob", "frond", "trunk", "gantry")): hid += 1
+            else: other += 1
+        out[cid] = dict(signs={k: dict(frame_pct=round(100 * n / nx / ny, 2), px_high_1080=round(1080 / ny * float(np.percentile([len(q) for q in ys[k].values()], 80)))) for k, n in sorted(hit.items(), key=lambda q: -q[1])}, lap_seen_pct=round(100 * seen / 300, 1), lap_hidden_by_set_pct=round(100 * hid / 300, 1))
+        print("@", cid, out[cid], flush=True)
+    json.dump(out, open(os.path.join(OUT, "visibility.json"), "w"), indent=1)
+if "measure" in SHOTS: measure(); SHOTS.remove("measure")
 RES = os.environ.get("RES", "1920x1080").split("x")
 from bpy_extras.object_utils import world_to_camera_view as w2c
 for s in SHOTS:
@@ -254,6 +287,8 @@ for s in SHOTS:
     if s in ("overview", "cams"): look((2.35, -4.1, 2.45) if s == "overview" else (3.0, -3.7, 3.9), (3.0, 1.35, .24) if s == "overview" else (3.0, 1.55, .1), f=30)
     elif s == "car": look(fh + dh * .135 + lh * -.10 + [0, 0, .062], fh - dh * .030 + lh * .006 + [0, 0, .013], f=42, fstop=13)
     elif s == "carramp": look(fr + drr * .30 + lr * .17 + [0, 0, .10], fr - drr * .01 + [0, 0, .02], f=62, fstop=13)
+    elif s == "start": look((4.02, -.13, .23), (2.95, .50, .12), f=30)
+    elif s == "infield": look((1.75, -1.0, .92), (1.17, 1.15, .06), f=38)
     elif s == "cartop": look(fh - dh * .03 + [0, 0, .95], fh - dh * .0301, f=50); cam.rotation_euler = (0, 0, math.atan2(dh[1], dh[0]))
     elif s.startswith("fpv"):
         i_fpv = at(*{"fpv": (4300, 480, True), "fpv2": (5650, 800, False), "fpv3": (3600, 1500, False)}[s]); n_ = len(T.C); f_ = np.r_[T.C[i_fpv], T.Z[i_fpv]] / 1000; d2 = np.r_[TN[i_fpv], 0]; look(f_ - d2 * .0263 + [0, 0, .0248], f_ + d2 * 1.0 - d2 * .0263 + [0, 0, .0248 - math.tan(math.radians(6))], fov=55)
