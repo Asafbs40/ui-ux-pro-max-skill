@@ -7,7 +7,7 @@ status:
   E  = estimate (custom part, or no price on the page)
   SV = the exact SKU is not verified (size/bore/length still to confirm)
 kind: stock = off-the-shelf product, custom = made to our drawing at a service.
-The shell (GX-1) is NOT in this BOM: legal hold, see CLAUDE.md.
+The shell (WR-1) is NOT in this BOM: legal hold, see CLAUDE.md.
 Run: python cad/bom.py
 """
 import csv, pathlib
@@ -141,8 +141,8 @@ B = [
   "https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting",""),
  ("Titanium","Front bulkhead","Ti-6Al-4V SLM, bead blast, holes reamed",1,10.00,"E","custom",
   "https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting",""),
- ("Titanium","Centre-lock wheel nuts","Ti-6Al-4V turned, M2x0.4 blind, laser V, blue anodise",4,4.00,"E","custom",
-  "https://www.pcbway.com/rapid-prototyping/cnc-machining/","CNC small batch"),
+ ("Fasteners","Wheel nuts","Thin hexagon nut M1.6 ISO 4035 / DIN 439-B, A2",4,0.10,"E","stock",
+  "https://accu-components.com/us/","replaces the turned Ti cap nuts (4 x $4); the axle ends need turning to M1.6 at a lathe"),
 ]
 
 ST = {"Q":"price seen","E":"estimate","SV":"SKU not verified"}

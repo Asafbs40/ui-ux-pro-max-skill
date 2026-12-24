@@ -84,12 +84,17 @@ def brand_solid(key, origin, x_dir, normal, width, depth, scale_ref=None):
 
 WB_NOM = 61.5                   # measured from the reference shell's arches (V2.stl)
 WB_RANGE = (59.0, 66.0)         # 7 mm: the rear pod slides in PCB slots -> fits 1:43 shells from ~59 to 66
-WB = float(os.environ.get("VEXAR_WB", WB_NOM))
+# v3.9 (2026-12-24): the shell is scaled to the chassis, not the other way round (owner: "widen the shell, do not narrow the chassis").
+# WR1 needs one change: front track 33 -> 35 (stub axles 1.0 longer per side), so the front tyre fills the wide rally arch.
+_SHELL = os.path.basename(os.environ.get("VEXAR_BODY_STL", "WR1.stl")).split("_")[0].split(".")[0]
+SHELL_SET = {"WR1": dict(WB=WB_NOM, TRACK_F=35.0, TRACK_R=37.0)}.get(_SHELL, dict(WB=WB_NOM, TRACK_F=33.0, TRACK_R=37.0))
+v1.SPOKES = 15 if _SHELL == "WR1" else 5
+WB = float(os.environ.get("VEXAR_WB", SHELL_SET["WB"]))
 assert WB_RANGE[0] - 1e-6 <= WB <= WB_RANGE[1] + 1e-6, f"wheelbase {WB} outside {WB_RANGE}"
 REAR_OH = float(os.environ.get("VEXAR_REAR_OH", 14.5))   # axle -> rear lamp board (per shell)
 YF_STL = 26.25                  # front axle position in the shell STL (its Y)
 AZ = v1.AZ                      # 7.5, tyre Ø15
-TRACK_F, TRACK_R = 33.0, 37.0        # front 33: tyre tucks 1 mm inside the arch lip -> full lock + bump clear
+TRACK_F, TRACK_R = SHELL_SET["TRACK_F"], SHELL_SET["TRACK_R"]        # front 33: tyre tucks 1 mm inside the arch lip -> full lock + bump clear
 TYRE_W = 5.5
 
 # ---------------------------------------------------------------- PCB chassis
@@ -106,7 +111,8 @@ AL_T, ISO_T = 1.6, 0.0
 AL_Z1 = PCB_Z0 + AL_T              # 4.5
 WB_Z0 = AL_Z1 + ISO_T              # 4.6: wiring board bottom
 WB_T = PCB_Z1 - WB_Z0              # 0.6
-KP_Y = TRACK_F / 2 - 3.1        # 13.4: kingpin inside the wheel, scrub radius 3.1
+KP_Y = 13.4                     # fixed since v3.9 (was TRACK_F / 2 - 3.1 at 33.0): steering and PCB stay the same part for every shell
+#        # 13.4: kingpin inside the wheel, scrub radius 3.1
 _KP_TAB_ARC = [(-0.85 * math.cos(math.radians(a)), 13.4 + 0.85 * math.sin(math.radians(a))) for a in range(0, 181, 15)]   # v2.7: R0.85 (Ø1.15 hole for the 4 deg caster pin)
 PCB_HALF = [                    # outline, left half, front to rear
     (-12.4, 0.0), (-12.4, 8.0), (-11.0, 10.6), (-8.4, 10.6), (-6.0, 10.6),
@@ -557,7 +563,7 @@ def knuckle(side, steer=0.0):
 def stub_axles(steer=0.0, sides=(1, -1)):
     out = []
     for s in sides:
-        a = cyl_y(2.0, *sorted((s * (KP_Y + 0.8), s * (TRACK_F / 2 + NUT_REACH_F))), 0.0, AZ)   # v3: M2x0.4 thread on the last 1.6 (wheel nut)
+        th, ys = axle_end(s, TRACK_F, True, 0.0); a = cyl_y(2.0, *sorted((s * (KP_Y + 0.8), ys)), 0.0, AZ).union(th)      # M1.6 end for the hexagon wheel nut
         out.append(caster(a.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer), s))
     return union_all(out)
 
@@ -797,6 +803,16 @@ def _coachline(z, depth):
     return outer.cut(inner)
 
 
+COVER_LEAN = _SHELL == "WR1"             # v3.9: the left shoulder leans in under the rally shell's side window: from (y 15.45, z 20.8) to (y 13.95, z 23.8)
+
+
+def _lean(d=0.0):
+    """Everything outside the leaning shoulder plane, moved d inward."""
+    n = math.hypot(3.0, 1.5); oy, oz = -d * 3.0 / n, -d * 1.5 / n
+    pts = [(15.45 + 1.5 * k + oy, 20.8 - 3.0 * k + oz) for k in (1.0, -2.0)]
+    return cq.Workplane("YZ").polyline([pts[0], pts[1], (pts[1][0] + 30, pts[1][1]), (pts[0][0] + 30, pts[0][1])]).close().extrude(100)
+
+
 def cockpit_cover():
     """MJF PA12 (dyed black, vapour-smoothed satin), 0.8 walls and a 1.05 top: a tunnel over the XIAO, open front and rear
     (airflow front to rear, USB-C reachable, camera flex and coax pass), clipped on the cradle walls.
@@ -806,6 +822,8 @@ def cockpit_cover():
     out = box(c["x0"], c["x1"], c["y0"], c["y1"], c["z0"], c["z1"]).edges(">Z").fillet(c["r"])
     tt = c["t"] + 0.25                                      # top 1.05: keeps 0.8 under the 0.25 deboss (DfAM rule)
     inn = box(c["x0"] - 1, c["x1"] + 1, c["y0"] + c["t"], c["y1"] - c["t"], c["z0"] - 1, c["z1"] - tt).edges("|X and >Z").fillet(0.4)   # 0.4: keeps 0.8 through the R1.5 crown corner
+    if COVER_LEAN:
+        out, inn = out.cut(_lean(0.07)), inn.cut(_lean(0.88))      # 0.07 further in: 0.3 mm air to the shell's side-window wall; wall 0.81
     cv = out.cut(inn)
     cv = cv.cut(box(c["x0"] + 0.4, 50.2, c["y1"] - 2, c["y1"] + 1, c["z0"] - 1, 19.6).edges("|Y").fillet(0.5))   # wiring window, left wall
     # v3.8: the driver's VCC lead leaves the XIAO 3V3 pin (right row, pin 12, x 46.45) under the right wall
@@ -1050,7 +1068,7 @@ def thrust_ball():
 
 
 def rear_axle():
-    a = cyl_y(2.0, -TRACK_R / 2 - NUT_REACH_R, TRACK_R / 2 + NUT_REACH_R, WB, AZ)   # v3: M2x0.4 thread both ends (wheel nuts)
+    (tl, yl), (tr, yr) = axle_end(1, TRACK_R, False, WB), axle_end(-1, TRACK_R, False, WB); a = cyl_y(2.0, yr, yl, WB, AZ).union(tl).union(tr)      # M1.6 both ends
     flat = box(WB - 2, WB + 2, MOTOR_Y - 2.5, MOTOR_Y + 1.5, AZ + 0.7, AZ + 2).rotate((WB, 0, AZ), (WB, 1, AZ), WHEEL_PHASE)
     return a.cut(flat)                                                                  # D-flat under the wheel
 
@@ -1205,11 +1223,12 @@ def brand_cap_letters(x, yc, side):
 
 
 # ---------------------------------------------------------------- v3: centre-lock wheel interface (retail swap)
-# One part for all four wheels: a turned Ti-6Al-4V M2x0.4 cap nut, closed face, 2 spanner holes, the V laser-marked,
-# signal-blue anodised (Ti anodises blue natively, no dye). Front: clamps the outer MR52 inner race (Ø2.8 boss). Rear: clamps the rim's hex face onto the hub.
-NUT_D, NUT_H, NUT_BOSS = 3.8, 1.5, 0.3
-NUT_FACE = 0.4                   # v3.1: closed nut face (was 0.25; the axle end also ran into it)
-NUT_REACH_F, NUT_REACH_R = 3.05, 3.3   # axle end beyond the wheel centre plane: 0.15 short of the tap-drill bottom, 1.25 mm (3 threads) engaged
+# Owner 2026-12-24: a plain thin hexagon nut in place of the big two-pin cap nut. Stock M1.6 thin nut, ISO 4035 / DIN 439-B (3.2 across flats, 1.0 thick,
+# chamfered both sides), the same part on all four wheels. The Ø2 axle is turned down to M1.6x0.35 at the end; the step stops 0.1 short of the clamping face, so the
+# nut clamps the bearing's inner race (front) or the rim web (rear), not the step. The chamfered nut face (Ø~2.9) clears the bearing's outer race.
+WNUT_S, WNUT_M, WNUT_CH, WNUT_THREAD = 3.2, 1.0, 0.18, 1.6
+NUT_TIP = 0.15                   # the axle end shows this much past the nut: full thread engagement, 1.0 mm = 2.9 turns
+NUT_POCKET = 4.1                 # clear of the nut's corners (3.7)
 HUB_END = 1.6                    # rear hex hub end beyond the wheel centre plane (rim hex bore 0.75..1.6)
 
 
@@ -1219,14 +1238,17 @@ def nut_seat(yc, side, front):
 
 
 def wheel_nut(x, yc, side, front):
-    y0 = nut_seat(yc, side, front)
-    yb, yt = y0 + side * NUT_BOSS, y0 + side * (NUT_BOSS + NUT_H)
-    n = cyl_y(2.8, *sorted((y0, yb)), x, AZ).union(cyl_y(NUT_D, *sorted((yb, yt)), x, AZ))
-    n = n.cut(cyl_y(1.6, *sorted((y0 - side, yt - side * NUT_FACE)), x, AZ))                   # blind M2 tap drill, closed face
-    for a in (0, 180):                                                                     # 2-pin spanner holes Ø0.5
-        px, pz = x + 1.3 * math.cos(math.radians(a)), AZ + 1.3 * math.sin(math.radians(a))
-        n = n.cut(cyl_y(0.5, *sorted((yt - side * 0.35, yt + side)), px, pz))
-    return n
+    y0 = nut_seat(yc, side, front); r, c = WNUT_S / 2 / math.cos(math.pi / 6), WNUT_CH
+    n = cq.Workplane("XZ").polygon(6, 2 * r).extrude(-WNUT_M)                                  # along +y from 0
+    cone = cq.Workplane("XY").polyline([(0, 0), (WNUT_S / 2 - .1, 0), (r + .05, c + .05), (r + .05, WNUT_M - c - .05), (WNUT_S / 2 - .1, WNUT_M), (0, WNUT_M)]).close().revolve(360, (0, 0, 0), (0, 1, 0))
+    n = n.intersect(cone).cut(cq.Workplane("XZ").circle(WNUT_THREAD / 2 - .02).extrude(-WNUT_M))
+    return n.translate((x, y0 if side > 0 else y0 - WNUT_M, AZ))
+
+
+def axle_end(s, track, front, x):
+    """The Ø2 axle's outer end: M1.6 from 0.1 under the nut's clamping face."""
+    y = nut_seat(s * track / 2, s, front)
+    return cyl_y(WNUT_THREAD - .06, *sorted((y - s * 0.3, y + s * (WNUT_M + NUT_TIP))), x, AZ), y - s * 0.1
 
 
 def wheels(steer=0.0):
@@ -1242,7 +1264,7 @@ def wheels(steer=0.0):
             # had no seat and the hex engaged ~1.5 mm. The tube carries both bearings / the full hex.
             ti = 1.45 if pos == "front" else 1.9
             r = r.union(cyl_y(6.0, *sorted((yc - side * ti, yc + side * 1.0)), x, AZ))
-            r = r.cut(cyl_y(NUT_D + 0.3, *sorted((nut_seat(yc, side, pos == "front"), yc + side * 4)), x, AZ))  # nut pocket
+            r = r.cut(cyl_y(NUT_POCKET, *sorted((nut_seat(yc, side, pos == "front"), yc + side * 4)), x, AZ))  # nut pocket
             if pos == "rear":                                                              # hex bore on the brass hub (s 4.0 + 0.05)
                 hx = (cq.Workplane("XZ").polygon(6, 4.05 / math.cos(math.pi / 6)).extrude(-(HUB_END + 3.0)).translate((x, yc - 3.0, AZ))
                       if side > 0 else cq.Workplane("XZ").polygon(6, 4.05 / math.cos(math.pi / 6)).extrude(HUB_END + 3.0).translate((x, yc + 3.0, AZ)))
@@ -1274,7 +1296,7 @@ def bearings_front(steer=0.0, sides=(1, -1)):
 
 
 # ---------------------------------------------------------------- reference body (V2.stl from Asaf)
-BODY_STL = os.environ.get("VEXAR_BODY_STL", os.path.join(os.path.dirname(__file__), "ref", "GX1.stl"))   # v3.8 (2026-12-22): GX-1 = the GT-R V2 made printable (shell_gx1.py) and moved away from the GT-R design cues; the original V2.stl stays as the reference
+BODY_STL = os.environ.get("VEXAR_BODY_STL", os.path.join(os.path.dirname(__file__), "ref", "WR1.stl"))   # v3.8 (2026-12-22): GX-1 = the GT-R V2 made printable (shell_gx1.py) and moved away from the GT-R design cues; the original V2.stl stays as the reference
 
 
 BODY_DZ = float(os.environ.get("VEXAR_BODY_DZ", "0.5"))     # ride height: 0.5 mm (21 mm full scale) above the STL ground plane; v2.3 was 1.0. Tightest shell clearance 0.33 (front LEDs), tyre at 25 deg + full bump 0.42
@@ -1319,7 +1341,7 @@ def strike_pads():
 
 
 def body_parts():
-    return [("body_ref", body_shape(), "#e6e3dc", f"Shell {os.path.basename(BODY_STL)} ({'RX-1 Negev, original VEXAR rally shell, MJF PA12' if 'RX1' in os.path.basename(BODY_STL) else 'GT-R reference shell' if 'V2' in os.path.basename(BODY_STL) else 'shell'})"),
+    return [("body_ref", body_shape(), "#e6e3dc", f"Shell {os.path.basename(BODY_STL)} ({'WR-1, 1999 WRC coupe type, MJF PA12' if 'WR1' in os.path.basename(BODY_STL) else 'RX-1 Negev, original VEXAR rally shell, MJF PA12' if 'RX1' in os.path.basename(BODY_STL) else 'GT-R reference shell' if 'V2' in os.path.basename(BODY_STL) else 'shell'})"),
             ("body_strike_pads", strike_pads(), "#cfd3d6", "4x Ø4.4 x 0.5 steel strike discs bonded in the shell")]
 
 
@@ -1382,8 +1404,8 @@ def build(with_body=True, steer=0.0):
         ("bump_orings", bump_orings(), "#0b0b0c", "2x stock NBR O-ring 1.5 x 0.5: progressive bump stop, last 0.2 mm"),
         ("knuckle_L", knuckle(1, steer), TITAN, "SLM Ti-6Al-4V knuckle, Ackermann arm (v3.1, was MJF PA12): kingpin bore reamed for the brass bushes, stub seat reamed for the Ø2 press fit"),
         ("knuckle_R", knuckle(-1, steer), TITAN, "SLM Ti-6Al-4V knuckle, Ackermann arm (v3.1, was MJF PA12): kingpin bore reamed for the brass bushes, stub seat reamed for the Ø2 press fit"),
-        ("stub_axle_L", stub_axles(steer, (1,)), TITAN, "Ø2 silver-steel rod (stock), cut, pressed in the knuckle, M2x0.4 thread on the end (v3 wheel nut)"),
-        ("stub_axle_R", stub_axles(steer, (-1,)), TITAN, "Ø2 silver-steel rod (stock), cut, pressed in the knuckle, M2x0.4 thread on the end (v3 wheel nut)"),
+        ("stub_axle_L", stub_axles(steer, (1,)), TITAN, "Ø2 silver-steel rod (stock), cut, pressed in the knuckle, end turned to M1.6x0.35 (wheel nut)"),
+        ("stub_axle_R", stub_axles(steer, (-1,)), TITAN, "Ø2 silver-steel rod (stock), cut, pressed in the knuckle, end turned to M1.6x0.35 (wheel nut)"),
         ("bearings_front_L", bearings_front(steer, (1,)), "#e6e6e6", "2x 682 (2x5x1.5) in the wheel"),
         ("bearings_front_R", bearings_front(steer, (-1,)), "#e6e6e6", "2x 682 (2x5x1.5) in the wheel"),
         ("servo", servo(), "#1f2328", "Spektrum SPMSA2005 linear servo 16x15x8.2, 9.1 mm stroke"),
@@ -1419,7 +1441,7 @@ def build(with_body=True, steer=0.0):
         ("worm", worm(), BRASS, "stock m0.3 single-start brass worm, 1.0 bore (micro-gearmotor spare)"),
         ("worm_wheel", worm_wheel(), "#f1efe8", "stock m0.3 20T POM worm wheel -> 20:1, flat filed on the axle"),
         ("thrust_ball", thrust_ball(), TITAN, "Ø1 G10 bearing ball (stock) behind the worm"),
-        ("rear_axle", rear_axle(), TITAN, "Ø2 silver-steel rod (stock), cut, flat filed, spool, M2x0.4 thread both ends (v3 wheel nuts)"),
+        ("rear_axle", rear_axle(), TITAN, "Ø2 silver-steel rod (stock), cut, flat filed, spool, both ends turned to M1.6x0.35 (wheel nuts)"),
         ("bearings_rear", bearings_rear(), "#e6e6e6", "2x MR52ZZ"),
         ("rear_hubs", rear_hubs(), SILVER, "2x stock nickel-plated brass M2 hex standoffs s4, drilled Ø2, bonded: drive the rims' hex bores (v3: reach 1.6 past the wheel plane into the rim)"),
         ("lamp_carrier_rear", lamp_board_rear(), BLACK, "v3.8 MJF PA12 rear lamp carrier 0.8, dyed black (was an FR4 lamp board)"),
@@ -1447,9 +1469,9 @@ def build(with_body=True, steer=0.0):
         col = hcol.get(name) or ("#c08a2d" if name == "camera_flex" else ("#e6e3dc" if name == "antenna_coax" else "#2a6fd6"))
         parts.append((f"wire_{name}", solid, col, "wiring"))
     for name, solid in wheels(steer):
-        col = {"rim": "#d9dce0", "tyre": "#1b1c1e", "cap": SIGNAL_BLUE, "letters": VOLT}[name.split("_")[0]]
+        col = {"rim": "#d9dce0", "tyre": "#1b1c1e", "cap": "#a4a8ad", "letters": VOLT}[name.split("_")[0]]
         parts.append((name, solid, col, {"rim": "metal-printed Ti-6Al-4V rim (SLM), polished silver", "tyre": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
-                                  "cap": "VEXAR centre-lock wheel nut: Ti-6Al-4V turned, M2x0.4 blind, 2-pin spanner, the V laser-marked, signal-blue anodised (v3, one part for all 4 wheels)",
+                                  "cap": "wheel nut: thin hexagon nut M1.6 ISO 4035 (DIN 439-B), A2 stainless, stock, 3.2 across flats, 1.0 thick, same on all 4 wheels",
                                   "letters": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)"}[name.split("_")[0]]))
     if with_body:
         parts += body_parts()

@@ -4,7 +4,7 @@
 
 גרסה: 2026-12-23. המחירים בדולר ליחידה, בהזמנה של כ‑100 מכוניות.
 - הטבלה נוצרת מ‑`cad/bom.py`. המקור הוא הסקריפט: מעדכנים בו ומריצים `python cad/bom.py`. הסקריפט כותב את `cad/BOM.csv` ואת הטבלה כאן.
-- החופה GX-1 **לא** כלולה: היא בהקפאה משפטית עד אישור עורך הדין.
+- החופה WR-1 **לא** כלולה: היא בהקפאה משפטית עד אישור עורך הדין.
 - החשבון לא כולל עבודת הרכבה, משלוח, מכס ומע"מ.
 
 ## מקרא סטטוס
@@ -97,9 +97,9 @@
 | 56 | Titanium | Rims | Ti-6Al-4V SLM, polished | 4 | 12.00 | 48.00 | E | [link](https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting) |
 | 57 | Titanium | Knuckles L/R | Ti-6Al-4V SLM, bores reamed | 2 | 10.00 | 20.00 | E | [link](https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting) |
 | 58 | Titanium | Front bulkhead | Ti-6Al-4V SLM, bead blast, holes reamed | 1 | 10.00 | 10.00 | E | [link](https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting) |
-| 59 | Titanium | Centre-lock wheel nuts | Ti-6Al-4V turned, M2x0.4 blind, laser V, blue anodise | 4 | 4.00 | 16.00 | E | [link](https://www.pcbway.com/rapid-prototyping/cnc-machining/) |
+| 59 | Fasteners | Wheel nuts | Thin hexagon nut M1.6 ISO 4035 / DIN 439-B, A2 | 4 | 0.10 | 0.40 | E | [link](https://accu-components.com/us/) |
 
-**Per car: $230.08** (stock $94.38, custom $135.70; of which $170.91 is estimate or unverified SKU). **100 cars: $23,008.**
+**Per car: $214.48** (stock $94.78, custom $119.70; of which $155.31 is estimate or unverified SKU). **100 cars: $21,448.**
 <!-- BOM:END -->
 
 ## איפה הכסף

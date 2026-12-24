@@ -11,11 +11,11 @@ Coordinates are chassis mm: x back from the front axle, y left, z up from the gr
 
 Full spec in `WHEELS_TYRES.md`.
 
-- **Swap:** remove the M2 centre-lock nut with the 2-pin spanner, pull the wheel off, fit the new one, tighten the nut by hand plus 1/8 turn.
+- **Swap:** remove the M1.6 thin hexagon nut (3.2 mm socket), pull the wheel off, fit the new one, tighten the nut finger-tight plus 1/8 turn, with threadlocker 222.
   - Front: bearings live in the rim. A new rim comes with new bearings.
   - Rear: hex 4.05 AF drive, so the rim cannot slip.
-- **Safety:** the nut is blind (closed face), so the M2 thread never shows. Left and right wheels are the same part; the nut is the same on all 4.
-- **Open (not verified):** whether the rear nut can back off under drive torque. Right-hand thread on both sides: the left rear tightens under forward drive, the right rear could loosen. Use a nylon-patch nut or threadlocker 222 on the right side until it is tested.
+- **Safety:** the M1.6 thread end shows 0.15 mm past the nut (owner 2026-12-24: plain thin hexagon nut in place of the big cap nut). Left and right wheels are the same part; the nut is the same on all 4.
+- **Open (not verified):** whether the rear nut can back off under drive torque. Right-hand thread on both sides: the left rear tightens under forward drive, the right rear could loosen. A thin plain nut does not lock by itself: use threadlocker 222 on all four until it is tested.
 
 ## 2. Tyre
 

@@ -21,7 +21,7 @@ ap.add_argument("stl")
 ap.add_argument("--wb", type=float, default=None, help="wheelbase to check at (59-66); default: nominal")
 ap.add_argument("--fast", action="store_true", help="steer 0 only (quick look, not a sign-off)")
 a = ap.parse_args()
-os.environ["VEXAR_BODY_STL"] = os.path.abspath(a.stl)
+os.environ["VEXAR_BODY_STL"] = os.path.abspath(a.stl)      # s43v2 picks the matching chassis (track, cover, rims) from the FILE NAME: WR1*.stl, GX1*.stl ...
 if a.wb is not None:
     os.environ["VEXAR_WB"] = str(a.wb)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -69,9 +69,27 @@ for k, rng in (("F", m.MAG_F_RANGE), ("R", m.MAG_R_RANGE)):
     put("magnet_" + k, "needs top z %.1f, stud range %.1f-%.1f" % (raw, *rng), rng[0] <= raw <= rng[1])
 
 # clearance
-pq = trimesh.proximity.ProximityQuery(sh)
-worst = {}
-for steer in ((0,) if a.fast else (0, 20, -20, m.STEER_MAX, -m.STEER_MAX)):   # v3.7: the car's real lock and bump (were fixed 25 / 0.75)
+near = sh
+if len(sh.faces) > 60000 and sh.is_watertight:      # distances only: the same skin within 0.01 mm, with far fewer triangles
+    import manifold3d as m3
+    q = m3.Manifold(m3.Mesh(np.asarray(sh.vertices, np.float32), np.asarray(sh.faces, np.uint32))).simplify(0.01).to_mesh()
+    if len(q.tri_verts):
+        near = trimesh.Trimesh(q.vert_properties[:, :3], q.tri_verts, process=False)
+print("           clearance measured on %d of %d faces" % (len(near.faces), len(sh.faces)))
+pq = trimesh.proximity.ProximityQuery(near)
+from scipy.spatial import cKDTree
+cloud = cKDTree(np.r_[trimesh.remesh.subdivide_to_size(near.vertices, near.faces, 0.25, max_iter=12)[0]])
+
+
+def gap(Q):
+    """Exact smallest distance from the points Q to the shell: a dense vertex cloud picks the 60 nearest points, the triangles decide."""
+    d = cloud.query(Q)[0]
+    return d.min() if d.min() > 1.5 else pq.on_surface(Q[np.argsort(d)[:40]])[1].min()      # far parts: the cloud (within 0.13 mm) is enough
+
+
+def scan(steer):
+    """Smallest gap per part at one steering angle, wheels and axles also at full bump."""
+    worst = {}
     for name, wp, c, desc in m.build(with_body=False, steer=steer):
         if name.startswith("body"):
             continue
@@ -82,10 +100,21 @@ for steer in ((0,) if a.fast else (0, 20, -20, m.STEER_MAX, -m.STEER_MAX)):   # 
         P = np.array([(q.x, q.y, q.z) for q in v])
         if len(P) > 4000:
             P = P[np.random.default_rng(0).choice(len(P), 4000, replace=False)]
+        if not len(P):
+            continue
         for dz in ((0.0, m.BUMP) if name.startswith(("tyre", "rim", "cap", "knuckle", "nut", "stub")) else (0.0,)):
-            dist = pq.on_surface(P + [0, 0, dz])[1].min()
+            dist = gap(P + [0, 0, dz])
             if dist < worst.get(name, (9e9,))[0]:
                 worst[name] = (float(dist), steer, dz)
+    return worst
+
+
+import multiprocessing as mp
+angles = (0,) if a.fast else (0, 20, -20, m.STEER_MAX, -m.STEER_MAX)      # v3.7: the car's real lock and bump (were fixed 25 / 0.75)
+pq.on_surface(np.zeros((1, 3)))      # build the search tree once, before the fork
+with mp.get_context("fork").Pool(min(3, len(angles))) as pool:
+    parts = pool.map(scan, angles, chunksize=1)
+worst = {n: min((w[n] for w in parts if n in w), key=lambda q: q[0]) for n in {n for w in parts for n in w}}
 tight = sorted(worst.items(), key=lambda kv: kv[1][0])[:8]
 res["tightest"] = [{"part": n, "gap": round(g, 2), "steer": s, "bump": dz} for n, (g, s, dz) in tight]
 for n, (g, s, dz) in tight:

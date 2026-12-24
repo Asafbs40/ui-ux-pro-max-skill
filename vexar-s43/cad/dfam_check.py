@@ -10,7 +10,8 @@ def proc(name, desc):
     if "stock silicone" in d or "turned brass" in d: return None
     if name.startswith("tyre") or "tpu" in d: return "TPU 85A"
     if name.startswith("letters_") or "pad-printed" in d: return None
-    if name.startswith("cap_") or "sla" in d: return "resin (SLA)"
+    if name.startswith("cap_"): return None      # stock M1.6 thin hexagon nut
+    if "sla" in d: return "resin (SLA)"
     if "pa12" in d or "printed" in d: return "MJF PA12"
     return None
 RULE = {"MJF PA12": (0.8, 1.5), "SLM Ti-6Al-4V": (0.4, 0.5), "TPU 85A": (1.0, 1.5), "resin (SLA)": (0.3, 0.5)}  # min wall, min hole (from additive-manufacturing + 3d-printing skills)

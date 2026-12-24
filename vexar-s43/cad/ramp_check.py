@@ -30,7 +30,7 @@ def underside(shell=True, glb=os.path.join(HERE, "..", "out_v2", "VEXAR_S43_v2.g
     sc = trimesh.load(glb)
     prof = {}
     for name in sc.graph.nodes_geometry:
-        if name.startswith(SKIP if shell else SKIP + SHELL):
+        if name.startswith(SKIP + SHELL):
             continue
         T, gn = sc.graph[name]
         v = trimesh.transformations.transform_points(sc.geometry[gn].vertices, T)
@@ -39,6 +39,11 @@ def underside(shell=True, glb=os.path.join(HERE, "..", "out_v2", "VEXAR_S43_v2.g
         order = np.lexsort((z, b))
         bu, first = np.unique(b[order], return_index=True)
         for bi, zi in zip(bu, z[order][first]):
+            if zi < prof.get(int(bi), 99):
+                prof[int(bi)] = float(zi)
+    if shell:                                         # the current shell from ref/ (the GLB may still carry an older one), in chassis coordinates
+        v = trimesh.load(os.environ.get("VEXAR_BODY_STL", os.path.join(HERE, "ref", "WR1.stl"))).vertices
+        for bi, zi in zip(np.floor(v[:, 1] - 26.25).astype(int), v[:, 2] + 0.5):
             if zi < prof.get(int(bi), 99):
                 prof[int(bi)] = float(zi)
     xs = np.array(sorted(prof), float)

@@ -585,6 +585,9 @@ def _sector(x, r1, r2, a, h1, h2):
     return pts
 
 
+SPOKES = 5                       # set by s43v2 per shell
+
+
 def wheel(w, x, yc, side):
     """Rally wheel: split 5-spoke CNC rim, titanium centre cap with the VEXAR mark,
     gravel block-tread tyre with raised sidewall lettering."""
@@ -608,7 +611,9 @@ def wheel(w, x, yc, side):
     rim = rim.cut(cyl_y(rd - 2 * wall, back[0] - 0.1, back[1] + 0.1, x, AZ))
     rim = rim.cut(cyl_y(rd - 1.0, front[0], front[1], x, AZ))
     windows = []
-    for i in range(5):                                         # split 5-spoke: 5 windows + 5 split slots
+    if SPOKES == 15:                                           # WR-1 (2026-12-24): 15 slim spokes, 0.6 mm, like the rally tarmac wheel
+        windows = [_sector(x, 1.9, 4.55, 90 + i * 24, 5.0, 8.2) for i in range(15)]
+    for i in range(5 if SPOKES == 5 else 0):                   # split 5-spoke: 5 windows + 5 split slots
         a = 90 + i * 72
         windows.append(_sector(x, 1.9, 4.55, a, 8.0, 13.0))
         windows.append(_sector(x, 2.1, 4.55, a + 36, 1.6, 2.2))

@@ -1,6 +1,30 @@
 # VEXAR S-43 shells
 
-## RX-1 "Negev": the original VEXAR rally shell (current default, v3.4)
+## WR-1: current default (2026-12-24)
+
+![WR-1](out_v2/renders/wr1_white_hero.jpg)
+
+Owner: "I want the shell to look exactly like this, only without Subaru's symbols" (photos of the 1999 WRC car). `ref/WR1.stl`, generator `shell_wr1.py`.
+
+| | Value |
+|---|---|
+| Size | 107.4 x 43.5 x 28.1 mm, top at z 32.6 |
+| Scale | 1:41 (24.4 mm per metre), so the body meets the chassis' wheelbase (61.5) and rear track (37) undistorted |
+| Mass | 9.0 g PA12 (calculated) |
+| Wall | p5 0.84, median 1.20 mm |
+| Colour | plain white; no grooves or painted lines on the curves |
+| Emblem | Apex V, 5.8 mm wide in the lower intake; 0.45 mm relief on the boot lid. Thinnest bar 0.42 mm |
+
+- **Measured:** side and front three-quarter, from two photos whose cameras were solved together (1.5 px error). **Not measured:** rear face and plan view, which are not in the photos and are drawn from the car type.
+- **Roof:** 1.4 mm lower than the photo, at the owner's request. The limit is the camera (top z 29.6).
+- **Chassis changes for it:** front track 33 -> 35 mm, left shoulder of the cockpit cover leans in, 15-spoke rims, thin M1.6 hexagon wheel nuts. The camera did not move. The wider front track raises the steering scrub from 3.1 to 4.1 mm, so the servo works about 32% harder (calculated, not tested).
+- **Liveries (pictures only):** team `out_v2/renders/wr1_team_hero.jpg`, blue `wr1_blue_hero.jpg`, signature `wr1_signature_hero.jpg`.
+- **Legal hold:** this is a real car's design. Removing the badges does not clear it. Not to be sold or published until the attorney clears it or a licence exists.
+- **Gate:** `python shell_check.py ref/WR1.stl`. Result: PASS on 2026-12-24: smallest gap 0.34 mm (cockpit cover), tyres 0.44 at full steer and bump, camera view 36.8% covered (GT-R reference about 42%)
+- Nothing has been printed or driven yet.
+
+
+## RX-1 "Negev": the original VEXAR rally shell (parked, v3.4)
 
 v3.4 (owner notes, 2026-12-19): a muscle-car-spirited face, a supercar-spirited rear (v3.4e: dark falcon-eye lamp sockets, a wide black diffuser), no wing (ducktail), never wider than the wheels, crisp flares, scoops on the roof, hood and rear flares, a profile cut at 4.3–5.0, tight elliptical arches, and the white/teal VEXAR livery. Each note was taken as inspiration, never as a copy of a car; the list with the reasons is in the `shell_rx1.py` docstring and `README_v2.md`.
 

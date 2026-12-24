@@ -93,7 +93,7 @@ def pick(n):
     if n.startswith("tyre"): return M["rubber"]
     if n.startswith("letters"): return M["letters"]
     if n.startswith("rim"): return M["rim"]
-    if n.startswith("cap_"): return M["blue_anod"]
+    if n.startswith("cap_"): return M["ti"]      # plain steel hexagon nut
     if n == "cockpit_cover": return M["pa12_satin"]
     if n == "cockpit_cover_fill": return M["volt"]
     if n == "cockpit_cover_fill_blue": return M["blue_enamel"]

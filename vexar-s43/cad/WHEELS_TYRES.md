@@ -10,10 +10,10 @@ Section drawing: `out_v2/renders/wheel_sections.png`. Illustrations: `out_v2/ren
 |---|---|---|
 | Rim | Ti-6Al-4V SLM, Ø11 × 5.1 | same rim face design; different bore |
 | Centre | Ø5 bore, 2 × 682 bearings (2×5×1.5) pressed in | 4.05 AF hex bore on the brass hex hub (drives the wheel) |
-| Axle | Ø2 steel stub fixed in the knuckle, M2×0.4 end | Ø2 spool axle, M2×0.4 end |
-| Retention | Centre-lock Ti M2 nut, 2-pin spanner | same nut (one part for all 4 wheels) |
+| Axle | Ø2 steel stub fixed in the knuckle, end turned to M1.6×0.35 | Ø2 spool axle, both ends turned to M1.6×0.35 |
+| Retention | Thin hexagon nut M1.6, ISO 4035 / DIN 439-B, A2: 3.2 across flats, 1.0 thick | same nut (one part for all 4 wheels) |
 | Tyre | TPU 85–88A, Ø15 × 5.5, on the Ø11 rim | same tyre |
-| Mass now | rim 0.75 g · tyre 0.49 g · nut 0.07 g | rim 0.92 g · tyre 0.49 g · nut 0.07 g |
+| Mass now | rim 0.75 g · tyre 0.49 g · nut 0.04 g | rim 0.92 g · tyre 0.49 g · nut 0.04 g |
 
 The front wheel spins on its own bearings around a fixed stub. The rear wheel is locked to the axle by the hex. The axle turns in the two MR52ZZ bearings in the gearbox pod.
 
@@ -29,7 +29,7 @@ The front wheel spins on its own bearings around a fixed stub. The rear wheel is
 | Rear bore | hex 4.05 AF, from 3.0 inboard to 1.6 outboard of the centre plane | brass hub drive, no slop |
 | Hub tube (v3.1) | Ø6.0 (0.5 wall), from 1.45 (front) / 1.9 (rear) inboard to 1.0 outboard of the centre plane | carries both 682s / the full hex length; without it the inboard bearing had no seat |
 | Rear clamp web | 0.45 Ti, Ø2 hole, outboard of the hex | the nut clamps the rim here |
-| Nut pocket | Ø4.1 from the nut seat outwards | spanner access, the nut sits flush |
+| Nut pocket | Ø4.1 from the nut seat outwards | clear of the nut's corners (3.7); 3.2 socket with Ø4 max outside, or a flat spanner |
 | Outer face | must not stand proud of the barrel edge | the body arch is ~6.5 mm from the nut, but the tyre sidewall is the reference |
 
 ## 3. Rim: design zone (free)
