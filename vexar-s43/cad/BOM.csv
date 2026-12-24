@@ -2,11 +2,11 @@
 1,Electronics,XIAO ESP32S3 Sense,"Seeed 113991115, board + Sense camera board, ext. antenna in box",1,13.99,13.99,Q,stock,https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html,list price $13.99 (Makezine / Switch Science snapshots)
 2,Electronics,Camera OV5640 for XIAO Sense,"Seeed 114993115, the spec sensor (rules 0.2)",1,11.99,11.99,Q,stock,https://www.digikey.co.uk/en/products/detail/seeed-technology-co-ltd/114993115/21277047,Seeed sheet $11.99; skip if the Sense batch already ships OV5640
 3,Electronics,Antenna 2.4 GHz FPC + U.FL,in the XIAO box; spare = Molex 146153-0100 (100 mm coax),1,0.00,0.00,Q,stock,https://www.digikey.com/en/products/detail/molex/1461530100/5455886,spare $1.45 @100
-4,Electronics,Motor driver module,"Pololu #4733 MP6550 carrier 12.7x15.2, VIN 1.8-22 V, 2.5 A limit (ISET 2k)",1,5.95,5.95,E,stock,https://www.pololu.com/product/4733,price and pinout (VCC/SLEEP) not re-checked: site not reachable from this session
+4,Electronics,Motor driver module,"Pololu #4733 MP6550 carrier 12.7x15.2, VIN 1.8-22 V, 2.5 A limit (ISET 2k)",1,4.63,4.63,Q,stock,https://www.pololu.com/product/4733,"$4.63 @100, $5.95 for one (search snapshot 2026-12-24); pinout (VCC/SLEEP) still to check on the part"
 5,Electronics,Driver bulk cap,"220 uF 6.3 V polymer, case B, soldered on the carrier's VIN/GND",1,0.30,0.30,E,stock,https://www.lcsc.com/search?q=220uF%206.3V%20polymer,SKU to choose
 6,Electronics,Front lamp plug,Molex PicoBlade 3p in-line: 51021-0300 + 51047-0300 + crimps (pin 2 blank: keying),1,0.35,0.35,E,stock,https://www.lcsc.com/search?q=51021-0300,
 7,Electronics,Rear pod plug,"Molex PicoBlade 4p in-line: 51021-0400 + 51047-0400 + crimps (motor x2, lamp, GND)",1,0.40,0.40,E,stock,https://www.lcsc.com/search?q=51021-0400,
-8,Electronics,Servo extension,"Spektrum SPMA2000 ultra-micro servo extension, cut: mates the servo's JST-SHR plug",1,3.00,3.00,SV,stock,,no source yet; check pin order (JST-SH leads can swap pins 1 and 3)
+8,Electronics,Servo extension,"Spektrum SPMA2000 ultra-micro servo extension, cut: mates the servo's JST-SHR plug",1,8.99,8.99,SV,stock,https://nankinhobby.com/products/spma2000,"retail $8.99, was a $3 guess; a crimped JST-SHR pigtail would be far cheaper; check pin order (JST-SH leads can swap pins 1 and 3)"
 9,Electronics,Battery in-line plug,Molex PicoBlade 51021-0200 + 51047-0200 + crimps,1,0.30,0.30,Q,stock,https://lcsc.com/product-detail/Housings-Wire-To-Board-Wire-To-Wire_MOLEX-510470200_C505086.html,housings $0.04-0.10; crimps extra
 10,Electronics,Front LEDs,pre-wired 0603 white on micro litz (EVE Modeler T0603 class),2,0.40,0.80,E,stock,,no source yet; EVE Modeler L0603 red seen at $7.99 / 20
 11,Electronics,Rear LEDs,pre-wired 0603 red on micro litz (EVE Modeler L0603 class): tail + brake,2,0.40,0.80,E,stock,,no source yet; seen at $7.99 / 20
@@ -15,7 +15,7 @@
 14,Electronics,Harness sundries,"1 mm heat-shrink, printed wire sleeves, black PET tape round the plugs, 0.6 VHB strip (driver), tinned GND loop under one leg screw",1,0.15,0.15,E,stock,https://www.mcmaster.com/heat-shrink-tubing/,consumable
 15,Power,Battery 1S LiPo,"702030 class ~300 mAh, >=15C, WITH PCM",1,9.10,9.10,SV,stock,https://ampul.eu/en/battery/4616-li-pol-battery-300mah-37v-702030-25c,"EUR 9.10 retail, NO PCM on this one; need a PCM cell from a cell maker (~$4-5 @100)"
 16,Power,Battery finish,matte black PVC heat-shrink + kapton + silver foil label,1,0.20,0.20,E,stock,https://www.mcmaster.com/heat-shrink-tubing/,consumable
-17,Drive,Servo,"Spektrum SPMSA2005 linear, 1.8 g, 16x15x8.2, 9.1 mm stroke, JST-SH",1,22.99,22.99,Q,stock,https://www.horizonhobby.com/product/a2005-ultra-micro-analog-1.8g-linear-aircraft-servo/SPMSA2005.html,"Horizon $22.99, Spektrum site $17.99"
+17,Drive,Servo,"Spektrum SPMSA2005 linear, 1.8 g, 16x15x8.2, 9.1 mm stroke, JST-SH",1,22.99,22.99,Q,stock,https://www.horizonhobby.com/product/a2005-ultra-micro-analog-1.8g-linear-aircraft-servo/SPMSA2005.html,"Horizon $22.99, Spektrum site $17.99 (kept the higher; seen again 2026-12-24)"
 18,Drive,Motor,8520 coreless 3.7 V ~53k rpm,1,3.00,3.00,Q,stock,https://www.dfrobot.com/product-2311.html,DFRobot FIT0796 4-pack $12 (confirm the 8.5x20 listing); single $5.99 Tinkersphere
 19,Drive,Worm,"m0.3 single-start brass, bore 1.0",1,3.50,3.50,SV,stock,https://nwsl.com/collections/0-3-mod-gears,NWSL 0.3 mod worms are 1.5/2.0 bore: confirm 8520 shaft and bore
 20,Drive,Worm wheel,m0.3 20T POM (Delrin) -> 20:1,1,3.50,3.50,SV,stock,https://nwsl.com/collections/0-3-mod-gears,20T in POM not confirmed; brass 20T is the fallback
@@ -58,6 +58,6 @@
 57,Printed,Skid buttons,"MJF PA12, 1.3 proud",6,0.25,1.50,E,custom,https://jlc3dp.com/3d-printing-quote,
 58,Printed,Tyres,TPU 85A (MJF/SLS) or cast urethane 30-40A,4,1.50,6.00,E,custom,https://jlc3dp.com/3d-printing-quote,
 59,Printed,Tyre sidewall print,"pad print, volt ink",4,0.25,1.00,E,custom,,
-60,Titanium,Rims,"Ti-6Al-4V SLM, polished",4,12.00,48.00,E,custom,https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting,JLC3DP Ti TC4 'from $8'; blog $5-20/cm3
+60,Titanium,Rims,"Ti-6Al-4V SLM, polished",4,12.00,48.00,E,custom,https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting,JLC3DP Ti TC4 'from $8' before a 47% cut on 2026-07-24; needs a quote with polishing
 61,Titanium,Knuckles L/R,"Ti-6Al-4V SLM, bores reamed",2,10.00,20.00,E,custom,https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting,
 62,Fasteners,Wheel nuts,"Thin hexagon nut M1.6 ISO 4035 / DIN 439-B, A2",4,0.10,0.40,E,stock,https://accu-components.com/us/,replaces the turned Ti cap nuts (4 x $4); the axle ends need turning to M1.6 at a lathe

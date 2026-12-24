@@ -1,8 +1,8 @@
 # VEXAR S-43: רשימת חלקים (BOM) לשאסי
 
-![S-43 chassis](../out_v2/renders/atelier33_hero.png)
+![S-43 chassis v4.0](../out_v2/renders/s43_v40_hero.jpg)
 
-גרסה: 2026-12-23. המחירים בדולר ליחידה, בהזמנה של כ‑100 מכוניות.
+גרסה: 2026-12-24, שאסי v4.0. המחירים בדולר ליחידה, בהזמנה של כ‑100 מכוניות.
 - הטבלה נוצרת מ‑`cad/bom.py`. המקור הוא הסקריפט: מעדכנים בו ומריצים `python cad/bom.py`. הסקריפט כותב את `cad/BOM.csv` ואת הטבלה כאן.
 - החופה WR-1 **לא** כלולה: היא בהקפאה משפטית עד אישור עורך הדין.
 - החשבון לא כולל עבודת הרכבה, משלוח, מכס ומע"מ.
@@ -22,7 +22,7 @@
 - **לדים עם חוט מוכן** על תושבות PA12 במקום לוחות FR4.
 
 ## דגלים שנמצאו בבדיקה (לפני הזמנה)
-1. ~~הלוח 4 שכבות 0.6~~: בוטל ב‑v3.8, אין לוח. **במקומו**: האתר של Pololu חסום מהסביבה שלי, אז לא אימתתי את המחיר ($5.95 הוא הערכה) וגם לא את פיני הלוגיקה (VCC/SLEEP). את זה צריך לבדוק על החלק לפני הלחמה.
+1. ~~הלוח 4 שכבות 0.6~~: בוטל ב‑v3.8, אין לוח. **במקומו**: המחיר של Pololu נמצא בחיפוש ($4.63 ב-100 יחידות). פיני הלוגיקה (VCC/SLEEP) לא אומתו. את זה צריך לבדוק על החלק לפני הלחמה.
 2. **הסוללה**: לא מצאתי מוצר מדף אחד שהוא 702030 עם PCM ושקע 1.25. קונים תא עם PCM מיצרן תאים ומלחימים PicoBlade. החלק המקושר (Ampul) הוא **בלי PCM**, והוא שם רק כייחוס למידה ולמחיר.
 3. **התמסורת**: תולעת m0.3 עם קדח 1.0 וגלגל 20T POM לא נמצאו כמוצר מדף מדויק. ל‑NWSL יש m0.3 בקדחים 1.5/2.0. צריך לבדוק את קוטר הציר של ה‑8520 ולהתאים, או לקדוח/להלביש.
 4. **תותבי הקינגפין**: בצינור Albion MBT16 בקוטר 1.6 הקוטר הפנימי 1.4 (דופן 0.1), ולא 1.0 כמו שצריך. צריך למצוא צינור 1.6×1.0 או לחרוט תותב.
@@ -42,11 +42,11 @@
 | 1 | Electronics | XIAO ESP32S3 Sense | Seeed 113991115, board + Sense camera board, ext. antenna in box | 1 | 13.99 | 13.99 | Q | [link](https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html) |
 | 2 | Electronics | Camera OV5640 for XIAO Sense | Seeed 114993115, the spec sensor (rules 0.2) | 1 | 11.99 | 11.99 | Q | [link](https://www.digikey.co.uk/en/products/detail/seeed-technology-co-ltd/114993115/21277047) |
 | 3 | Electronics | Antenna 2.4 GHz FPC + U.FL | in the XIAO box; spare = Molex 146153-0100 (100 mm coax) | 1 | 0.00 | 0.00 | Q | [link](https://www.digikey.com/en/products/detail/molex/1461530100/5455886) |
-| 4 | Electronics | Motor driver module | Pololu #4733 MP6550 carrier 12.7x15.2, VIN 1.8-22 V, 2.5 A limit (ISET 2k) | 1 | 5.95 | 5.95 | E | [link](https://www.pololu.com/product/4733) |
+| 4 | Electronics | Motor driver module | Pololu #4733 MP6550 carrier 12.7x15.2, VIN 1.8-22 V, 2.5 A limit (ISET 2k) | 1 | 4.63 | 4.63 | Q | [link](https://www.pololu.com/product/4733) |
 | 5 | Electronics | Driver bulk cap | 220 uF 6.3 V polymer, case B, soldered on the carrier's VIN/GND | 1 | 0.30 | 0.30 | E | [link](https://www.lcsc.com/search?q=220uF%206.3V%20polymer) |
 | 6 | Electronics | Front lamp plug | Molex PicoBlade 3p in-line: 51021-0300 + 51047-0300 + crimps (pin 2 blank: keying) | 1 | 0.35 | 0.35 | E | [link](https://www.lcsc.com/search?q=51021-0300) |
 | 7 | Electronics | Rear pod plug | Molex PicoBlade 4p in-line: 51021-0400 + 51047-0400 + crimps (motor x2, lamp, GND) | 1 | 0.40 | 0.40 | E | [link](https://www.lcsc.com/search?q=51021-0400) |
-| 8 | Electronics | Servo extension | Spektrum SPMA2000 ultra-micro servo extension, cut: mates the servo's JST-SHR plug | 1 | 3.00 | 3.00 | SV | no source yet |
+| 8 | Electronics | Servo extension | Spektrum SPMA2000 ultra-micro servo extension, cut: mates the servo's JST-SHR plug | 1 | 8.99 | 8.99 | SV | [link](https://nankinhobby.com/products/spma2000) |
 | 9 | Electronics | Battery in-line plug | Molex PicoBlade 51021-0200 + 51047-0200 + crimps | 1 | 0.30 | 0.30 | Q | [link](https://lcsc.com/product-detail/Housings-Wire-To-Board-Wire-To-Wire_MOLEX-510470200_C505086.html) |
 | 10 | Electronics | Front LEDs | pre-wired 0603 white on micro litz (EVE Modeler T0603 class) | 2 | 0.40 | 0.80 | E | no source yet |
 | 11 | Electronics | Rear LEDs | pre-wired 0603 red on micro litz (EVE Modeler L0603 class): tail + brake | 2 | 0.40 | 0.80 | E | no source yet |
@@ -102,13 +102,25 @@
 | 61 | Titanium | Knuckles L/R | Ti-6Al-4V SLM, bores reamed | 2 | 10.00 | 20.00 | E | [link](https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting) |
 | 62 | Fasteners | Wheel nuts | Thin hexagon nut M1.6 ISO 4035 / DIN 439-B, A2 | 4 | 0.10 | 0.40 | E | [link](https://accu-components.com/us/) |
 
-**Per car: $234.78** (stock $96.28, custom $138.50; of which $175.61 is estimate or unverified SKU). **100 cars: $23,478.**
+**Per car: $239.45** (stock $100.95, custom $138.50; of which $175.65 is estimate or unverified SKU). **100 cars: $23,945.**
 <!-- BOM:END -->
 
+## מ-214$ ל-239$
+| שלב | $ |
+|---|---|
+| v3.9 | 214.48 |
+| ירדו: מחיצת טיטניום 10.00, פלטת גשר 1.20, מכסה worm 1.00 | −12.20 |
+| נוספו: גשר CNC 14.00, כלוב מנוע CNC 14.00, תפס סרוו 1.50, מכסה רתמה 1.50, 7 ברגים 1.40, כרית תרמית 0.10 | +32.50 |
+| v4.0 | 234.78 |
+| עדכון מחיר: בקר מנוע 5.95 ← 4.63 | −1.32 |
+| עדכון מחיר: מאריך סרוו 3.00 ← 8.99 | +5.99 |
+| **היום** | **239.45** |
+
 ## איפה הכסף
-- **טיטניום** (חישוקים, פרקים, מחיצה, אומים): כ‑$94, החלק הגדול ביותר. לגרסת Garage אפשר חישוקים ופרקים מ‑PA12, בלי לגעת בביצועים: AEQUITAS נשמר כל עוד כל מכוניות המקצה זהות.
+- **טיטניום** (4 חישוקים, 2 פרקים): 68$, הסעיף הגדול ביותר, וכולו הערכה. לגרסת Garage אפשר חישוקים ופרקים מ‑PA12: AEQUITAS נשמר כל עוד כל מכוניות המקצה זהות.
+- **מתכת בשלדה** (פלטה, גשר, כלוב, תגים): כ‑38$, הערכה.
 - **סרוו + XIAO + מצלמה**: כ‑$49. אלה חלקי מדף ואין מה לחסוך בהם.
-- **הדפסות PA12/TPU**: כ‑$27, הערכה. מחיר אמיתי מקבלים רק בהעלאת קבצים ל‑JLC3DP.
+- **הדפסות PA12/TPU**: כ‑$31, הערכה. מחיר אמיתי מקבלים רק בהעלאת קבצים ל‑JLC3DP.
 
 ## הצעד הבא
 - להעלות את קובצי ה‑STL/STEP ל‑JLC3DP (PA12 + Ti) ול‑SendCutSend (פלטות), ולקבל הצעות מחיר. כך שורות E הופכות ל‑Q.

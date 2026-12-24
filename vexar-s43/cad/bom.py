@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """VEXAR S-43 chassis BOM: one source of truth -> BOM.csv + the table in BOM.md.
 
-Prices are USD per unit at about 100 cars, researched 2026-12-23.
+Prices are USD per unit at about 100 cars, researched 2026-12-23, five re-checked 2026-12-24.
 status:
   Q  = price seen on the linked page (snapshot; it moves)
   E  = estimate (custom part, or no price on the page)
@@ -24,16 +24,16 @@ B = [
  ("Electronics","Antenna 2.4 GHz FPC + U.FL","in the XIAO box; spare = Molex 146153-0100 (100 mm coax)",1,0.00,"Q","stock",
   "https://www.digikey.com/en/products/detail/molex/1461530100/5455886","spare $1.45 @100"),
  # v3.8 (2026-12-23): no custom PCB. Stock driver module + hand-made harness of stock wire and in-line plugs.
- ("Electronics","Motor driver module","Pololu #4733 MP6550 carrier 12.7x15.2, VIN 1.8-22 V, 2.5 A limit (ISET 2k)",1,5.95,"E","stock",
-  "https://www.pololu.com/product/4733","price and pinout (VCC/SLEEP) not re-checked: site not reachable from this session"),
+ ("Electronics","Motor driver module","Pololu #4733 MP6550 carrier 12.7x15.2, VIN 1.8-22 V, 2.5 A limit (ISET 2k)",1,4.63,"Q","stock",
+  "https://www.pololu.com/product/4733","$4.63 @100, $5.95 for one (search snapshot 2026-12-24); pinout (VCC/SLEEP) still to check on the part"),
  ("Electronics","Driver bulk cap","220 uF 6.3 V polymer, case B, soldered on the carrier's VIN/GND",1,0.30,"E","stock",
   "https://www.lcsc.com/search?q=220uF%206.3V%20polymer","SKU to choose"),
  ("Electronics","Front lamp plug","Molex PicoBlade 3p in-line: 51021-0300 + 51047-0300 + crimps (pin 2 blank: keying)",1,0.35,"E","stock",
   "https://www.lcsc.com/search?q=51021-0300",""),
  ("Electronics","Rear pod plug","Molex PicoBlade 4p in-line: 51021-0400 + 51047-0400 + crimps (motor x2, lamp, GND)",1,0.40,"E","stock",
   "https://www.lcsc.com/search?q=51021-0400",""),
- ("Electronics","Servo extension","Spektrum SPMA2000 ultra-micro servo extension, cut: mates the servo's JST-SHR plug",1,3.00,"SV","stock",
-  "","no source yet; check pin order (JST-SH leads can swap pins 1 and 3)"),
+ ("Electronics","Servo extension","Spektrum SPMA2000 ultra-micro servo extension, cut: mates the servo's JST-SHR plug",1,8.99,"SV","stock",
+  "https://nankinhobby.com/products/spma2000","retail $8.99, was a $3 guess; a crimped JST-SHR pigtail would be far cheaper; check pin order (JST-SH leads can swap pins 1 and 3)"),
  ("Electronics","Battery in-line plug","Molex PicoBlade 51021-0200 + 51047-0200 + crimps",1,0.30,"Q","stock",
   "https://lcsc.com/product-detail/Housings-Wire-To-Board-Wire-To-Wire_MOLEX-510470200_C505086.html","housings $0.04-0.10; crimps extra"),
  ("Electronics","Front LEDs","pre-wired 0603 white on micro litz (EVE Modeler T0603 class)",2,0.40,"E","stock",
@@ -53,7 +53,7 @@ B = [
   "https://www.mcmaster.com/heat-shrink-tubing/","consumable"),
  # --- drive
  ("Drive","Servo","Spektrum SPMSA2005 linear, 1.8 g, 16x15x8.2, 9.1 mm stroke, JST-SH",1,22.99,"Q","stock",
-  "https://www.horizonhobby.com/product/a2005-ultra-micro-analog-1.8g-linear-aircraft-servo/SPMSA2005.html","Horizon $22.99, Spektrum site $17.99"),
+  "https://www.horizonhobby.com/product/a2005-ultra-micro-analog-1.8g-linear-aircraft-servo/SPMSA2005.html","Horizon $22.99, Spektrum site $17.99 (kept the higher; seen again 2026-12-24)"),
  ("Drive","Motor","8520 coreless 3.7 V ~53k rpm",1,3.00,"Q","stock",
   "https://www.dfrobot.com/product-2311.html","DFRobot FIT0796 4-pack $12 (confirm the 8.5x20 listing); single $5.99 Tinkersphere"),
  ("Drive","Worm","m0.3 single-start brass, bore 1.0",1,3.50,"SV","stock",
@@ -144,7 +144,7 @@ B = [
   "",""),
  # --- custom: titanium
  ("Titanium","Rims","Ti-6Al-4V SLM, polished",4,12.00,"E","custom",
-  "https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting","JLC3DP Ti TC4 'from $8'; blog $5-20/cm3"),
+  "https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting","JLC3DP Ti TC4 'from $8' before a 47% cut on 2026-07-24; needs a quote with polishing"),
  ("Titanium","Knuckles L/R","Ti-6Al-4V SLM, bores reamed",2,10.00,"E","custom",
   "https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting",""),
  ("Fasteners","Wheel nuts","Thin hexagon nut M1.6 ISO 4035 / DIN 439-B, A2",4,0.10,"E","stock",

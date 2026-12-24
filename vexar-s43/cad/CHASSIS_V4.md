@@ -21,7 +21,7 @@ Interfaces do not move: camera, magnets, wheels, steering, wheelbase range, ride
 | Metal area that carries motor heat to the air | 74 mm2 (bare can in the slot) | **423 mm2** (cage top side) |
 | Cage to antenna element | motor can 17.2 mm | cage 16.6 mm (rule: >= 15) |
 | Mass | | **about +1.7 g** (new and replaced parts, CAD volumes) |
-| Parts per car, cost at 100 | $214 | **$235** (mostly estimates) |
+| Parts per car, cost at 100 | $214 | **$235**; $239 after the 2026-12-24 price check (mostly estimates, see `BOM.md`) |
 
 Checks on the final CAD: shell gate PASS (smallest gap 0.34 mm, same as v3.9; camera view 36.8 % covered, unchanged); no new overlap between solid parts at 0 and +-25 deg or at wheelbase 59 and 66 (some insulated wires touch each other);
 ramps PASS with the same clearance (2.00 mm, 1.11 at full bump). All 22 wires have a routed path.
