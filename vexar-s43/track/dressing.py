@@ -34,7 +34,7 @@ def art(path, sl, w, h, alpha=False):
 
 def build(e):
     """e: namespace of scene.py (bpy, mesh, tube, box, mat, srgb, T, ...). Returns nothing; adds objects named dr_*, paint_* and sign:<id>."""
-    bpy, T, mesh, tube, box, mat, srgb, OUT = (e[k] for k in ("bpy", "T", "mesh", "tube", "box", "mat", "srgb", "OUT")); W2 = T.TW / 2; NR, TN = e["NR"], e["TN"]; ADS = os.environ.get("ADS", "1") == "1"; rng = np.random.default_rng(11); N = len(T.C)
+    bpy, T, mesh, tube, box, mat, srgb, OUT = (e[k] for k in ("bpy", "T", "mesh", "tube", "box", "mat", "srgb", "OUT")); W2 = T.TW / 2; NR, TN = e["NR"], e["TN"]; MATURE = e["MATURE"]; ADS = os.environ.get("ADS", "1") == "1"; rng = np.random.default_rng(11); N = len(T.C)
     C_ = {k: mat("dr_" + k, srgb(v), 0, .7) for k, v in dict(dark="#15181c", white="#e9ebee", red="#c8322b", blue="#0088FF", volt="#E4FF00", grey="#8b9199", orange="#f07a1f", skin="#c89a78", navy="#2b3a55", green="#4d7a4a", rubber="#1a1a1c", wood="#a98a62", rock="#c79a72", tent="#efe6d6").items()}
     water = mat("dr_water", srgb("#2b6468"), 0, .08, coat=.6); blank = mat("board_blank", srgb("#7d838b" if NIGHT else "#f1f2f3"), 0, .85)      # matt grey: a big white board in view pulls the car camera's auto exposure down
 
@@ -44,6 +44,7 @@ def build(e):
     C_.update(ice=glow("ice", "#dcebff", 5), gvolt=glow("volt", "#E4FF00", 2.5), gblue=glow("blue", "#0088FF", 4), warm=glow("warm", "#ffc890", 2.2), gred=glow("red", "#ff1a12", 3))
     gl = mat("dr_glass", (.6, .72, .8), 0, .03); gl.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = .22; C_["glass"] = gl; C_["gloss"] = mat("dr_gloss", srgb("#08090b"), 0, .08, coat=1.0)
 
+    if MATURE: import mature; STY.update(mature.STY); blank = mat("board_blank_m", srgb("#3a3d42"), 0, .85); e["SIGNS"] = [dict(s, repeat=min(s.get("repeat", 1), 3)) for s in e["SIGNS"]]
     class Acc:                                         # many small solids in one mesh per material
         def __init__(s): s.d = {}
         def tube(s, a, b, ra, rb, m, k=8):
@@ -98,6 +99,7 @@ def build(e):
             w, h = sl["size"]; a = math.radians(sl["rot"]); r, u = np.array([math.cos(a), math.sin(a)]) * w / 2, np.array([-math.sin(a), math.cos(a)]) * h / 2; c = np.array(sl["c"], float)
             uv(mesh("sign:" + sl["id"], [[*(c + q), .9] for q in (-r - u, r - u, r + u, -r + u)], [(0, 1, 2, 3)], imgmat(dict(sl, sponsor="S5"), w, h, True)), [(0, 0), (1, 0), (1, 1), (0, 1)])
 
+    if MATURE: import mature; mature.palette(e, C_); mature.fixtures(e, A, C_); A.done("set"); e["Acc"], e["C_"] = Acc, C_; return
     k_ = e["KS"]; street = ~e["STAGE"]
     # ---- pit building, pit crew
     A.box((3480, 678, 47), (420, 88, 94), "dark"); A.box((3480, 676, 97), (440, 104, 5), "dark" if NIGHT else "white")

@@ -21,10 +21,10 @@ def grain(nt, colour, scale, lo, hi, bump=0., fine=0.):
     if bump: b = N("ShaderNodeBump"); b.inputs["Strength"].default_value = bump; b.inputs["Distance"].default_value = .0015; L(no.outputs["Fac"], b.inputs["Height"]); L(b.outputs["Normal"], B.inputs["Normal"])
 
 
-def gravel(nt, relief):
+def gravel(nt, relief, scale=520, con=.25):
     """Fine cast stones: speckle and bump at 1-3 mm. Fades out at the camera's own resolution a few car lengths ahead."""
-    N, L = nt.nodes.new, nt.links.new; B = nt.nodes["Principled BSDF"]; tc = N("ShaderNodeTexCoord"); vo = N("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 520; L(tc.outputs["Object"], vo.inputs["Vector"]); src = B.inputs["Base Color"].links[0].from_socket
-    hs = N("ShaderNodeSeparateColor"); L(vo.outputs["Color"], hs.inputs[0]); mr = N("ShaderNodeMapRange"); mr.inputs["To Min"].default_value = .76; mr.inputs["To Max"].default_value = 1.26; L(hs.outputs[0], mr.inputs["Value"]); mu = N("ShaderNodeVectorMath"); mu.operation = "SCALE"; L(src, mu.inputs[0]); L(mr.outputs[0], mu.inputs["Scale"]); L(mu.outputs[0], B.inputs["Base Color"])
+    N, L = nt.nodes.new, nt.links.new; B = nt.nodes["Principled BSDF"]; tc = N("ShaderNodeTexCoord"); vo = N("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = scale; L(tc.outputs["Object"], vo.inputs["Vector"]); src = B.inputs["Base Color"].links[0].from_socket
+    hs = N("ShaderNodeSeparateColor"); L(vo.outputs["Color"], hs.inputs[0]); mr = N("ShaderNodeMapRange"); mr.inputs["To Min"].default_value = 1 - con; mr.inputs["To Max"].default_value = 1 + con; L(hs.outputs[0], mr.inputs["Value"]); mu = N("ShaderNodeVectorMath"); mu.operation = "SCALE"; L(src, mu.inputs[0]); L(mr.outputs[0], mu.inputs["Scale"]); L(mu.outputs[0], B.inputs["Base Color"])
     b0 = B.inputs["Normal"].links[0].from_socket; b = N("ShaderNodeBump"); b.invert = True; b.inputs["Strength"].default_value = .9; b.inputs["Distance"].default_value = relief / 1000; L(vo.outputs["Distance"], b.inputs["Height"]); L(b0, b.inputs["Normal"]); L(b.outputs["Normal"], B.inputs["Normal"])
 
 
@@ -37,10 +37,10 @@ def paving(e):
 # ------------------------------------------------------------------------------------------------ desert
 def rally(e):
     T, mesh, mat, srgb, NR, TN, RZ, pt = (e[k] for k in ("T", "mesh", "mat", "srgb", "NR", "TN", "RZ", "pt")); RY = e["RY"]; W2 = T.TW / 2; rng = np.random.default_rng(21); n_ = len(T.C); KS = e["KS"]
-    m = mat("rally_road", (1, 1, 1), 0, .95); vc = m.node_tree.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "col"; grain(m.node_tree, vc.outputs[0], 60, .78, 1.22, .5); gravel(m.node_tree, RY.RELIEF)
-    base, rut, side, tar = (np.array(srgb(h)) for h in ("#5b4a38", "#3b2f25", "#75624a", "#3c4046")); E = np.linspace(-W2, W2, 65); k = len(E); BL = 34      # BL samples of mixed surface at each end
+    MATURE = e["MATURE"]; m = mat("rally_road", (1, 1, 1), 0, .95); vc = m.node_tree.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "col"; grain(m.node_tree, vc.outputs[0], 60, .78, 1.22, .5); gravel(m.node_tree, RY.RELIEF, *((1100, .13) if MATURE else ()))
+    base, rut, side, tar = (np.array(srgb(h)) for h in ("#5b4a38", "#3b2f25", "#75624a", "#3c4046")) if not MATURE else (np.array(srgb(h)) for h in ("#62564a", "#3c332b", "#786a58", "#3c4046")); E = np.linspace(-W2, W2, 65); k = len(E); BL = 34      # BL samples of mixed surface at each end
     smooth = lambda a, w: np.convolve(np.r_[a[-w:], a, a[:w]], np.ones(2 * w + 1) / (2 * w + 1), "valid"); ln_all = np.clip(smooth(KS, 90) / 1.5e-3, -1, 1) * 62
-    stones = [mat("paint_stone%d" % q, srgb(h), 0, .9) for q, h in enumerate(("#d9ccb2", "#94816a", "#463a2e"))]; SV, SF = [[], [], []], [[], [], []]; cn = [0, 0, 0]
+    stones = [mat("paint_stone%d" % q, srgb(h), 0, .9) for q, h in enumerate(("#c4b596" if MATURE else "#d9ccb2", "#94816a", "#463a2e"))]; SV, SF = [[], [], []], [[], [], []]; cn = [0, 0, 0]
     def flat(i, e_, r, c, dz):                                          # one cast stone, flush: an irregular flat chip
         q = int(rng.integers(5, 8)); a = np.sort(rng.uniform(0, 2 * math.pi, q)); p = np.r_[T.C[i] + e_ * NR[i] + rng.uniform(-5, 5) * TN[i], T.Z[i] + RZ[i] + dz]; sl = (T.Z[(i + 1) % n_] - T.Z[i - 1]) / 20.04
         o = np.c_[np.cos(a) * r, np.sin(a) * r * rng.uniform(.6, 1)]; SV[c].append(np.c_[p[0] + o[:, 0], p[1] + o[:, 1], p[2] + sl * (o @ TN[i])]); SF[c].append(tuple(range(cn[c], cn[c] + q))); cn[c] += q
@@ -154,6 +154,7 @@ def city(e):
             v = g_ - s_[:2]; t = np.clip(((P - s_[:2]) @ v) / (v @ v), 0, 1); near = np.hypot(*(P - s_[:2] - t[:, None] * v).T) < 26
             if near.any(): h = min(h, float((s_[2] * (1 - t[near])).min()) - 6)
         return max(0, h)
+    if e["MATURE"]: rays.clear()
     # ---- pavements: kerb stone and slabs along the ground-floor street, stopping at the pit lane and where another lane is near
     pv = paving(e); gs = np.where(~STAGE & (T.Z < 1))[0]
     def strip(name, ii, e0, e1, z, m, face=True):
@@ -182,6 +183,7 @@ def city(e):
     for x, y, u in ((3950, 300, False), (5300, 330, False), (5250, 2170, False), (3700, 1950, False), (4700, 400, True), (5600, 1700, True), (4500, 2050, True)):
         i = at(x, y, u)
         p = T.C[(i + 14) % N] - 78 * NR[i]; a = np.arange(20) / 20 * 2 * math.pi; mesh("paint_manhole", [(*p, T.Z[i] + 1.6)] + [(p[0] + 8 * math.cos(q), p[1] + 8 * math.sin(q), T.Z[i] + 1.6) for q in a], [(0, 1 + q, 1 + (q + 1) % 20) for q in range(20)], C_["roof"])
+    if e["MATURE"]: import mature; mature.city(e, room, A, C_, e["plant"]); A.done("city"); return
     # ---- buildings
     walls = [(196, 188, 174), (150, 142, 132), (118, 84, 68), (92, 99, 108), (178, 160, 134), (70, 74, 82)]; sn = [0]
     def bld(x, y, w, d, fl, shop=True, rot=0., z0=0, free=False, balc=True, only=None):
