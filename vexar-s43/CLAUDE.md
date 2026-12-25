@@ -1,5 +1,6 @@
 # VEXAR S-43: standing rules for work in this folder
 
+- **Vision (owner, 2026-12-25):** a real race where anyone can compete and be an athlete, in comfort, through the phone. It leads every deck, page and pitch. Decks: `deck_kit/make_deck.py`; send only the copies without `LEGAL_HOLD` in the name.
 - **Latency is the only criterion for technical choices.** Fairness (AEQUITAS) and safety are never traded away.
 - **Presentation principle ("the glass and the juice"), owner rule 2026-12-19.** Apply `PRESENTATION.md` to every decision:
   - Keep the juice: latency, fairness, grip and the camera.

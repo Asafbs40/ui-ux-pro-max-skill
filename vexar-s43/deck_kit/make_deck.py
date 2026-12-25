@@ -37,13 +37,13 @@ class Deck:
         s.s = s.p.slides.add_slide(s.lay); s.n += 1; s.s.notes_slide.notes_text_frame.text = s.t(note); s.top = []; return s.s
 
     def pic(s, name, x, y, w, h, alt, focus=(.5, .5), zoom=1.0, shade=None, mirror=True):
-        """cover-crop; shade = (side, strength): 'text' darkens the text side, 'bottom', 'all', 'top'"""
+        """cover-crop; shade = (side, strength): 'text' darkens the text side, 'bottom', 'all', 'top'; an optional third value, 0-255, moves the start of the fade towards the edge"""
         a = Image.open(os.path.join(IM, name)).convert("RGB"); iw, ih = a.size; r = w / h; cw, ch = (iw, iw / r) if iw / ih < r else (ih * r, ih); cw, ch = cw / zoom, ch / zoom
         l = min(max(focus[0] * iw - cw / 2, 0), iw - cw); t = min(max(focus[1] * ih - ch / 2, 0), ih - ch); px = min(1920, max(300, int(w * 150))); a = a.crop((round(l), round(t), round(l + cw), round(t + ch))).resize((px, round(px / r)), Image.LANCZOS)
-        for sd, k in (shade or ()):
+        for sd, k, *st in (shade or ()):
             g = Image.linear_gradient("L")      # black at the top, white at the bottom
             g = {"bottom": g, "top": g.rotate(180), "text": g.rotate(270 if not s.he else 90), "all": Image.new("L", (256, 256), 255)}[sd].resize(a.size)
-            a = Image.composite(Image.new("RGB", a.size, "#0C0E11"), a, g.point(lambda v: int(min(255, 255 * k * (v / 255 if sd == "all" else max(0, (v - 95) / 160) ** 1.3)))))
+            a = Image.composite(Image.new("RGB", a.size, "#0C0E11"), a, g.point(lambda v: int(min(255, 255 * k * (v / 255 if sd == "all" else max(0, (v - (st or [95])[0]) / (255 - (st or [95])[0])) ** 1.3)))))
         b = io.BytesIO(); a.save(b, "JPEG", quality=88); b.seek(0); q = s.s.shapes.add_picture(b, Inches(s.x(x, w) if mirror else x), Inches(y), Inches(w), Inches(h)); q._element.nvPicPr.cNvPr.set("descr", s.t(alt)); q.name = "Picture: " + os.path.basename(name); return q
 
     def png(s, name, x, y, w, alt):
@@ -86,12 +86,18 @@ def build(lang, shell):
     # 1 cover
     d.slide(("Open with silence. Let them look at the track first.", "לפתוח בשקט. לתת להם להסתכל על המסלול קודם."))
     d.pic("03_track/02_track_overview_16x9_space_for_title.jpg", *full, ("The VEXAR Circuit, night city on one side and desert on the other", "מסלול VEXAR, חצי עיר לילית וחצי מדבר"), mirror=False)
-    d.png("lockup_on_dark.png", .7, .4, 2.5, "VEXAR Micro Motorsport"); d.title(("The next motorsport fits in *one room*", "המוטורספורט הבא נכנס ל*חדר אחד*"), y=5.7, h=.8, size=42); d.text(("Real cars. A real track. The wheel is in your pocket.", "רכבים אמיתיים. מסלול אמיתי. ההגה כבר בכיס שלכם."), .7, 6.5, 11, .45, size=20, col=MUTE); d.foot()
+    d.png("lockup_on_dark.png", .7, .4, 2.5, "VEXAR Micro Motorsport"); d.title(("Real racing. *Open to everyone*", "מירוץ אמיתי. *פתוח לכל אדם*"), y=5.7, h=.8, size=42); d.text(("Compete and become an athlete, right from your phone.", "להתחרות ולהיות ספורטאי, בנוחות, דרך הסלולרי."), .7, 6.5, 11, .45, size=20, col=MUTE); d.foot()
     # 2 emotion
     d.slide(("Pause after the title. Ask who here has ever wanted to race.", "לעצור אחרי הכותרת. לשאול מי כאן חלם פעם לנהוג במירוץ."))
     d.pic("03_track/07_rally_road.jpg", *full, ("A VEXAR car cresting the desert rally road", "רכב VEXAR על דרך הראלי במדבר"), shade=(("top", .9), ("bottom", 1.0)), mirror=False)
-    d.title(("We all dreamed of racing.\nAlmost no one gets *the seat*", "כולנו חלמנו לנהוג במירוץ.\nכמעט אף אחד לא מקבל *הגה*"), y=.7, w=9.2, h=1.6, size=42); d.text(("Real racing takes a license, a team and a fortune.\nVEXAR takes a phone and nerve.", "מירוץ אמיתי דורש רישיון, קבוצה והון.\nVEXAR דורשת טלפון ואומץ."), .7, 5.5, 9, 1.2, size=22, col=INK, after=8); d.foot()
-    # 3 what
+    d.title(("We all dreamed of racing.\nAlmost no one gets *the seat*", "כולנו חלמנו לנהוג במירוץ.\nכמעט אף אחד לא מקבל *הגה*"), y=.7, w=9.2, h=1.6, size=42); d.text(("Real racing takes a license, a team and a fortune.\nVEXAR takes the phone you already own.", "מירוץ אמיתי דורש רישיון, קבוצה והון.\nב-VEXAR צריך רק את הטלפון שכבר יש לכם."), .7, 5.5, 9, 1.2, size=22, col=INK, after=8); d.foot()
+    # 3 vision (owner, 2026-12-25: a real race where anyone can compete and be an athlete, in comfort, through the phone)
+    d.slide(("This is the whole company in one sentence. Say it slowly. Driving from home is planned: the system passed tests with simulated cars, not yet with a real one.", "זו כל החברה במשפט אחד. לומר אותו לאט. נהיגה מהבית היא בתכנון: המערכת עברה בדיקות עם רכבים מדומים, עוד לא עם רכב אמיתי."))
+    d.pic("03_track/06_chassis_on_track.jpg", 5.7, 0, W - 5.7, HH, ("A VEXAR car on the track", "רכב VEXAR על המסלול"), focus=(.49, .5), shade=(("text", 1.0), ("top", .8))); d.text(("Our vision", "החזון שלנו"), .7, .6, 8, .4, size=20, col=VOLT, bold=True)
+    d.title(("A real race where *anyone*\ncan be *an athlete*", "מירוץ אמיתי שבו *כל אדם*\nיכול להיות *ספורטאי*"), y=1.05, h=1.6, size=44)
+    for i, (a, b) in enumerate(((("It is real", "זה אמיתי"), ("Real cars, real corners, a real podium. This is a sport, not a video game.", "רכבים אמיתיים, פניות אמיתיות ופודיום אמיתי. זה ספורט, לא משחק מחשב.")), (("It is for you", "זה בשבילכם"), ("No license, no garage, no sponsor. Practice, qualify, compete.", "בלי רישיון, בלי מוסך ובלי ספונסר. מתאמנים, עולים ומתחרים.")), (("It is on your phone", "זה בסלולרי"), ("The driver's seat goes where you go. Sit back and race.", "מושב הנהג נמצא איפה שאתם נמצאים. יושבים בנוח ומתחרים.")))): d.text(a, .7, 3.0 + i * 1.32, 4.9, .4, size=22, col=VOLT, bold=True); d.text(b, .7, 3.43 + i * 1.32, 4.9, .7, size=16)
+    d.foot(("Racing from home is planned.", "נהיגה מהבית היא בתכנון."))
+    # 4 what
     d.slide(("The driver sees live video from inside the car. This is a mock-up of the driving screen.", "הנהג רואה וידאו חי מתוך הרכב. זו הדמיה של מסך הנהיגה."))
     d.title(("You are not watching the race. You are *in it*", "אתם לא צופים במירוץ. אתם *בתוכו*")); d.pic("04_sponsors/01_hood_ad_driver_phone_city.jpg", 5.0, 1.95, 7.63, 4.29, ("Driving screen on a phone: road ahead, two thumb controls", "מסך הנהיגה בטלפון: הכביש והשליטה בשני האגודלים"))
     for i, (a, b) in enumerate(((("A real car", "רכב אמיתי"), ("A 1:43 machine with a camera where the driver would sit.", "מכונה בקנה מידה 1:43, עם מצלמה במקום שבו יושב הנהג.")), (("A real track", "מסלול אמיתי"), ("Real grip, real ramps, real mistakes. Nothing resets itself.", "אחיזה אמיתית, רמפות אמיתיות וטעויות אמיתיות. שום דבר לא מתאפס לבד.")), (("Real rivals", "יריבים אמיתיים"), ("Four drivers per heat. One of them takes the corner first.", "ארבעה נהגים במקצה. רק אחד מגיע ראשון לפנייה.")))):
@@ -106,7 +112,7 @@ def build(lang, shell):
         d.foot()
     # 5 chassis
     d.slide(("Current chassis, version 4.1. Everything here is our own design.", "השאסי הנוכחי, גרסה 4.1. הכול כאן תכנון שלנו."))
-    d.pic("01_chassis/01_chassis_hero.jpg", 2.9, 0, W - 2.9, HH, ("The S-43 chassis", "השאסי של ה-S-43"), focus=(.53, .5), shade=(("text", 1.0), ("bottom", .5)))
+    d.pic("01_chassis/01_chassis_hero.jpg", 3.6, .75, W - 3.6, 5.95, ("The S-43 chassis", "השאסי של ה-S-43"), shade=(("text", 1.0, 200), ("top", 1.0, 205), ("bottom", 1.0, 205)))
     d.title(("Under the skin:\n*a race car*, not a toy", "מתחת לחופה:\n*מכונת מירוץ*, לא צעצוע"), w=7.4, h=1.5)
     for i, a in enumerate((("Camera about 1 inch above the road. The speed hits you.", "מצלמה 2.5 ס\"מ מעל הכביש. המהירות מרגישה אמיתית."), ("Metal base plate, steering up front, motor in the back.", "פלטת בסיס ממתכת, היגוי מלפנים, מנוע מאחור."), ("Every gram fought for. Every part has a job.", "נלחמנו על כל גרם. לכל חלק יש תפקיד."))):
         d.text(a, .7, 3.9 + i * .95, 3.7, .75, size=17, bold=i == 2)
@@ -114,7 +120,7 @@ def build(lang, shell):
     # 6 fairness
     d.slide(("AEQUITAS is the league's name for equal cars. Cars, batteries and tires come from the organizer.", "AEQUITAS הוא השם של הליגה לשוויון בין הרכבים. הרכב, הסוללה והצמיגים מגיעים מהמארגן."))
     d.title(("Money can't buy the win. *Only driving can*", "ניצחון לא קונים בכסף. *רק בנהיגה*"))
-    for i, n in enumerate(("03_chassis_top", "02_chassis_side", "05_chassis_underside", "04_chassis_rear")): d.pic(f"01_chassis/{n}.jpg", .7 + i * 3.03, 1.8, 2.83, 2.5, ("S-43 chassis, another view", "שאסי S-43, מבט נוסף"), zoom=(1.25, 1.0, 1.25, 1.1)[i])
+    for n, x, w, z in (("03_chassis_top", .7, 2.83, 1.25), ("02_chassis_side", 3.73, 5.87, 1.0), ("04_chassis_rear", 9.8, 2.83, 1.1)): d.pic(f"01_chassis/{n}.jpg", x, 1.8, w, 2.5, ("S-43 chassis, another view", "שאסי S-43, מבט נוסף"), zoom=z)
     for i, (a, b) in enumerate(((("Same car", "אותו רכב"), ("Every driver races an identical S-43. No tuning, no upgrades.", "כל נהג מתחרה ב-S-43 זהה. בלי כיוונים ובלי שדרוגים.")), (("Drawn by lot", "בהגרלה"), ("Before every heat, luck picks your car. Skill does the rest.", "לפני כל מקצה, ההגרלה בוחרת רכב. היכולת עושה את השאר.")), (("Open to anyone", "פתוח לכולם"), ("Age, budget and zip code stop mattering when the lights go out.", "כשהאורות כבים, זה כבר לא משנה מאיפה באתם וכמה כסף יש לכם.")))):
         d.text(a, .7 + i * 4.05, 4.75, 3.75, .45, size=22, col=VOLT, bold=True); d.text(b, .7 + i * 4.05, 5.25, 3.75, 1.2, size=16)
     d.foot()
@@ -132,7 +138,7 @@ def build(lang, shell):
     d.foot()
     # 9 pathway
     d.slide(("Simulator, qualifying, monthly league, regional championship, world final. Planned structure, rules version 0.3.", "סימולטור, מוקדמות, ליגה חודשית, אליפות אזורית, גמר עולמי. מבנה מתוכנן, תקנון 0.3."))
-    d.title(("From the couch to the *World Final*", "מהספה ועד *הגמר העולמי*"))
+    d.title(("From your phone to the *World Final*", "מהסלולרי ועד *הגמר העולמי*"))
     st = (("03_track/10_driver_view_city.jpg", ("Simulator", "סימולטור"), ("10 clean laps in a row open the gate", "10 הקפות נקיות ברצף פותחות את השער"), 1.0), ("03_track/06_chassis_on_track.jpg", ("Qualifying", "מוקדמות"), ("Real car. Your best 5 laps set your level", "רכב אמיתי. 5 ההקפות הטובות קובעות את הדרגה"), 1.5), ("03_track/03_start_grid.jpg", ("Monthly league", "ליגה חודשית"), ("4 cars, 5 minutes, points on the line", "4 רכבים, 5 דקות, נקודות על הכף"), 1.35), ("03_track/08_broadcast_camera_ramps.jpg", ("Regional championship", "אליפות אזורית"), ("The top 16 in each tier go head to head", "16 הטובים בכל דרגה נפגשים"), 1.6), ("03_track/01_track_overview.jpg", ("World Final", "גמר עולמי"), ("Regional champions. One title per tier", "אלופי האזורים. תואר אחד בכל דרגה"), 1.0))
     for i, (n, a, b, z) in enumerate(st):
         x = .7 + i * 2.42; y = 2.75 - i * .24; d.pic(n, x, y, 2.24, 2.3, a, zoom=z); d.text(str(i + 1), x, y + 2.42, .45, .5, size=28, col=VOLT, bold=True); d.text(a, x + .45, y + 2.46, 1.79, .72, size=16, bold=True, anchor=MSO_ANCHOR.TOP); d.text(b, x, y + 3.12, 2.2, .85, size=14, col=MUTE)
@@ -173,12 +179,12 @@ def build(lang, shell):
     d.foot(("Planned model. No revenue yet.", "מודל מתוכנן. אין עדיין הכנסות."))
     # 16 status
     d.slide(("No complete car has been printed or driven yet. The 111 ms figure was measured on December 13, 2026, with the car's controller and camera and an iPhone.", "רכב שלם עוד לא הודפס ולא נסע. ה-111 אלפיות נמדדו ב-13.12.2026, עם הבקר והמצלמה של הרכב מול iPhone."))
-    d.pic("03_track/06_chassis_on_track.jpg", 8.6, 0, W - 8.6, HH, ("The S-43 chassis on the VEXAR Circuit", "שאסי S-43 על מסלול VEXAR"), focus=(.49, .5), shade=(("text", 1.0), ("top", .6))); d.title(("The hard thinking is done. *Now we build*", "התכנון מאחורינו. *עכשיו בונים*"))
+    d.pic("03_track/05_city_flyover.jpg", 8.6, 0, W - 8.6, HH, ("The S-43 chassis on the VEXAR Circuit", "שאסי S-43 על מסלול VEXAR"), focus=(.42, .5), shade=(("text", 1.0), ("top", .6))); d.title(("The hard thinking is done. *Now we build*", "התכנון מאחורינו. *עכשיו בונים*"))
     for x, w, hd, li, c in ((.7, 4.5, ("Done", "מוכן"), ("Car fully designed and checked on the computer\nTrack design locked, city and desert\nLive video and control on a phone: 111 ms typical video delay, measured on the car's electronics\nRemote-driving system passed its tests with simulated cars", "הרכב מתוכנן במלואו ונבדק במחשב\nתכנון המסלול ננעל, עיר ומדבר\nוידאו חי ושליטה מהטלפון: השהיית וידאו חציונית של 111 אלפיות שנייה, נמדדה על האלקטרוניקה של הרכב\nמערכת הנהיגה מרחוק עברה בדיקות עם רכבים מדומים"), VOLT), (5.75, 2.75, ("Next, with you", "יחד איתכם"), ("Print and assemble car number one\nBuild the first track\nRun the first live heat\nCrown the first champions", "מדפיסים ומרכיבים את הרכב הראשון\nבונים את המסלול הראשון\nמריצים את המקצה החי הראשון\nמכתירים את האלופים הראשונים"), BLUE)): d.text(hd, x, 1.9, w, .5, size=26, col=c, bold=True); d.text(li, x, 2.6, w, 4.3, size=17, after=14)
     d.foot()
     # 17 close
     d.slide(("Stop here and ask: which place is yours?", "לעצור כאן ולשאול: איזה מקום שלכם?"))
-    d.pic("03_track/03_start_grid.jpg", 7.4, 0, W - 7.4, HH, ("The start grid, waiting", "קו הזינוק מחכה"), focus=(.42, .5), shade=(("text", 1.0), ("bottom", .5))); d.title(("There is only one *first lap*", "הקפה ראשונה יש *רק אחת*"), y=.9, h=.9, size=46); d.text(("Someday people will ask who was there at the start.\nToday, that list is still empty.", "יום אחד ישאלו מי היה שם בהתחלה.\nהיום הרשימה הזאת עוד ריקה."), .7, 2.0, 6.9, 1.1, size=20, after=4)
+    d.pic("03_track/03_start_grid.jpg", 7.4, 0, W - 7.4, HH, ("The start grid, waiting", "קו הזינוק מחכה"), focus=(.42, .5), shade=(("text", 1.0), ("bottom", .5))); d.title(("There is only one *first lap*", "הקפה ראשונה יש *רק אחת*"), y=.9, h=.9, size=46); d.text(("A sport where anyone can be an athlete starts here.\nBe there when it does.", "כאן מתחיל ספורט שבו כל אדם יכול להיות ספורטאי.\nתהיו שם כשזה קורה."), .7, 2.0, 6.9, 1.1, size=20, after=4)
     for i, (a, b) in enumerate((("1", ("title partner seat, open", "מקום לספונסר ראשי, פנוי")), ("7", ("partner seats, open", "מקומות לספונסרים, פנויים")), ("1", ("founding track to build", "מסלול ראשון לבנות")))): d.stat(a, b, .7 + i * 2.35, 3.55, 2.15, size=60); s_ = d.s.shapes[-1]; s_.top = Inches(4.6)
     d.box(.7, 5.55, 6.9, 1.1, col=VOLT, shape=MSO_SHAPE.ROUNDED_RECTANGLE, name="Call to action"); d.text(("Take your place on the grid\n[Name]  |  [Phone]  |  [Email]", "תפסו מקום על קו הזינוק\n[שם]  |  [טלפון]  |  [מייל]"), .95, 5.55, 6.4, 1.1, size=20, col=BG, bold=True, anchor=MSO_ANCHOR.MIDDLE); d.foot()
     o = os.path.join(H, f"VEXAR_deck_{lang}{'_with_shell_LEGAL_HOLD' if shell else ''}.pptx"); d.p.save(o); print(o, d.n, "slides", os.path.getsize(o) // 1024, "KB")
