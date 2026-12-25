@@ -14,6 +14,7 @@ import asyncio, json, os, socket, struct, subprocess, sys, time
 import aiohttp, websockets
 from aiortc import RTCPeerConnection, RTCSessionDescription
 
+from assemble import Assembler
 HERE = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
 CFG = os.path.join(HERE, "config.example.json")
@@ -117,13 +118,13 @@ async def drive_car(http, car, base, label, loss=False):
         elif isinstance(m, bytes) and m[0] == 0x12:
             ctl.send(m)                          # what shim.js does
 
-    @vid.on("message")
     def on_vid(m):
         frames[0] += 1
         i = m.find(b"VXT")
         if i > 0:
             transit.append(time.time() * 1000 - struct.unpack("<d", m[i + 3:i + 11])[0])
 
+    vid.on("message", Assembler(on_vid))
     t0, seq = time.perf_counter(), 0
     while time.perf_counter() - t0 < 4.0:      # 4 s: a command every 8 ms, a ping every 24 ms
         seq += 1

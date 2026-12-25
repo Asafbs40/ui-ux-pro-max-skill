@@ -45,6 +45,7 @@ import time
 
 from aiohttp import web
 from aiortc import RTCPeerConnection, RTCSessionDescription
+from aiortc.rtcsctptransport import RTCSctpTransport
 import websockets
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -53,9 +54,47 @@ FAILSAFE_MS = 150             # gateway failsafe; the car's own is 250
 NEUTRAL_EVERY_MS = 20         # while in failsafe or red flag, a neutral command this often (the car's heartbeat)
 VIDEO_MAX_BUFFERED = 0        # bytes allowed waiting in the video channel before a new frame is dropped
 GW_PING_MS = 500              # internet-leg ping to each driver
+SCTP_WINDOW = 24 * 1024       # bytes that may be on their way to a driver unacknowledged (0 = aiortc's own rule), see below
 SETUP_GRACE_MS = 8000         # a new driver has this long to open the channels before the car is freed
 DRIVER_GONE_MS = 2000         # no command at all for this long (the page sends one every 20 ms): free the car
 FRAMESIZE = {"QVGA": 5, "HVGA": 7, "VGA": 8}   # esp32-camera framesize_t values the firmware accepts
+
+
+# A frame is ~9 KB = 8 SCTP chunks. aiortc sends at most 4 chunks and then waits for the browser's ACK before it sends
+# the rest, so every frame took at least one extra internet round trip (two or three after a lost packet, which shrinks
+# the window). The window below lets a whole frame leave at once. It cannot flood the link: a new frame is sent only
+# when the previous one has left the buffer (VIDEO_MAX_BUFFERED), and never more than SCTP_WINDOW is under way.
+# Measured: test_internet.py.
+_transmit_aiortc = RTCSctpTransport._transmit
+
+
+async def _transmit_whole_frame(self):
+    if SCTP_WINDOW:
+        self._cwnd = max(self._cwnd, SCTP_WINDOW)
+    while True:
+        left = len(self._outbound_queue)
+        await _transmit_aiortc(self)
+        if not SCTP_WINDOW or not self._outbound_queue or len(self._outbound_queue) >= left or self._flight_size >= self._cwnd:
+            return
+
+
+RTCSctpTransport._transmit = _transmit_whole_frame
+PIECE = 1100                  # bytes of a frame per message: one SCTP chunk, one packet
+
+
+def split_frame(fid, jpg):
+    """One JPEG as messages of PIECE bytes plus one parity message (the XOR of the others), so a frame that loses any
+    single packet on the internet is rebuilt by shim.js at once instead of being thrown away (nothing is resent).
+    Header: 0x31, frame id lo, hi, index (== count: the parity), count, JPEG length lo, hi, 0."""
+    n = (len(jpg) + PIECE - 1) // PIECE
+    if n > 254 or len(jpg) > 65535:                  # larger than any frame the league uses: as one message
+        return [jpg]
+    head = lambda i: bytes([0x31, fid & 255, fid >> 8 & 255, i, n, len(jpg) & 255, len(jpg) >> 8, 0])
+    parts = [jpg[i * PIECE:(i + 1) * PIECE] for i in range(n)]
+    x = 0
+    for p in parts:
+        x ^= int.from_bytes(p.ljust(PIECE, b"\0"), "little")
+    return [head(i) + p for i, p in enumerate(parts)] + [head(n) + x.to_bytes(PIECE, "little")]
 
 
 def now_ms():
@@ -150,6 +189,7 @@ class Car:
         self.pin = cfg.get("pin")
         self.ctl = self.vid = None
         self.pc = self.dc_ctl = self.dc_vid = None
+        self.vid_fid = 0
         self.last_cmd = 0.0
         self.last_neutral = 0.0
         self.lights = False
@@ -202,7 +242,9 @@ class Car:
         if dc.bufferedAmount > VIDEO_MAX_BUFFERED:   # newest frame wins: never queue an old frame
             self.stats["dropped"] += 1
             return
-        dc.send(m)
+        self.vid_fid = (self.vid_fid + 1) & 0xFFFF
+        for part in (split_frame(self.vid_fid, m) if self.gw.fec else [m]):
+            dc.send(part)
         self.stats["frames"] += 1
 
     async def car_ctl_rx(self):
@@ -328,13 +370,15 @@ class Gateway:
         # v0.9 firmware: camera speed level 0-2 (255 = each car keeps the level its own boot test chose) and
         # streaming during readout. One value for the whole heat, so every car runs the same camera (AEQUITAS).
         self.cam_level, self.cam_stream = int(v.get("level", 255)), int(bool(v.get("stream", True)))
+        self.exposure = max(0, min(40, int(v.get("exposure_ms", 0))))   # v0.10: 0 = automatic, else a fixed exposure for every car
+        self.fec = bool(v.get("parity", True))
         self.cars = {cid: Car(self, cid, c) for cid, c in cfg["cars"].items()}
         self.red_flag = False
         self.page = driving_page()
 
     def video_packet(self):
         fs, q = self.video
-        return bytes([0x03, FRAMESIZE[fs], q, self.cam_level & 255, self.cam_stream])
+        return bytes([0x03, FRAMESIZE[fs], q, self.cam_level & 255, self.cam_stream, self.exposure])
 
     async def loop(self):
         k = 0

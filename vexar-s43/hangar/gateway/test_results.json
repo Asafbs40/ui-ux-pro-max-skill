@@ -1,7 +1,7 @@
 {
  "page_is_car_page_with_shim": {
   "ok": true,
-  "value": 23159
+  "value": 24564
  },
  "rc_api_needs_admin": {
   "ok": true,
@@ -21,7 +21,7 @@
  },
  "udp_commands_reach_car": {
   "ok": true,
-  "value": 456
+  "value": 460
  },
  "udp_video_flows": {
   "ok": true,
@@ -33,11 +33,11 @@
  },
  "udp_gateway_hop_under_5ms": {
   "ok": true,
-  "value": 1.03
+  "value": 0.66
  },
  "udp_video_fresh_p95_under_10ms": {
   "ok": true,
-  "value": 2.15
+  "value": 1.25
  },
  "udp_car_says_hello_fw": {
   "ok": true,
@@ -50,9 +50,9 @@
  "udp_failsafe_neutral_after_150ms": {
   "ok": true,
   "value": [
-   119,
-   119,
-   123
+   126,
+   126,
+   130
   ]
  },
  "udp_reordered_command_dropped": {
@@ -60,14 +60,14 @@
   "value": null
  },
  "udp_latency_ms": {
-  "direct_rtt_p50": 0.23,
-  "via_gateway_rtt_p50": 1.26,
-  "via_gateway_rtt_p95": 2.11,
-  "gateway_hop_added_p50": 1.03,
-  "video_transit_p50": 1.35,
-  "video_transit_p95": 2.15,
+  "direct_rtt_p50": 0.16,
+  "via_gateway_rtt_p50": 0.82,
+  "via_gateway_rtt_p95": 1.36,
+  "gateway_hop_added_p50": 0.66,
+  "video_transit_p50": 1.02,
+  "video_transit_p95": 1.25,
   "video_fps": 29.2,
-  "pings_answered": "152/152"
+  "pings_answered": "153/153"
  },
  "udp_driver_leaves_car_frees": {
   "ok": true,
@@ -79,23 +79,23 @@
  },
  "ws_commands_reach_car": {
   "ok": true,
-  "value": 457
+  "value": 461
  },
  "ws_video_flows": {
   "ok": true,
   "value": {
-   "fps": 29.2,
+   "fps": 29.5,
    "gateway_dropped": 0,
    "incomplete": null
   }
  },
  "ws_gateway_hop_under_5ms": {
   "ok": true,
-  "value": 0.82
+  "value": 0.6
  },
  "ws_video_fresh_p95_under_10ms": {
   "ok": true,
-  "value": 1.86
+  "value": 1.25
  },
  "ws_driver_cannot_send_rc_or_video": {
   "ok": true,
@@ -114,14 +114,14 @@
   "value": null
  },
  "ws_latency_ms": {
-  "direct_rtt_p50": 0.44,
-  "via_gateway_rtt_p50": 1.26,
-  "via_gateway_rtt_p95": 2.34,
-  "gateway_hop_added_p50": 0.82,
-  "video_transit_p50": 1.15,
-  "video_transit_p95": 1.86,
-  "video_fps": 29.2,
-  "pings_answered": "152/152"
+  "direct_rtt_p50": 0.3,
+  "via_gateway_rtt_p50": 0.9,
+  "via_gateway_rtt_p95": 1.36,
+  "gateway_hop_added_p50": 0.6,
+  "video_transit_p50": 0.99,
+  "video_transit_p95": 1.25,
+  "video_fps": 29.5,
+  "pings_answered": "153/153"
  },
  "ws_driver_leaves_car_frees": {
   "ok": true,
@@ -133,19 +133,19 @@
  },
  "udp_loss5_commands_reach_car": {
   "ok": true,
-  "value": 461
+  "value": 459
  },
  "udp_loss5_video_flows": {
   "ok": true,
   "value": {
-   "fps": 23.5,
+   "fps": 22.5,
    "gateway_dropped": 0,
-   "incomplete": 103
+   "incomplete": 123
   }
  },
  "udp_loss5_video_fresh_p95_under_10ms": {
   "ok": true,
-  "value": 1.57
+  "value": 1.37
  },
  "udp_loss5_car_says_hello_fw": {
   "ok": true,
@@ -158,12 +158,12 @@
  "udp_loss5_latency_ms": {
   "direct_rtt_p50": null,
   "via_gateway_rtt_p50": 0.81,
-  "via_gateway_rtt_p95": 1.29,
+  "via_gateway_rtt_p95": 1.27,
   "gateway_hop_added_p50": null,
-  "video_transit_p50": 0.9,
-  "video_transit_p95": 1.57,
-  "video_fps": 23.5,
-  "pings_answered": "134/153"
+  "video_transit_p50": 1.02,
+  "video_transit_p95": 1.37,
+  "video_fps": 22.5,
+  "pings_answered": "141/153"
  },
  "udp_loss5_driver_leaves_car_frees": {
   "ok": true,
@@ -173,12 +173,12 @@
   "ok": true,
   "value": [
    [
-    643,
-    269
+    652,
+    267
    ],
    [
-    657,
-    283
+    666,
+    281
    ]
   ]
  },
@@ -187,5 +187,5 @@
   "value": null
  },
  "failed": [],
- "_run": "2026-12-23, localhost, cars 001 UDP v0.9 streamed / 002 WS / 003 UDP v0.8 5% loss, simulated"
+ "_run": "2026-12-25, localhost, cars 001 UDP v0.9 streamed / 002 WS / 003 UDP v0.8 5% loss, simulated"
 }

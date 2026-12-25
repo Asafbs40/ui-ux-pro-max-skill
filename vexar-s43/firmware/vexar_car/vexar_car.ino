@@ -33,6 +33,9 @@
  *     Streaming (UDP only): a patched copy of the camera driver (src/cam/cam_hal.c) announces each 1 KB the
  *     DMA brings in; full 1400-byte fragments go out at once and the last one at the JPEG end marker, without
  *     waiting for the frame's VSYNC. Fragments carry count 0 until the last one, which carries the real count.
+ *   - v0.10 (LATENCY_PLAN.md, "2026-12-25"): a phone connected straight to the car also gets the frame while the sensor
+ *     reads it out (one WebSocket message in pieces); video sockets use the Wi-Fi video queue; the radio never falls
+ *     back to the 1-11 Mbps 802.11b rates (one frame at 1 Mbps is ~75 ms of airtime); optional fixed exposure.
  *
  * Wiring (XIAO pin -> part):
  *   D0  (GPIO1) -> front lights (white LEDs, 220R each)
@@ -55,11 +58,12 @@
 #include "web.h"
 
 // ------------------------------------------------------------------ config
-#define FW_VERSION    "0.9"
+#define FW_VERSION    "0.10"
 #define CAR_ID        "001"
 #define AP_SSID       "VEXAR-" CAR_ID
 #define AP_PASS       "vexar2026"        // 8+ chars; change per car
-#define AP_CHANNEL    6
+#define AP_CHANNEL    6                   // keep 6 for iPhones: their AirDrop radio visits channel 6 anyway, from others it hops away
+#define NO_11B_RATES  1                   // v0.10: slowest rate 6 Mbps instead of 1. Set 0 if a phone or router will not connect
 // Leave STA_SSID empty to run as its own access point (lowest latency for Gate 0).
 #define STA_SSID      ""
 #define STA_PASS      ""
@@ -224,6 +228,7 @@ static volatile uint8_t bestLevel = 0;
 static float tuneFps[CAM_LEVEL_TOP + 1] = {0};
 static volatile uint32_t sensorFrames = 0, camBad = 0;   // frames the sensor finished / abandoned (all, sent or not)
 static volatile bool wantStream = true;
+static volatile uint8_t wantExpMs = 0;                   // v0.10: fixed exposure in ms, 0 = automatic. QVGA only
 static uint16_t sensorPid = 0;
 static TaskHandle_t videoTaskH = nullptr;
 static portMUX_TYPE camMux = portMUX_INITIALIZER_UNLOCKED;
@@ -402,6 +407,20 @@ static void applyCamLevel(sensor_t *s, uint8_t lvl, framesize_t fs) {
   camLevel = lvl;
 }
 
+// Fixed exposure (v0.10). Automatic exposure in a dim room uses the whole frame time, and half of the exposure is delay.
+// Here the shutter is fixed and only the gain adapts (more noise in the dark). Use 10 ms under 50 Hz mains lamps (their
+// light repeats every 10 ms), less only under flicker-free light. Called after every applyCamLevel().
+static void applyExposure(sensor_t *s, uint8_t ms, framesize_t fs) {
+  if (!ms || fs != FRAMESIZE_QVGA) { s->set_exposure_ctrl(s, 1); return; }
+  int rows = 336;                                                  // OV2640, CIF mode: lines per frame with blanking
+  if (sensorPid != OV2640_PID) rows = (s->get_reg(s, 0x380e, 0xff) << 8) | s->get_reg(s, 0x380f, 0xff);
+  float fps = tuneFps[camLevel] > 1 ? tuneFps[camLevel] : 25;
+  int lines = constrain((int)(ms * fps * rows / 1000.0f + 0.5f), 4, rows - 8);
+  s->set_exposure_ctrl(s, 0);
+  if (sensorPid == OV2640_PID) s->set_gainceiling(s, GAINCEILING_16X);
+  s->set_aec_value(s, lines);
+}
+
 // Called by the camera driver task for every 1 KB of a frame (see src/cam/cam_hal.c). Short on purpose.
 static void camHook(const camera_fb_t *fb, int what) {
   portENTER_CRITICAL(&camMux);
@@ -454,10 +473,26 @@ static void noteAge(int64_t age) {
   }
 }
 
-// One pass of the streaming sender: send what the driver has announced since the last pass.
-// The frame buffer stays the driver's: it is recycled only after the next frame has finished (fb_count 2,
-// GRAB_LATEST), by which time this frame has long been sent up to its end marker.
-static void streamStep() {
+// v0.10: one piece of a WebSocket message, header and data in one TCP segment. A frame is one binary message: the first
+// piece carries the opcode, the others are continuations, the last one has FIN. The browser delivers it when FIN arrives.
+static esp_err_t sendPieceWs(int fd, uint8_t idx, bool last, const uint8_t *data, size_t k) {
+  static uint8_t pkt[4 + VID_CHUNK];
+  size_t h = k < 126 ? 2 : 4;
+  pkt[0] = (last ? 0x80 : 0) | (idx == 0 ? 0x02 : 0x00);
+  if (h == 2) pkt[1] = k; else { pkt[1] = 126; pkt[2] = k >> 8; pkt[3] = k & 255; }
+  if (k) memcpy(pkt + h, data, k);
+  for (size_t off = 0; off < h + k;) {
+    int r = send(fd, pkt + off, h + k - off, 0);
+    if (r <= 0) return ESP_FAIL;
+    off += r;
+  }
+  return ESP_OK;
+}
+
+// One pass of the streaming sender: send what the driver has announced since the last pass. ws < 0: UDP to the gateway,
+// else the phone's video socket. The frame buffer stays the driver's: it is recycled only after the next frame has
+// finished (fb_count 2, GRAB_LATEST), so a frame two behind the sensor is given up. Returns an error if the socket failed.
+static esp_err_t streamStep(int ws) {
   static uint32_t seq = 0;
   static const uint8_t *buf = nullptr;
   static size_t sent = 0, scanned = 0;
@@ -465,35 +500,43 @@ static void streamStep() {
   static bool done = true;
   static uint16_t fid = 0;
   static int64_t cap = 0;
+  static int sink = -1;
+  // an abandoned WebSocket message still has to be closed: the page drops it (no JPEG end marker)
+  auto drop = [&]() -> esp_err_t { done = true; return (sink >= 0 && idx > 0) ? sendPieceWs(sink, idx, true, nullptr, 0) : ESP_OK; };
   portENTER_CRITICAL(&camMux);
   const camera_fb_t *fb = camLive.fb; size_t len = camLive.len; uint32_t sq = camLive.seq; int what = camLive.what;
   portEXIT_CRITICAL(&camMux);
-  if (!fb) return;
+  if (!fb) return ESP_OK;
+  if (ws != sink && !done) done = true;              // the viewer changed in the middle of a frame: start with the next one
   if (sq != seq) {                                   // a new frame began (any unfinished one is dropped: newest wins)
-    seq = sq; buf = fb->buf; sent = scanned = 0; idx = 0; done = false; fid = ++vidFrameId;
+    if (!done && drop() != ESP_OK) return ESP_FAIL;
+    seq = sq; buf = fb->buf; sent = scanned = 0; idx = 0; done = false; fid = ++vidFrameId; sink = ws;
     cap = (int64_t)fb->timestamp.tv_sec * 1000000LL + fb->timestamp.tv_usec;
   }
-  if (done || fb->buf != buf) return;
-  if (what == 3) { done = true; return; }
+  if (done || fb->buf != buf) return ESP_OK;
+  if (what == 3) return drop();
   size_t end = len; bool fin = false;
   // the end marker FF D9 cannot occur inside JPEG data (a data byte 0xFF is always followed by 0x00)
   for (size_t i = scanned ? scanned - 1 : 0; i + 1 < len; i++) {
     if (buf[i] == 0xFF && buf[i + 1] == 0xD9) { end = i + 2; fin = true; break; }
   }
   scanned = len;
-  if (what == 2 && !fin) { done = true; return; }    // finished without an end marker: a broken frame
+  if (what == 2 && !fin) return drop();              // finished without an end marker: a broken frame
   while (end - sent >= VID_CHUNK || (fin && end > sent)) {
     size_t k = end - sent < VID_CHUNK ? end - sent : VID_CHUNK;
     bool last = fin && sent + k == end;
-    if (idx == 255 && !last) { done = true; return; }
+    if (idx == 255 && !last) return drop();
+    if (camLive.seq - seq >= 2) return drop();       // a slow socket: this buffer is being written again
     uint32_t ageMs = (uint32_t)((esp_timer_get_time() - cap) / 1000);
-    if (sendFragUdp(fid, idx, last ? idx + 1 : 0, buf + sent, k, ageMs) != ESP_OK) { sendErrors++; done = true; return; }
+    esp_err_t err = ws >= 0 ? sendPieceWs(ws, idx, last, buf + sent, k) : sendFragUdp(fid, idx, last ? idx + 1 : 0, buf + sent, k, ageMs);
+    if (err != ESP_OK) { sendErrors++; done = true; return ws >= 0 ? ESP_FAIL : ESP_OK; }
     idx++; sent += k;
   }
   if (fin) {
     done = true; framesSent++; lastFrameBytes = end;
     noteAge(esp_timer_get_time() - cap);
   }
+  return ESP_OK;
 }
 
 // Boot measurement: sensor frames per second at every speed level, then keep the fastest clean one.
@@ -525,21 +568,23 @@ static void restartCamera(framesize_t fs, int q) {
   c.frame_size = fs; c.jpeg_quality = q;
   esp_camera_init(&c);
   sensor_t *s = esp_camera_sensor_get();
-  if (s) { s->set_aec2(s, 0); applyCamLevel(s, camLevel, fs); }
+  if (s) { s->set_aec2(s, 0); applyCamLevel(s, camLevel, fs); applyExposure(s, wantExpMs, fs); }
 }
 
 static void videoTask(void *) {
   framesize_t curSize = (framesize_t)wantSize;
   int curQ = wantQuality;
+  uint8_t curExp = 0;
   tuneCamera();
   uint32_t lastSensor = sensorFrames, lastSensorMs = millis();
   for (;;) {
     sensor_t *s = esp_camera_sensor_get();
     uint8_t lv = wantLevel <= CAM_LEVEL_TOP ? wantLevel : bestLevel;
-    if (s && (curSize != wantSize || curQ != wantQuality || lv != camLevel)) {
-      curSize = (framesize_t)wantSize; curQ = wantQuality;
+    if (s && (curSize != wantSize || curQ != wantQuality || lv != camLevel || curExp != wantExpMs)) {
+      curSize = (framesize_t)wantSize; curQ = wantQuality; curExp = wantExpMs;
       s->set_quality(s, curQ);
       applyCamLevel(s, lv, curSize);                 // also re-applies the frame size (it resets the clocks)
+      applyExposure(s, curExp, curSize);
     }
     // stall guard: no finished sensor frame for 1 s -> stock speed, and restart the camera
     if (sensorFrames != lastSensor) { lastSensor = sensorFrames; lastSensorMs = millis(); }
@@ -553,10 +598,15 @@ static void videoTask(void *) {
     bool udp = udpPeerLive();
     if (udp && wantStream) {                         // v0.9: send while the sensor still reads the frame out
       ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(50));
-      streamStep();
+      streamStep(-1);
       continue;
     }
     if (!udp && (fd < 0 || !vidServer)) { vTaskDelay(pdMS_TO_TICKS(20)); continue; }
+    if (wantStream) {                                // v0.10: the same for a phone connected straight to the car
+      ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(50));
+      if (streamStep(fd) != ESP_OK) { if (vidFd == fd) vidFd = -1; httpd_sess_trigger_close(vidServer, fd); }
+      continue;
+    }
     camera_fb_t *fb = esp_camera_fb_get();
     if (!fb) { camErrors++; vTaskDelay(pdMS_TO_TICKS(20)); continue; }
     int64_t cap = (int64_t)fb->timestamp.tv_sec * 1000000LL + fb->timestamp.tv_usec;
@@ -597,8 +647,8 @@ static esp_err_t indexHandler(httpd_req_t *req) {
 // control packets (binary):
 //   0x01 seqLo seqHi steer(int8) throttle(int8) flags  -> drive (flags bit0 = lights)
 //   0x02 + 8 bytes                                      -> ping, echoed back unchanged
-//   0x03 framesize quality [level] [stream]              -> video settings (v0.9: camera speed level 0-2 or 255 auto,
-//                                                           stream 1/0: send frames during readout, UDP only)
+//   0x03 framesize quality [level] [stream] [expMs]      -> video settings (v0.9: camera speed level 0-2 or 255 auto,
+//                                                           stream 1/0: send frames during readout; v0.10: fixed exposure)
 //   0x04 pinLo pinHi op a b                              -> race control (v0.4)
 //        op 1: speed class a (0 ROOKIE, 1 PRO, 2 RACE, 3 OPEN)
 //        op 2: calibration a|b<<8 = mm/s per volt (200..1500)
@@ -648,6 +698,7 @@ static esp_err_t ctlHandler(httpd_req_t *req) {
         wantQuality = constrain((int)buf[2], 8, 40);
         if (f.len >= 4) wantLevel = buf[3] <= CAM_LEVEL_TOP ? buf[3] : 255;   // v0.9: camera speed level, 255 = automatic
         if (f.len >= 5) wantStream = buf[4] != 0;
+        if (f.len >= 6) wantExpMs = buf[5] <= 40 ? buf[5] : 0;                 // v0.10: fixed exposure ms, 0 = automatic
       }
       break;
     case 0x04:
@@ -716,6 +767,7 @@ static void udpTask(void *) {
           wantQuality = constrain((int)buf[2], 8, 40);
           if (n >= 4) wantLevel = buf[3] <= CAM_LEVEL_TOP ? buf[3] : 255;
           if (n >= 5) wantStream = buf[4] != 0;
+          if (n >= 6) wantExpMs = buf[5] <= 40 ? buf[5] : 0;
         }
         break;
       case 0x04:
@@ -731,7 +783,7 @@ static bool udpStart() {
   struct sockaddr_in a = {};
   a.sin_family = AF_INET; a.sin_port = htons(UDP_PORT); a.sin_addr.s_addr = htonl(INADDR_ANY);
   if (bind(udpSock, (struct sockaddr *)&a, sizeof(a)) < 0) { close(udpSock); udpSock = -1; return false; }
-  int tos = 0xB8;                                 // DSCP EF: the AP's WMM puts these in the voice queue
+  int tos = 0xB8;                                 // DSCP EF: IP precedence 5 = the Wi-Fi video queue (AC_VI): ahead of normal traffic, and still aggregated (voice is not)
   setsockopt(udpSock, IPPROTO_IP, IP_TOS, &tos, sizeof(tos));
   xTaskCreatePinnedToCore(udpTask, "udp", 4096, nullptr, 6, nullptr, 1);
   return true;
@@ -757,6 +809,8 @@ static void onClose(httpd_handle_t, int fd) {
 static esp_err_t onOpen(httpd_handle_t, int fd) {
   int one = 1;
   setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
+  int tos = 0xB8;                                 // v0.10: the Wi-Fi video queue, as on the UDP link
+  setsockopt(fd, IPPROTO_IP, IP_TOS, &tos, sizeof(tos));
   return ESP_OK;
 }
 
@@ -818,7 +872,7 @@ static void sendTelemetryWork(void *);
 static int buildTelemetry(char *msg, size_t cap);
 static void sendTelemetry() {
   if (udpPeerLive()) {                            // the hangar gateway: one datagram, no task hop needed
-    char msg[520];
+    char msg[540];
     udpSend(msg, buildTelemetry(msg, sizeof(msg)));
   } else if (ctlFd >= 0 && ctlServer) {
     httpd_queue_work(ctlServer, sendTelemetryWork, nullptr);
@@ -827,7 +881,7 @@ static void sendTelemetry() {
 static void sendTelemetryWork(void *) {
   int fd = ctlFd;
   if (fd < 0 || !ctlServer) return;
-  char msg[520];
+  char msg[540];
   int n = buildTelemetry(msg, sizeof(msg));
   httpd_ws_frame_t f = {};
   f.type = HTTPD_WS_TYPE_TEXT; f.payload = (uint8_t *)msg; f.len = n;
@@ -849,8 +903,8 @@ static int buildTelemetry(char *msg, size_t cap) {
   static uint32_t lastSens = 0;
   float sfps = lastMs0 ? (sensorFrames - lastSens) * 1000.0f / (now - lastMs0) : 0;
   lastSens = sensorFrames; lastMs0 = now;
-  int k = snprintf(msg, cap, "{\"sen\":\"%s\",\"lvl\":%u,\"sfps\":%.1f,\"tune\":[%.1f,%.1f,%.1f],\"strm\":%d,\"bad\":%u,",
-      sensorName(), (unsigned)camLevel, sfps, tuneFps[0], tuneFps[1], tuneFps[2], (wantStream && udpPeerLive()) ? 1 : 0, (unsigned)camBad);
+  int k = snprintf(msg, cap, "{\"ex\":%u,\"sen\":\"%s\",\"lvl\":%u,\"sfps\":%.1f,\"tune\":[%.1f,%.1f,%.1f],\"strm\":%d,\"bad\":%u,",
+      (unsigned)wantExpMs, sensorName(), (unsigned)camLevel, sfps, tuneFps[0], tuneFps[1], tuneFps[2], wantStream ? 1 : 0, (unsigned)camBad);
   if (k < 0 || (size_t)k >= cap) return 0;
   return k + snprintf(msg + k, cap - k,
       "\"udp\":%d,\"stale\":%u,\"ff\":%u,\"tc\":%.0f,\"age\":%u,\"agx\":%u,\"fps\":%.1f,\"kb\":%u,\"bat\":%.2f,\"rssi\":%d,\"fs\":%d,\"heap\":%u,\"cam\":%u,\"tx\":%u,\"cr\":%u,"
@@ -858,6 +912,18 @@ static int buildTelemetry(char *msg, size_t cap) {
       udpPeerLive() ? 1 : 0, (unsigned)udpStale, (unsigned)udpFragFail, (float)chipC, (unsigned)(an ? aSum / an / 1000 : 0), (unsigned)(aMax / 1000), fps, (unsigned)(lastFrameBytes / 1024), vbatMeasured ? (float)vbat : 0.0f, rssi, failsafe ? 1 : 0,
       (unsigned)(ESP.getFreeHeap() / 1024), (unsigned)camErrors, (unsigned)sendErrors, (unsigned)camResets,
       CLASSES[speedClass].name, (unsigned)CLASSES[speedClass].cap, (int)vEst, (int)steerPct, (unsigned)calMmsPerV);
+}
+
+// Called right after WiFi.mode(): the rate setting is only accepted while the radio is stopped.
+static void no11b(wifi_interface_t ifx) {
+#if NO_11B_RATES
+  esp_wifi_stop();
+  esp_err_t e = esp_wifi_config_11b_rate(ifx, true);
+  esp_wifi_start();
+  Serial.printf("wifi: 802.11b rates off: %s\n", esp_err_to_name(e));
+#else
+  (void)ifx;
+#endif
 }
 
 // ------------------------------------------------------------------ setup / loop
@@ -880,6 +946,7 @@ void setup() {
 
   if (strlen(STA_SSID)) {
     WiFi.mode(WIFI_STA);
+    no11b(WIFI_IF_STA);
     WiFi.begin(STA_SSID, STA_PASS);
     for (int i = 0; i < 40 && WiFi.status() != WL_CONNECTED; i++) delay(250);
     WiFi.persistent(false);                       // no flash write on every reconnect
@@ -891,6 +958,7 @@ void setup() {
   }
   if (!strlen(STA_SSID) || WiFi.status() != WL_CONNECTED) {
     WiFi.mode(WIFI_AP);
+    no11b(WIFI_IF_AP);
     WiFi.softAP(AP_SSID, AP_PASS, AP_CHANNEL, 0, 1);
   }
   WiFi.setSleep(false);

@@ -22,6 +22,7 @@ HARNESS = r'''
 #include <cstring>
 #include <vector>
 #include <string>
+#include <algorithm>
 typedef int esp_err_t;
 #define ESP_OK 0
 #define ESP_FAIL -1
@@ -40,6 +41,9 @@ static int64_t esp_timer_get_time() { return nowUs; }
 struct Frag { uint16_t fid; uint8_t idx, n; std::string data; };
 static std::vector<Frag> out;
 static int failAt = -1;
+static int ws = -1;                                         // -1: UDP sender, else a WebSocket fd (v0.10)
+static std::string wire; static bool wsDead = false;
+static int send(int, const uint8_t *d, size_t n, int) { if (wsDead) return -1; size_t k = std::min<size_t>(n, 700); wire.append((const char *)d, k); return (int)k; }   // partial writes on purpose
 static esp_err_t sendFragUdp(uint16_t fid, uint8_t idx, uint8_t n, const uint8_t *d, size_t k, uint32_t) {
   if ((int)out.size() == failAt) { failAt = -1; return ESP_FAIL; }
   out.push_back({fid, idx, n, std::string((const char *)d, k)}); return ESP_OK;
@@ -65,9 +69,9 @@ static void feed(camera_fb_t *fb, const std::string &img, size_t pad, size_t chu
   size_t c = 0;
   while (fb->len < all.size() && c < stopAfter) {
     fb->len = std::min(all.size(), fb->len + chunk);
-    hook(fb, c == 0 ? 0 : 1); streamStep(); c++;
+    hook(fb, c == 0 ? 0 : 1); streamStep(ws); c++;
   }
-  if (finish) { hook(fb, 2); streamStep(); }
+  if (finish) { hook(fb, 2); streamStep(ws); }
 }
 
 int main() {
@@ -79,7 +83,7 @@ int main() {
   CHECK(joined(f1) == j1, "fragments rebuild the JPEG exactly, junk after FF D9 not sent");
   bool zeros = true; for (size_t i = 0; i + 1 < out.size(); i++) zeros &= out[i].n == 0;
   CHECK(zeros && out.back().n == out.size() && out.size() == 7, "count 0 until the last fragment, which carries 7");
-  size_t before = out.size(); hook(&fbs[0], 2); streamStep();
+  size_t before = out.size(); hook(&fbs[0], 2); streamStep(ws);
   CHECK(out.size() == before && framesSent == 1, "the driver's end-of-frame after it sends nothing more");
 
   // 2. end marker split across two chunks (FF ends one chunk, D9 starts the next)
@@ -100,8 +104,8 @@ int main() {
   // 4. abandoned frame (bad SOI / overflow): nothing more sent
   out.clear();
   feed(&fbs[0], jpeg(4000, 11), 0, 1024, false, 2);
-  hook(&fbs[0], 3); streamStep();
-  size_t n4 = out.size(); fbs[0].len += 1024; hook(&fbs[0], 1); streamStep();
+  hook(&fbs[0], 3); streamStep(ws);
+  size_t n4 = out.size(); fbs[0].len += 1024; hook(&fbs[0], 1); streamStep(ws);
   CHECK(out.size() == n4 && framesSent == 3, "abandoned frame stops");
 
   // 5. a failed send stops that frame; the next frame goes out whole
@@ -117,6 +121,26 @@ int main() {
   std::string bad = jpeg(3000, 19); bad.resize(2990);
   feed(&fbs[1], bad, 0, 1024, true);
   CHECK(framesSent == 4, "frame without end marker not counted");
+  // 7. v0.10, straight to a phone: one WebSocket message per frame, in pieces
+  struct Msg { std::string d; bool ok; };
+  auto parse = [&]() { std::vector<Msg> v; std::string cur; bool open = false, ok = true; size_t p = 0;
+    while (p + 2 <= wire.size()) { uint8_t a = wire[p], l = wire[p + 1]; size_t n = l, h = 2;
+      if (l == 126) { n = (uint8_t)wire[p + 2] << 8 | (uint8_t)wire[p + 3]; h = 4; }
+      int op = a & 15; ok &= open ? op == 0 : op == 2; open = true; cur += wire.substr(p + h, n); p += h + n;
+      if (a & 0x80) { v.push_back({cur, ok}); cur.clear(); open = false; ok = true; } }
+    if (open || p != wire.size()) v.push_back({cur, false}); return v; };
+  ws = 5; framesSent = 0; feed(&fbs[0], j1, 600, 1024, false);
+  size_t early = wire.size(); hook(&fbs[0], 2); streamStep(ws);
+  auto m = parse();
+  CHECK(early == wire.size() && m.size() == 1 && m[0].ok && m[0].d == j1, "WebSocket: whole frame, sent before the driver's end-of-frame");
+  wire.clear(); feed(&fbs[1], j3, 0, 1024, false, 3); feed(&fbs[0], j4, 50, 1024, true);
+  m = parse();
+  CHECK(m.size() == 2 && m[0].ok && m[1].ok && m[1].d == j4 && m[0].d.substr(m[0].d.size() - 2) != "\xFF\xD9", "WebSocket: a replaced frame is closed without an end marker, the next is whole");
+  wire.clear(); feed(&fbs[1], j3, 0, 1024, false, 3); ws = 6; wire.clear(); streamStep(ws); hook(&fbs[1], 1); streamStep(ws);
+  bool quiet = wire.empty(); feed(&fbs[0], j4, 0, 1024, true); m = parse();
+  CHECK(quiet && m.size() == 1 && m[0].ok && m[0].d == j4, "WebSocket: a new viewer starts at a frame boundary");
+  wire.clear(); wsDead = true; hook(&fbs[1], 0); fbs[1].len = 3000; hook(&fbs[1], 1);
+  CHECK(streamStep(ws) == ESP_FAIL, "WebSocket: a dead socket is reported");
   printf("%s\n", fails ? "FAILED" : "ALL PASS");
   return fails ? 1 : 0;
 }

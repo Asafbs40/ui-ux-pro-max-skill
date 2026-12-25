@@ -32,7 +32,7 @@ input[type=range]{width:100%}
 </style></head><body>
 <canvas id="v"></canvas><canvas id="ad" width="1280" height="960"></canvas><div id="flash"></div>
 <div id="rot"><div><b style="color:#0088FF">VEXAR</b><br><span data-he="סובבו את הטלפון לרוחב" data-en="Rotate your phone to landscape"></span></div></div>
-<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span id="hot" class="bad" style="display:none">HOT <b id="tc">-</b>°</span><span style="color:#e6e3dc66">v0.9</span><span id="st">…</span></div>
+<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span id="hot" class="bad" style="display:none">HOT <b id="tc">-</b>°</span><span style="color:#e6e3dc66">v0.10</span><span id="slow" class="bad" style="display:none" data-he="כבו מצב חיסכון בסוללה" data-en="Turn off Low Power Mode"></span><span id="st">…</span></div>
 <div class="pad" id="steer"><div class="knob"></div><div class="lab" data-he="היגוי" data-en="Steer"></div></div>
 <div class="pad" id="thr"><div class="knob"></div><div class="lab" data-he="גז / אחורה" data-en="Throttle"></div></div>
 <div class="bar">
@@ -42,10 +42,12 @@ input[type=range]{width:100%}
 </div>
 <div id="panel">
 <h3 data-he="Gate 0: בדיקת השהיה" data-en="Gate 0: latency test"></h3>
-<p data-he="1. הפנו את מצלמת הרכב אל מסך הטלפון, 5-10 ס״מ. 2. לחצו התחל. המסך יהבהב לבן 15 פעמים ונמדוד מתי ההבהוב חוזר בווידאו." data-en="1. Point the car camera at this phone screen, 5-10 cm away. 2. Press Start. The screen flashes white 15 times and we time when the flash returns in the video."></p>
+<p data-he="1. הפנו את מצלמת הרכב אל מסך הטלפון, 5-10 ס״מ. 2. לחצו התחל. המסך יהבהב לבן 40 פעמים ונמדוד מתי ההבהוב חוזר בווידאו." data-en="1. Point the car camera at this phone screen, 5-10 cm away. 2. Press Start. The screen flashes white 40 times and we time when the flash returns in the video."></p>
 <p><span data-he="השהיה מלאכותית (ms):" data-en="Added delay (ms):"></span> <b id="dlv">0</b><input id="dl" type="range" min="0" max="250" step="10" value="0"></p>
 <p><span data-he="איכות וידאו:" data-en="Video:"></span>
-<select id="fs"><option value="5">QVGA 320×240</option><option value="7">HVGA 480×320</option><option value="8">VGA 640×480</option></select></p>
+<select id="fs"><option value="5">QVGA 320×240</option><option value="7">HVGA 480×320</option><option value="8">VGA 640×480</option></select>
+<span data-he="חשיפה:" data-en="Exposure:"></span>
+<select id="ex"><option value="0" data-he="אוטומטית" data-en="Automatic"></option><option value="10">10 ms</option><option value="5">5 ms</option></select></p>
 <p style="margin-top:8px"><button id="go" data-he="התחל" data-en="Start"></button> <button id="close" data-he="סגור" data-en="Close"></button></p>
 <div id="res"></div>
 </div>
@@ -129,11 +131,14 @@ function decodeNext(){const f=pending;if(!f){decoding=false;return}pending=null;
   if(onFrame){px.drawImage(bm,0,0,32,24);const d=px.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];onFrame(s/(d.length/4*3),f.t)}
   bm.close();}).catch(()=>{if(m=='id'){decMode='bm';decPick=true}}).finally(decodeNext)}
 // screen refresh: a 120 Hz screen waits half as long for the next refresh as a 60 Hz one. Measured, shown in CAM's tooltip.
-(()=>{let n=0,t0=0;const tick=t=>{if(!t0)t0=t;if(++n==60){hz=Math.round(60000/(t-t0));return}requestAnimationFrame(tick)};requestAnimationFrame(tick)})();
+// v0.10: iOS halves it in Low Power Mode (up to 17 ms more per frame): the page says so. Measured again on every return.
+function measureHz(){let n=0,t0=0;const tick=t=>{if(!t0)t0=t;if(++n>60){hz=Math.round(60000/(t-t0));$('slow').style.display=hz<45?'':'none';return}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+measureHz();document.addEventListener('visibilitychange',()=>{if(!document.hidden)measureHz()});
 function connectVid(){
  vid=new WebSocket('ws://'+host+':81/video');vid.binaryType='arraybuffer';
  vid.onclose=()=>setTimeout(connectVid,700);
  vid.onmessage=e=>{const t=performance.now();
+  const u=new Uint8Array(e.data),n=u.length;if(n<4||u[n-2]!=255||u[n-1]!=217)return; // v0.10: a frame the car gave up on: no JPEG end marker
   const show=()=>{pending={data:e.data,t};if(!decoding)decodeNext()};
   if(delay)setTimeout(show,delay);else show();
  };
@@ -150,8 +155,9 @@ const DZ=0.05,dz=v=>{v=Math.max(-1,Math.min(1,v));const a=Math.abs(v);return a<D
 function pad(el,fn){const k=el.querySelector('.knob');let id=null,ox=0,oy=0;
  el.addEventListener('pointerdown',e=>{id=e.pointerId;el.setPointerCapture(id);const r=el.getBoundingClientRect();ox=e.clientX;oy=e.clientY;
   k.style.left=(ox-r.left)+'px';k.style.top=(oy-r.top)+'px';k.style.display='block';fn(0,0)});
- el.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const R=70;
-  fn(dz((e.clientX-ox)/R),dz((oy-e.clientY)/R))});
+ const move=e=>{if(e.pointerId!==id)return;const R=70;fn(dz((e.clientX-ox)/R),dz((oy-e.clientY)/R))};
+ // v0.10: pointermove waits for the next screen refresh; Chrome's pointerrawupdate (https pages only) does not
+ el.addEventListener('onpointerrawupdate' in window?'pointerrawupdate':'pointermove',move);
  const up=e=>{if(e.pointerId!==id)return;id=null;k.style.display='none';fn(0,0)};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);}
 pad($('steer'),(x)=>{steer=x;cmdNow()});
@@ -164,27 +170,33 @@ addEventListener('blur',()=>{steer=0;thr=0;cmdNow()}); // a call or a notificati
 $('lat').onclick=()=>$('panel').style.display='block';
 $('close').onclick=()=>$('panel').style.display='none';
 $('dl').oninput=e=>{delay=+e.target.value;$('dlv').textContent=delay};
-$('fs').onchange=e=>{const q=+e.target.value==5?14:(+e.target.value==7?16:18);raw(new Uint8Array([3,+e.target.value,q]).buffer)};
+$('fs').onchange=$('ex').onchange=()=>{const f=+$('fs').value,q=f==5?14:(f==7?16:18);raw(new Uint8Array([3,f,q,255,1,+$('ex').value]).buffer)};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function pct(a,p){const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))]}
+// Two times per flash, both from the moment the flash is on the screen (two refreshes after the change):
+//   arrival: the frame with the flash reached the page. This is what the log's 2026-12-13 numbers are.
+//   screen:  that frame, decoded and drawn, is on the screen (again two refreshes after the draw): the true glass-to-glass.
+const shown=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(performance.now()))));
+const FLASHES=40;
 $('go').onclick=async()=>{
- const res=$('res'),fl=$('flash'),out=[];res.textContent='…';
+ const res=$('res'),fl=$('flash'),arr=[],scr=[];res.textContent='…';
  let base=0,n=0;onFrame=b=>{base+=b;n++};await sleep(1000);base/=Math.max(1,n);
- for(let i=0;i<15;i++){
-  let t0=0,got=null;
-  const p=new Promise(r=>{onFrame=(b,t)=>{if(t0&&b>base+40){r(t)}};setTimeout(()=>r(null),1500)});
-  fl.style.display='block';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>{t0=performance.now();r()})));
-  got=await p;fl.style.display='none';
-  if(got)out.push(got-t0);
-  res.textContent=(i+1)+'/15  '+(got?(got-t0).toFixed(0)+' ms':'miss');
-  await sleep(600+Math.random()*400);
+ for(let i=0;i<FLASHES;i++){
+  let t0=0;
+  const p=new Promise(r=>{onFrame=(b,t)=>{if(t0&&b>base+40){onFrame=()=>{};shown().then(s=>r([t,s]))}};setTimeout(()=>r(null),1500)});
+  fl.style.display='block';t0=await shown();
+  const got=await p;fl.style.display='none';
+  if(got){arr.push(got[0]-t0);scr.push(got[1]-t0)}
+  res.textContent=(i+1)+'/'+FLASHES+'  '+(got?(got[1]-t0).toFixed(0)+' ms':'miss');
+  await sleep(400+Math.random()*300);
  }
  onFrame=null;
- if(out.length<5){res.textContent=lang=='he'?'לא זוהו מספיק הבהובים. קרבו את המצלמה למסך.':'Not enough flashes detected. Move the camera closer.';return}
- const pp=pings.length?pct(pings,.5)/2:0;
- res.innerHTML='VIDEO glass-to-glass p50 <b>'+pct(out,.5).toFixed(0)+'</b> ms · p95 <b>'+pct(out,.95).toFixed(0)+'</b> ms ('+out.length+'/15)<br>'+
-  'CONTROL one-way ≈ <b>'+pp.toFixed(0)+'</b> ms (ping/2)<br>'+
-  'TOTAL loop ≈ <b>'+(pct(out,.5)+pp).toFixed(0)+'</b> ms · added delay '+delay+' ms';
+ if(scr.length<FLASHES/2){res.textContent=lang=='he'?'לא זוהו מספיק הבהובים. קרבו את המצלמה למסך.':'Not enough flashes detected. Move the camera closer.';return}
+ const pp=pings.length?pct(pings,.5)/2:0,f=x=>'<b>'+x.toFixed(0)+'</b>';
+ res.innerHTML='GLASS-TO-GLASS p50 '+f(pct(scr,.5))+' ms · p95 '+f(pct(scr,.95))+' ms ('+scr.length+'/'+FLASHES+')<br>'+
+  'to arrival p50 '+f(pct(arr,.5))+' ms · p95 '+f(pct(arr,.95))+' ms (2026-12-13 log)<br>'+
+  'CONTROL one-way ≈ '+f(pp)+' ms (ping/2)<br>'+
+  'TOTAL loop ≈ '+f(pct(scr,.5)+pp)+' ms · added delay '+delay+' ms · screen '+(hz||'?')+' Hz';
 };
 </script></body></html>
 )HTML";

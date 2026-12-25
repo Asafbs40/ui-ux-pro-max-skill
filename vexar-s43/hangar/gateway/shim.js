@@ -30,13 +30,43 @@
     return sess = s;
   }
 
+  // The gateway sends a frame as pieces plus one parity piece (gateway.py split_frame): a frame that lost any one
+  // packet is rebuilt here at once. The newest frame wins; pieces of an older one are ignored.
+  const PIECE = 1100;
+  function assembler(emit) {
+    let id = -1, n = 0, len = 0, parts = [], have = 0, done = false;
+    return buf => {
+      const u = new Uint8Array(buf);
+      if (u[0] !== 0x31) { emit(buf); return }         // a whole frame in one message
+      const f = u[1] | u[2] << 8;
+      if (f !== id) {
+        if (id >= 0 && ((f - id) & 0xffff) >= 0x8000) return;
+        id = f; n = u[4]; len = u[5] | u[6] << 8; parts = new Array(n + 1); have = 0; done = false;
+      }
+      if (done || parts[u[3]]) return;
+      parts[u[3]] = u.subarray(8);
+      if (++have < n) return;
+      done = true;
+      const out = new Uint8Array(n * PIECE);
+      let miss = -1;
+      for (let i = 0; i < n; i++) if (parts[i]) out.set(parts[i], i * PIECE); else miss = i;
+      if (miss >= 0) {
+        const x = parts[n].slice();
+        for (let i = 0; i < n; i++) if (i !== miss) { const p = parts[i]; for (let k = 0; k < p.length; k++) x[k] ^= p[k] }
+        out.set(x, miss * PIECE); window.VEXAR_REBUILT = (window.VEXAR_REBUILT || 0) + 1;
+      }
+      emit(out.buffer.slice(0, len));
+    };
+  }
+
   class ChannelSocket {
     constructor(url) {
       this.url = url; this.binaryType = 'arraybuffer'; this.readyState = 0;
       this.onopen = this.onclose = this.onmessage = this.onerror = null;
       const s = this.s = session(), c = this.c = /\/ctl$/.test(url) ? s.ch.ctl : s.ch.vid;
       s.socks.add(this);
-      this._msg = e => { if (this.readyState !== 1) return; if (e.data instanceof ArrayBuffer && new Uint8Array(e.data)[0] === 0x12) return; this.onmessage && this.onmessage({data: e.data}) };
+      const give = d => { this.onmessage && this.onmessage({data: d}) }, deliver = c === s.ch.vid ? assembler(give) : give;
+      this._msg = e => { if (this.readyState !== 1) return; if (e.data instanceof ArrayBuffer && new Uint8Array(e.data)[0] === 0x12) return; deliver(e.data) };
       c.addEventListener('message', this._msg);
       const open = () => { if (this.readyState === 0) { this.readyState = 1; this.onopen && this.onopen({}) } };
       if (c.readyState === 'open') setTimeout(open); else c.addEventListener('open', open, {once: true});
