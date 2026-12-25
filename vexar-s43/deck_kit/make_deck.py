@@ -1,7 +1,7 @@
 """The partner / advertiser / investor deck, one source for both languages.   python3 make_deck.py
 Writes VEXAR_deck_en.pptx (US English, US units) and VEXAR_deck_he.pptx (right to left: the layout is mirrored). Pictures: images/ (build_kit.py).
 Rule for the copy: it may excite, but every number is measured, calculated or planned, and says which. No cash prizes, no signed-sponsor claims, no invented deadlines."""
-import io, os, re, sys
+import io, json, os, re, sys
 from PIL import Image, ImageChops
 from pptx import Presentation
 from pptx.dml.color import RGBColor
@@ -14,6 +14,9 @@ H = os.path.dirname(os.path.abspath(__file__)); IM = os.path.join(H, "images"); 
 BG, INK, MUTE, VOLT, BLUE, CARD = TC.BACKGROUND_1, TC.TEXT_1, TC.TEXT_2, TC.ACCENT_1, TC.ACCENT_2, TC.BACKGROUND_2
 THEME = dict(dk1="FFFFFF", lt1="0C0E11", dk2="D1D5DB", lt2="1A1E24", accent1="E4FF00", accent2="0088FF", accent3="D1D5DB", accent4="5A6068", accent5="C08A4A", accent6="FFFFFF", hlink="0088FF", folHlink="D1D5DB")
 CAR = "02_car/"
+# the repository is public: real contact details come from a file outside it, VEXAR_CONTACT=<json: name [en, he], phone, email>, and the decks then go to VEXAR_OUT
+CONTACT = json.load(open(os.environ["VEXAR_CONTACT"])) if os.environ.get("VEXAR_CONTACT") else dict(name=("[Name]", "[שם]"), phone="[Phone]", email="[Email]"); OUT = os.environ.get("VEXAR_OUT", H)
+assert OUT != H or not os.environ.get("VEXAR_CONTACT"), "set VEXAR_OUT: no contact details in the public repository"
 
 
 class Deck:
@@ -207,8 +210,11 @@ def build(lang):
     d.title(("There is only one *first lap*", "הקפה ראשונה יש *רק אחת*"), y=.55, w=8.2, h=.85, size=42); d.text(("A sport where anyone can be an athlete starts here. Three ways to be there when it does:", "כאן מתחיל ספורט שבו כל אדם יכול להיות ספורטאי. שלוש דרכים להיות שם מההתחלה:"), .7, 1.5, 7.4, .9, size=20)
     for i, (h, a, b, c) in enumerate(((("Sponsors", "ספונסרים"), ("1 title seat, 7 partner seats", "מקום ראשי אחד ו-7 משניים"), ("Your name on the first track, the first cars and the first champions. All eight seats are open today.", "השם שלכם על המסלול הראשון, הרכבים הראשונים והאלופים הראשונים. כל שמונת המקומות פנויים היום."), VOLT), (("Investors", "משקיעים"), ("From design to first race", "מהתכנון למירוץ הראשון"), ("Your money builds car number one, the first track and the first live heat. You come in before the first ticket is sold.", "הכסף בונה את הרכב הראשון, את המסלול הראשון ואת המקצה החי הראשון. נכנסים לפני שנמכר הכרטיס הראשון."), BLUE), (("Track operators", "מפעילי מסלולים"), ("20 × 8 ft of floor", "6 × 2.5 מטר של רצפה"), ("Your venue hosts the founding track, then becomes the model for every track that follows.", "המקום שלכם מארח את מסלול הדגל, והופך לדגם לכל מסלול שיבוא אחריו."), None))):
         x = .7 + i * 4.05; d.box(x, 2.75, 3.83, 2.75, shape=MSO_SHAPE.ROUNDED_RECTANGLE, line=c); d.text(h, x + .28, 2.95, 3.3, .45, size=24, bold=True, col=VOLT); d.text(a, x + .28, 3.45, 3.3, .4, size=16, bold=True); d.text(b, x + .28, 3.92, 3.3, 1.45, size=15, col=MUTE)
-    d.box(.7, 5.8, 11.93, .95, col=VOLT, shape=MSO_SHAPE.ROUNDED_RECTANGLE, name="Call to action"); d.text(("Take your place on the grid:  [Name]  |  [Phone]  |  [Email]", "תפסו מקום על קו הזינוק:  [שם]  |  [טלפון]  |  [מייל]"), 1.0, 5.8, 11.3, .95, size=22, col=BG, bold=True, align="center", anchor=MSO_ANCHOR.MIDDLE); d.foot()
-    o = os.path.join(H, f"VEXAR_deck_{lang}.pptx"); d.p.save(o); print(o, d.n, "slides", os.path.getsize(o) // 1024, "KB")
+    d.box(.7, 5.8, 11.93, .95, col=VOLT, shape=MSO_SHAPE.ROUNDED_RECTANGLE, name="Call to action"); d.text(("Take your place on the grid", "תפסו מקום על קו הזינוק"), 1.0, 5.86, 11.33, .4, size=20, col=BG, bold=True, align="center", anchor=MSO_ANCHOR.MIDDLE)
+    for i, (a, u) in enumerate(((CONTACT["name"], None), ("\u200e" + CONTACT["phone"], "tel:" + CONTACT["phone"].replace(" ", "").replace("-", "")), ("\u200e" + CONTACT["email"], "mailto:" + CONTACT["email"]))):
+        q = d.text(a, .95 + i * 3.81, 6.27, 3.81, .4, size=18, col=BG, bold=True, align="center", anchor=MSO_ANCHOR.MIDDLE, name="Contact")
+        if u and "[" not in u: q.click_action.hyperlink.address = u; d.foot()
+    o = os.path.join(OUT, f"VEXAR_deck_{lang}.pptx"); d.p.save(o); print(o, d.n, "slides", os.path.getsize(o) // 1024, "KB")
 
 
 for l in sys.argv[1:] or ("en", "he"):
