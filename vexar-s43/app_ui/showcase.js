@@ -1,7 +1,7 @@
 // Screens of showcase.html as transparent PNGs.   node showcase.js <out dir>      (Playwright; pictures from deck_kit/images/app)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), out = path.resolve(process.argv[2]), tmp = path.join(__dirname, '_showcase_tmp.html');
 fs.mkdirSync(out, { recursive: true });
-fs.writeFileSync(tmp, fs.readFileSync(path.join(__dirname, 'showcase.html'), 'utf8').replace('pts=TRACK', 'pts=' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, '../track/centreline_v3.json'))).pts)));
+fs.writeFileSync(tmp, fs.readFileSync(path.join(__dirname, 'showcase.html'), 'utf8').replace('pts=TRACK', 'pts=' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, '../track/summit/centreline_summit.json'))).pts)));
 (async () => {
   const b = await chromium.launch(), errs = [];
   try {

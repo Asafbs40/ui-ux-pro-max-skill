@@ -70,15 +70,15 @@ table([["נתון", "ערך", "איך יודעים"],
        ["זמן נהיגה בסוללה", "8–10 דקות", "הערכה"]], (5, 7.5, 4.5))
 para("VEXAR S-43: a 1:43 camera car driven from a phone. Measured so far: 111 ms median video delay (161 ms p95) with an early firmware, controller and camera only. Planned top speed in the main class: 1.25 m/s, about 194 km/h to scale.", he=False, col=GREY)
 
-head("3. המסלול: VEXAR Circuit", "The track")
+head("3. המסלול: VEXAR Summit", "The track")
 table([["נתון", "ערך", "איך יודעים"],
-       ["אורך הקפה", "30 מטר (30.06)", "מודל נעול"],
-       ["שטח", "שולחן של 6.0 × 2.5 מטר, שתי קומות", "מודל נעול"],
-       ["רוחב הנתיב", "320 מ\"מ, כ-7 רוחבי רכב", "מודל נעול"],
-       ["נוף", "חצי עיר בלילה על אספלט, חצי מדבר על דרך ראלי יצוקה", "מודל נעול"],
-       ["זמן הקפה", "כ-26 שניות בקטגוריה הראשית", "סימולציה"],
-       ["שידור", "9 מצלמות סביב המסלול, מצלמה בחדר הנהגים ומצלמה בכל רכב", "תכנון"]], (5, 7.5, 4.5))
-para("A 30 m lap on two storeys, on a 6.0 x 2.5 m table: half night city, half desert rally road. Planned coverage: 9 trackside cameras, one in the drivers' room and one in every car.", he=False, col=GREY)
+       ["אורך הקפה", "38.2 מטר", "מודל נעול"],
+       ["שטח", "שולחן של 6.0 × 2.5 מטר, שלוש קומות (0, 13 ו-26 ס\"מ)", "מודל נעול"],
+       ["רוחב הנתיב", "320 מ\"מ, כ-7 רוחבי רכב. בקו הזינוק 640 מ\"מ, מקום ל-8 רכבים בשורה", "מודל נעול"],
+       ["נוף", "הר במרכז, עיר בלילה על אספלט ומדבר על דרך ראלי. מנהרת סלע של 74 ס\"מ ומנהרת אור של 70 ס\"מ", "מודל נעול"],
+       ["זמן הקפה", "כ-34 שניות בקטגוריה הראשית, נהג ממוצע", "סימולציה"],
+       ["שידור", "10 מצלמות סביב המסלול, מצלמה בחדר הנהגים ומצלמה בכל רכב", "תכנון"]], (5, 7.5, 4.5))
+para("A 38.2 m lap on three floors, on a 6.0 x 2.5 m table: a mountain in the middle, a night city, a desert rally road and two short tunnels. Planned coverage: 10 fixed cameras, one in the drivers' room and one in every car.", he=False, col=GREY)
 
 head("4. מה מפרסם מקבל", "What an advertiser gets")
 para("ההצעה: ספונסר ראשי אחד ו-7 משניים. הלוגואים מתווספים לווידאו בלבד. במסלול עצמו השלטים נשארים אפורים, ולכן אפשר להחליף ספונסר בין מרוץ למרוץ.")
@@ -94,8 +94,8 @@ para("האחוזים חושבו במודל, ולא נמדדו בשידור. הל
 para("Percentages are calculated in the 3D model, not measured on a broadcast. The engine that places logos on standing boards is not built yet; screen graphics and the hood ad work in a demo.", he=False, col=GREY)
 
 head("5. מבנה הליגה", "How the league works")
-para("סימולטור ← מוקדמות ← ליגה חודשית ← אליפות אזורית ← גמר עולמי. במקצה 4 רכבים ל-5 דקות, והרכבים מחולקים בהגרלה.")
-para("Simulator, qualifying, monthly league, regional championship, world final. Heats of four cars for five minutes, with cars drawn by lot.", he=False, col=GREY)
+para("סימולטור ← מוקדמות ← ליגה חודשית ← אליפות אזורית ← גמר עולמי. מקצה של 5 דקות, והרכבים מחולקים בהגרלה.")
+para("Simulator, qualifying, monthly league, regional championship, world final. Five-minute heats, with cars drawn by lot. How many cars race together (4 so far, 8 places on the new grid) is still open.", he=False, col=GREY)
 table([["דרגה", "מחיר מתוכנן לחודש", "עיקר ההצעה"],
        ["חובבן / Amateur", "$19", "ליגת החובבנים, 10 שעות סימולטור"],
        ["מקצוען / Pro", "$34", "ליגת המקצוענים, ניתוח הקפות, שעת מסלול"],

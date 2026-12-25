@@ -17,7 +17,7 @@ League drivers in Israel first. They drive from a landscape phone, remotely or t
 
 ## Primary function
 
-A 1:43 car drives the VEXAR Circuit (v3 two storeys: 30.1 m lap on the 6.0 x 2.5 m table, 320 mm wide, two floors 250 mm apart, two 9% ramps, 40 mm clear guard rails) while streaming the driver-camera view to the phone. **Latency is the only criterion for every technical choice.**
+A 1:43 car drives VEXAR Summit (three floors: 38.2 m lap on the 6.0 x 2.5 m table, 320 mm wide, 640 mm at the start for 8 cars in one row, floors at 0/130/260 mm, ramps up to 8.7%, clear guard rails) while streaming the driver-camera view to the phone. **Latency is the only criterion for every technical choice.**
 
 ## Non-negotiable constraints
 
@@ -85,7 +85,7 @@ A 1:43 car drives the VEXAR Circuit (v3 two storeys: 30.1 m lap on the 6.0 x 2.5
 - [ ] Image orientation (`set_vflip` / `set_hmirror`) on the first real car
 - [ ] Make the D5 battery divider mandatory on the PCB (fairness)
 - [x] Hood share: the app crop now gives 30% of the screen, used for a digital hood ad (v0.6)
-- [ ] Calibrate the broadcast cameras (C1–C9) on the real track so virtual ads land in place
+- [ ] Calibrate the broadcast cameras (C1–C10) on the real track so virtual ads land in place
 - [ ] Build the C1 overhead tracker (car pose for ground ads in onboard video)
 - [ ] Calibrate the body edge (`EDGE`/`HOOD` in `web.h`) on the first real car
 - [ ] Weigh the built car (CG 11.6 mm is from CAD)

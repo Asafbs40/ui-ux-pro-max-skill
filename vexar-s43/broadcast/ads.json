@@ -1,9 +1,10 @@
 {
- "_doc": "VEXAR virtual advertising inventory. No sponsor is printed on the track: every sponsor appears only in video. Slots of kind board are real, plain matt grey panels on the set; the logo is added in the video. Coordinates in mm on the track plan (track/track_plan.py). Sponsor names are placeholders until each sponsor approves its mark; artwork is set in our own type (no third-party logo files).",
+ "_doc": "VEXAR virtual advertising inventory. No sponsor is printed on the track: every sponsor appears only in video. Slots of kind board are real, plain matt grey panels on the set; the logo is added in the video. Coordinates in mm on the track plan (track/summit/track_plan.py, VEXAR Summit). Sponsor names are placeholders until each sponsor approves its mark; artwork is set in our own type (no third-party logo files). Board positions repeat ADS in that file; vads.py validate() compares them. c is the centre of the panel, yaw the way each face looks, box a tower whose faces stand half a panel width from c.",
+ "track": "VEXAR Summit",
  "feeds": {
   "driver_live": "the driver's phone. Car-fixed slots only (hood), drawn on the phone over the video. 0 ms added. No ground logos: they need a live car pose and a misplaced logo in the driver's view is a hazard",
-  "broadcast": "broadcast cameras C1-C9 (fixed or encoded). Ground slots and graphics, composited on the broadcast PC. Adds about one frame to the broadcast only, never to a driver",
-  "onboard": "a car's FPV relayed into the broadcast or a clip. Hood plus ground slots, using the car pose from the C1 tracker",
+  "broadcast": "broadcast cameras C1-C10 (fixed, or with an encoder: C2 and C10). Board logos and graphics, composited on the broadcast PC. Adds about one frame to the broadcast only, never to a driver",
+  "onboard": "a car's FPV relayed into the broadcast or a clip: hood panel now; board logos once the C1 tracker gives the car pose",
   "social": "clips for social media: all of the above in 9:16"
  },
  "sponsors": {
@@ -19,6 +20,26 @@
  },
  "slots": [
   {"id": "hood", "sponsor": "TITLE", "kind": "hood", "feeds": ["driver_live", "onboard", "social"], "_note": "geometry = EDGE/HOOD in firmware/vexar_car/web.h"},
+  {"id": "AD1", "sponsor": "TITLE", "kind": "board", "c": [1090.0, 369.1, 214.0], "size": [420, 40], "yaw": [1.9, 181.9], "where": "start gate, both faces", "feeds": ["broadcast", "social"]},
+  {"id": "AD2", "sponsor": "S1", "kind": "board", "c": [3000.0, 800.0, 398.0], "size": [430, 120], "yaw": [-90.0], "where": "mountain, face to the audience", "feeds": ["broadcast", "social"]},
+  {"id": "AD3", "sponsor": "S2", "kind": "board", "c": [3452.0, 1250.0, 398.0], "size": [360, 110], "yaw": [0.0], "where": "mountain, face to the city", "feeds": ["broadcast", "social"]},
+  {"id": "AD4", "sponsor": "S3", "kind": "board", "c": [322.4, 849.5, 152.0], "size": [300, 40], "yaw": [-77.42], "where": "light tunnel, exit", "feeds": ["broadcast", "social"]},
+  {"id": "AD5", "sponsor": "S4", "kind": "board", "c": [4062.0, 978.4, 248.0], "size": [372, 44], "yaw": [114.3, 294.3], "where": "sector gate, middle floor, both faces", "feeds": ["broadcast", "social"]},
+  {"id": "AD6", "sponsor": "S5", "kind": "board", "c": [5464.1, 1950.2, 378.0], "size": [372, 44], "yaw": [120.39, 300.39], "where": "sector gate, top floor, both faces", "feeds": ["broadcast", "social"]},
+  {"id": "AD7", "sponsor": "S6", "kind": "board", "c": [4980.0, 1020.0, 300.0], "size": [110, 200], "yaw": [-90.0, 0.0, 90.0, 180.0], "box": true, "where": "city tower, four faces", "feeds": ["broadcast", "social"]},
+  {"id": "AD8", "sponsor": "S7", "kind": "board", "c": [1780.0, 1640.0, 215.0], "size": [380, 120], "yaw": [-90.0], "where": "desert billboard", "feeds": ["broadcast", "social"]},
+  {"id": "AD9", "sponsor": "LOCAL", "kind": "board", "c": [700.0, 2545.0, 470.0], "size": [760, 200], "yaw": [-90.0], "where": "back wall, left; sold per event", "feeds": ["broadcast", "social"]},
+  {"id": "AD10", "sponsor": "LOCAL", "kind": "board", "c": [1750.0, 2545.0, 470.0], "size": [760, 200], "yaw": [-90.0], "where": "back wall, right of it; sold per event", "feeds": ["broadcast", "social"]},
+  {"id": "AD11", "sponsor": "S5", "kind": "board", "c": [1060.0, -4.0, -46.0], "size": [1840, 66], "yaw": [-90.0], "where": "table skirt, audience side, left third", "feeds": ["broadcast", "social"]},
+  {"id": "AD12", "sponsor": "S6", "kind": "board", "c": [3000.0, -4.0, -46.0], "size": [1840, 66], "yaw": [-90.0], "where": "table skirt, audience side, middle third", "feeds": ["broadcast", "social"]},
+  {"id": "AD13", "sponsor": "S7", "kind": "board", "c": [4940.0, -4.0, -46.0], "size": [1840, 66], "yaw": [-90.0], "where": "table skirt, audience side, right third", "feeds": ["broadcast", "social"]},
+  {"id": "S4_split", "sponsor": "S4", "kind": "graphic", "where": "sector split card, middle floor (AD5)", "feeds": ["broadcast", "social"]},
+  {"id": "S5_split", "sponsor": "S5", "kind": "graphic", "where": "sector split card, top floor (AD6)", "feeds": ["broadcast", "social"]},
+  {"id": "S6_timing", "sponsor": "S6", "kind": "graphic", "where": "timing strip and fastest-lap card", "feeds": ["broadcast", "social"]},
+  {"id": "S7_lower", "sponsor": "S7", "kind": "graphic", "where": "driver lower third and results", "feeds": ["broadcast", "social"]}
+ ],
+ "_retired": "places on earlier tracks: Circuit v3 (track/, until 2026-12-25), and before that its ground logos. ../track/scene.py still reads them to draw v3; never sell them",
+ "retired_slots": [
   {"id": "T_arch", "sponsor": "TITLE", "kind": "board", "c": [3180, 247.5, 194], "size": [372, 62], "yaw": [180, 0], "where": "start arch, both faces", "feeds": ["broadcast", "social"]},
   {"id": "S4_arch", "sponsor": "S4", "kind": "board", "on_track": [2300, 1200], "lift": 158, "size": [372, 60], "where": "arch over the upper floor, sector 2, both faces", "feeds": ["broadcast", "social"]},
   {"id": "S5_pitwall", "sponsor": "S5", "kind": "board", "c": [3000, 436, 17], "size": [1400, 30], "yaw": [-90, 90], "repeat": 5, "where": "pit wall, both sides", "feeds": ["broadcast", "social"]},
@@ -27,12 +48,7 @@
   {"id": "S2_skirt", "sponsor": "S2", "kind": "board", "c": [3000, -3, -46], "size": [1840, 66], "yaw": [-90], "where": "table skirt, audience side, middle third", "feeds": ["broadcast", "social"]},
   {"id": "S3_skirt", "sponsor": "S3", "kind": "board", "c": [4880, -3, -46], "size": [1840, 66], "yaw": [-90], "where": "table skirt, audience side, right third", "feeds": ["broadcast", "social"]},
   {"id": "S5_pit", "sponsor": "S5", "kind": "graphic", "where": "pit-stop panel while a car is in the pit lane", "feeds": ["broadcast", "social"]},
-  {"id": "S6_timing", "sponsor": "S6", "kind": "graphic", "where": "timing strip and fastest-lap card", "feeds": ["broadcast", "social"]},
   {"id": "S4_chicane", "sponsor": "S4", "kind": "graphic", "where": "sector-2 split card (chicane)", "feeds": ["broadcast", "social"]},
-  {"id": "S7_lower", "sponsor": "S7", "kind": "graphic", "where": "driver lower third and results", "feeds": ["broadcast", "social"]}
- ],
- "_retired": "places that do not exist on the locked track (2026-12-24): canyon and buildings stand there now. Used only by LOOK=classic and the old v1 demo; never sell them",
- "retired_slots": [
   {"id": "T_infield_W", "sponsor": "TITLE", "kind": "ground", "c": [1100, 1300], "size": [620, 190], "rot": 0, "feeds": ["broadcast", "onboard", "social"]},
   {"id": "T_infield_E", "sponsor": "TITLE", "kind": "ground", "c": [4980, 1160], "size": [540, 180], "rot": -90, "feeds": ["broadcast", "onboard", "social"]},
   {"id": "S1_bridge", "sponsor": "S1", "kind": "ground", "c": [2350, 1800], "size": [300, 80], "rot": 180, "feeds": ["broadcast", "onboard", "social"]},

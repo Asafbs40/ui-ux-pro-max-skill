@@ -1,0 +1,18 @@
+{"_doc":"Phrase bank, HE + EN. {n} and {m} are car numbers, spoken as separate clips. In Hebrew every line speaks about the car, never the driver, so no line has to guess anyone's gender. Only facts from the timing system or the locked track plan. who: driver = short, on straights only; viewer = commentary for the broadcast and the hangar.",
+"driver":{
+ "last_lap":{"prio":8,"he":["הקפה אחרונה"],"en":["Last lap"]},
+ "p_up":{"prio":5,"he":["מקום {n}"],"en":["P{n}"]},
+ "best":{"prio":4,"he":["הקפה הכי מהירה שלך"],"en":["Your best lap"]},
+ "yellow":{"prio":10,"he":["דגל צהוב"],"en":["Yellow flag"]},
+ "clear":{"prio":9,"he":["המסלול פנוי"],"en":["Track clear"]},
+ "finish":{"prio":10,"he":["סיום. מקום {n}"],"en":["Finish. P{n}"]}},
+"viewer":{
+ "start":{"prio":10,"he":["יצאו לדרך! שמונה רכבים, שורה אחת.","וזינוק! כולם מאותו קו."],"en":["And they're off! Eight cars, one line.","Go! Everyone from the same line."]},
+ "lead":{"prio":9,"he":["רכב {n} עולה להובלה!","יש לנו מוביל חדש: רכב {n}!","רכב {n} לוקח את המקום הראשון."],"en":["Car {n} takes the lead!","New leader: car {n}!","Car {n} moves into first."]},
+ "pass":{"prio":6,"he":["רכב {n} עוקף את רכב {m}.","רכב {n} לפני רכב {m}.","עוד מקום לרכב {n}."],"en":["Car {n} goes past car {m}.","Car {n} is ahead of car {m}.","Another place for car {n}."]},
+ "gap":{"prio":5,"he":["פחות מחצי שנייה בין רכב {n} לרכב {m}.","רכב {n} צמוד לרכב {m}."],"en":["Under half a second between car {n} and car {m}.","Car {n} is right behind car {m}."]},
+ "off":{"prio":8,"he":["רכב {n} יורד מהמסלול!","טעות של רכב {n}, והוא מאבד זמן."],"en":["Car {n} is off the track!","A mistake from car {n}, and it costs time."]},
+ "fastest":{"prio":7,"he":["ההקפה המהירה במירוץ, רכב {n}.","רכב {n} עם הזמן הכי טוב עד עכשיו."],"en":["Fastest lap of the race, car {n}.","Car {n} with the best time so far."]},
+ "last_lap":{"prio":9,"he":["הקפה אחרונה! רכב {n} מוביל.","עוד הקפה אחת. רכב {n} ראשון."],"en":["Last lap! Car {n} leads.","One lap to go. Car {n} is first."]},
+ "win":{"prio":10,"he":["רכב {n} מנצח!","ניצחון לרכב {n}!"],"en":["Car {n} wins!","Victory for car {n}!"]},
+ "fact":{"prio":1,"he":["ההקפה כאן היא 38 מטר, בשלוש קומות.","כולם נוהגים באותו רכב בדיוק. ההבדל הוא הנהיגה.","מנהרת האור, ומיד אחריה קו הסיום.","הכביש מטפס סביב ההר, ואז נכנס לעיר.","כל אחד מהם נוהג מהטלפון."],"en":["A lap here is 38 meters, on three floors.","Everyone drives exactly the same car. The driving makes the difference.","The light tunnel, and right after it the finish line.","The road climbs around the mountain, then into the city.","Every one of them is driving from a phone."]}}}
