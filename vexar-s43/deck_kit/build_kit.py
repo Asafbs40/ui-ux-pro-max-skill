@@ -17,7 +17,7 @@ a = op("a/overview.png"); w, h = a.size; put(a.crop((0, int(h * .20), w, int(h *
 put(op("a/street.png").crop((400, 200, 1920, 1055)), "03_track/05_city_flyover.jpg")      # the hotel sign, seen from behind, stays out
 for p, n in (("a/start", "03_start_grid"), ("a/infield", "04_desert_loop"), ("a/car", "06_car_on_track"), ("a/rally", "07_rally_road"), ("a/C5", "08_broadcast_camera_ramps"), ("b/fpva", "10_driver_view_city"), ("b/fpve", "11_driver_view_desert"), ("a/low", "12_car_low"), ("a/blvd", "13_boulevard")): put(op(p + ".png"), f"03_track/{n}.jpg")
 cp("track/vexar_circuit_plan.png", "03_track/09_track_plan.png")
-for p, n in (("b/fpva", "fpva"), ("b/fpve", "fpve"), ("a/low", "low"), ("a/street", "live"), ("a/rally", "win")): im = op(p + ".png"); p_ = os.path.join(OUT, "app", n + ".jpg"); os.makedirs(os.path.dirname(p_), exist_ok=True); im.save(p_, quality=92)
+for p, n in (("b/fpva", "fpva"), ("b/fpve", "fpve"), ("a/low", "low"), ("a/street", "live"), ("a/rally", "win")): im = op(p + ".png"); im = im.crop((400, 200, 1920, 1055)) if n == "live" else im; p_ = os.path.join(OUT, "app", n + ".jpg"); os.makedirs(os.path.dirname(p_), exist_ok=True); im.save(p_, quality=92)
 x, y = op("a/start.png"), op("b/start.png")
 g = 12; q = Image.new("RGB", (1920 + g, 523), BG); dr = ImageDraw.Draw(q)      # what viewers see / the real board
 for i, (im, t) in enumerate(((x, "What viewers see"), (y, "The real board in the hangar"))): q.paste(im.crop((0, 97, 1920, 983)).resize((960, 443), Image.LANCZOS), (i * (960 + g), 0)); dr.text((i * (960 + g) + 480, 483), t, font=F(28), fill="white", anchor="mm")
