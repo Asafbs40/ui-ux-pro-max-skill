@@ -163,7 +163,7 @@ def build(lang):
     d.title(("From your phone to the *World Final*", "מהסלולרי ועד *הגמר העולמי*"))
     st = (("03_track/11_driver_view_desert.jpg", ("Simulator", "סימולטור"), ("10 clean laps in a row open the gate", "10 הקפות נקיות ברצף פותחות את השער"), 1.7), ("03_track/06_car_on_track.jpg", ("Qualifying", "מוקדמות"), ("Real car. Your best 5 laps set your level", "רכב אמיתי. 5 ההקפות הטובות קובעות את הדרגה"), 1.3), ("03_track/03_start_grid.jpg", ("Monthly league", "ליגה חודשית"), ("Everyone starts from one line. Points at stake", "כולם יוצאים מקו אחד. נקודות על הכף"), 1.35), ("03_track/13_boulevard.jpg", ("Regional championship", "אליפות אזורית"), ("The top 16 in each tier go head to head", "16 הטובים בכל דרגה נפגשים"), 1.3), ("03_track/14_mountain.jpg", ("World Final", "גמר עולמי"), ("Regional champions. One title per tier", "אלופי האזורים. תואר אחד בכל דרגה"), 1.0))
     for i, (n, a, b, z) in enumerate(st):
-        x = .7 + i * 2.42; y = 2.75 - i * .24; d.pic(n, x, y, 2.24, 2.3, a, focus=(.66, .62) if "driver_view" in n else (.5, .5), zoom=z); d.text(str(i + 1), x, y + 2.42, .45, .5, size=28, col=VOLT, bold=True); d.text(a, x + .45, y + 2.46, 1.79, .72, size=16, bold=True, anchor=MSO_ANCHOR.TOP); d.text(b, x, y + 3.12, 2.2, .85, size=14, col=MUTE)
+        x = .7 + i * 2.42; y = 2.75 - i * .24; d.pic(n, x, y, 2.24, 2.3, a, focus=(.66, .62) if "driver_view" in n else (.42, .5) if "light_tunnel" in n else (.5, .5), zoom=z); d.text(str(i + 1), x, y + 2.42, .45, .5, size=28, col=VOLT, bold=True); d.text(a, x + .45, y + 2.46, 1.79, .72, size=16, bold=True, anchor=MSO_ANCHOR.TOP); d.text(b, x, y + 3.12, 2.2, .85, size=14, col=MUTE)
     d.foot(("Planned format.", "מבנה מתוכנן."))
     # 10 tiers
     d.slide(("Prices are planned. Payments are not open yet and wait for legal review.", "המחירים מתוכננים. התשלומים עוד לא פתוחים וממתינים לבדיקה משפטית."))
@@ -173,7 +173,7 @@ def build(lang):
     d.text(("Just want to drive? A full track hour for $9.90, split any way you like. It never expires.", "רק רוצים לנהוג? שעת מסלול ב-$9.90, מתחלקת איך שרוצים. בלי תאריך תפוגה."), .7, 6.4, 11.9, .4, size=16, bold=True); d.foot(("Planned prices. Sign-ups are not open yet.", "מחירים מתוכננים. ההרשמה עוד לא פתוחה."))
     # 11 broadcast
     d.slide(("Ten cameras around the track plus one in the drivers' room. Every car streams too. Planned coverage, tested in the 3D model.", "עשר מצלמות סביב המסלול ואחת בחדר הנהגים. גם כל רכב משדר. הכיסוי מתוכנן ונבדק במודל."))
-    d.pic("03_track/08_broadcast_camera_ramps.jpg", *full, ("View from the broadcast camera at the mountain", "מבט ממצלמת השידור שליד ההר"), shade=(("top", .85), ("bottom", .95, 80)), mirror=False); d.title(("Built for *the screen* from day one", "נבנה בשביל *המסך* מהיום הראשון"))
+    d.pic("03_track/08_broadcast_camera_ramps.jpg", *full, ("View from the broadcast camera at the mountain", "מבט ממצלמת השידור שליד ההר"), shade=(("top", .98, 62), ("bottom", .95, 80)), mirror=False); d.title(("Built for *the screen* from day one", "נבנה בשביל *המסך* מהיום הראשון"))
     for i, (a, b) in enumerate((("10", ("cameras around the track", "מצלמות סביב המסלול")), (("Every car", "כל רכב"), ("is an onboard camera", "הוא גם מצלמה")), (("5 min", "5 דקות"), ("per heat: made for short video", "למקצה. נולד לסרטונים קצרים")))): d.stat(a, b, .7 + i * 4.05, 5.4, 3.7, size=40)
     d.foot(("Planned coverage.", "כיסוי מתוכנן."))
     # 12 sponsors
@@ -197,7 +197,7 @@ def build(lang):
     d.slide(("The planned revenue lines. No revenue yet.", "מקורות ההכנסה המתוכננים. אין עדיין הכנסות."))
     d.title(("One race. *Five ways to earn*", "מירוץ אחד. *חמישה מקורות הכנסה*"))
     for i, (n, a, b, z) in enumerate((("03_track/07_rally_road.jpg", ("Memberships", "מנויים"), ("Monthly plans in three tiers", "מנוי חודשי בשלוש דרגות"), 1.1), ("04_sponsors/07_gate_with_logo.jpg", ("Sponsorship", "חסויות"), ("1 title partner and 7 partners", "ספונסר ראשי אחד ו-7 משניים"), 1.5), ("03_track/10_driver_view_city.jpg", ("Track time", "זמן מסלול"), ("Pay-per-hour driving and events", "נהיגה לפי שעה ואירועים"), 1.7), ("03_track/15_light_tunnel.jpg", ("Track partners", "זכיינים"), ("Entry fee, royalties and technology", "דמי כניסה, תמלוגים וטכנולוגיה"), 1.0), (CAR + "01_car_hero.jpg", ("Home car", "רכב ביתי"), ("Own one. Practice. Then come race", "קונים, מתאמנים ובאים להתחרות"), 1.15))):
-        x = .7 + i * 2.42; d.pic(n, x, 1.8, 2.24, 2.9, a, focus=(.66, .62) if "driver_view" in n else (.5, .5), zoom=z); d.text(a, x, 4.9, 2.24, .4, size=19, col=VOLT, bold=True); d.text(b, x, 5.35, 2.2, .95, size=15)
+        x = .7 + i * 2.42; d.pic(n, x, 1.8, 2.24, 2.9, a, focus=(.66, .62) if "driver_view" in n else (.42, .5) if "light_tunnel" in n else (.5, .5), zoom=z); d.text(a, x, 4.9, 2.24, .4, size=19, col=VOLT, bold=True); d.text(b, x, 5.35, 2.2, .95, size=15)
     d.foot(("Planned model. No revenue yet.", "מודל מתוכנן. אין עדיין הכנסות."))
     # 16 status
     d.slide(("No complete car has been printed or driven yet. The 111 ms figure was measured on December 13, 2026, with the car's controller and camera and an iPhone.", "רכב שלם עוד לא הודפס ולא נסע. ה-111 אלפיות נמדדו ב-13.12.2026, עם הבקר והמצלמה של הרכב מול iPhone."))
