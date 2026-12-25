@@ -1,10 +1,10 @@
-# VEXAR Summit: proposal for a three-floor league track, 6.0 x 2.5 m
+# VEXAR Summit: the league track, three floors, 6.0 x 2.5 m
 
-A proposal (owner, 2026-12-25). The league track in `../` is locked and unchanged until the owner approves this one.
+**Locked by the owner on 2026-12-25** ("תנעל את העיצוב הזה"): line, floors, scenery, cameras and board positions. No change without the owner's explicit request; `python ../lock.py check` must pass. It replaces VEXAR Circuit v3 in `../`.
 
 ![scene](summit_hero.jpg)
 
-| | Summit | League track v3 |
+| | Summit | Circuit v3 (before) |
 |---|---|---|
 | Table | 6.0 x 2.5 m | the same |
 | Lap | 38.2 m | 30.1 m |
@@ -26,7 +26,7 @@ A proposal (owner, 2026-12-25). The league track in `../` is locked and unchange
 ## Checks (calculation and simulation, nothing built)
 Same drivers, seeds and assumed grip (tarmac 0.9, rally 0.8). Offs per lap, 3 runs of 2 laps each, so small differences mean little:
 
-| Class, driver | Summit | League | Lap time Summit / League |
+| Class, driver | Summit | v3 | Lap time Summit / v3 |
 |---|---|---|---|
 | ROOKIE, beginner | 4.3 | 1.5 | 59.0 / 46.3 s |
 | ROOKIE, average | 0.0 | 0.0 | 56.8 / 45.1 s |
@@ -46,4 +46,4 @@ Same drivers, seeds and assumed grip (tarmac 0.9, rally 0.8). Offs per lap, 3 ru
 
 ## Files
 `track_plan.py` geometry, cameras, boards, checks, drawing | `centreline_summit.json` the line, sketch D of `search_summit.py` (`SM=0.6 python search_summit.py out 24 1 17 D`, candidate c02, ramp 2 moved 45 mm earlier and ramp 3 110 mm later) |
-`deck.py` posts and beams | `check_summit.py sim / lanes / ramps` (`LEAGUE=1`: the league track) | `scene.py` pictures (bpy); it stops if anything stands in the space a car needs | `sheets.py` labels
+`deck.py` posts and beams | `check_summit.py sim / lanes / ramps` (`LEAGUE=1`: the old v3) | `scene.py` pictures (bpy); it stops if anything stands in the space a car needs | `sheets.py` labels

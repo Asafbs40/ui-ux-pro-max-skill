@@ -27,7 +27,9 @@
   - Elements: primary lockup, Apex V emblem, horizontal wordmark, colourways team/blue/mono, race numerals and team badge.
   - Brand v1 (falcon head, teal `#268E93`) is retired: never use it in new work.
   - On the live driving HUD, yellow is reserved for flags (safety), so the UI accent there is Signal Blue.
-- **The track is locked** (owner, 2026-12-24: "תנעל סופית את המסלול הזה"): line, floors, scenery, cameras and sponsor positions. No change without the owner's explicit request. `python track/lock.py check` must pass; `lock.py write` only on such a request.
+- **The league track is VEXAR Summit, `track/summit/`, and it is locked** (owner, 2026-12-25: "תנעל את העיצוב הזה"): line, floors, mountain, both tunnels, scenery, 10 cameras and 13 board positions. No change without the owner's explicit request. `python track/lock.py check` must pass; `lock.py write` only on such a request.
+  - It replaces Circuit v3 (`track/`, locked 2026-12-24). v3's files stay frozen under the same lock, because Summit reads its scenery code.
+  - Not moved to Summit yet: the partner deck, `broadcast/ads.json`, and the defaults of `drive_sim.py`, `speed_model.py`, `ramp_check.py` and `fpv_check.py`. For Summit use `track/summit/check_summit.py`.
 - The camera is fixed at x 26.3, z 24.8, tilt 6° ("אל תעביר את המיקום מצלמה").
 - Owner-facing replies are in Hebrew. Code and identifiers stay in English.
 - Release limits:

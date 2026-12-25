@@ -1,5 +1,5 @@
 """VEXAR Summit: 6.0 x 2.5 m, three floors, one and a half turns round a mountain, a rock tunnel through it and a light tunnel before the line.
-A proposal: the league track in ../ stays locked until the owner approves this one. Same names as ../track_plan.py, so drive_sim.py and ramp_check.py run on it.
+The league track, locked by the owner on 2026-12-25 (../lock.py). It replaced VEXAR Circuit v3 in ../, which stays as it was because this one borrows its scenery code. Same names as ../track_plan.py, so drive_sim.py and ramp_check.py run on it.
 The centreline and the ramps come from centreline_summit.json (found by search_summit.py).   Run: python track_plan.py [plan.png]"""
 import json, math, os, sys
 import numpy as np
@@ -117,7 +117,7 @@ def draw(out):
     sys.path.append(os.path.join(HERE, "..")); F = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"; f = lambda z, b=0: ImageFont.truetype(F % ("-Bold" if b else ""), z)
     A = 2; W, H = 2140, 1480; im = Image.new("RGB", (W * A, H * A), (12, 14, 17)); dr = ImageDraw.Draw(im); ink, sil, volt, blue = (240, 242, 245), (180, 186, 194), (228, 255, 0), (0, 136, 255); sc = .34; ox, oy = 50, 120
     P = lambda x, y: ((ox + x * sc) * A, (oy + (BY - y) * sc) * A); tx = lambda x, y, t, z=17, b=0, c=ink, a="la": dr.text((x * A, y * A), t, font=f(z * A, b), fill=c, anchor=a)
-    tx(50, 26, "VEXAR SUMMIT", 34, 1); tx(50, 74, "PROPOSAL   table 6.0 x 2.5 m, three floors   |   lap %.1f m   |   road 320 mm, start 640 mm   |   tightest corner R %d mm" % (LAP / 1000, info["min_centre_radius_mm"]), 19, 0, sil)
+    tx(50, 26, "VEXAR SUMMIT", 34, 1); tx(50, 74, "LEAGUE TRACK, locked 2026-12-25   table 6.0 x 2.5 m, three floors   |   lap %.1f m   |   road 320 mm, start 640 mm   |   tightest corner R %d mm" % (LAP / 1000, info["min_centre_radius_mm"]), 19, 0, sil)
     dr.rectangle([*P(0, BY), *P(BX, 0)], fill=(24, 28, 34), outline=(90, 96, 104), width=3); j = np.arange(0, len(C), 3)
     for i in sorted(j, key=lambda i: Z[i]):
         n = np.array([-(C[(i + 1) % len(C)] - C[i - 1])[1], (C[(i + 1) % len(C)] - C[i - 1])[0]]); n = n / np.linalg.norm(n); i2 = (i + 6) % len(C); m_ = C[(i + 7) % len(C)] - C[(i + 5) % len(C)]; n2 = np.array([-m_[1], m_[0]]) / np.linalg.norm(m_); q = Z[i] / H_UP; base = np.array((122, 98, 70) if RALLY[i] else (70, 80, 96)) * (.62 + .75 * q)

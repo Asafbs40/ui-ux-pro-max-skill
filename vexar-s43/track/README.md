@@ -1,4 +1,6 @@
-# VEXAR Circuit: מסלול, שידור וספונסרים
+# VEXAR Circuit v3: מסלול, שידור וספונסרים
+
+> **מסלול הליגה מ-2026-12-25 הוא [VEXAR Summit](summit/README.md)**, והוא נעול. המסמך הזה מתאר את v3, המסלול הקודם. הוא נשאר קפוא, כי Summit משתמש בקוד הנוף שלו.
 
 ![VEXAR Circuit עם נוף](vexar_circuit_scene.jpg)
 
