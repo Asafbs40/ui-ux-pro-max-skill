@@ -105,7 +105,7 @@ B = [
  ("Fasteners","Adhesives","Loctite 638 + 243, CA",1,0.30,"E","stock",
   "https://www.mcmaster.com/loctite/","consumable share"),
  # --- custom: boards and sheet metal
- ("Chassis","Chassis plate","6061-T6 1.6 (0.063\" stock), laser cut as a ribbed ladder frame (v4.1), hard black anodise, laser engraved; no wiring PCB",1,6.50,"E","custom",
+ ("Chassis","Chassis plate","6061-T6 1.6 (0.063\" stock), laser cut, rib layout from topology optimization (v4.2), hard black anodise, laser engraved; no wiring PCB",1,6.50,"E","custom",
   "https://sendcutsend.com/materials/6061-aluminum","SCS stocks 0.063\" = 1.60: the old 0.9 + 0.1 film + 0.6 PCB stack, every interface z unchanged"),
  ("Chassis","Front bridge","CNC 6061-T6, one piece (plate + legs + ribs), signal-blue hard anodise, laser mark",1,14.00,"E","custom",
   "https://www.pcbway.com/rapid-prototyping/cnc-machining/","v4.0: replaces the bridge plate ($1.20) and the Ti bulkhead ($10.00); get a real quote at 100"),

@@ -4,7 +4,7 @@ Two offline HTML files, each one file with everything inside, for a phone or a c
 
 | File | What it shows | Build |
 |---|---|---|
-| Car | Chassis v4.1 and the WR-1 shell: shell on, clear or off, take it apart, cut it open, tap a part | `WR1=<dir> NODE_DIR=<node_modules> python build_car.py car.html` |
+| Car | Chassis v4.2 and the WR-1 shell: shell on, clear or off, take it apart, cut it open, tap a part | `WR1=<dir> NODE_DIR=<node_modules> python build_car.py car.html` |
 | Track | The locked VEXAR Summit scene: open it by height, stand at each of the 10 cameras, fly to the 13 boards, ride a lap | `python ../deck_kit/scene_black_summit.py -- <dir> dump 1`, then `SCENE=<dir>/scene.pkl ART=<dir with backdrop_*.jpg> WR1=<dir> NODE_DIR=... python build_track.py track.html` |
 
 - `WR1` holds `shell.npz` and `chassis.pkl` (written by `cad/render/studio_wr1.py`). `NODE_DIR` needs `three` 0.170 and `esbuild`.

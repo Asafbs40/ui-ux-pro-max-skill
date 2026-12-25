@@ -224,8 +224,8 @@ def _board_voids():
     return v + [Point(MAG_F_X, y).buffer(1.15) for y in (6.6, -6.6)]
 
 
-def plate_windows():
-    """v4.1: the plate is a ladder frame like a real car's: rails along the edges, a cross beam between the kingpins,
+def plate_windows_v41():
+    """v4.1, kept to compare with (topo_plate.py): the plate is a ladder frame like a real car's: rails along the edges, a cross beam between the kingpins,
     an X under the servo, a solid nameplate that carries the lockup, an X under the cell. The cell is covered by cell_guard()."""
     from shapely.geometry import Point, box as sbox
     from shapely.ops import unary_union
@@ -238,6 +238,34 @@ def plate_windows():
             [(35.2, 14.0), (50.6, -5.5)], [(35.2, -5.5), (50.6, 14.0)],                          # X under the cell
             [(36.4, -14.5), (43.5, -11.5)], [(43.5, -11.5), (50.6, -14.5)]]
     return lattice.windows(g, ribs, PLATE_RIB, keep, r=0.8, amin=4.0)
+
+
+PLATE_MIN = 1.6                         # v4.2: narrowest metal anywhere on the plate = its thickness (laser or waterjet)
+
+
+def plate_windows():
+    """v4.2: the layout topology optimization asked for (topo_plate.py, CHASSIS_V42.md), drawn as clean ribs: one spine from the nose
+    that opens into two wide side rails ahead of the cockpit, and a beam with a zigzag of ribs under the cell. Metal sits at the outside,
+    where bending and twist need it; v4.1 had it crossing in the middle. The tail stays solid (serial number, wheelbase scale, pod slots)."""
+    from shapely.geometry import Point, Polygon, LineString, box as sbox
+    from shapely.ops import unary_union
+    g = board_poly().difference(unary_union(_board_voids()))
+    keep = [Point(x, y).buffer((CSK_D / 2 if (x, y) in CSK_XY else 0.75) + 1.5) for x, y in PCB_HOLES] + [Point(x, y).buffer(2.0) for x, y in SKIDS]
+    keep += [Point(MAG_F_X, y).buffer(2.5) for y in (6.6, -6.6)] + [LineString([(a, y), (b, y)]).buffer(0.75 + 1.7) for a, b, y in POD_SLOTS]
+    keep += [sbox(-6.4, min(s * 6.4, s * 11), -2.4, max(s * 6.4, s * 11)) for s in (1, -1)]                              # bridge feet
+    keep += [sbox(-2.6, min(s * 9.4, s * 20), 2.6, max(s * 9.4, s * 20)) for s in (1, -1)]                               # kingpin tabs
+    keep += [sbox(24.6, -20, 35.2, 20), sbox(55.2, -20, 80, 20), g.difference(g.buffer(-PLATE_MIN))]                     # nameplate, tail, rim
+    rib = lambda *p, w=PLATE_MIN: LineString(p).buffer(w / 2)
+    a = [Polygon([(7.4, 0), (14.4, 5.6), (24.6, 5.6), (24.6, -5.6), (14.4, -5.6)])]                                      # under the servo
+    for s in (1, -1):
+        a += [Polygon([(-7.4, s * 1.4), (3.6, s * 1.4), (2.6, s * 5.2), (1.6, s * 7.3), (-1.8, s * 7.3), (-7.4, s * 5.6)]),
+              Polygon([(4.0, s * 7.4), (5.6, s * 2.2), (9.6, s * 5.6), (9.8, s * 7.4)])]
+    cell = Polygon([(35.2, 13.2), (44.6, 13.2), (53.6, 10.0), (53.6, -1.0), (52.4, -14.3), (43.4, -14.3), (47, -6.8), (35.2, -6.8)])
+    ribs = [rib((34, 4.6), (56, 4.6), w=2.6), rib((40.9, 4.6), (42.0, 16)), rib((47.0, 4.6), (48.1, 16)),
+            rib((36.0, -7.5), (40.0, 4.6), (44.2, -7.4), (47.8, 4.6), (51.6, -4.6)), rib((55.5, -2.6), (51.6, -4.6), (43.4, -10.4))]
+    q = unary_union(a + [cell.difference(unary_union(ribs))]).intersection(g).difference(unary_union(keep))
+    q = q.buffer(-1.0, join_style=1).buffer(1.0, quad_segs=6).simplify(0.01)
+    return [Polygon(p.exterior) for p in (q.geoms if hasattr(q, "geoms") else [q]) if p.area >= 3.0]
 
 
 def cell_guard():

@@ -80,7 +80,7 @@
 | 39 | Fasteners | Nuts | DIN 934 M2 steel, black zinc | 4 | 0.03 | 0.12 | E | [link](https://accu-components.com/us/) |
 | 40 | Fasteners | Magnets | N52 disc dia 3 x 1.5, Ni-Cu-Ni | 4 | 0.15 | 0.60 | Q | [link](https://www.jc-magnetics.com/Magnet-N52-3mmx1_5mm-Discs) |
 | 41 | Fasteners | Adhesives | Loctite 638 + 243, CA | 1 | 0.30 | 0.30 | E | [link](https://www.mcmaster.com/loctite/) |
-| 42 | Chassis | Chassis plate | 6061-T6 1.6 (0.063" stock), laser cut as a ribbed ladder frame (v4.1), hard black anodise, laser engraved; no wiring PCB | 1 | 6.50 | 6.50 | E | [link](https://sendcutsend.com/materials/6061-aluminum) |
+| 42 | Chassis | Chassis plate | 6061-T6 1.6 (0.063" stock), laser cut, rib layout from topology optimization (v4.2), hard black anodise, laser engraved; no wiring PCB | 1 | 6.50 | 6.50 | E | [link](https://sendcutsend.com/materials/6061-aluminum) |
 | 43 | Chassis | Front bridge | CNC 6061-T6, one piece (plate + legs + ribs), signal-blue hard anodise, laser mark | 1 | 14.00 | 14.00 | E | [link](https://www.pcbway.com/rapid-prototyping/cnc-machining/) |
 | 44 | Chassis | Motor cage | CNC 6061-T6, one piece (worm cover + clamp + fins), signal-blue hard anodise, laser mark | 1 | 14.00 | 14.00 | E | [link](https://www.pcbway.com/rapid-prototyping/cnc-machining/) |
 | 45 | Chassis | Thermal pad | silicone 0.5 sheet, cut 14.5 x 5.2 | 1 | 0.10 | 0.10 | E | [link](https://www.digikey.com/en/products/filter/thermal-pads-sheets/218) |

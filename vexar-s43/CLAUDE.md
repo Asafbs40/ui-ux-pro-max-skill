@@ -17,9 +17,10 @@
   - **Bonnet slope and shoulder line** (owner, 2026-12-24): follow the side picture (`HOOD`, `SHOULDER`, `NOSE` in `shell_wr1.py`): about 10 degrees over the bonnet, one calm line from the lamp along the door, no hump at the mirror.
   - Bonnet, cabin, louvred rear screen and wing follow the owner's six-view picture (2026-12-24); see `cad/SHELLS.md`.
   - Wheel nuts: plain thin hexagon M1.6, not the big cap nut.
+- **Chassis v4.2 (owner, 2026-12-25): `cad/CHASSIS_V42.md`.** The aluminium plate follows a topology optimization (`cad/topo_plate.py`): same weight as v4.1, stiffer in all eight loads. If a plate window, hole or foot changes, run `topo_plate.py compare` again.
 - **Chassis v4.1 (owner, 2026-12-24): `cad/CHASSIS_V41.md`.** Ribs instead of full walls wherever strength allows: ladder-frame plate, rib-cage ESP cover, lamp carriers merged into crash box and pod. The cell guard sheet under the battery is a safety part, never leave it out.
 - **Chassis v4.0 base (owner, 2026-12-24): `cad/CHASSIS_V4.md`.** One accent colour on the chassis: only the CNC front bridge and motor cage are signal blue. All wires black, under the harness lid. Clean underside. No metal within 15 mm of the antenna, no brake-disc or exhaust dummies.
-  - Open legal flag for the attorney: WR-1 reproduces a real car's body (Subaru Impreza WRC99). Do not sell or publish it until the attorney clears it or a licence exists. Exception by the owner (2026-12-25): it is shown in the partner deck, in gloss black (`deck_kit/scene_black.py`, `LOOK=black studio_wr1.py`). This conflicts with "no copies of real cars' bodies" above; the owner's decision is recorded and the conflict is reported to them. The same hold covers GX-1 (Nissan GT-R).
+  - Open legal flag for the attorney: WR-1 reproduces a real car's body (Subaru Impreza WRC99). Do not sell or publish it until the attorney clears it or a licence exists. Exception by the owner (2026-12-25): it is shown in the partner deck, in gloss black (`deck_kit/scene_black_summit.py`, `LOOK=black studio_wr1.py`). This conflicts with "no copies of real cars' bodies" above; the owner's decision is recorded and the conflict is reported to them. The same hold covers GX-1 (Nissan GT-R).
   - RX-1 "Negev" (`cad/ref/RX1.stl`, `cad/shell_rx1.py`) is parked: kept in the repo, not developed further.
   - Subaru SB03 is a reference study only.
 - **Brand v2 "VEXAR Micro Motorsport" (owner, 2026-12-22), in force everywhere.** Source of truth: `brand/BRAND.md` and `brand/src/v2/logo_system_sheet.jpg`.
@@ -29,7 +30,9 @@
   - On the live driving HUD, yellow is reserved for flags (safety), so the UI accent there is Signal Blue.
 - **The league track is VEXAR Summit, `track/summit/`, and it is locked** (owner, 2026-12-25: "תנעל את העיצוב הזה"): line, floors, mountain, both tunnels, scenery, 10 cameras and 13 board positions. No change without the owner's explicit request. `python track/lock.py check` must pass; `lock.py write` only on such a request.
   - It replaces Circuit v3 (`track/`, locked 2026-12-24). v3's files stay frozen under the same lock, because Summit reads its scenery code.
-  - Not moved to Summit yet: the partner deck, `broadcast/ads.json`, and the defaults of `drive_sim.py`, `speed_model.py`, `ramp_check.py` and `fpv_check.py`. For Summit use `track/summit/check_summit.py`.
+  - The partner deck (`deck_kit/`) and the ads system (`broadcast/`) show Summit since 2026-12-25. Not moved yet: the defaults of `drive_sim.py`, `speed_model.py`, `ramp_check.py` and `fpv_check.py`. For Summit use `track/summit/check_summit.py`.
+- **Sound (plan in `audio/PLAN.md`):** the driver hears safety cues first, then the engine, then short lines on straights only; music is off for the driver by default. Commentary is for viewers and the hangar. Equal for every driver. Sound is made on the device and never touches control or video.
+- **3D documents:** `view3d/` (car and track, offline HTML). The built files hold the WR-1 body: send by hand, never commit or publish them.
 - The camera is fixed at x 26.3, z 24.8, tilt 6° ("אל תעביר את המיקום מצלמה").
 - Owner-facing replies are in Hebrew. Code and identifiers stay in English.
 - Release limits:

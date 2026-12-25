@@ -24,7 +24,7 @@
     {
       "part": "chassis_plate_al",
       "note": "v3.8 6061-T6 1.6 mm (0.063\" stock) chassis plate, laser cut, hard black anodise, bonded to GND under one cockpit-leg screw; no wiring PCB",
-      "volume_mm3": 2460.05,
+      "volume_mm3": 2451.5,
       "bbox": [
         -12.4,
         71.0,

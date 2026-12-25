@@ -83,15 +83,22 @@ para("A 38.2 m lap on three floors, on a 6.0 x 2.5 m table: a mountain in the mi
 head("4. מה מפרסם מקבל", "What an advertiser gets")
 para("ההצעה: ספונסר ראשי אחד ו-7 משניים. הלוגואים מתווספים לווידאו בלבד. במסלול עצמו השלטים נשארים אפורים, ולכן אפשר להחליף ספונסר בין מרוץ למרוץ.")
 para("One title sponsor and seven secondary sponsors. Logos are added to the video only; the real boards stay plain grey, so a position can change between races.", he=False, col=GREY)
+import json      # ../broadcast/visibility.json: scene_black_summit.py, measure
+VIS = json.load(open(os.path.join(HERE, "..", "broadcast", "visibility.json")))
+def vis(*ids):
+    q = sorted(((c, sum(v[i]["frame_pct"] for i in ids if i in v)) for c, v in VIS.items()), key=lambda a: -a[1]); return "; ".join("%s: %.1f%%" % a for a in q[:2] if a[1] >= .1) or "פחות מ-0.1%"
 table([["חבילה", "במסלול ועל המסך", "על הרכב", "נראות במצלמות (מחושב)"],
-       ["ראשי", "שם המסלול ושער הזינוק", "מכסה מנוע ודלתות. הפרסום היחיד שהנהג רואה בזמן נהיגה", "C3: 7.2% מהפריים; C9: 4.4%"],
-       ["S5", "קיר הפיטס, כרטיס עצירת פיטס", "פגוש אחורי וזנב", "C4: 9.1%; C9: 3.1%; C3: 2.5%"],
-       ["S4", "שער בקומה העליונה, כרטיס זמן ביניים", "שפה קדמית", "C8 ו-C5: 0.8% כל אחת"],
-       ["S6", "מגדל הזמנים, פס הזמנים וההקפה המהירה", "עמוד C", "C6: 0.6%; C5: 0.4%"],
-       ["S7", "שם הנהג, טבלת התוצאות וחדר הנהגים", "לוח המספר", "גרפיקה על המסך"],
-       ["S1, S2, S3", "חצאית השולחן, שליש לכל אחד", "כנף קדמית / כנף אחורית / סף", "רק בשוטים רחבים ובקליפים"]], (2.2, 5.3, 4.9, 4.6))
-para("האחוזים חושבו במודל, ולא נמדדו בשידור. הלוגואים על השלטים בתמונות הם הדמיה: המנוע שמוסיף לוגו לשלט עומד עוד לא נבנה. המנוע היום מוסיף גרפיקה ופרסום על מכסה המנוע.")
-para("Percentages are calculated in the 3D model, not measured on a broadcast. The engine that places logos on standing boards is not built yet; screen graphics and the hood ad work in a demo.", he=False, col=GREY)
+       ["ראשי", "שם המסלול ושער הזינוק", "מכסה מנוע ודלתות. הפרסום היחיד שהנהג רואה בזמן נהיגה", vis("AD1")],
+       ["S1", "ההר, צד הקהל", "כנף קדמית", vis("AD2")],
+       ["S2", "ההר, צד העיר", "כנף אחורית", vis("AD3")],
+       ["S3", "יציאה ממנהרת האור", "סף", vis("AD4")],
+       ["S4", "שער בקומה 2, כרטיס זמן ביניים", "שפה קדמית", vis("AD5")],
+       ["S5", "שער בקומה 3, חזית השולחן משמאל, כרטיס זמן ביניים", "פגוש אחורי", vis("AD6", "AD11")],
+       ["S6", "מגדל העיר, חזית השולחן באמצע, פס הזמנים וההקפה המהירה", "עמוד C", vis("AD7", "AD12")],
+       ["S7", "שלט המדבר, חזית השולחן מימין, שם הנהג וטבלת התוצאות", "לוח המספר", vis("AD8", "AD13")],
+       ["אירוע", "שני שלטים בקיר האחורי, מתחלפים בכל אירוע", "אין", vis("AD9", "AD10")]], (2.2, 5.3, 4.9, 4.6))
+para("האחוזים חושבו במודל, ולא נמדדו בשידור. המנוע שמוסיף לוגו לשלט עומד עובד על תמונות מהמודל, ועוד לא נוסה עם מצלמה אמיתית.")
+para("Percentages are calculated in the 3D model, not measured on a broadcast. The engine that places logos on standing boards works on pictures from the model and has not been tried with a real camera yet.", he=False, col=GREY)
 
 head("5. מבנה הליגה", "How the league works")
 para("סימולטור ← מוקדמות ← ליגה חודשית ← אליפות אזורית ← גמר עולמי. מקצה של 5 דקות, והרכבים מחולקים בהגרלה.")
@@ -129,7 +136,7 @@ for t in ("מה מבקשים: השקעה, שותפות תפעולית, חסות 
 
 head("10. התמונות", "Image list")
 table([["תיקייה", "מה יש בה", "מותר לשלוח?"],
-       ["01_chassis", "השאסי העדכני, v4.1", "כן"],
+       ["01_chassis", "השאסי העדכני, v4.2", "כן"],
        ["02_car", "הרכב עם החופה WR-1, שחור", "אושר למצגת על ידי הבעלים; בדיקת עורך דין עדיין פתוחה"],
        ["03_track", "המסלול הנעול, מבט הנהג ותוכנית", "כן"],
        ["04_sponsors", "מקומות הפרסום, מכסה המנוע והמצלמות", "כן"],
