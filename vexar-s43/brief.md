@@ -13,11 +13,11 @@ Racing a real car on a real track from a phone, with FPV video, at a price and s
 
 ## Target user
 
-League drivers in Israel first. They drive from a landscape phone, remotely or trackside, in timed heats of up to 8 cars. A race control runs each event.
+League drivers in Israel first. They drive from a landscape phone, remotely or trackside, in timed heats of 6 cars. A race control runs each event.
 
 ## Primary function
 
-A 1:43 car drives VEXAR Summit (three floors: 38.2 m lap on the 6.0 x 2.5 m table, 320 mm wide, 640 mm at the start for 8 cars in one row, floors at 0/130/260 mm, ramps up to 8.7%, clear guard rails) while streaming the driver-camera view to the phone. **Latency is the only criterion for every technical choice.**
+A 1:43 car drives VEXAR Summit (three floors: 38.2 m lap on the 6.0 x 2.5 m table, 320 mm wide, 640 mm at the start: 8 places in one row, 6 used per heat, floors at 0/130/260 mm, ramps up to 8.7%, clear guard rails) while streaming the driver-camera view to the phone. **Latency is the only criterion for every technical choice.**
 
 ## Non-negotiable constraints
 

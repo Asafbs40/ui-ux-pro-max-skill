@@ -12,7 +12,7 @@
 | Motor / gearing | spec 8520 + spec worm, sealed | seal intact |
 | Firmware | the event's released version (e.g. v0.3), hash shown in the app | the app shows the hash; compare with the release list |
 | Camera | one sensor model for every car in the event (spec: OV5640; earlier XIAO Sense units carry OV2640 or OV3660), camera speed level and sensor fps within 2 fps of the field | the HUD's CAM tooltip shows sensor, level and sensor fps (firmware v0.9+) |
-| Radio | the assigned channel, video power ≤ 25 mW | app + meter |
+| Radio | the assigned 2.4 GHz Wi-Fi channel (1, 6 or 11), at most 2 cars on each | app + meter |
 | Tyres | spec compound, no additives | smell/touch test; a spare set is issued at random events |
 
 Free setup: wheelbase, magnet height, toe/camber shims supplied in the kit. Anything else is not allowed.

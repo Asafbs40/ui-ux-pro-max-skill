@@ -8,7 +8,7 @@ def drv(n, lat=lambda i: 30 + i, team=lambda i: None):
 
 
 class T(unittest.TestCase):
-    def test_league_heats_of_four(self):
+    def test_ramp_up_heats_of_four(self):
         a = allocate({"drivers": drv(10), "max_cars": 4})
         self.assertEqual(sorted(len(h["cars"]) for h in a["heats"]), [3, 3, 4])
 

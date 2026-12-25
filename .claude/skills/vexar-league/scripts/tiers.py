@@ -10,7 +10,7 @@ Rules: references/tiers.md. Prizes are designed, not live (paymentsLive=false, c
 """
 import argparse, json, math, sys
 
-RULES_VERSION = "0.3"
+RULES_VERSION = "0.4"
 PAYMENTS_LIVE = False
 
 # name, USD a month, pace line (% R): a pace at or under it may not enter this tier (None = top tier)

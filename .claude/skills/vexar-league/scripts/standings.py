@@ -9,7 +9,7 @@ status: fin | dnf | dsq.  Prints a table; --json for machine output.
 """
 import json, sys
 
-RULES_VERSION = "0.3"
+RULES_VERSION = "0.4"
 A_PTS = [25, 18, 15, 12, 10, 8]
 B_PTS = [6, 5, 4, 3, 2, 1]
 DROP_WORST_FROM = 6

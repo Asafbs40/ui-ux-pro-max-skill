@@ -32,6 +32,7 @@
 - **The league track is VEXAR Summit, `track/summit/`, and it is locked** (owner, 2026-12-25: "תנעל את העיצוב הזה"): line, floors, mountain, both tunnels, scenery, 10 cameras and 13 board positions. No change without the owner's explicit request. `python track/lock.py check` must pass; `lock.py write` only on such a request.
   - It replaces Circuit v3 (`track/`, locked 2026-12-24). v3's files stay frozen under the same lock, because Summit reads its scenery code.
   - The partner deck (`deck_kit/`) and the ads system (`broadcast/`) show Summit since 2026-12-25. Not moved yet: the defaults of `drive_sim.py`, `speed_model.py`, `ramp_check.py` and `fpv_check.py`. For Summit use `track/summit/check_summit.py`.
+- **6 cars a heat (owner, 2026-12-25), rules 0.4:** start places 2 to 7 of 8, 2 cars on each of Wi-Fi channels 1, 6, 11. First real sessions run 4 cars. Pictures of a heat show 6 cars (`HEAT=start` in `deck_kit/scene_black_summit.py`).
 - **Sound (plan in `audio/PLAN.md`):** the driver hears safety cues first, then the engine, then short lines on straights only; music is off for the driver by default. Commentary is for viewers and the hangar. Equal for every driver. Sound is made on the device and never touches control or video.
 - **3D documents:** `view3d/` (car and track, offline HTML). The built files hold the WR-1 body: send by hand, never commit or publish them.
 - The camera is fixed at x 26.3, z 24.8, tilt 6° ("אל תעביר את המיקום מצלמה").

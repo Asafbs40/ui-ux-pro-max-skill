@@ -1,4 +1,4 @@
-# Access, free drive and subscription (RULES_VERSION 0.3)
+# Access, free drive and subscription (RULES_VERSION 0.4)
 
 ## Plans
 v0.3 (owner, 2026-12-23): the single Racer plan becomes three tiers. Pathway, placement, championships and prizes: `tiers.md`.

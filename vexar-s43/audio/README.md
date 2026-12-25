@@ -7,7 +7,7 @@
 | `vexar_audio.js` | Engine from speed and throttle, start and flag sounds, 4-layer music, ducking, three mixes (driver, viewer, room) |
 | `commentator.js` | Timing data to events, events to lines: priorities, no stale lines, driver speech on straights only |
 | `phrases.json` | 29 lines in Hebrew and 29 in English |
-| `race_sim.py` | Demo race: 8 cars of the league's drive simulation, each alone, 3 laps |
+| `race_sim.py` | Demo race: 6 cars of the league's drive simulation, each alone, 3 laps |
 | `demo.js`, `build_demo.py` | The demo page, one offline HTML |
 
 ```bash

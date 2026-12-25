@@ -7,7 +7,7 @@
  "clear":{"prio":9,"he":["המסלול פנוי"],"en":["Track clear"]},
  "finish":{"prio":10,"he":["סיום. מקום {n}"],"en":["Finish. P{n}"]}},
 "viewer":{
- "start":{"prio":10,"he":["יצאו לדרך! שמונה רכבים, שורה אחת.","וזינוק! כולם מאותו קו."],"en":["And they're off! Eight cars, one line.","Go! Everyone from the same line."]},
+ "start":{"prio":10,"he":["יצאו לדרך! שישה רכבים, שורה אחת.","וזינוק! כולם מאותו קו."],"en":["And they're off! Six cars, one line.","Go! Everyone from the same line."]},
  "lead":{"prio":9,"he":["רכב {n} עולה להובלה!","יש לנו מוביל חדש: רכב {n}!","רכב {n} לוקח את המקום הראשון."],"en":["Car {n} takes the lead!","New leader: car {n}!","Car {n} moves into first."]},
  "pass":{"prio":6,"he":["רכב {n} עוקף את רכב {m}.","רכב {n} לפני רכב {m}.","עוד מקום לרכב {n}."],"en":["Car {n} goes past car {m}.","Car {n} is ahead of car {m}.","Another place for car {n}."]},
  "gap":{"prio":5,"he":["פחות מחצי שנייה בין רכב {n} לרכב {m}.","רכב {n} צמוד לרכב {m}."],"en":["Under half a second between car {n} and car {m}.","Car {n} is right behind car {m}."]},

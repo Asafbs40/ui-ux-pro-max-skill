@@ -1,6 +1,6 @@
-# Formats and points (RULES_VERSION 0.3)
+# Formats and points (RULES_VERSION 0.4)
 
-Each tier (Amateur, Pro, Elite) runs its own championship with its own standings (`tiers.md`). The monthly league uses heats of 4 cars and 5 minutes. The regional championship and finals use the event day below. Cars are drawn by lot before every heat.
+Each tier (Amateur, Pro, Elite) runs its own championship with its own standings (`tiers.md`). The monthly league uses heats of 6 cars and 5 minutes. The regional championship and finals use the event day below. Cars are drawn by lot before every heat.
 
 ## Event day
 1. **Tech inspection** (`tech.md`): a car that fails does not race until it is fixed.
@@ -10,7 +10,10 @@ Each tier (Amateur, Pro, Elite) runs its own championship with its own standings
 5. **Heats**: up to 6 cars, 4 min plus 1 lap, grid from qualifying, split snake-wise (1,4,7… / 2,5,8…).
 6. **Final(s)**: top 6 from heats (A-final), next 6 (B-final). 6 min plus 1 lap.
 
-Grids and heats stay ≤ 6 cars: the 5.8 GHz video channels and the track width are the limit.
+Grids and heats stay ≤ 6 cars: the car's Wi-Fi is 2.4 GHz only, that band has 3 channels that do not overlap (1, 6, 11), and 2 cars share each one, so every driver gets the same share of the air.
+The 6 cars start side by side from places 2 to 7 of the 8 on the VEXAR Summit start row; places 1 and 8 stay empty.
+Ramp-up: the first real sessions run 4 cars, and 6 cars start only after a 6-car load test passes the 20 ms fairness band (`race-control.md`); if it fails, race 3 cars, one per channel.
+8 cars are for show events only, without league points, and only after a real test of the start funnel.
 
 ## Points (A-final)
 | Pos | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -26,6 +29,7 @@ Grids and heats stay ≤ 6 cars: the 5.8 GHz video channels and the track width 
 More wins, then more 2nd places, and so on. Then best finish in the last round. Then the earlier registration date.
 
 ## Change log
+- 0.4 (2026-12-25, owner): monthly league heats go from 4 to 6 cars; start places 2 to 7; ramp-up from 4 cars; 8 cars only as a show event. Corrected the reason for the limit: 2.4 GHz Wi-Fi channels, not 5.8 GHz.
 - 0.1: initial draft (not yet reviewed by drivers).
 - 0.3 (2026-12-23, owner's infographic): three tiers with their own championships (Amateur $19, Pro $34, Elite $219 a month). Pathway: simulator → qualifying (best 5 average) → tier choice (up, never down) → monthly league in heats of 4 → regional championship (top 16) → World Final. Prizes are designed, not live (`tiers.md`). Replaces the Rookie/Pro classes.
 - 0.2: tech inspection: one camera sensor model per event, and sensor fps within 2 fps of the field. A different sensor or camera speed means a different video delay, so it would break AEQUITAS.

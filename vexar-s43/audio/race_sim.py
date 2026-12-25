@@ -1,4 +1,4 @@
-"""Race data for the audio demo: 8 cars of the league's own drive simulation on VEXAR Summit, 3 laps each.
+"""Race data for the audio demo: 6 cars of the league's own drive simulation on VEXAR Summit, 3 laps each.
 Every car runs alone (the simulation has no contact), so passes in the demo are differences in pace. python race_sim.py out.json"""
 import json, os, sys
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -6,7 +6,7 @@ H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(H, 
 import track_plan as T, numpy as np
 sys.path.insert(1, os.path.join(H, "..", "firmware", "tools")); import drive_sim as D
 D.use(D.FW_V07); D.set_surface(np.where(T.RALLY, .80, .90), np.zeros(len(T.C)))
-CARS = [(7, "average", .35), (3, "average", .45), (12, "average", .35), (9, "average", .25), (4, "average", .35), (21, "average", .40), (5, "average", .30), (8, "average", .45)]
+CARS = [(7, "average", .35), (3, "average", .45), (12, "average", .35), (9, "average", .25), (4, "average", .35), (21, "average", .40)]
 HZ, LAPS = 10, 3
 
 

@@ -1,4 +1,4 @@
-# Free-drive incentives (RULES_VERSION 0.3)
+# Free-drive incentives (RULES_VERSION 0.4)
 
 Goal: give free drivers a reason to get *better*, not to spend or grind. Everything is earned by lap time and clean driving only. There are no money prizes, no loot boxes and no paid boosts. Nothing is lost if you miss a day.
 
