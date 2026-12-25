@@ -1,0 +1,68 @@
+{
+ "aim": {
+  "hfov": 55.0,
+  "vfov": 42.65,
+  "tilt": 6.0,
+  "lens_z": 24.8,
+  "axis_hits_ground_mm_ahead": 236,
+  "horizon_row_full": 0.365,
+  "phone_rows": [
+   0.192,
+   0.808
+  ],
+  "horizon_row_phone": 0.281,
+  "full_bottom_ground_mm_ahead_of_lens": 48,
+  "phone_bottom_ground_mm_ahead_of_lens": 70,
+  "nose_mm_ahead_of_lens": 46.5,
+  "row_full_at_300mm": 0.472,
+  "row_full_at_1000mm": 0.397
+ },
+ "hood": {
+  "hood_row_full": 0.4,
+  "hood_row_phone": 0.338,
+  "hood_angle_down": 1.54,
+  "nearest_visible_ground_mm_ahead_of_lens": 925,
+  "road_band_phone": [
+   0.281,
+   0.338
+  ]
+ },
+ "horizon_row_phone_when_pitched_nose_up": {
+  "-5.7deg": 0.069,
+  "-1.5deg": 0.226,
+  "+1.5deg": 0.336,
+  "+5.7deg": 0.489
+ },
+ "sim": {
+  "cls": "PRO",
+  "driver": "pro",
+  "seed": 0,
+  "lap_s": 12.95
+ },
+ "poses": {
+  "straight": {
+   "t": 11.672,
+   "v": 1161,
+   "delta": 3.0,
+   "e": -38.0,
+   "alat_g": 0.12,
+   "R_here": 2016
+  },
+  "braking": {
+   "t": 23.935,
+   "v": 1161,
+   "delta": 1.0,
+   "e": -125.3,
+   "alat_g": 0.04,
+   "R_here": 516
+  },
+  "apex": {
+   "t": 24.835,
+   "v": 1102,
+   "delta": 10.5,
+   "e": -9.3,
+   "alat_g": 0.37,
+   "R_here": 707
+  }
+ }
+}

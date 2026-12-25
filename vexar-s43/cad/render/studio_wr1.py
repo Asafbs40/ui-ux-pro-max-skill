@@ -1,0 +1,69 @@
+"""WR-1 in a design studio, gloss pearl white, strip lights that run along the curves (Blender):
+    python studio_wr1.py <work dir> <out prefix> <shots> [samples] [scale]        work dir from studio_prep.py; shots: hero side rear front top q3 intake wheel wheelr"""
+import math, os, pickle, sys
+import bpy, numpy as np
+from mathutils import Vector as V
+wd, out, shots = sys.argv[1:4]; SPP = int(sys.argv[4]) if len(sys.argv) > 4 else 32; K = float(sys.argv[5]) if len(sys.argv) > 5 else 1
+bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = SPP; sc.cycles.use_denoising = True; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
+lin = lambda h: [((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 if int(h[i:i + 2], 16) > 10 else int(h[i:i + 2], 16) / 255 / 12.92 for i in (1, 3, 5)]
+
+
+def mat(n, c, r, m=0, coat=0, emit=0):
+    q = bpy.data.materials.new(n); q.use_nodes = True; b = q.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (*lin(c), 1); b.inputs["Roughness"].default_value = r; b.inputs["Metallic"].default_value = m
+    b.inputs["Coat Weight"].default_value = coat; b.inputs["Coat Roughness"].default_value = .04
+    if emit: b.inputs["Emission Color"].default_value = (*lin(c), 1); b.inputs["Emission Strength"].default_value = emit
+    return q
+
+
+# body colour, roughness, metallic, rim: picked with  LOOK=blue|white|black  (pictures only: the printed part is plain)
+LOOK = dict(white=("#dddedd", .34, .30, ("#7b8087", .28, .9)), blue=("#0b5fd0", .30, .82, ("#f1f2f2", .32, 0)), black=("#0b0c0e", .20, .25, ("#f1f2f2", .32, 0)))[os.environ.get("LOOK", "blue")]
+
+
+def paint():
+    """pearl white; wing and mirrors dark, masked by position so the edge is clean"""
+    q = mat("paint", *LOOK[:3], 1); n, l = q.node_tree.nodes, q.node_tree.links; p = n.new("ShaderNodeSeparateXYZ"); tc = n.new("ShaderNodeTexCoord"); l.new(tc.outputs["Object"], p.inputs[0])
+    def m(op, a, b):
+        k = n.new("ShaderNodeMath"); k.operation = op
+        for i, v in enumerate((a, b)):
+            if isinstance(v, (int, float)): k.inputs[i].default_value = v
+            else: l.new(v, k.inputs[i])
+        return k.outputs[0]
+    x, y, z = p.outputs; ay = n.new("ShaderNodeMath"); ay.operation = "ABSOLUTE"; l.new(y, ay.inputs[0]); ay = ay.outputs[0]
+    mir = m("MULTIPLY", m("MULTIPLY", m("GREATER_THAN", ay, .715), m("GREATER_THAN", z, .885)), m("LESS_THAN", x, 1.0)); wing = m("MULTIPLY", m("GREATER_THAN", x, 2.86), m("MAXIMUM", m("GREATER_THAN", z, 1.03), m("MULTIPLY", m("GREATER_THAN", z, .952), m("GREATER_THAN", ay, .575))))
+    lip = m("MULTIPLY", m("LESS_THAN", x, -.40), m("LESS_THAN", z, .243)); k = m("MAXIMUM", m("MAXIMUM", mir, wing), lip)
+    rise = m("MINIMUM", m("MAXIMUM", m("MULTIPLY", m("SUBTRACT", ay, .235), 1.6), 0.0), .245); bon = m("MULTIPLY", m("MULTIPLY", m("GREATER_THAN", x, m("ADD", rise, -.345)), m("LESS_THAN", x, .62)), m("MULTIPLY", m("LESS_THAN", ay, .672), m("MULTIPLY", m("GREATER_THAN", z, .78), m("LESS_THAN", z, .935))))      # dark rear bonnet panel with the scoop
+    rv = m("MULTIPLY", m("MULTIPLY", m("GREATER_THAN", x, 1.0), m("LESS_THAN", x, 1.485)), m("MULTIPLY", m("LESS_THAN", ay, .205), m("GREATER_THAN", z, 1.20))); k = m("MAXIMUM", k, m("MAXIMUM", bon, rv))
+    mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"; l.new(k, mx.inputs["Factor"]); mx.inputs["A"].default_value = (*lin(LOOK[0]), 1); mx.inputs["B"].default_value = (*lin("#121316" if LOOK[0] == "#0b0c0e" else "#17191c"), 1); l.new(mx.outputs["Result"], n["Principled BSDF"].inputs["Base Color"]); return q
+
+
+d = np.load(os.path.join(wd, "shell.npz")); me = bpy.data.meshes.new("shell"); me.from_pydata(d["v"].tolist(), [], d["f"].tolist())
+for q in (paint(), mat("glass", "#0b0d0f", .04, 0, 1), mat("lens", "#3a3e43", .10, .2, 1), mat("dark", "#0d0e10", .55), mat("line", "#222427", .5), mat("emblem", "#e6e8ea", .25, .6), mat("carbon", "#141618", .28, .1, 1), mat("sig", "#f4f6f8", .3)): me.materials.append(q)
+me.polygons.foreach_set("material_index", d["g"]); me.polygons.foreach_set("use_smooth", [True] * len(d["f"])); me.normals_split_custom_set(d["n"].reshape(-1, 3).tolist()); sc.collection.objects.link(bpy.data.objects.new("shell", me)); mats = {}
+for n, vv, ff, c in pickle.load(open(os.path.join(wd, "chassis.pkl"), "rb")):
+    if n.startswith(("mag_", "magnet")): continue
+    key = "tyre" if n.startswith("tyre") else "rim" if n.startswith("rim") else "letters" if n.startswith("letters") else c if isinstance(c, str) else "#444444"
+    if key not in mats: mats[key] = mat(key, *dict(tyre=("#0f1012", .72), rim=LOOK[3], letters=("#54575b", .7)).get(key, (key if key[0] == "#" else "#444444", .5)))
+    m = bpy.data.meshes.new(n); m.from_pydata(vv.tolist(), [], ff.tolist()); m.materials.append(mats[key]); sc.collection.objects.link(bpy.data.objects.new(n, m))
+# room: dark concrete floor, grey walls, strip lights
+fl = mat("floor", "#6b6d70", .30); bpy.ops.mesh.primitive_plane_add(size=60); bpy.context.object.data.materials.append(fl)
+nt = fl.node_tree; no = nt.nodes.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 1.3; no.inputs["Detail"].default_value = 9; r = nt.nodes.new("ShaderNodeMapRange"); r.inputs["To Min"].default_value = .22; r.inputs["To Max"].default_value = .50; nt.links.new(no.outputs[0], r.inputs[0]); nt.links.new(r.outputs[0], nt.nodes["Principled BSDF"].inputs["Roughness"])
+wl = mat("wall", "#a9acb0", .8)
+for at, rot in (((1, 11, 5), (math.pi / 2, 0, 0)), ((13, 0, 5), (0, math.pi / 2, 0)), ((-14, 0, 5), (0, math.pi / 2, 0))): bpy.ops.mesh.primitive_plane_add(size=30, location=at, rotation=rot); bpy.context.object.data.materials.append(wl)
+w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.30, .32, .35, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 1.05
+
+
+def strip(at, to, sx, sy, e, spin=0):
+    q = bpy.data.lights.new("s", "AREA"); q.shape = "RECTANGLE"; q.size, q.size_y = sx, sy; q.energy = e; o = bpy.data.objects.new("s", q); sc.collection.objects.link(o); o.location = at
+    o.rotation_euler = (V(to) - V(at)).to_track_quat("-Z", "Y").to_euler(); o.rotation_euler.rotate_axis("Z", spin)
+
+
+strip((1.0, -.9, 5.2), (1.0, -.9, 0), 6.0, .35, 190); strip((1.0, .9, 5.2), (1.0, .9, 0), 6.0, .35, 190)            # two long strips over the car
+strip((1.2, -6.5, 3.6), (1.2, 0, .6), 7.0, .5, 150); strip((-6.0, -1.5, 3.4), (-.6, 0, .6), 4.0, .5, 85); strip((7.5, -2.5, 3.2), (2.6, 0, .7), 4.0, .5, 85); strip((1.2, 6.0, 3.6), (1.2, 0, .8), 6.0, .5, 110)
+for a in (-3.0, 1.0, 5.0):                    # light lines on the back wall
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(a, 10.9, 4.1), rotation=(math.pi / 2, 0, 0)); o = bpy.context.object; o.scale = (3.4, .06, 1); o.data.materials.append(mat("tube", "#ffffff", .5, emit=9))
+cam = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cam); sc.collection.objects.link(co); sc.camera = co; cam.sensor_width = 36
+VIEW = dict(plan=((1.24, 0, 16), (1.24, .0001, 0), 24, (1700, 860)), hero=((-4.7, -4.9, 1.75), (1.10, 0, .58), 34, (1600, 900)), q3=((-3.9, -5.6, 2.3), (1.15, 0, .55), 34, (1600, 900)), side=((1.27, -12, 1.0), (1.27, 0, .66), 22, (1600, 640)), rear=((7.4, -4.6, 1.9), (1.45, 0, .58), 29, (1600, 900)),
+            front=((-8.5, -.6, 1.2), (0, 0, .62), 14.5, (1200, 800)), top=((-3.6, -.9, 4.4), (.25, 0, .8), 20, (1400, 900)), wheel=((-3.3, -2.9, .95), (.35, -.8, .52), 44, (1500, 900)), wheelr=((5.4, -3.3, 1.05), (2.30, -.8, .54), 44, (1500, 900)), intake=((-.6, -4.6, 1.35), (1.95, -.8, .56), 17, (1200, 900)))
+for s in shots.split(","):
+    at, to, fv, rs = VIEW[s]; co.location = at; co.rotation_euler = (V(to) - V(at)).to_track_quat("-Z", "Y").to_euler(); cam.angle = math.radians(fv)
+    sc.render.resolution_x, sc.render.resolution_y = (int(q * K) for q in rs); sc.render.image_settings.file_format = "PNG"; sc.render.filepath = f"{out}_{s}.png"; bpy.ops.render.render(write_still=True)

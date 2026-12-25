@@ -1,0 +1,739 @@
+VEXAR S-43 v2 collision checks, adjustable wheelbase
+
+=== wb5_59_-25_-0.3
+TOUCH pcb_chassis pcb_gold_underside 0.0
+TOUCH pcb_chassis skid_buttons 0.0
+TOUCH pcb_chassis drv8833 0.0
+TOUCH pcb_chassis pcb_caps 0.0
+TOUCH pcb_chassis buckboost 0.0
+TOUCH pcb_chassis power_switch 0.0
+TOUCH pcb_chassis battery_pads 0.0
+TOUCH pcb_chassis crash_box 0.0
+TOUCH pcb_chassis front_bulkhead 0.0
+TOUCH pcb_chassis kingpins 0.0
+TOUCH pcb_chassis knuckle_L 0.0
+TOUCH pcb_chassis knuckle_R 0.0
+TOUCH pcb_chassis servo 0.0
+TOUCH pcb_chassis cockpit_module 0.0
+TOUCH pcb_chassis pod_grommets 0.0
+TOUCH crash_box lamp_board_front 0.0
+TOUCH lamp_board_front leds_front 0.0
+TOUCH front_bulkhead kingpins 0.0
+TOUCH kingpin_bushes knuckle_L 0.004096187292075837
+TOUCH kingpin_bushes knuckle_R 0.004096057374795237
+TOUCH knuckle_L stub_axle_L 2.509109145462889
+TOUCH knuckle_L tie_rods None
+TOUCH knuckle_R stub_axle_R 2.5091090866309127
+TOUCH knuckle_R tie_rods None
+TOUCH stub_axle_L bearings_front_L 0.0
+TOUCH stub_axle_R bearings_front_R 0.0
+TOUCH bearings_front_L rim_front_L 0.002414231641604402
+TOUCH bearings_front_R rim_front_R 0.0024143392404788835
+TOUCH servo servo_slider 0.0
+TOUCH servo_slider rack_bar 0.0
+TOUCH rack_bar tie_rods None
+TOUCH battery battery_label 0.0
+TOUCH battery wire_battery_leads 0.15681998933682684
+TOUCH battery_connector wire_battery_leads 0.15682074923345754
+TOUCH cockpit_module xiao_stack 0.0
+TOUCH cockpit_module camera 0.0
+TOUCH cockpit_module antenna 0.0037690361476945375
+TOUCH xiao_stack xiao_shield 0.0
+TOUCH xiao_stack xiao_usb 0.0
+TOUCH xiao_shield xiao_usb 0.0
+TOUCH camera camera_lens 0.5081063707061506
+TOUCH camera wire_camera_flex 0.0
+TOUCH pod_grommets pod_housing 0.0
+TOUCH pod_housing worm_cover 0.0
+TOUCH pod_housing thrust_ball None
+TOUCH pod_housing lamp_board_rear 0.0
+TOUCH motor_8520 motor_tabs 0.0
+TOUCH motor_8520 worm 3.4500269812488895
+TOUCH motor_tabs wire_motor_leads 0.264270548093916
+TOUCH worm worm_wheel 0.009585047979894198
+TOUCH worm_wheel rear_axle 0.00243358243945598
+TOUCH rear_axle bearings_rear 0.0021416476086718226
+TOUCH rear_axle rear_hubs 0.001359102484457253
+TOUCH rear_axle rim_rear_L 2.750126044766728e-05
+TOUCH rear_axle rim_rear_R 9.164886639705105e-05
+TOUCH lamp_board_rear leds_rear 0.0
+TOUCH rim_front_L tyre_front_L 0.0
+TOUCH tyre_front_L letters_front_L 0.0
+TOUCH rim_rear_L tyre_rear_L 0.0
+TOUCH rim_rear_L cap_rear_L 0.0
+TOUCH tyre_rear_L letters_rear_L 0.0
+TOUCH rim_front_R tyre_front_R 0.0
+TOUCH tyre_front_R letters_front_R 0.0
+TOUCH rim_rear_R tyre_rear_R 0.0
+TOUCH rim_rear_R cap_rear_R 0.0
+TOUCH tyre_rear_R letters_rear_R 0.0
+--- clearance to shell
+tyre_rear_L               0.000 at [np.float64(53.1), np.float64(18.7), np.float64(2.9)]
+tyre_rear_R               0.000 at [np.float64(52.9), np.float64(-20.6), np.float64(3.1)]
+leds_front                0.493 at [np.float64(-12.8), np.float64(-11.8), np.float64(11.2)]
+lamp_board_front          0.636 at [np.float64(-12.2), np.float64(-12.0), np.float64(11.8)]
+wire_harness_xiao         0.644 at [np.float64(37.0), np.float64(16.4), np.float64(17.5)]
+cockpit_module            0.788 at [np.float64(22.0), np.float64(16.3), np.float64(14.5)]
+wire_antenna_coax         0.798 at [np.float64(55.8), np.float64(12.4), np.float64(26.6)]
+power_switch              0.903 at [np.float64(30.6), np.float64(-16.6), np.float64(6.3)]
+camera                    0.910 at [np.float64(29.3), np.float64(-4.2), np.float64(29.6)]
+rim_rear_L                0.945 at [np.float64(53.5), np.float64(17.4), np.float64(7.2)]
+rim_rear_R                0.945 at [np.float64(53.5), np.float64(-17.4), np.float64(7.2)]
+tyre_front_R              0.960 at [np.float64(-8.2), np.float64(-16.0), np.float64(3.2)]
+
+=== wb5_59_0_0
+TOUCH pcb_chassis pcb_gold_underside 0.0
+TOUCH pcb_chassis skid_buttons 0.0
+TOUCH pcb_chassis drv8833 0.0
+TOUCH pcb_chassis pcb_caps 0.0
+TOUCH pcb_chassis buckboost 0.0
+TOUCH pcb_chassis power_switch 0.0
+TOUCH pcb_chassis battery_pads 0.0
+TOUCH pcb_chassis crash_box 0.0
+TOUCH pcb_chassis front_bulkhead 0.0
+TOUCH pcb_chassis kingpins 0.0
+TOUCH pcb_chassis servo 0.0
+TOUCH pcb_chassis cockpit_module 0.0
+TOUCH pcb_chassis pod_grommets 0.0
+TOUCH crash_box lamp_board_front 0.0
+TOUCH lamp_board_front leds_front 0.0
+TOUCH front_bulkhead kingpins 0.0
+TOUCH kingpin_bushes knuckle_L 0.0
+TOUCH kingpin_bushes knuckle_R 0.0
+TOUCH knuckle_L stub_axle_L 2.509110347668929
+TOUCH knuckle_L tie_rods None
+TOUCH knuckle_R stub_axle_R 2.5091103476689285
+TOUCH knuckle_R tie_rods None
+TOUCH stub_axle_L bearings_front_L 0.0
+TOUCH stub_axle_R bearings_front_R 0.0
+TOUCH bearings_front_L rim_front_L 0.002414276666595022
+TOUCH bearings_front_R rim_front_R 0.002414276666595124
+TOUCH servo servo_slider 0.0
+TOUCH servo_slider rack_bar 0.0
+TOUCH rack_bar tie_rods None
+TOUCH battery battery_label 0.0
+TOUCH battery wire_battery_leads 0.15681998933682684
+TOUCH battery_connector wire_battery_leads 0.15682074923345754
+TOUCH cockpit_module xiao_stack 0.0
+TOUCH cockpit_module camera 0.0
+TOUCH cockpit_module antenna 0.0037690361476945375
+TOUCH xiao_stack xiao_shield 0.0
+TOUCH xiao_stack xiao_usb 0.0
+TOUCH xiao_shield xiao_usb 0.0
+TOUCH camera camera_lens 0.5081063707061506
+TOUCH camera wire_camera_flex 0.0
+TOUCH pod_grommets pod_housing 0.0
+TOUCH pod_housing worm_cover 0.0
+TOUCH pod_housing thrust_ball None
+TOUCH pod_housing lamp_board_rear 0.0
+TOUCH motor_8520 motor_tabs 0.0
+TOUCH motor_8520 worm 3.4500269812488895
+TOUCH motor_tabs wire_motor_leads 0.264270548093916
+TOUCH worm worm_wheel 0.009585047979894198
+TOUCH worm_wheel rear_axle 0.00243358243945598
+TOUCH rear_axle bearings_rear 0.0021416476086718226
+TOUCH rear_axle rear_hubs 0.001359102484457253
+TOUCH rear_axle rim_rear_L 2.750126044766728e-05
+TOUCH rear_axle rim_rear_R 9.164886639705105e-05
+TOUCH lamp_board_rear leds_rear 0.0
+TOUCH rim_front_L tyre_front_L 0.0
+TOUCH tyre_front_L letters_front_L 0.0
+TOUCH rim_rear_L tyre_rear_L 0.0
+TOUCH rim_rear_L cap_rear_L 0.0
+TOUCH tyre_rear_L letters_rear_L 0.0
+TOUCH rim_front_R tyre_front_R 0.0
+TOUCH tyre_front_R letters_front_R 0.0
+TOUCH rim_rear_R tyre_rear_R 0.0
+TOUCH rim_rear_R cap_rear_R 0.0
+TOUCH tyre_rear_R letters_rear_R 0.0
+--- clearance to shell
+tyre_rear_L               0.000 at [np.float64(53.1), np.float64(18.7), np.float64(2.9)]
+tyre_rear_R               0.000 at [np.float64(52.9), np.float64(-20.6), np.float64(3.1)]
+leds_front                0.493 at [np.float64(-12.8), np.float64(-11.8), np.float64(11.2)]
+lamp_board_front          0.636 at [np.float64(-12.2), np.float64(-12.0), np.float64(11.8)]
+wire_harness_xiao         0.644 at [np.float64(37.0), np.float64(16.4), np.float64(17.5)]
+cockpit_module            0.788 at [np.float64(22.0), np.float64(16.3), np.float64(14.5)]
+wire_antenna_coax         0.798 at [np.float64(55.8), np.float64(12.4), np.float64(26.6)]
+power_switch              0.903 at [np.float64(30.6), np.float64(-16.6), np.float64(6.3)]
+camera                    0.910 at [np.float64(29.3), np.float64(-4.2), np.float64(29.6)]
+rim_rear_L                0.945 at [np.float64(53.5), np.float64(17.4), np.float64(7.2)]
+rim_rear_R                0.945 at [np.float64(53.5), np.float64(-17.4), np.float64(7.2)]
+
+=== wb5_59_25_0.6
+TOUCH pcb_chassis pcb_gold_underside 0.0
+TOUCH pcb_chassis skid_buttons 0.0
+TOUCH pcb_chassis drv8833 0.0
+TOUCH pcb_chassis pcb_caps 0.0
+TOUCH pcb_chassis buckboost 0.0
+TOUCH pcb_chassis power_switch 0.0
+TOUCH pcb_chassis battery_pads 0.0
+TOUCH pcb_chassis crash_box 0.0
+TOUCH pcb_chassis front_bulkhead 0.0
+TOUCH pcb_chassis kingpins 0.0
+TOUCH pcb_chassis servo 0.0
+TOUCH pcb_chassis cockpit_module 0.0
+TOUCH pcb_chassis pod_grommets 0.0
+TOUCH pcb_chassis rim_front_L 4.627994714147417e-05
+TOUCH pcb_chassis rim_front_R 3.605429708738422e-05
+TOUCH crash_box lamp_board_front 0.0
+TOUCH lamp_board_front leds_front 0.0
+TOUCH front_bulkhead kingpins 0.0
+TOUCH kingpin_bushes knuckle_L 0.003744967077496044
+TOUCH kingpin_bushes knuckle_R 0.00374508585902029
+TOUCH springs_front knuckle_L 0.5057427116914682
+TOUCH springs_front knuckle_R 0.5057427116914682
+TOUCH knuckle_L stub_axle_L 2.509109614714187
+TOUCH knuckle_L tie_rods None
+TOUCH knuckle_R stub_axle_R 2.5091092169546942
+TOUCH knuckle_R tie_rods None
+TOUCH stub_axle_L bearings_front_L 0.0
+TOUCH stub_axle_R bearings_front_R 0.0
+TOUCH bearings_front_L rim_front_L 0.0024141614636598355
+TOUCH bearings_front_R rim_front_R 0.0024141122623509057
+TOUCH servo servo_slider 0.0
+TOUCH servo_slider rack_bar 0.0
+TOUCH rack_bar tie_rods None
+TOUCH battery battery_label 0.0
+TOUCH battery wire_battery_leads 0.15681998933682684
+TOUCH battery_connector wire_battery_leads 0.15682074923345754
+TOUCH cockpit_module xiao_stack 0.0
+TOUCH cockpit_module camera 0.0
+TOUCH cockpit_module antenna 0.0037690361476945375
+TOUCH xiao_stack xiao_shield 0.0
+TOUCH xiao_stack xiao_usb 0.0
+TOUCH xiao_shield xiao_usb 0.0
+TOUCH camera camera_lens 0.5081063707061506
+TOUCH camera wire_camera_flex 0.0
+TOUCH pod_grommets pod_housing 0.0
+TOUCH pod_housing worm_cover 0.0
+TOUCH pod_housing thrust_ball None
+TOUCH pod_housing lamp_board_rear 0.0
+TOUCH motor_8520 motor_tabs 0.0
+TOUCH motor_8520 worm 3.4500269812488895
+TOUCH motor_tabs wire_motor_leads 0.264270548093916
+TOUCH worm worm_wheel 0.009585047979894198
+TOUCH worm_wheel rear_axle 0.00243358243945598
+TOUCH rear_axle bearings_rear 0.0021416476086718226
+TOUCH rear_axle rear_hubs 0.001359102484457253
+TOUCH rear_axle rim_rear_L 2.750126044766728e-05
+TOUCH rear_axle rim_rear_R 9.164886639705105e-05
+TOUCH lamp_board_rear leds_rear 0.0
+TOUCH rim_front_L tyre_front_L 0.0
+TOUCH tyre_front_L letters_front_L 0.0
+TOUCH rim_rear_L tyre_rear_L 0.0
+TOUCH rim_rear_L cap_rear_L 0.0
+TOUCH tyre_rear_L letters_rear_L 0.0
+TOUCH rim_front_R tyre_front_R 0.0
+TOUCH tyre_front_R letters_front_R 0.0
+TOUCH rim_rear_R tyre_rear_R 0.0
+TOUCH rim_rear_R cap_rear_R 0.0
+TOUCH tyre_rear_R letters_rear_R 0.0
+--- clearance to shell
+tyre_rear_L               0.000 at [np.float64(53.1), np.float64(18.7), np.float64(2.9)]
+tyre_rear_R               0.000 at [np.float64(52.9), np.float64(-20.6), np.float64(3.1)]
+leds_front                0.493 at [np.float64(-12.8), np.float64(-11.8), np.float64(11.2)]
+lamp_board_front          0.636 at [np.float64(-12.2), np.float64(-12.0), np.float64(11.8)]
+wire_harness_xiao         0.644 at [np.float64(37.0), np.float64(16.4), np.float64(17.5)]
+cockpit_module            0.788 at [np.float64(22.0), np.float64(16.3), np.float64(14.5)]
+tyre_front_R              0.792 at [np.float64(5.6), np.float64(-17.2), np.float64(14.8)]
+wire_antenna_coax         0.798 at [np.float64(55.8), np.float64(12.4), np.float64(26.6)]
+power_switch              0.903 at [np.float64(30.6), np.float64(-16.6), np.float64(6.3)]
+camera                    0.910 at [np.float64(29.3), np.float64(-4.2), np.float64(29.6)]
+tyre_front_L              0.923 at [np.float64(-5.7), np.float64(17.2), np.float64(14.7)]
+rim_rear_L                0.945 at [np.float64(53.5), np.float64(17.4), np.float64(7.2)]
+rim_rear_R                0.945 at [np.float64(53.5), np.float64(-17.4), np.float64(7.2)]
+
+=== wb5_61.5_-25_-0.3
+TOUCH pcb_chassis pcb_gold_underside 0.0
+TOUCH pcb_chassis skid_buttons 0.0
+TOUCH pcb_chassis drv8833 0.0
+TOUCH pcb_chassis pcb_caps 0.0
+TOUCH pcb_chassis buckboost 0.0
+TOUCH pcb_chassis power_switch 0.0
+TOUCH pcb_chassis battery_pads 0.0
+TOUCH pcb_chassis crash_box 0.0
+TOUCH pcb_chassis front_bulkhead 0.0
+TOUCH pcb_chassis kingpins 0.0
+TOUCH pcb_chassis knuckle_L 0.0
+TOUCH pcb_chassis knuckle_R 0.0
+TOUCH pcb_chassis servo 0.0
+TOUCH pcb_chassis cockpit_module 0.0
+TOUCH pcb_chassis pod_grommets 0.0
+TOUCH crash_box lamp_board_front 0.0
+TOUCH lamp_board_front leds_front 0.0
+TOUCH front_bulkhead kingpins 0.0
+TOUCH kingpin_bushes knuckle_L 0.004096187292075837
+TOUCH kingpin_bushes knuckle_R 0.004096057374795237
+TOUCH knuckle_L stub_axle_L 2.509109145462889
+TOUCH knuckle_L tie_rods None
+TOUCH knuckle_R stub_axle_R 2.5091090866309127
+TOUCH knuckle_R tie_rods None
+TOUCH stub_axle_L bearings_front_L 0.0
+TOUCH stub_axle_R bearings_front_R 0.0
+TOUCH bearings_front_L rim_front_L 0.002414231641604402
+TOUCH bearings_front_R rim_front_R 0.0024143392404788835
+TOUCH servo servo_slider 0.0
+TOUCH servo_slider rack_bar 0.0
+TOUCH rack_bar tie_rods None
+TOUCH battery battery_label 0.0
+TOUCH battery wire_battery_leads 0.15681998933682684
+TOUCH battery_connector wire_battery_leads 0.15682074923345754
+TOUCH cockpit_module xiao_stack 0.0
+TOUCH cockpit_module camera 0.0
+TOUCH cockpit_module antenna 0.0037690361476945375
+TOUCH xiao_stack xiao_shield 0.0
+TOUCH xiao_stack xiao_usb 0.0
+TOUCH xiao_shield xiao_usb 0.0
+TOUCH camera camera_lens 0.5081063707061506
+TOUCH camera wire_camera_flex 0.0
+TOUCH pod_grommets pod_housing 0.0
+TOUCH pod_housing worm_cover 0.0
+TOUCH pod_housing thrust_ball None
+TOUCH pod_housing lamp_board_rear 0.0
+TOUCH motor_8520 motor_tabs 0.0
+TOUCH motor_8520 worm 3.4500269812488895
+TOUCH motor_tabs wire_motor_leads 0.26421341636396384
+TOUCH worm worm_wheel 0.009585047979894198
+TOUCH worm_wheel rear_axle 0.00243358243945598
+TOUCH rear_axle bearings_rear 0.0021416476086718226
+TOUCH rear_axle rear_hubs 0.001359102484457253
+TOUCH rear_axle rim_rear_L 2.750126044766728e-05
+TOUCH rear_axle rim_rear_R 9.164886639705105e-05
+TOUCH lamp_board_rear leds_rear 0.0
+TOUCH rim_front_L tyre_front_L 0.0
+TOUCH tyre_front_L letters_front_L 0.0
+TOUCH rim_rear_L tyre_rear_L 0.0
+TOUCH rim_rear_L cap_rear_L 0.0
+TOUCH tyre_rear_L letters_rear_L 0.0
+TOUCH rim_front_R tyre_front_R 0.0
+TOUCH tyre_front_R letters_front_R 0.0
+TOUCH rim_rear_R tyre_rear_R 0.0
+TOUCH rim_rear_R cap_rear_R 0.0
+TOUCH tyre_rear_R letters_rear_R 0.0
+--- clearance to shell
+leds_front                0.493 at [np.float64(-12.8), np.float64(-11.8), np.float64(11.2)]
+lamp_board_front          0.636 at [np.float64(-12.2), np.float64(-12.0), np.float64(11.8)]
+wire_harness_xiao         0.644 at [np.float64(37.0), np.float64(16.4), np.float64(17.5)]
+leds_rear                 0.654 at [np.float64(77.4), np.float64(-12.4), np.float64(17.2)]
+cockpit_module            0.788 at [np.float64(22.0), np.float64(16.3), np.float64(14.5)]
+wire_antenna_coax         0.798 at [np.float64(55.8), np.float64(12.4), np.float64(26.6)]
+lamp_board_rear           0.892 at [np.float64(76.8), np.float64(-12.4), np.float64(18.0)]
+power_switch              0.903 at [np.float64(30.6), np.float64(-16.6), np.float64(6.3)]
+camera                    0.910 at [np.float64(29.3), np.float64(-4.2), np.float64(29.6)]
+tyre_front_R              0.960 at [np.float64(-8.2), np.float64(-16.0), np.float64(3.2)]
+
+=== wb5_61.5_0_0
+TOUCH pcb_chassis pcb_gold_underside 0.0
+TOUCH pcb_chassis skid_buttons 0.0
+TOUCH pcb_chassis drv8833 0.0
+TOUCH pcb_chassis pcb_caps 0.0
+TOUCH pcb_chassis buckboost 0.0
+TOUCH pcb_chassis power_switch 0.0
+TOUCH pcb_chassis battery_pads 0.0
+TOUCH pcb_chassis crash_box 0.0
+TOUCH pcb_chassis front_bulkhead 0.0
+TOUCH pcb_chassis kingpins 0.0
+TOUCH pcb_chassis servo 0.0
+TOUCH pcb_chassis cockpit_module 0.0
+TOUCH pcb_chassis pod_grommets 0.0
+TOUCH crash_box lamp_board_front 0.0
+TOUCH lamp_board_front leds_front 0.0
+TOUCH front_bulkhead kingpins 0.0
+TOUCH kingpin_bushes knuckle_L 0.0
+TOUCH kingpin_bushes knuckle_R 0.0
+TOUCH knuckle_L stub_axle_L 2.509110347668929
+TOUCH knuckle_L tie_rods None
+TOUCH knuckle_R stub_axle_R 2.5091103476689285
+TOUCH knuckle_R tie_rods None
+TOUCH stub_axle_L bearings_front_L 0.0
+TOUCH stub_axle_R bearings_front_R 0.0
+TOUCH bearings_front_L rim_front_L 0.002414276666595022
+TOUCH bearings_front_R rim_front_R 0.002414276666595124
+TOUCH servo servo_slider 0.0
+TOUCH servo_slider rack_bar 0.0
+TOUCH rack_bar tie_rods None
+TOUCH battery battery_label 0.0
+TOUCH battery wire_battery_leads 0.15681998933682684
+TOUCH battery_connector wire_battery_leads 0.15682074923345754
+TOUCH cockpit_module xiao_stack 0.0
+TOUCH cockpit_module camera 0.0
+TOUCH cockpit_module antenna 0.0037690361476945375
+TOUCH xiao_stack xiao_shield 0.0
+TOUCH xiao_stack xiao_usb 0.0
+TOUCH xiao_shield xiao_usb 0.0
+TOUCH camera camera_lens 0.5081063707061506
+TOUCH camera wire_camera_flex 0.0
+TOUCH pod_grommets pod_housing 0.0
+TOUCH pod_housing worm_cover 0.0
+TOUCH pod_housing thrust_ball None
+TOUCH pod_housing lamp_board_rear 0.0
+TOUCH motor_8520 motor_tabs 0.0
+TOUCH motor_8520 worm 3.4500269812488895
+TOUCH motor_tabs wire_motor_leads 0.26421341636396384
+TOUCH worm worm_wheel 0.009585047979894198
+TOUCH worm_wheel rear_axle 0.00243358243945598
+TOUCH rear_axle bearings_rear 0.0021416476086718226
+TOUCH rear_axle rear_hubs 0.001359102484457253
+TOUCH rear_axle rim_rear_L 2.750126044766728e-05
+TOUCH rear_axle rim_rear_R 9.164886639705105e-05
+TOUCH lamp_board_rear leds_rear 0.0
+TOUCH rim_front_L tyre_front_L 0.0
+TOUCH tyre_front_L letters_front_L 0.0
+TOUCH rim_rear_L tyre_rear_L 0.0
+TOUCH rim_rear_L cap_rear_L 0.0
+TOUCH tyre_rear_L letters_rear_L 0.0
+TOUCH rim_front_R tyre_front_R 0.0
+TOUCH tyre_front_R letters_front_R 0.0
+TOUCH rim_rear_R tyre_rear_R 0.0
+TOUCH rim_rear_R cap_rear_R 0.0
+TOUCH tyre_rear_R letters_rear_R 0.0
+--- clearance to shell
+leds_front                0.493 at [np.float64(-12.8), np.float64(-11.8), np.float64(11.2)]
+lamp_board_front          0.636 at [np.float64(-12.2), np.float64(-12.0), np.float64(11.8)]
+wire_harness_xiao         0.644 at [np.float64(37.0), np.float64(16.4), np.float64(17.5)]
+leds_rear                 0.654 at [np.float64(77.4), np.float64(-12.4), np.float64(17.2)]
+cockpit_module            0.788 at [np.float64(22.0), np.float64(16.3), np.float64(14.5)]
+wire_antenna_coax         0.798 at [np.float64(55.8), np.float64(12.4), np.float64(26.6)]
+lamp_board_rear           0.892 at [np.float64(76.8), np.float64(-12.4), np.float64(18.0)]
+power_switch              0.903 at [np.float64(30.6), np.float64(-16.6), np.float64(6.3)]
+camera                    0.910 at [np.float64(29.3), np.float64(-4.2), np.float64(29.6)]
+
+=== wb5_61.5_25_0.6
+TOUCH pcb_chassis pcb_gold_underside 0.0
+TOUCH pcb_chassis skid_buttons 0.0
+TOUCH pcb_chassis drv8833 0.0
+TOUCH pcb_chassis pcb_caps 0.0
+TOUCH pcb_chassis buckboost 0.0
+TOUCH pcb_chassis power_switch 0.0
+TOUCH pcb_chassis battery_pads 0.0
+TOUCH pcb_chassis crash_box 0.0
+TOUCH pcb_chassis front_bulkhead 0.0
+TOUCH pcb_chassis kingpins 0.0
+TOUCH pcb_chassis servo 0.0
+TOUCH pcb_chassis cockpit_module 0.0
+TOUCH pcb_chassis pod_grommets 0.0
+TOUCH pcb_chassis rim_front_L 4.627994714147417e-05
+TOUCH pcb_chassis rim_front_R 3.605429708738422e-05
+TOUCH crash_box lamp_board_front 0.0
+TOUCH lamp_board_front leds_front 0.0
+TOUCH front_bulkhead kingpins 0.0
+TOUCH kingpin_bushes knuckle_L 0.003744967077496044
+TOUCH kingpin_bushes knuckle_R 0.00374508585902029
+TOUCH springs_front knuckle_L 0.5057427116914682
+TOUCH springs_front knuckle_R 0.5057427116914682
+TOUCH knuckle_L stub_axle_L 2.509109614714187
+TOUCH knuckle_L tie_rods None
+TOUCH knuckle_R stub_axle_R 2.5091092169546942
+TOUCH knuckle_R tie_rods None
+TOUCH stub_axle_L bearings_front_L 0.0
+TOUCH stub_axle_R bearings_front_R 0.0
+TOUCH bearings_front_L rim_front_L 0.0024141614636598355
+TOUCH bearings_front_R rim_front_R 0.0024141122623509057
+TOUCH servo servo_slider 0.0
+TOUCH servo_slider rack_bar 0.0
+TOUCH rack_bar tie_rods None
+TOUCH battery battery_label 0.0
+TOUCH battery wire_battery_leads 0.15681998933682684
+TOUCH battery_connector wire_battery_leads 0.15682074923345754
+TOUCH cockpit_module xiao_stack 0.0
+TOUCH cockpit_module camera 0.0
+TOUCH cockpit_module antenna 0.0037690361476945375
+TOUCH xiao_stack xiao_shield 0.0
+TOUCH xiao_stack xiao_usb 0.0
+TOUCH xiao_shield xiao_usb 0.0
+TOUCH camera camera_lens 0.5081063707061506
+TOUCH camera wire_camera_flex 0.0
+TOUCH pod_grommets pod_housing 0.0
+TOUCH pod_housing worm_cover 0.0
+TOUCH pod_housing thrust_ball None
+TOUCH pod_housing lamp_board_rear 0.0
+TOUCH motor_8520 motor_tabs 0.0
+TOUCH motor_8520 worm 3.4500269812488895
+TOUCH motor_tabs wire_motor_leads 0.26421341636396384
+TOUCH worm worm_wheel 0.009585047979894198
+TOUCH worm_wheel rear_axle 0.00243358243945598
+TOUCH rear_axle bearings_rear 0.0021416476086718226
+TOUCH rear_axle rear_hubs 0.001359102484457253
+TOUCH rear_axle rim_rear_L 2.750126044766728e-05
+TOUCH rear_axle rim_rear_R 9.164886639705105e-05
+TOUCH lamp_board_rear leds_rear 0.0
+TOUCH rim_front_L tyre_front_L 0.0
+TOUCH tyre_front_L letters_front_L 0.0
+TOUCH rim_rear_L tyre_rear_L 0.0
+TOUCH rim_rear_L cap_rear_L 0.0
+TOUCH tyre_rear_L letters_rear_L 0.0
+TOUCH rim_front_R tyre_front_R 0.0
+TOUCH tyre_front_R letters_front_R 0.0
+TOUCH rim_rear_R tyre_rear_R 0.0
+TOUCH rim_rear_R cap_rear_R 0.0
+TOUCH tyre_rear_R letters_rear_R 0.0
+--- clearance to shell
+leds_front                0.493 at [np.float64(-12.8), np.float64(-11.8), np.float64(11.2)]
+lamp_board_front          0.636 at [np.float64(-12.2), np.float64(-12.0), np.float64(11.8)]
+wire_harness_xiao         0.644 at [np.float64(37.0), np.float64(16.4), np.float64(17.5)]
+leds_rear                 0.654 at [np.float64(77.4), np.float64(-12.4), np.float64(17.2)]
+cockpit_module            0.788 at [np.float64(22.0), np.float64(16.3), np.float64(14.5)]
+tyre_front_R              0.792 at [np.float64(5.6), np.float64(-17.2), np.float64(14.8)]
+wire_antenna_coax         0.798 at [np.float64(55.8), np.float64(12.4), np.float64(26.6)]
+lamp_board_rear           0.892 at [np.float64(76.8), np.float64(-12.4), np.float64(18.0)]
+power_switch              0.903 at [np.float64(30.6), np.float64(-16.6), np.float64(6.3)]
+camera                    0.910 at [np.float64(29.3), np.float64(-4.2), np.float64(29.6)]
+tyre_front_L              0.923 at [np.float64(-5.7), np.float64(17.2), np.float64(14.7)]
+
+=== wb5_66_-25_-0.3
+TOUCH pcb_chassis pcb_gold_underside 0.0
+TOUCH pcb_chassis skid_buttons 0.0
+TOUCH pcb_chassis drv8833 0.0
+TOUCH pcb_chassis pcb_caps 0.0
+TOUCH pcb_chassis buckboost 0.0
+TOUCH pcb_chassis power_switch 0.0
+TOUCH pcb_chassis battery_pads 0.0
+TOUCH pcb_chassis crash_box 0.0
+TOUCH pcb_chassis front_bulkhead 0.0
+TOUCH pcb_chassis kingpins 0.0
+TOUCH pcb_chassis knuckle_L 0.0
+TOUCH pcb_chassis knuckle_R 0.0
+TOUCH pcb_chassis servo 0.0
+TOUCH pcb_chassis cockpit_module 0.0
+TOUCH pcb_chassis pod_grommets 0.0
+TOUCH crash_box lamp_board_front 0.0
+TOUCH lamp_board_front leds_front 0.0
+TOUCH front_bulkhead kingpins 0.0
+TOUCH kingpin_bushes knuckle_L 0.004096187292075837
+TOUCH kingpin_bushes knuckle_R 0.004096057374795237
+TOUCH knuckle_L stub_axle_L 2.509109145462889
+TOUCH knuckle_L tie_rods None
+TOUCH knuckle_R stub_axle_R 2.5091090866309127
+TOUCH knuckle_R tie_rods None
+TOUCH stub_axle_L bearings_front_L 0.0
+TOUCH stub_axle_R bearings_front_R 0.0
+TOUCH bearings_front_L rim_front_L 0.002414231641604402
+TOUCH bearings_front_R rim_front_R 0.0024143392404788835
+TOUCH servo servo_slider 0.0
+TOUCH servo_slider rack_bar 0.0
+TOUCH rack_bar tie_rods None
+TOUCH battery battery_label 0.0
+TOUCH battery wire_battery_leads 0.15681998933682684
+TOUCH battery_connector wire_battery_leads 0.15682074923345754
+TOUCH cockpit_module xiao_stack 0.0
+TOUCH cockpit_module camera 0.0
+TOUCH cockpit_module antenna 0.0037690361476945375
+TOUCH xiao_stack xiao_shield 0.0
+TOUCH xiao_stack xiao_usb 0.0
+TOUCH xiao_shield xiao_usb 0.0
+TOUCH camera camera_lens 0.5081063707061506
+TOUCH camera wire_camera_flex 0.0
+TOUCH pod_grommets pod_housing 0.0
+TOUCH pod_housing worm_cover 0.0
+TOUCH pod_housing thrust_ball None
+TOUCH pod_housing lamp_board_rear 0.0
+TOUCH motor_8520 motor_tabs 0.0
+TOUCH motor_8520 worm 3.4500239901570886
+TOUCH motor_tabs wire_motor_leads 0.2642133877336068
+TOUCH worm worm_wheel 0.00958532428778879
+TOUCH worm_wheel rear_axle 0.002436355563986581
+TOUCH rear_axle bearings_rear 0.0021416106543862647
+TOUCH rear_axle rear_hubs 0.001359826534705159
+TOUCH rear_axle rim_rear_L 2.7764272416840968e-05
+TOUCH rear_axle rim_rear_R 9.166701885866824e-05
+TOUCH lamp_board_rear leds_rear 0.0
+TOUCH rim_front_L tyre_front_L 0.0
+TOUCH tyre_front_L letters_front_L 0.0
+TOUCH rim_rear_L tyre_rear_L 0.0
+TOUCH rim_rear_L cap_rear_L 0.0
+TOUCH tyre_rear_L letters_rear_L 0.0
+TOUCH rim_front_R tyre_front_R 0.0
+TOUCH tyre_front_R letters_front_R 0.0
+TOUCH rim_rear_R tyre_rear_R 0.0
+TOUCH rim_rear_R cap_rear_R 0.0
+TOUCH tyre_rear_R letters_rear_R 0.0
+--- clearance to shell
+pod_housing               0.000 at [np.float64(78.5), np.float64(-13.0), np.float64(15.4)]
+lamp_board_rear           0.000 at [np.float64(81.3), np.float64(-12.4), np.float64(16.3)]
+leds_rear                 0.000 at [np.float64(81.3), np.float64(-12.4), np.float64(16.3)]
+magnets_rear              0.000 at [np.float64(77.9), np.float64(-9.2), np.float64(18.3)]
+rim_rear_L                0.000 at [np.float64(70.5), np.float64(18.5), np.float64(4.4)]
+tyre_rear_L               0.000 at [np.float64(73.0), np.float64(16.9), np.float64(5.0)]
+rim_rear_R                0.000 at [np.float64(70.7), np.float64(-19.5), np.float64(4.7)]
+tyre_rear_R               0.000 at [np.float64(73.0), np.float64(-19.2), np.float64(4.7)]
+wire_rear_lamp_leads      0.379 at [np.float64(79.5), np.float64(-6.2), np.float64(16.7)]
+leds_front                0.493 at [np.float64(-12.8), np.float64(-11.8), np.float64(11.2)]
+lamp_board_front          0.636 at [np.float64(-12.2), np.float64(-12.0), np.float64(11.8)]
+wire_harness_xiao         0.644 at [np.float64(37.0), np.float64(16.4), np.float64(17.5)]
+cockpit_module            0.788 at [np.float64(22.0), np.float64(16.3), np.float64(14.5)]
+wire_antenna_coax         0.798 at [np.float64(55.8), np.float64(12.4), np.float64(26.6)]
+power_switch              0.903 at [np.float64(30.6), np.float64(-16.6), np.float64(6.3)]
+camera                    0.910 at [np.float64(29.3), np.float64(-4.2), np.float64(29.6)]
+tyre_front_R              0.960 at [np.float64(-8.2), np.float64(-16.0), np.float64(3.2)]
+
+=== wb5_66_0_0
+TOUCH pcb_chassis pcb_gold_underside 0.0
+TOUCH pcb_chassis skid_buttons 0.0
+TOUCH pcb_chassis drv8833 0.0
+TOUCH pcb_chassis pcb_caps 0.0
+TOUCH pcb_chassis buckboost 0.0
+TOUCH pcb_chassis power_switch 0.0
+TOUCH pcb_chassis battery_pads 0.0
+TOUCH pcb_chassis crash_box 0.0
+TOUCH pcb_chassis front_bulkhead 0.0
+TOUCH pcb_chassis kingpins 0.0
+TOUCH pcb_chassis servo 0.0
+TOUCH pcb_chassis cockpit_module 0.0
+TOUCH pcb_chassis pod_grommets 0.0
+TOUCH crash_box lamp_board_front 0.0
+TOUCH lamp_board_front leds_front 0.0
+TOUCH front_bulkhead kingpins 0.0
+TOUCH kingpin_bushes knuckle_L 0.0
+TOUCH kingpin_bushes knuckle_R 0.0
+TOUCH knuckle_L stub_axle_L 2.509110347668929
+TOUCH knuckle_L tie_rods None
+TOUCH knuckle_R stub_axle_R 2.5091103476689285
+TOUCH knuckle_R tie_rods None
+TOUCH stub_axle_L bearings_front_L 0.0
+TOUCH stub_axle_R bearings_front_R 0.0
+TOUCH bearings_front_L rim_front_L 0.002414276666595022
+TOUCH bearings_front_R rim_front_R 0.002414276666595124
+TOUCH servo servo_slider 0.0
+TOUCH servo_slider rack_bar 0.0
+TOUCH rack_bar tie_rods None
+TOUCH battery battery_label 0.0
+TOUCH battery wire_battery_leads 0.15681998933682684
+TOUCH battery_connector wire_battery_leads 0.15682074923345754
+TOUCH cockpit_module xiao_stack 0.0
+TOUCH cockpit_module camera 0.0
+TOUCH cockpit_module antenna 0.0037690361476945375
+TOUCH xiao_stack xiao_shield 0.0
+TOUCH xiao_stack xiao_usb 0.0
+TOUCH xiao_shield xiao_usb 0.0
+TOUCH camera camera_lens 0.5081063707061506
+TOUCH camera wire_camera_flex 0.0
+TOUCH pod_grommets pod_housing 0.0
+TOUCH pod_housing worm_cover 0.0
+TOUCH pod_housing thrust_ball None
+TOUCH pod_housing lamp_board_rear 0.0
+TOUCH motor_8520 motor_tabs 0.0
+TOUCH motor_8520 worm 3.4500239901570886
+TOUCH motor_tabs wire_motor_leads 0.2642133877336068
+TOUCH worm worm_wheel 0.00958532428778879
+TOUCH worm_wheel rear_axle 0.002436355563986581
+TOUCH rear_axle bearings_rear 0.0021416106543862647
+TOUCH rear_axle rear_hubs 0.001359826534705159
+TOUCH rear_axle rim_rear_L 2.7764272416840968e-05
+TOUCH rear_axle rim_rear_R 9.166701885866824e-05
+TOUCH lamp_board_rear leds_rear 0.0
+TOUCH rim_front_L tyre_front_L 0.0
+TOUCH tyre_front_L letters_front_L 0.0
+TOUCH rim_rear_L tyre_rear_L 0.0
+TOUCH rim_rear_L cap_rear_L 0.0
+TOUCH tyre_rear_L letters_rear_L 0.0
+TOUCH rim_front_R tyre_front_R 0.0
+TOUCH tyre_front_R letters_front_R 0.0
+TOUCH rim_rear_R tyre_rear_R 0.0
+TOUCH rim_rear_R cap_rear_R 0.0
+TOUCH tyre_rear_R letters_rear_R 0.0
+--- clearance to shell
+pod_housing               0.000 at [np.float64(78.5), np.float64(-13.0), np.float64(15.4)]
+lamp_board_rear           0.000 at [np.float64(81.3), np.float64(-12.4), np.float64(16.3)]
+leds_rear                 0.000 at [np.float64(81.3), np.float64(-12.4), np.float64(16.3)]
+magnets_rear              0.000 at [np.float64(77.9), np.float64(-9.2), np.float64(18.3)]
+rim_rear_L                0.000 at [np.float64(70.5), np.float64(18.5), np.float64(4.4)]
+tyre_rear_L               0.000 at [np.float64(73.0), np.float64(16.9), np.float64(5.0)]
+rim_rear_R                0.000 at [np.float64(70.7), np.float64(-19.5), np.float64(4.7)]
+tyre_rear_R               0.000 at [np.float64(73.0), np.float64(-19.2), np.float64(4.7)]
+wire_rear_lamp_leads      0.379 at [np.float64(79.5), np.float64(-6.2), np.float64(16.7)]
+leds_front                0.493 at [np.float64(-12.8), np.float64(-11.8), np.float64(11.2)]
+lamp_board_front          0.636 at [np.float64(-12.2), np.float64(-12.0), np.float64(11.8)]
+wire_harness_xiao         0.644 at [np.float64(37.0), np.float64(16.4), np.float64(17.5)]
+cockpit_module            0.788 at [np.float64(22.0), np.float64(16.3), np.float64(14.5)]
+wire_antenna_coax         0.798 at [np.float64(55.8), np.float64(12.4), np.float64(26.6)]
+power_switch              0.903 at [np.float64(30.6), np.float64(-16.6), np.float64(6.3)]
+camera                    0.910 at [np.float64(29.3), np.float64(-4.2), np.float64(29.6)]
+
+=== wb5_66_25_0.6
+TOUCH pcb_chassis pcb_gold_underside 0.0
+TOUCH pcb_chassis skid_buttons 0.0
+TOUCH pcb_chassis drv8833 0.0
+TOUCH pcb_chassis pcb_caps 0.0
+TOUCH pcb_chassis buckboost 0.0
+TOUCH pcb_chassis power_switch 0.0
+TOUCH pcb_chassis battery_pads 0.0
+TOUCH pcb_chassis crash_box 0.0
+TOUCH pcb_chassis front_bulkhead 0.0
+TOUCH pcb_chassis kingpins 0.0
+TOUCH pcb_chassis servo 0.0
+TOUCH pcb_chassis cockpit_module 0.0
+TOUCH pcb_chassis pod_grommets 0.0
+TOUCH pcb_chassis rim_front_L 4.627994714147417e-05
+TOUCH pcb_chassis rim_front_R 3.605429708738422e-05
+TOUCH crash_box lamp_board_front 0.0
+TOUCH lamp_board_front leds_front 0.0
+TOUCH front_bulkhead kingpins 0.0
+TOUCH kingpin_bushes knuckle_L 0.003744967077496044
+TOUCH kingpin_bushes knuckle_R 0.00374508585902029
+TOUCH springs_front knuckle_L 0.5057427116914682
+TOUCH springs_front knuckle_R 0.5057427116914682
+TOUCH knuckle_L stub_axle_L 2.509109614714187
+TOUCH knuckle_L tie_rods None
+TOUCH knuckle_R stub_axle_R 2.5091092169546942
+TOUCH knuckle_R tie_rods None
+TOUCH stub_axle_L bearings_front_L 0.0
+TOUCH stub_axle_R bearings_front_R 0.0
+TOUCH bearings_front_L rim_front_L 0.0024141614636598355
+TOUCH bearings_front_R rim_front_R 0.0024141122623509057
+TOUCH servo servo_slider 0.0
+TOUCH servo_slider rack_bar 0.0
+TOUCH rack_bar tie_rods None
+TOUCH battery battery_label 0.0
+TOUCH battery wire_battery_leads 0.15681998933682684
+TOUCH battery_connector wire_battery_leads 0.15682074923345754
+TOUCH cockpit_module xiao_stack 0.0
+TOUCH cockpit_module camera 0.0
+TOUCH cockpit_module antenna 0.0037690361476945375
+TOUCH xiao_stack xiao_shield 0.0
+TOUCH xiao_stack xiao_usb 0.0
+TOUCH xiao_shield xiao_usb 0.0
+TOUCH camera camera_lens 0.5081063707061506
+TOUCH camera wire_camera_flex 0.0
+TOUCH pod_grommets pod_housing 0.0
+TOUCH pod_housing worm_cover 0.0
+TOUCH pod_housing thrust_ball None
+TOUCH pod_housing lamp_board_rear 0.0
+TOUCH motor_8520 motor_tabs 0.0
+TOUCH motor_8520 worm 3.4500239901570886
+TOUCH motor_tabs wire_motor_leads 0.2642133877336068
+TOUCH worm worm_wheel 0.00958532428778879
+TOUCH worm_wheel rear_axle 0.002436355563986581
+TOUCH rear_axle bearings_rear 0.0021416106543862647
+TOUCH rear_axle rear_hubs 0.001359826534705159
+TOUCH rear_axle rim_rear_L 2.7764272416840968e-05
+TOUCH rear_axle rim_rear_R 9.166701885866824e-05
+TOUCH lamp_board_rear leds_rear 0.0
+TOUCH rim_front_L tyre_front_L 0.0
+TOUCH tyre_front_L letters_front_L 0.0
+TOUCH rim_rear_L tyre_rear_L 0.0
+TOUCH rim_rear_L cap_rear_L 0.0
+TOUCH tyre_rear_L letters_rear_L 0.0
+TOUCH rim_front_R tyre_front_R 0.0
+TOUCH tyre_front_R letters_front_R 0.0
+TOUCH rim_rear_R tyre_rear_R 0.0
+TOUCH rim_rear_R cap_rear_R 0.0
+TOUCH tyre_rear_R letters_rear_R 0.0
+--- clearance to shell
+pod_housing               0.000 at [np.float64(78.5), np.float64(-13.0), np.float64(15.4)]
+lamp_board_rear           0.000 at [np.float64(81.3), np.float64(-12.4), np.float64(16.3)]
+leds_rear                 0.000 at [np.float64(81.3), np.float64(-12.4), np.float64(16.3)]
+magnets_rear              0.000 at [np.float64(77.9), np.float64(-9.2), np.float64(18.3)]
+rim_rear_L                0.000 at [np.float64(70.5), np.float64(18.5), np.float64(4.4)]
+tyre_rear_L               0.000 at [np.float64(73.0), np.float64(16.9), np.float64(5.0)]
+rim_rear_R                0.000 at [np.float64(70.7), np.float64(-19.5), np.float64(4.7)]
+tyre_rear_R               0.000 at [np.float64(73.0), np.float64(-19.2), np.float64(4.7)]
+wire_rear_lamp_leads      0.379 at [np.float64(79.5), np.float64(-6.2), np.float64(16.7)]
+leds_front                0.493 at [np.float64(-12.8), np.float64(-11.8), np.float64(11.2)]
+lamp_board_front          0.636 at [np.float64(-12.2), np.float64(-12.0), np.float64(11.8)]
+wire_harness_xiao         0.644 at [np.float64(37.0), np.float64(16.4), np.float64(17.5)]
+cockpit_module            0.788 at [np.float64(22.0), np.float64(16.3), np.float64(14.5)]
+tyre_front_R              0.792 at [np.float64(5.6), np.float64(-17.2), np.float64(14.8)]
+wire_antenna_coax         0.798 at [np.float64(55.8), np.float64(12.4), np.float64(26.6)]
+power_switch              0.903 at [np.float64(30.6), np.float64(-16.6), np.float64(6.3)]
+camera                    0.910 at [np.float64(29.3), np.float64(-4.2), np.float64(29.6)]
+tyre_front_L              0.923 at [np.float64(-5.7), np.float64(17.2), np.float64(14.7)]

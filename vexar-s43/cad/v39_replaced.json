@@ -1,0 +1,44 @@
+{
+ "note": "v3.9 volumes of the parts v4.0 replaced, from the last v3.x out_v2/report.json",
+ "parts": [
+  {
+   "part": "front_bulkhead",
+   "note": "SLM Ti-6Al-4V legs under the bridge plate (v3.1, was MJF PA12): bead blast, M1.4 holes reamed; sits on NPTH pads with no copper under the legs",
+   "volume_mm3": 95.05,
+   "bbox": [
+    -6.0,
+    -2.8,
+    -10.2,
+    10.2,
+    5.2,
+    10.9
+   ]
+  },
+  {
+   "part": "bridge_plate",
+   "note": "6061-T6 1.0 aluminium bridge plate from stock sheet, brushed: kingpin tops + engraving field No. 001",
+   "volume_mm3": 96.58,
+   "bbox": [
+    -6.6,
+    1.0,
+    -14.2,
+    14.2,
+    10.9,
+    11.9
+   ]
+  },
+  {
+   "part": "worm_cover",
+   "note": "6061 0.8 aluminium worm cover from stock sheet, brushed, S-43 engraving",
+   "volume_mm3": 46.26,
+   "bbox": [
+    51.3,
+    63.4,
+    -13.0,
+    -6.6,
+    16.3,
+    17.1
+   ]
+  }
+ ]
+}

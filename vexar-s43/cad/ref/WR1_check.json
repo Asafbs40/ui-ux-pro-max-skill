@@ -1,0 +1,95 @@
+{
+ "stl": "WR1.stl",
+ "wb": 61.5,
+ "size": {
+  "value": "L 104.1 W 43.5 top 32.7, width over rear arches 43.5",
+  "result": "INFO",
+  "note": "scale rule >= 44.5; the clearance check below is the real test"
+ },
+ "watertight": {
+  "value": true,
+  "result": "PASS",
+  "note": ""
+ },
+ "mass": {
+  "value": "9.1 g PA12",
+  "result": "INFO",
+  "note": "proposal <= 12 g for the GT-R class"
+ },
+ "wall": {
+  "value": "p5 0.84 / p50 1.20 / p95 3.47 mm",
+  "result": "PASS",
+  "note": ""
+ },
+ "magnet_F": {
+  "value": "needs top z 17.0, stud range 14.7-20.7",
+  "result": "PASS",
+  "note": ""
+ },
+ "magnet_R": {
+  "value": "needs top z 17.9, stud range 13.6-19.6",
+  "result": "PASS",
+  "note": ""
+ },
+ "tightest": [
+  {
+   "part": "cockpit_module",
+   "gap": 0.33,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "tyre_front_R",
+   "gap": 0.37,
+   "steer": 20,
+   "bump": 0.6
+  },
+  {
+   "part": "tyre_front_L",
+   "gap": 0.38,
+   "steer": -25.0,
+   "bump": 0.6
+  },
+  {
+   "part": "magnets_front",
+   "gap": 0.57,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "cockpit_cover",
+   "gap": 0.65,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "magnets_rear",
+   "gap": 0.7,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "camera",
+   "gap": 0.73,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "cage_screws",
+   "gap": 0.81,
+   "steer": 0,
+   "bump": 0.0
+  }
+ ],
+ "clearance": {
+  "value": "min 0.33 (cockpit_module)",
+  "result": "PASS",
+  "note": ""
+ },
+ "camera": {
+  "value": "43.2 % of the view covered",
+  "result": "INFO",
+  "note": "GT-R V2 reference ~42 %"
+ },
+ "verdict": "PASS"
+}

@@ -1,0 +1,1598 @@
+{
+  "overall_mm": {
+    "length": 104.1,
+    "width": 44.3,
+    "height": 32.7
+  },
+  "wheelbase": 61.5,
+  "wheelbase_range": [
+    59.0,
+    66.0
+  ],
+  "track": [
+    36.56,
+    37.88
+  ],
+  "ratio": 20.0,
+  "motor_z": 12.0,
+  "ackermann_arm": [
+    6.2,
+    12.05
+  ],
+  "servo_stroke_at_25deg": 2.62,
+  "parts": [
+    {
+      "part": "chassis_plate_al",
+      "note": "v3.8 6061-T6 1.6 mm (0.063\" stock) chassis plate, laser cut, hard black anodise, bonded to GND under one cockpit-leg screw; no wiring PCB",
+      "volume_mm3": 2460.05,
+      "bbox": [
+        -12.4,
+        71.0,
+        -16.0,
+        16.0,
+        3.6,
+        5.2
+      ]
+    },
+    {
+      "part": "plate_engrave_lockup",
+      "note": "Laser-engraved through the black anodise (bright aluminium): VEXAR Micro Motorsport lockup, S-43, No. 001, wheelbase scale (modelled 0.05 proud for the render)",
+      "volume_mm3": 1.73,
+      "bbox": [
+        26.48,
+        69.41,
+        -8.7,
+        12.5,
+        3.55,
+        3.6
+      ]
+    },
+    {
+      "part": "plate_engrave_lines",
+      "note": "Laser-engraved: lockup swooshes, diamond-cut edge line, pocket outlines",
+      "volume_mm3": 3.32,
+      "bbox": [
+        -12.0,
+        70.6,
+        -15.6,
+        15.6,
+        3.57,
+        3.6
+      ]
+    },
+    {
+      "part": "skid_buttons",
+      "note": "6x printed PA12 skid buttons, 1.3 proud, replaceable: protect the silver",
+      "volume_mm3": 40.51,
+      "bbox": [
+        -12.1,
+        70.9,
+        -10.3,
+        10.3,
+        2.3,
+        3.6
+      ]
+    },
+    {
+      "part": "motor_driver",
+      "note": "v3.8 Pololu #4733 MP6550 motor driver carrier 12.7x15.2 (stock), on edge right of the cockpit, VHB-bonded; 2.5 A limit",
+      "volume_mm3": 176.93,
+      "bbox": [
+        18.0,
+        33.2,
+        -10.7,
+        -9.0,
+        6.0,
+        18.7
+      ]
+    },
+    {
+      "part": "driver_cap",
+      "note": "v3.8 220 uF 6.3 V polymer cap (stock) soldered across the carrier's VIN/GND",
+      "volume_mm3": 18.13,
+      "bbox": [
+        18.6,
+        22.1,
+        -11.7,
+        -9.85,
+        6.6,
+        9.4
+      ]
+    },
+    {
+      "part": "screws_ti",
+      "note": "5x DIN 912 M1.4 A2 socket cap screws, polished (stock)",
+      "volume_mm3": 28.25,
+      "bbox": [
+        -5.65,
+        57.75,
+        -9.85,
+        16.45,
+        11.9,
+        16.7
+      ]
+    },
+    {
+      "part": "connectors",
+      "note": "v4.0: each mated plug wrapped in black PET tape (it also locks the pair against vibration). v3.8 in-line plugs (stock): Spektrum SPMA2000 lead on the servo's JST-SHR, Molex PicoBlade 3p front lamps, 4p rear pod (motor + rear lamps); keyed by pin count",
+      "volume_mm3": 484.4,
+      "bbox": [
+        -2.2,
+        32.4,
+        -15.2,
+        13.4,
+        5.25,
+        17.8
+      ]
+    },
+    {
+      "part": "crash_box",
+      "note": "MJF PA12 front crash box: lamp board + 2 magnets",
+      "volume_mm3": 326.43,
+      "bbox": [
+        -12.4,
+        -6.9,
+        -12.0,
+        12.0,
+        5.2,
+        11.8
+      ]
+    },
+    {
+      "part": "leds_front",
+      "note": "2x pre-wired 0603 white LEDs on micro litz wire (stock), bonded to the carrier",
+      "volume_mm3": 1.92,
+      "bbox": [
+        -12.8,
+        -12.2,
+        -11.8,
+        11.8,
+        10.2,
+        11.2
+      ]
+    },
+    {
+      "part": "magnets_front",
+      "note": "2x \u00d83x1.5 N52 magnets",
+      "volume_mm3": 21.21,
+      "bbox": [
+        -10.6,
+        -7.6,
+        -8.1,
+        8.1,
+        15.5,
+        17.0
+      ]
+    },
+    {
+      "part": "mag_studs_front",
+      "note": "2x DIN 913 M2x8 set screws, 45H black oxide, 0.9 hex below (height adjust, stock)",
+      "volume_mm3": 44.13,
+      "bbox": [
+        -10.1,
+        -8.1,
+        -7.6,
+        7.6,
+        5.9,
+        13.9
+      ]
+    },
+    {
+      "part": "mag_nuts_front",
+      "note": "2x DIN 934 M2 steel nuts, black zinc: magnet seat (stock; v3.3 was bright A2)",
+      "volume_mm3": 43.27,
+      "bbox": [
+        -11.41,
+        -6.79,
+        -8.6,
+        8.6,
+        13.9,
+        15.5
+      ]
+    },
+    {
+      "part": "front_bridge",
+      "note": "v4.0 CNC 6061-T6, one piece, signal-blue hard anodise: bridge plate + legs + ribs (was a 1.0 sheet plate on two titanium legs)",
+      "volume_mm3": 256.55,
+      "bbox": [
+        -6.6,
+        1.0,
+        -14.2,
+        14.2,
+        5.2,
+        12.9
+      ]
+    },
+    {
+      "part": "front_bridge_mark",
+      "note": "laser mark through the blue anodise",
+      "volume_mm3": 0.06,
+      "bbox": [
+        -6.08,
+        -2.1,
+        -1.86,
+        1.75,
+        11.85,
+        11.87
+      ]
+    },
+    {
+      "part": "servo_clamp",
+      "note": "v4.0 MJF PA12 servo clamp: strap + two slotted cheeks, 2x M1.4 from below",
+      "volume_mm3": 165.09,
+      "bbox": [
+        9.2,
+        17.6,
+        -12.0,
+        12.0,
+        5.2,
+        14.35
+      ]
+    },
+    {
+      "part": "flush_screws",
+      "note": "v4.0 5x DIN 965 M1.4 A2 countersunk (stock), flush under the plate",
+      "volume_mm3": 19.66,
+      "bbox": [
+        -11.25,
+        57.75,
+        -11.75,
+        12.85,
+        3.66,
+        7.4
+      ]
+    },
+    {
+      "part": "kingpins",
+      "note": "2x \u00d81.0 silver-steel rod (stock), cut, soldered in PTH fingers, pressed in the plate",
+      "volume_mm3": 13.07,
+      "bbox": [
+        -0.56,
+        1.03,
+        -13.9,
+        13.9,
+        3.6,
+        11.9
+      ]
+    },
+    {
+      "part": "kingpin_bushes",
+      "note": "2x stock brass tube 1.6 x 0.3 wall, cut, in the knuckles",
+      "volume_mm3": 7.88,
+      "bbox": [
+        -0.72,
+        1.1,
+        -14.2,
+        14.2,
+        5.44,
+        8.85
+      ]
+    },
+    {
+      "part": "springs_front",
+      "note": "2x stock Lee CID010ZL03S stainless springs (OD 1.30, wire 0.10), trimmed to 6 coils",
+      "volume_mm3": 0.36,
+      "bbox": [
+        -0.33,
+        1.08,
+        -14.05,
+        14.05,
+        8.75,
+        10.54
+      ]
+    },
+    {
+      "part": "bump_collars",
+      "note": "2x turned brass top-hat collars from \u00d83.2 rod, 4 deg top filed in a jig (v2.9, was MJF PA12: roof 0.2-0.3 and walls below any print minimum; deepening the pocket would change the spring preload): spring seat + O-ring seat + hard stop",
+      "volume_mm3": 9.5,
+      "bbox": [
+        -1.19,
+        2.05,
+        -15.0,
+        15.0,
+        10.07,
+        10.9
+      ]
+    },
+    {
+      "part": "bump_orings",
+      "note": "2x stock NBR O-ring 1.5 x 0.5: progressive bump stop, last 0.2 mm",
+      "volume_mm3": 2.47,
+      "bbox": [
+        -0.86,
+        1.63,
+        -14.65,
+        14.65,
+        9.62,
+        10.26
+      ]
+    },
+    {
+      "part": "knuckle_L",
+      "note": "SLM Ti-6Al-4V knuckle, Ackermann arm (v3.1, was MJF PA12): kingpin bore reamed for the brass bushes, stub seat reamed for the \u00d82 press fit",
+      "volume_mm3": 51.24,
+      "bbox": [
+        -1.62,
+        7.69,
+        10.75,
+        15.1,
+        5.5,
+        9.39
+      ]
+    },
+    {
+      "part": "knuckle_R",
+      "note": "SLM Ti-6Al-4V knuckle, Ackermann arm (v3.1, was MJF PA12): kingpin bore reamed for the brass bushes, stub seat reamed for the \u00d82 press fit",
+      "volume_mm3": 51.24,
+      "bbox": [
+        -1.62,
+        7.69,
+        -15.1,
+        -10.75,
+        5.5,
+        9.39
+      ]
+    },
+    {
+      "part": "stub_axle_L",
+      "note": "\u00d82 silver-steel rod (stock), cut, pressed in the knuckle, end turned to M1.6x0.35 (wheel nut)",
+      "volume_mm3": 20.49,
+      "bbox": [
+        -0.78,
+        1.22,
+        14.2,
+        21.23,
+        6.49,
+        8.49
+      ]
+    },
+    {
+      "part": "stub_axle_R",
+      "note": "\u00d82 silver-steel rod (stock), cut, pressed in the knuckle, end turned to M1.6x0.35 (wheel nut)",
+      "volume_mm3": 20.49,
+      "bbox": [
+        -0.78,
+        1.22,
+        -21.23,
+        -14.2,
+        6.49,
+        8.49
+      ]
+    },
+    {
+      "part": "bearings_front_L",
+      "note": "2x 682 (2x5x1.5) in the wheel",
+      "volume_mm3": 49.09,
+      "bbox": [
+        -2.28,
+        2.72,
+        16.88,
+        20.08,
+        4.99,
+        9.99
+      ]
+    },
+    {
+      "part": "bearings_front_R",
+      "note": "2x 682 (2x5x1.5) in the wheel",
+      "volume_mm3": 49.09,
+      "bbox": [
+        -2.28,
+        2.72,
+        -20.08,
+        -16.88,
+        4.99,
+        9.99
+      ]
+    },
+    {
+      "part": "servo",
+      "note": "Spektrum SPMSA2005 linear servo 16x15x8.2, 9.1 mm stroke",
+      "volume_mm3": 1929.24,
+      "bbox": [
+        8.2,
+        23.2,
+        -8.0,
+        8.0,
+        5.2,
+        13.4
+      ]
+    },
+    {
+      "part": "servo_slider",
+      "note": "servo slider",
+      "volume_mm3": 13.06,
+      "bbox": [
+        10.0,
+        13.4,
+        -1.6,
+        1.6,
+        13.0,
+        14.2
+      ]
+    },
+    {
+      "part": "rack_bar",
+      "note": "MJF PA12 rack bar on the servo slider",
+      "volume_mm3": 142.08,
+      "bbox": [
+        5.0,
+        13.8,
+        -7.8,
+        7.8,
+        5.7,
+        15.0
+      ]
+    },
+    {
+      "part": "tie_rods",
+      "note": "2x \u00d80.8 music wire (stock), Z-bend ends",
+      "volume_mm3": 9.03,
+      "bbox": [
+        5.8,
+        6.82,
+        -12.45,
+        12.45,
+        5.49,
+        7.7
+      ]
+    },
+    {
+      "part": "cell_guard",
+      "note": "v4.1 0.25 black FR4 (G10) sheet, laser/knife cut, bonded on the ladder plate under the cell: puncture and edge guard",
+      "volume_mm3": 141.91,
+      "bbox": [
+        24.0,
+        54.4,
+        -4.8,
+        13.9,
+        5.2,
+        5.45
+      ]
+    },
+    {
+      "part": "battery_pcm",
+      "note": "Cell protection board + tabs under black kapton (v3.3)",
+      "volume_mm3": 271.1,
+      "bbox": [
+        23.3,
+        25.7,
+        -3.8,
+        14.1,
+        6.2,
+        12.6
+      ]
+    },
+    {
+      "part": "battery",
+      "note": "Re-wrapped in matte black PVC heat-shrink (v3.3). 1S LiPo ~300 mAh, >=15C RC-rated, 702030 class (31.7x19.9x7.6 incl. swell)",
+      "volume_mm3": 4153.05,
+      "bbox": [
+        25.7,
+        55.0,
+        -4.8,
+        15.1,
+        5.6,
+        13.2
+      ]
+    },
+    {
+      "part": "battery_connector",
+      "note": "2-pin 1.25 mm in-line connector: cell swaps without soldering",
+      "volume_mm3": 21.84,
+      "bbox": [
+        55.3,
+        57.3,
+        2.1,
+        6.3,
+        9.8,
+        12.4
+      ]
+    },
+    {
+      "part": "battery_label",
+      "note": "silver foil cell label: VEXAR 1S, capacity, date code (v3.3)",
+      "volume_mm3": 22.02,
+      "bbox": [
+        25.3,
+        53.0,
+        -2.8,
+        13.1,
+        13.2,
+        13.25
+      ]
+    },
+    {
+      "part": "cockpit_module",
+      "note": "MJF PA12 cockpit: cell cage, XIAO cradle, camera, antenna spine",
+      "volume_mm3": 1600.91,
+      "bbox": [
+        17.8,
+        58.31,
+        -17.3,
+        18.0,
+        4.7,
+        28.46
+      ]
+    },
+    {
+      "part": "cockpit_cover",
+      "note": "v3.3 MJF PA12 cockpit cover, dyed black, vapour-smoothed satin, 0.8 walls / 1.05 top: Apex V emblem + coachline debossed 0.25, louvres, BOOT/RESET pin holes; RF-transparent over the U.FL",
+      "volume_mm3": 380.77,
+      "bbox": [
+        34.0,
+        54.4,
+        -4.25,
+        15.45,
+        16.1,
+        23.8
+      ]
+    },
+    {
+      "part": "cockpit_cover_fill",
+      "note": "volt-yellow enamel fill: the emblem's volt swoosh and the coachline (0.15, hand-filled and wiped)",
+      "volume_mm3": 6.49,
+      "bbox": [
+        35.2,
+        53.2,
+        -2.45,
+        13.65,
+        23.55,
+        23.7
+      ]
+    },
+    {
+      "part": "cockpit_cover_fill_blue",
+      "note": "signal-blue enamel fill: the emblem's blue swoosh",
+      "volume_mm3": 0.42,
+      "bbox": [
+        38.41,
+        42.69,
+        1.1,
+        5.06,
+        23.55,
+        23.7
+      ]
+    },
+    {
+      "part": "cockpit_cover_fill_v",
+      "note": "brushed-silver enamel fill: the emblem's V",
+      "volume_mm3": 0.77,
+      "bbox": [
+        38.22,
+        41.25,
+        3.98,
+        10.1,
+        23.55,
+        23.7
+      ]
+    },
+    {
+      "part": "harness_lid",
+      "note": "v4.0 MJF PA12 harness lid over the deck wires, held by the two front cockpit screws",
+      "volume_mm3": 240.49,
+      "bbox": [
+        18.3,
+        33.2,
+        -7.5,
+        16.7,
+        14.5,
+        18.7
+      ]
+    },
+    {
+      "part": "deck_badge",
+      "note": "6061 0.5 aluminium badge from stock sheet, black anodise: VEXAR wordmark laser-engraved",
+      "volume_mm3": 34.31,
+      "bbox": [
+        24.3,
+        32.3,
+        6.4,
+        15.2,
+        18.7,
+        19.2
+      ]
+    },
+    {
+      "part": "deck_badge_mark",
+      "note": "laser mark on the badge",
+      "volume_mm3": 0.05,
+      "bbox": [
+        27.93,
+        28.67,
+        7.6,
+        14.0,
+        19.15,
+        19.17
+      ]
+    },
+    {
+      "part": "xiao_stack",
+      "note": "Seeed XIAO ESP32S3 + Sense boards (21x17.8, stack h ~7.6 est.)",
+      "volume_mm3": 741.0,
+      "bbox": [
+        33.4,
+        54.4,
+        -3.3,
+        14.5,
+        14.5,
+        18.9
+      ]
+    },
+    {
+      "part": "xiao_pads",
+      "note": "XIAO castellated pads (ENIG)",
+      "volume_mm3": 2.8,
+      "bbox": [
+        35.79,
+        52.03,
+        -3.3,
+        14.5,
+        17.9,
+        18.9
+      ]
+    },
+    {
+      "part": "xiao_parts",
+      "note": "B2B connector, BOOT/RESET, U.FL, microSD slot, camera FPC connector",
+      "volume_mm3": 229.25,
+      "bbox": [
+        34.0,
+        54.0,
+        -2.3,
+        13.5,
+        15.5,
+        20.15
+      ]
+    },
+    {
+      "part": "xiao_shield",
+      "note": "ESP32-S3 module shield",
+      "volume_mm3": 304.75,
+      "bbox": [
+        35.8,
+        46.8,
+        -0.7,
+        11.9,
+        18.9,
+        21.1
+      ]
+    },
+    {
+      "part": "xiao_usb",
+      "note": "USB-C (charging + flashing, faces rear)",
+      "volume_mm3": 94.11,
+      "bbox": [
+        47.1,
+        55.0,
+        1.13,
+        10.07,
+        18.9,
+        22.1
+      ]
+    },
+    {
+      "part": "camera",
+      "note": "OV2640 24-pin module, 75 mm flex",
+      "volume_mm3": 332.15,
+      "bbox": [
+        26.12,
+        32.61,
+        -4.25,
+        4.25,
+        20.81,
+        29.64
+      ]
+    },
+    {
+      "part": "camera_lens",
+      "note": "lens",
+      "volume_mm3": 1.53,
+      "bbox": [
+        26.11,
+        26.64,
+        -1.8,
+        1.8,
+        23.01,
+        26.61
+      ]
+    },
+    {
+      "part": "antenna",
+      "note": "2.4 GHz FPC antenna, vertical on the spine",
+      "volume_mm3": 6.23,
+      "bbox": [
+        56.4,
+        70.64,
+        8.71,
+        12.3,
+        14.46,
+        22.89
+      ]
+    },
+    {
+      "part": "pod_grommets",
+      "note": "3x stock silicone washers 40A, 0.6 thick, punched from sheet (v2.9: not printed, below the printed-TPU minimum)",
+      "volume_mm3": 7.9,
+      "bbox": [
+        37.9,
+        65.9,
+        -11.0,
+        12.0,
+        5.2,
+        5.8
+      ]
+    },
+    {
+      "part": "pod_screws",
+      "note": "3x DIN 7985 M1.4 A2 pan-head screws from below (stock): loosen, slide the pod, tighten (WB adjust)",
+      "volume_mm3": 19.83,
+      "bbox": [
+        37.9,
+        65.9,
+        -11.0,
+        12.0,
+        2.5,
+        3.6
+      ]
+    },
+    {
+      "part": "pod_housing",
+      "note": "MJF PA12 rear pod gearbox, isolated",
+      "volume_mm3": 1467.37,
+      "bbox": [
+        36.1,
+        76.8,
+        -17.05,
+        16.5,
+        3.1,
+        17.4
+      ]
+    },
+    {
+      "part": "motor_cage",
+      "note": "v4.0 CNC 6061-T6, one piece, signal-blue hard anodise: worm cover + motor clamp + finned heat sink",
+      "volume_mm3": 280.27,
+      "bbox": [
+        39.4,
+        68.0,
+        -17.1,
+        -6.3,
+        15.71,
+        20.3
+      ]
+    },
+    {
+      "part": "motor_cage_mark",
+      "note": "laser mark through the blue anodise",
+      "volume_mm3": 0.03,
+      "bbox": [
+        59.66,
+        60.81,
+        -11.33,
+        -8.27,
+        17.15,
+        17.17
+      ]
+    },
+    {
+      "part": "thermal_pad",
+      "note": "0.5 silicone thermal pad (stock sheet), 20 % squeeze between can and cage",
+      "volume_mm3": 33.14,
+      "bbox": [
+        40.7,
+        56.4,
+        -12.2,
+        -7.0,
+        15.37,
+        16.64
+      ]
+    },
+    {
+      "part": "cage_screws",
+      "note": "2x DIN 912 M1.4 A2 (stock) into the pod",
+      "volume_mm3": 17.36,
+      "bbox": [
+        44.75,
+        67.75,
+        -16.85,
+        -8.35,
+        13.7,
+        18.6
+      ]
+    },
+    {
+      "part": "motor_8520",
+      "note": "8520 coreless 3.7 V ~53k rpm",
+      "volume_mm3": 1050.25,
+      "bbox": [
+        38.9,
+        64.1,
+        -13.85,
+        -5.35,
+        7.75,
+        16.25
+      ]
+    },
+    {
+      "part": "motor_tabs",
+      "note": "motor terminals",
+      "volume_mm3": 3.84,
+      "bbox": [
+        36.5,
+        37.3,
+        -12.2,
+        -7.0,
+        13.0,
+        15.0
+      ]
+    },
+    {
+      "part": "motor_endbell",
+      "note": "8520 end bell (brush side)",
+      "volume_mm3": 93.21,
+      "bbox": [
+        37.05,
+        38.9,
+        -13.85,
+        -5.35,
+        7.75,
+        16.25
+      ]
+    },
+    {
+      "part": "worm",
+      "note": "stock m0.3 single-start brass worm, 1.0 bore (micro-gearmotor spare)",
+      "volume_mm3": 28.29,
+      "bbox": [
+        59.28,
+        63.72,
+        -11.4,
+        -7.8,
+        10.2,
+        13.8
+      ]
+    },
+    {
+      "part": "worm_wheel",
+      "note": "stock m0.3 20T POM worm wheel -> 20:1, flat filed on the axle",
+      "volume_mm3": 49.85,
+      "bbox": [
+        58.21,
+        64.79,
+        -10.6,
+        -8.6,
+        4.21,
+        10.79
+      ]
+    },
+    {
+      "part": "thrust_ball",
+      "note": "\u00d81 G10 bearing ball (stock) behind the worm",
+      "volume_mm3": 0.52,
+      "bbox": [
+        64.1,
+        65.1,
+        -10.1,
+        -9.1,
+        11.5,
+        12.5
+      ]
+    },
+    {
+      "part": "rear_axle",
+      "note": "\u00d82 silver-steel rod (stock), cut, flat filed, spool, both ends turned to M1.6x0.35 (wheel nuts)",
+      "volume_mm3": 134.73,
+      "bbox": [
+        60.5,
+        62.5,
+        -22.14,
+        22.14,
+        6.5,
+        8.5
+      ]
+    },
+    {
+      "part": "bearings_rear",
+      "note": "2x MR52ZZ",
+      "volume_mm3": 82.47,
+      "bbox": [
+        59.0,
+        64.0,
+        -16.5,
+        16.5,
+        5.0,
+        10.0
+      ]
+    },
+    {
+      "part": "rear_hubs",
+      "note": "2x stock nickel-plated brass M2 hex standoffs s4, drilled \u00d82, bonded: drive the rims' hex bores (v3: reach 1.6 past the wheel plane into the rim)",
+      "volume_mm3": 84.43,
+      "bbox": [
+        59.19,
+        63.81,
+        -20.54,
+        20.54,
+        5.5,
+        9.5
+      ]
+    },
+    {
+      "part": "leds_rear",
+      "note": "2x pre-wired 0603 red LEDs on micro litz wire (stock): tail + brake",
+      "volume_mm3": 1.92,
+      "bbox": [
+        76.8,
+        77.4,
+        -12.4,
+        12.4,
+        11.1,
+        12.1
+      ]
+    },
+    {
+      "part": "magnets_rear",
+      "note": "2x \u00d83x1.5 N52 magnets",
+      "volume_mm3": 21.21,
+      "bbox": [
+        68.5,
+        71.5,
+        -15.5,
+        15.5,
+        16.4,
+        17.9
+      ]
+    },
+    {
+      "part": "mag_studs_rear",
+      "note": "2x DIN 913 M2x10 set screws, 45H black oxide (height adjust, stock)",
+      "volume_mm3": 44.13,
+      "bbox": [
+        69.0,
+        71.0,
+        -15.0,
+        15.0,
+        6.8,
+        14.8
+      ]
+    },
+    {
+      "part": "mag_nuts_rear",
+      "note": "2x DIN 934 M2 steel nuts, black zinc: magnet seat (stock; v3.3 was bright A2)",
+      "volume_mm3": 43.27,
+      "bbox": [
+        67.69,
+        72.31,
+        -16.0,
+        16.0,
+        14.8,
+        16.4
+      ]
+    },
+    {
+      "part": "tail_badge",
+      "note": "v3.3 black zirconia (3Y-TZP) 0.5 badge, polished, laser-cut: AEQUITAS laser mark. Not metal: the antenna element is 5.0 mm above (keep-out 15)",
+      "volume_mm3": 66.37,
+      "bbox": [
+        65.6,
+        75.9,
+        -12.6,
+        12.6,
+        10.5,
+        11.0
+      ]
+    },
+    {
+      "part": "tail_badge_mark",
+      "note": "laser mark on the zirconia (light grey)",
+      "volume_mm3": 0.03,
+      "bbox": [
+        74.53,
+        75.29,
+        -2.38,
+        2.36,
+        10.95,
+        10.97
+      ]
+    },
+    {
+      "part": "wire_camera_flex",
+      "note": "wiring",
+      "volume_mm3": 22.59,
+      "bbox": [
+        33.05,
+        52.4,
+        -3.0,
+        3.0,
+        16.9,
+        22.8
+      ]
+    },
+    {
+      "part": "wire_antenna_coax",
+      "note": "wiring",
+      "volume_mm3": 27.88,
+      "bbox": [
+        34.54,
+        56.66,
+        11.43,
+        14.47,
+        14.44,
+        20.77
+      ]
+    },
+    {
+      "part": "wire_drop_GND",
+      "note": "wiring",
+      "volume_mm3": 4.39,
+      "bbox": [
+        32.67,
+        34.71,
+        13.52,
+        16.34,
+        6.39,
+        17.82
+      ]
+    },
+    {
+      "part": "wire_drop_BAT",
+      "note": "wiring",
+      "volume_mm3": 4.41,
+      "bbox": [
+        33.94,
+        35.39,
+        13.53,
+        16.33,
+        6.39,
+        17.82
+      ]
+    },
+    {
+      "part": "wire_drop_D0",
+      "note": "wiring",
+      "volume_mm3": 2.51,
+      "bbox": [
+        35.29,
+        36.54,
+        14.46,
+        16.21,
+        6.4,
+        18.65
+      ]
+    },
+    {
+      "part": "wire_drop_D1",
+      "note": "wiring",
+      "volume_mm3": 2.53,
+      "bbox": [
+        36.56,
+        39.08,
+        14.38,
+        16.23,
+        6.4,
+        18.62
+      ]
+    },
+    {
+      "part": "wire_servo_sig",
+      "note": "wiring",
+      "volume_mm3": 4.58,
+      "bbox": [
+        20.36,
+        36.9,
+        8.63,
+        14.99,
+        5.58,
+        10.21
+      ]
+    },
+    {
+      "part": "wire_servo_bat",
+      "note": "wiring",
+      "volume_mm3": 3.66,
+      "bbox": [
+        20.4,
+        34.38,
+        11.19,
+        15.82,
+        6.05,
+        13.24
+      ]
+    },
+    {
+      "part": "wire_servo_gnd",
+      "note": "wiring",
+      "volume_mm3": 3.36,
+      "bbox": [
+        20.38,
+        33.12,
+        12.15,
+        15.81,
+        6.17,
+        13.27
+      ]
+    },
+    {
+      "part": "wire_front_sig",
+      "note": "wiring",
+      "volume_mm3": 8.37,
+      "bbox": [
+        -0.93,
+        35.62,
+        5.35,
+        15.85,
+        6.15,
+        13.28
+      ]
+    },
+    {
+      "part": "wire_front_gnd",
+      "note": "wiring",
+      "volume_mm3": 9.98,
+      "bbox": [
+        1.45,
+        35.57,
+        5.4,
+        16.13,
+        6.15,
+        16.82
+      ]
+    },
+    {
+      "part": "wire_bat_p",
+      "note": "wiring",
+      "volume_mm3": 10.44,
+      "bbox": [
+        34.59,
+        58.48,
+        4.37,
+        15.42,
+        10.86,
+        17.82
+      ]
+    },
+    {
+      "part": "wire_bat_n",
+      "note": "wiring",
+      "volume_mm3": 10.94,
+      "bbox": [
+        33.8,
+        58.48,
+        3.17,
+        15.48,
+        10.87,
+        18.42
+      ]
+    },
+    {
+      "part": "wire_drv_vin",
+      "note": "wiring",
+      "volume_mm3": 12.83,
+      "bbox": [
+        17.17,
+        35.25,
+        -10.62,
+        13.85,
+        7.3,
+        17.8
+      ]
+    },
+    {
+      "part": "wire_drv_gnd",
+      "note": "wiring",
+      "volume_mm3": 12.39,
+      "bbox": [
+        16.46,
+        34.53,
+        -10.62,
+        13.85,
+        8.55,
+        17.82
+      ]
+    },
+    {
+      "part": "wire_drv_in1",
+      "note": "wiring",
+      "volume_mm3": 7.31,
+      "bbox": [
+        17.25,
+        41.57,
+        -10.43,
+        15.35,
+        15.28,
+        18.55
+      ]
+    },
+    {
+      "part": "wire_drv_in2",
+      "note": "wiring",
+      "volume_mm3": 7.7,
+      "bbox": [
+        17.25,
+        44.06,
+        -10.34,
+        15.35,
+        15.53,
+        18.6
+      ]
+    },
+    {
+      "part": "wire_drv_vcc",
+      "note": "wiring",
+      "volume_mm3": 5.55,
+      "bbox": [
+        19.83,
+        46.59,
+        -10.49,
+        -3.69,
+        18.07,
+        19.52
+      ]
+    },
+    {
+      "part": "wire_pod_m1",
+      "note": "wiring",
+      "volume_mm3": 5.13,
+      "bbox": [
+        21.45,
+        33.93,
+        -13.64,
+        -9.97,
+        11.76,
+        15.84
+      ]
+    },
+    {
+      "part": "wire_pod_m2",
+      "note": "wiring",
+      "volume_mm3": 4.86,
+      "bbox": [
+        21.44,
+        33.88,
+        -13.61,
+        -10.0,
+        12.73,
+        14.61
+      ]
+    },
+    {
+      "part": "wire_pod_lamp",
+      "note": "wiring",
+      "volume_mm3": 8.97,
+      "bbox": [
+        21.55,
+        46.59,
+        -13.78,
+        15.35,
+        14.53,
+        19.5
+      ]
+    },
+    {
+      "part": "wire_pod_gnd",
+      "note": "wiring",
+      "volume_mm3": 6.49,
+      "bbox": [
+        21.55,
+        34.53,
+        -13.77,
+        13.71,
+        15.76,
+        19.49
+      ]
+    },
+    {
+      "part": "wire_front_led_L",
+      "note": "wiring",
+      "volume_mm3": 4.37,
+      "bbox": [
+        -11.35,
+        -0.83,
+        -5.84,
+        10.69,
+        6.55,
+        12.43
+      ]
+    },
+    {
+      "part": "wire_front_led_R",
+      "note": "wiring",
+      "volume_mm3": 3.15,
+      "bbox": [
+        -11.28,
+        1.79,
+        -10.86,
+        -5.43,
+        6.08,
+        9.78
+      ]
+    },
+    {
+      "part": "wire_motor_p",
+      "note": "wiring",
+      "volume_mm3": 1.72,
+      "bbox": [
+        32.78,
+        36.93,
+        -13.89,
+        -10.91,
+        11.91,
+        14.89
+      ]
+    },
+    {
+      "part": "wire_motor_n",
+      "note": "wiring",
+      "volume_mm3": 2.36,
+      "bbox": [
+        32.74,
+        36.98,
+        -13.81,
+        -7.83,
+        13.12,
+        14.93
+      ]
+    },
+    {
+      "part": "wire_rear_led_L",
+      "note": "wiring",
+      "volume_mm3": 11.66,
+      "bbox": [
+        32.84,
+        75.68,
+        -15.57,
+        11.78,
+        5.83,
+        14.9
+      ]
+    },
+    {
+      "part": "wire_rear_led_R",
+      "note": "wiring",
+      "volume_mm3": 9.02,
+      "bbox": [
+        32.82,
+        75.53,
+        -15.58,
+        -11.35,
+        9.32,
+        16.13
+      ]
+    },
+    {
+      "part": "rim_front_L",
+      "note": "metal-printed Ti-6Al-4V rim (SLM), polished silver",
+      "volume_mm3": 156.3,
+      "bbox": [
+        -5.28,
+        5.72,
+        16.13,
+        20.83,
+        1.99,
+        12.99
+      ]
+    },
+    {
+      "part": "tyre_front_L",
+      "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
+      "volume_mm3": 412.31,
+      "bbox": [
+        -7.28,
+        7.72,
+        15.53,
+        21.03,
+        -0.01,
+        14.99
+      ]
+    },
+    {
+      "part": "cap_front_L",
+      "note": "wheel nut: thin hexagon nut M1.6 ISO 4035 (DIN 439-B), A2 stainless, stock, 3.2 across flats, 1.0 thick, same on all 4 wheels",
+      "volume_mm3": 6.73,
+      "bbox": [
+        -1.63,
+        2.06,
+        20.08,
+        21.08,
+        5.83,
+        9.15
+      ]
+    },
+    {
+      "part": "letters_front_L",
+      "note": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)",
+      "volume_mm3": 0.21,
+      "bbox": [
+        -2.54,
+        3.28,
+        21.03,
+        21.11,
+        0.6,
+        14.39
+      ]
+    },
+    {
+      "part": "rim_rear_L",
+      "note": "metal-printed Ti-6Al-4V rim (SLM), polished silver",
+      "volume_mm3": 192.59,
+      "bbox": [
+        56.0,
+        67.0,
+        16.39,
+        21.49,
+        2.0,
+        13.0
+      ]
+    },
+    {
+      "part": "tyre_rear_L",
+      "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
+      "volume_mm3": 412.31,
+      "bbox": [
+        54.0,
+        69.0,
+        16.19,
+        21.69,
+        0.0,
+        15.0
+      ]
+    },
+    {
+      "part": "cap_rear_L",
+      "note": "wheel nut: thin hexagon nut M1.6 ISO 4035 (DIN 439-B), A2 stainless, stock, 3.2 across flats, 1.0 thick, same on all 4 wheels",
+      "volume_mm3": 6.73,
+      "bbox": [
+        59.65,
+        63.35,
+        20.99,
+        21.99,
+        5.9,
+        9.1
+      ]
+    },
+    {
+      "part": "letters_rear_L",
+      "note": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)",
+      "volume_mm3": 0.21,
+      "bbox": [
+        58.9,
+        64.1,
+        21.69,
+        21.77,
+        0.75,
+        14.25
+      ]
+    },
+    {
+      "part": "rim_front_R",
+      "note": "metal-printed Ti-6Al-4V rim (SLM), polished silver",
+      "volume_mm3": 156.3,
+      "bbox": [
+        -5.28,
+        5.72,
+        -20.83,
+        -16.13,
+        1.99,
+        12.99
+      ]
+    },
+    {
+      "part": "tyre_front_R",
+      "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
+      "volume_mm3": 412.31,
+      "bbox": [
+        -7.28,
+        7.72,
+        -21.03,
+        -15.53,
+        -0.01,
+        14.99
+      ]
+    },
+    {
+      "part": "cap_front_R",
+      "note": "wheel nut: thin hexagon nut M1.6 ISO 4035 (DIN 439-B), A2 stainless, stock, 3.2 across flats, 1.0 thick, same on all 4 wheels",
+      "volume_mm3": 6.73,
+      "bbox": [
+        -1.63,
+        2.06,
+        -21.08,
+        -20.08,
+        5.83,
+        9.15
+      ]
+    },
+    {
+      "part": "letters_front_R",
+      "note": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)",
+      "volume_mm3": 0.21,
+      "bbox": [
+        -2.58,
+        3.27,
+        -21.11,
+        -21.03,
+        0.6,
+        14.4
+      ]
+    },
+    {
+      "part": "rim_rear_R",
+      "note": "metal-printed Ti-6Al-4V rim (SLM), polished silver",
+      "volume_mm3": 192.59,
+      "bbox": [
+        56.0,
+        67.0,
+        -21.49,
+        -16.39,
+        2.0,
+        13.0
+      ]
+    },
+    {
+      "part": "tyre_rear_R",
+      "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
+      "volume_mm3": 412.31,
+      "bbox": [
+        54.0,
+        69.0,
+        -21.69,
+        -16.19,
+        0.0,
+        15.0
+      ]
+    },
+    {
+      "part": "cap_rear_R",
+      "note": "wheel nut: thin hexagon nut M1.6 ISO 4035 (DIN 439-B), A2 stainless, stock, 3.2 across flats, 1.0 thick, same on all 4 wheels",
+      "volume_mm3": 6.73,
+      "bbox": [
+        59.65,
+        63.35,
+        -21.99,
+        -20.99,
+        5.9,
+        9.1
+      ]
+    },
+    {
+      "part": "letters_rear_R",
+      "note": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)",
+      "volume_mm3": 0.21,
+      "bbox": [
+        58.9,
+        64.1,
+        -21.77,
+        -21.69,
+        0.75,
+        14.25
+      ]
+    },
+    {
+      "part": "body_ref",
+      "note": "Shell WR1.stl (WR-1, 1999 WRC coupe type, MJF PA12)",
+      "volume_mm3": 16461.44,
+      "bbox": [
+        -20.14,
+        83.95,
+        -21.73,
+        21.73,
+        4.51,
+        32.67
+      ]
+    },
+    {
+      "part": "body_strike_pads",
+      "note": "4x \u00d84.4 x 0.5 steel strike discs bonded in the shell",
+      "volume_mm3": 64.72,
+      "bbox": [
+        -11.3,
+        72.2,
+        -16.2,
+        16.2,
+        17.17,
+        18.79
+      ]
+    }
+  ]
+}

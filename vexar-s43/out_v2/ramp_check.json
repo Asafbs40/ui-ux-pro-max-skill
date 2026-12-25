@@ -1,0 +1,345 @@
+{
+ "flat_ground_mm": {
+  "chassis": 2.3,
+  "with shell": 2.3
+ },
+ "worst_mm": {
+  "chassis": {
+   "-0.3": 2.02,
+   "0.0": 2.0,
+   "0.75": 1.11
+  },
+  "with shell": {
+   "-0.3": 2.02,
+   "0.0": 2.0,
+   "0.75": 1.11
+  }
+ },
+ "chassis_pass": true,
+ "rows": [
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "inside",
+   "grade_pct": 11.3,
+   "bump": -0.3,
+   "gap_mm": 2.02,
+   "at_x": 70
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "inside",
+   "grade_pct": 11.3,
+   "bump": 0.0,
+   "gap_mm": 2.0,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "inside",
+   "grade_pct": 11.3,
+   "bump": 0.75,
+   "gap_mm": 1.11,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 2.1,
+   "at_x": 70
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 2.09,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 1.2,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 2.14,
+   "at_x": 70
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 2.15,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "up",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 1.26,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "inside",
+   "grade_pct": 11.4,
+   "bump": -0.3,
+   "gap_mm": 2.09,
+   "at_x": 70
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "inside",
+   "grade_pct": 11.4,
+   "bump": 0.0,
+   "gap_mm": 2.03,
+   "at_x": 18
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "inside",
+   "grade_pct": 11.4,
+   "bump": 0.75,
+   "gap_mm": 1.19,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 2.1,
+   "at_x": 70
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 2.09,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 1.2,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 2.11,
+   "at_x": 70
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 2.1,
+   "at_x": -12
+  },
+  {
+   "part": "chassis",
+   "ramp": "down",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 1.21,
+   "at_x": -12
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "inside",
+   "grade_pct": 11.3,
+   "bump": -0.3,
+   "gap_mm": 2.02,
+   "at_x": 70
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "inside",
+   "grade_pct": 11.3,
+   "bump": 0.0,
+   "gap_mm": 2.0,
+   "at_x": -12
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "inside",
+   "grade_pct": 11.3,
+   "bump": 0.75,
+   "gap_mm": 1.11,
+   "at_x": -12
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 2.1,
+   "at_x": 70
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 2.09,
+   "at_x": -12
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 1.2,
+   "at_x": -12
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 2.14,
+   "at_x": 70
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 2.15,
+   "at_x": -12
+  },
+  {
+   "part": "with shell",
+   "ramp": "up",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 1.26,
+   "at_x": -12
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "inside",
+   "grade_pct": 11.4,
+   "bump": -0.3,
+   "gap_mm": 2.09,
+   "at_x": 70
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "inside",
+   "grade_pct": 11.4,
+   "bump": 0.0,
+   "gap_mm": 2.03,
+   "at_x": 18
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "inside",
+   "grade_pct": 11.4,
+   "bump": 0.75,
+   "gap_mm": 1.19,
+   "at_x": -12
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 2.1,
+   "at_x": 70
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 2.09,
+   "at_x": -12
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "centre",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 1.2,
+   "at_x": -12
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": -0.3,
+   "gap_mm": 2.11,
+   "at_x": 70
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.0,
+   "gap_mm": 2.1,
+   "at_x": -12
+  },
+  {
+   "part": "with shell",
+   "ramp": "down",
+   "line": "outside",
+   "grade_pct": 9.0,
+   "bump": 0.75,
+   "gap_mm": 1.21,
+   "at_x": -12
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "locked": "2026-12-25, owner: תנעל את העיצוב הזה (VEXAR Summit)",
+ "files": {
+  "centreline_v3.json": "7ef1141deb3b5c907863f330caafa6758a4a603c691338d16c9695e1aefaece0",
+  "track_plan.py": "081cf17ab4a1869bdd886a83824b3934e9b973ad6888ca6d409fa5c10093fbe6",
+  "scene.py": "4f5ec847967d969d4a582a0699b559d754c652b10f032f73c717f480342f482e",
+  "mature.py": "4da456e0d0a609ed8d7827fd672c165bcb7377408b473357026af798e05a776b",
+  "street.py": "b87607d52bc89c71eb3f70e614acb90432eba98c596b2b46ce211f43c32aba57",
+  "rally.py": "0cf353fa488918d0fdb778f83eea7c36cec0a56fffab0ae21979e037b83408b5",
+  "dressing.py": "4e964b2c6393b97140a3a172d1032a0cc32a9ab1374579e2280ecd39e731aa72",
+  "deck.py": "d46878024d077494de75682aa848d9fdfbeaac87879d1c7c901923032850d311",
+  "../broadcast/ads.json": "0b200a06b6fc17a9fcc60b11cd2bfbcf7b8e4e6c6f695c0e130d53e05ec6bcf2",
+  "summit/centreline_summit.json": "2aa4eae67fd8a692b9f971bfe44f0eee59a82d5829bdcc6e419d3ce1c7e9516b",
+  "summit/track_plan.py": "d2bbe338132049529ebe8c4982c7b98513bc0b7520ffcdebe6a91f7d5637b46f",
+  "summit/deck.py": "2615f22f9475450a0c76427fb72a4a9b4776f117d747e5bc16022fdfb7bbcd09",
+  "summit/deck_report.json": "d99a8d44fc210da6b9306a930b00c82fb34715b3e2f7b732a007172464e68a99",
+  "summit/scene.py": "8b77ecd3928dcf67c7142921488d45a307c6facb3110bd825235ce95dee89214",
+  "summit/sheets.py": "8272c5aec64659d822fe8272e6ed515442e188fe58327a2f0dc3eed4d2c4347b"
+ }
+}

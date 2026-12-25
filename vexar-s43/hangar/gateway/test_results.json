@@ -1,0 +1,191 @@
+{
+ "page_is_car_page_with_shim": {
+  "ok": true,
+  "value": 24564
+ },
+ "rc_api_needs_admin": {
+  "ok": true,
+  "value": null
+ },
+ "bad_token_refused": {
+  "ok": true,
+  "value": 403
+ },
+ "second_driver_same_car_refused": {
+  "ok": true,
+  "value": 409
+ },
+ "udp_connected": {
+  "ok": true,
+  "value": 200
+ },
+ "udp_commands_reach_car": {
+  "ok": true,
+  "value": 460
+ },
+ "udp_video_flows": {
+  "ok": true,
+  "value": {
+   "fps": 29.2,
+   "gateway_dropped": 0,
+   "incomplete": 0
+  }
+ },
+ "udp_gateway_hop_under_5ms": {
+  "ok": true,
+  "value": 0.66
+ },
+ "udp_video_fresh_p95_under_10ms": {
+  "ok": true,
+  "value": 1.25
+ },
+ "udp_car_says_hello_fw": {
+  "ok": true,
+  "value": "0.9"
+ },
+ "udp_driver_cannot_send_rc_or_video": {
+  "ok": true,
+  "value": "ROOKIE"
+ },
+ "udp_failsafe_neutral_after_150ms": {
+  "ok": true,
+  "value": [
+   126,
+   126,
+   130
+  ]
+ },
+ "udp_reordered_command_dropped": {
+  "ok": true,
+  "value": null
+ },
+ "udp_latency_ms": {
+  "direct_rtt_p50": 0.16,
+  "via_gateway_rtt_p50": 0.82,
+  "via_gateway_rtt_p95": 1.36,
+  "gateway_hop_added_p50": 0.66,
+  "video_transit_p50": 1.02,
+  "video_transit_p95": 1.25,
+  "video_fps": 29.2,
+  "pings_answered": "153/153"
+ },
+ "udp_driver_leaves_car_frees": {
+  "ok": true,
+  "value": null
+ },
+ "ws_connected": {
+  "ok": true,
+  "value": 200
+ },
+ "ws_commands_reach_car": {
+  "ok": true,
+  "value": 461
+ },
+ "ws_video_flows": {
+  "ok": true,
+  "value": {
+   "fps": 29.5,
+   "gateway_dropped": 0,
+   "incomplete": null
+  }
+ },
+ "ws_gateway_hop_under_5ms": {
+  "ok": true,
+  "value": 0.6
+ },
+ "ws_video_fresh_p95_under_10ms": {
+  "ok": true,
+  "value": 1.25
+ },
+ "ws_driver_cannot_send_rc_or_video": {
+  "ok": true,
+  "value": "ROOKIE"
+ },
+ "ws_failsafe_neutral_after_150ms": {
+  "ok": true,
+  "value": [
+   10,
+   10,
+   14
+  ]
+ },
+ "ws_reordered_command_dropped": {
+  "ok": true,
+  "value": null
+ },
+ "ws_latency_ms": {
+  "direct_rtt_p50": 0.3,
+  "via_gateway_rtt_p50": 0.9,
+  "via_gateway_rtt_p95": 1.36,
+  "gateway_hop_added_p50": 0.6,
+  "video_transit_p50": 0.99,
+  "video_transit_p95": 1.25,
+  "video_fps": 29.5,
+  "pings_answered": "153/153"
+ },
+ "ws_driver_leaves_car_frees": {
+  "ok": true,
+  "value": null
+ },
+ "udp_loss5_connected": {
+  "ok": true,
+  "value": 200
+ },
+ "udp_loss5_commands_reach_car": {
+  "ok": true,
+  "value": 459
+ },
+ "udp_loss5_video_flows": {
+  "ok": true,
+  "value": {
+   "fps": 22.5,
+   "gateway_dropped": 0,
+   "incomplete": 123
+  }
+ },
+ "udp_loss5_video_fresh_p95_under_10ms": {
+  "ok": true,
+  "value": 1.37
+ },
+ "udp_loss5_car_says_hello_fw": {
+  "ok": true,
+  "value": "0.8"
+ },
+ "udp_loss5_driver_cannot_send_rc_or_video": {
+  "ok": true,
+  "value": "ROOKIE"
+ },
+ "udp_loss5_latency_ms": {
+  "direct_rtt_p50": null,
+  "via_gateway_rtt_p50": 0.81,
+  "via_gateway_rtt_p95": 1.27,
+  "gateway_hop_added_p50": null,
+  "video_transit_p50": 1.02,
+  "video_transit_p95": 1.37,
+  "video_fps": 22.5,
+  "pings_answered": "141/153"
+ },
+ "udp_loss5_driver_leaves_car_frees": {
+  "ok": true,
+  "value": null
+ },
+ "red_flag_holds_every_car": {
+  "ok": true,
+  "value": [
+   [
+    652,
+    267
+   ],
+   [
+    666,
+    281
+   ]
+  ]
+ },
+ "race_control_sets_class_over_udp": {
+  "ok": true,
+  "value": null
+ },
+ "failed": [],
+ "_run": "2026-12-25, localhost, cars 001 UDP v0.9 streamed / 002 WS / 003 UDP v0.8 5% loss, simulated"
+}

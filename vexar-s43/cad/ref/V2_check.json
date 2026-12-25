@@ -1,0 +1,95 @@
+{
+ "stl": "V2.stl",
+ "wb": 61.5,
+ "size": {
+  "value": "L 104.0 W 45.0 top 31.5, width over rear arches 43.4",
+  "result": "INFO",
+  "note": "scale rule >= 44.5; the clearance check below is the real test"
+ },
+ "watertight": {
+  "value": false,
+  "result": "FAIL",
+  "note": ""
+ },
+ "mass": {
+  "value": "12.1 g PA12",
+  "result": "INFO",
+  "note": "proposal <= 12 g for the GT-R class"
+ },
+ "wall": {
+  "value": "p5 0.44 / p50 1.98 / p95 4.56 mm",
+  "result": "FAIL",
+  "note": ""
+ },
+ "magnet_F": {
+  "value": "needs top z 16.4, stud range 14.7-20.7",
+  "result": "PASS",
+  "note": ""
+ },
+ "magnet_R": {
+  "value": "needs top z 17.3, stud range 13.6-19.6",
+  "result": "PASS",
+  "note": ""
+ },
+ "tightest": [
+  {
+   "part": "tyre_front_L",
+   "gap": 0.3,
+   "steer": -20,
+   "bump": 0.6
+  },
+  {
+   "part": "tyre_front_R",
+   "gap": 0.31,
+   "steer": 20,
+   "bump": 0.6
+  },
+  {
+   "part": "leds_front",
+   "gap": 0.33,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "lamp_board_front",
+   "gap": 0.42,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "wire_h_D4",
+   "gap": 0.47,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "cockpit_module",
+   "gap": 0.47,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "camera",
+   "gap": 0.49,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "screws_ti",
+   "gap": 0.57,
+   "steer": 0,
+   "bump": 0.0
+  }
+ ],
+ "clearance": {
+  "value": "min 0.30 (tyre_front_L)",
+  "result": "PASS",
+  "note": ""
+ },
+ "camera": {
+  "value": "42.5 % of the view covered",
+  "result": "INFO",
+  "note": "GT-R V2 reference ~42 %"
+ },
+ "verdict": "FAIL"
+}

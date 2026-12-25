@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VEXAR · League</title>
+<!-- brand v2 home-screen icon: Apex V on Obsidian Carbon -->
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAAAwFBMVEXv8PTj5Ond5pzZ5mLa3eLT1dvR2YbS21DK053Hyc7J1VPHzlK2zZ+/ylG3wpm3ur+qrrOtulmlrWucqVibn5iHpYaFmXuIkJqDjVh5foZ1e1pHhMZagKNCc7Fkc2ZdZ3RcZDQ1Zqo+Y4xNVT5GSkAuT3g3QjIxNi0hMDUjJyAZJCYaHRwXGRsSGR4UFRkSFBgSFBQRFBURExYOEhYOEBMOEBINEBINDxUNDxIMDxINDxEMDhQNDhEMDhEMDhALDRGAfTbXAAAJv0lEQVR42u2aC1faSheGuQaBBQTIahIUEkjIhUCIMeAYz8D//1ffuydg7Wl7KoJivzV7YaFB9Jntuy+zJyX+F1pJQktoCS2hJbSEltASWkJLaAktoSW0hJbQElpCS2gJLaEltISW0BJaQktoCS2hJbSEltASWkJLaAktockYX/qx9PQXh356Or76R3qaLL2P07Ww9D59sYxleKTr+3t8pfcwuoqnNeNpnPEsW8d4M0ni1TplED/Ddx8+mqVL/Mh4iX+XyyRJ0+W6eOc+jjNYej50FC/x8wuLha3xlWbrNbjiwzV6ur8XrzK+jlO2wIdW9MHVarUm6Iyl9Ha0jLM0jqLlAoafGBE6LuLzy1W8WKRrLOda8iDv/sWBSOGW5/mWvSwjjsjNixXZw+MzZU5WBCXLrgodHX99nm+OtPkmERb6nutY1h1sNpvNg8UD3nv6CtCJwNwWtEkUhp5nv5jn++EisExg397ejsFd/EWuLI8ohWPxvEki37ON4bDfblWrrWqj0Wq12p3+0LC98D6Yz8Zjwp4FK/pUdl1Ph8LTSQjeTgu4AC6sTUbPrf7QjngwG0/HBD5fwddpfEVolkZwNjw8UITBt4X1O6+tP/SIWjj7dv78D18vrwZNgZf49kCpVJROfzAcGoYxGhmkkYMN+8XrTt/hwZSQwR1wvr6Spymz5aFndG9uugNjZDteGCXJJhdZwx4Nf7T+AL4eF9R3DzxdXwOanLyBk7vdwcjxo2T/r/dzn4LSeEU92qxmBbQa8DT9dOickEMHQgBwuDksY8Pyo22ZWJJh4FGAQyn+85ygb9WmxdfpFTydeZPJBB4ucLcs/2ldWyF3mHHUB1R924M1a9Y1PB27zsQJd4J+8zPwdwX5oyN0v60QdL1ZbzbrFmfsk6FTDzGXFIL4g4oS27BtECPrKQoiUW32eqrac/lbu6zSSZmBHVubn9wXeUIVb/MVaRrIKDGVQcjnqtC0uvjQikgdvVjAa0dTiv2FJtgPdlghubmNgt4BdPJYpDxVf/oI6GwZiSZ/9/sM/asU+Asboa60Go12u1qxIekie8zfrI63Q0MBlqaZpjmxXNfzgxDbj/0ffg/jLKLmOQyDIPADHwoide0N1PMGQVcGy8dDmtYf3t7oneJp1+yVEeYIG8SNpum69ad1xq5VGBaLL2uJazkPh51Om5iVCuUOEI9PcvRpmt4HJpJTvV6vwcq1WtP5LxVmfGF+NzC7y4OkD+poVYzdYno7ppZptjqhoz4pewDbbZYJu1bDo1mrO/y31Fu+NrXvzLruFhmPR4ZwdKOldKPH+S160+nd3eIER5+YPUDoqaUyMZfJ26Ve9Dtq7MpN1dSP0JoZFKHKchvZjhRdvUGOnop+Wp8/nbITPjXlUTw2a+UyMeOfkhb/knr9wJdmT9d1UxfgunVYXaHohnD0SOwBptPx3UnieEeexq8OJlqtVBKyLpe08FfUS77QmxoFqzDTfSq+awtxtEgbjaoySlZzYp6eyvyO4kLK9k21XCoLK2m/kOMDX+t1tUgxuq5CGsX35HxnV1uNKjF/e2G+W/HTxiTvqYiZ6I4ENj30+N+/k/HQRFpEYhRmYVlPBfPeJjdjy6gY/mp+W/j5ZdUfOkJgLHIXyH+lEkGXTPYjdcZTrUzZXJjmHmtQvtnZSpWgW5UBJQ4gz0gbx09/7NyDZa5qLfe+BmSo2/oBest3ZrkprKdquv+qmnvYlZOjK93wUWhjRn7e8k+B5nxn1XqTIHZ6RF33XgUj4w+TMgoQaqcKPU949nTcxIT9glkZ+C/MwasFfzA043sLxVG1XL0Jb/e+p5CMR2a5BmSq9U3VTdjLZsweEjPljWg1JzlPZ/MfovijNwGCulmv9TS9RynkGIyML7VSDV7ugbqOinls/aGNfrWNhhTM+eqQn4PH03LduTsXxtMJVItiTrWmpKeCmq6WkL5JHb1608oOzqO80anSdEkZ2PeHmjID87tGwu/fboHPpGBDI0JFRqcen66Vi3JJ+z732HpvUFMQg+1OpzLwd8EMwpiO5yeOHS+yR0QXpwlq6p5KJaQQNBAWZUGCJuZj3gDzsNLotDutyrfwORhPZzTjfaebz9zYMnRPB2oIpOljGS7KjaDGtWMHCDmHw2obzFXF3lDamM0gjed3M5+3Gwck4k1Qo+NTQ24dijvE0bOeCqoN3/nE3On0B85uIZhn75fG2dBQsYUkIZxdLze9Rb1EWqnXC20c/hwbu0rMqNzhfo4QnE3fHYEXmXuIYOwdvN0LHJq5UFVB3ij0TNIYVatiwjFZokMaH9x81kHSmcMaxjOzqapirqV7tACsQG323Exgbfke2blFbh54Rfcspv5nnn2dO2FCMdGLbq5netrhVc8RPVK+4QmyM5iVmxFN/ZHpzlTzhcZiWyS+niY6UFc9MHvizw9pUHaGnJWuw1fzu/H4jpD/OZf5ArM8xgFL1K5Dz5qmutQjATnxhtVGq62gP9oHMzqAC/bnu/kyA8gtqDVd1TxLLZ53gjkPkTUarZZSGSWPczo0PDsALwiNpIY9rKYHFrWiqpuLmV5i94lZqSA5CzfPgyd+ocPnS4x6sUOfqLoZmCr87Bejc98Q54ZKdxI9B3DzPHjgl2K+zHya0YzDCkxdA3OGzjlB6yzcjHqymBHy8+WQLzVUB7VlYYtuRjxjlDQqtOGudB3suHV9dkkvX/AkAKUx8jQ9onsmtl6HTmgr5Obg7vLIlzu+AJVrUp8HNXdIGd1v3i6w7ixCfnrinwv9gJT2eurPftrIFRcYCxGDPCQ1IwAHThzMLctd0TH9G/erPL7UiW3E14zuLHqZp2Sv/lfM7b4zAVlBZlaGdhi61jxYA5ll6zcexPLF4nPlcaiASoeQPboPxSUCdmFhXBQavdHeM/p9dKCGE4aht8g+DPlC0HSoFdkdhbzsYEMYnTLEuA403X9E8dfu94d2ApXQqDfjH2hnQ9MxPolZ6fQNJ6EtYXGy/4WhC2Sjj/Zz5IXIFTn/BCudGX5oM+imH8P2k4O4vza0QHYgjC7SMvXVjPMvDk1OTZxBReka3nIHLeecf3Ho4uYq4+YGUk74pRuiD4FmRcW+6Ro23ZTCcs6/OnSBbHQHhktS/nTk06FzqhrhaNAd2OHn6+Jd0JSW997o27eR8/b7aK4MDcZ7xxxNPHHD3RV08R7oXeKaE+ej26HLQifOaOIm4gY2flV7O/TGdz1/x3l2ZeKToFlEN8ZkOed/EfQXMgktoSW0hJbQElpCS2gJLaEltISW0BJaQktoCS2hJbSEltASWkJLaAktoSW0hJbQElpCS2gJLaEl9P8N9P8AGcnURdY5GNkAAAAASUVORK5CYII=">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<meta name="theme-color" content="#0C0E11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VEXAR">
+
+<meta name="description" content="VEXAR league: event schedule, heat grids, standings, race control and driver registration.">
+<!--
+  VEXAR league screens (concept). Same tokens as drive.html. No web fonts, no CDN, no network:
+  data lives in this device's localStorage (demo seed, fictional drivers). paymentsLive=false:
+  no entry fees or prizes anywhere. Public lists show car number + display name only; contact
+  and birth year are never rendered. Rules = .claude/skills/vexar-league (RULES_VERSION 0.1);
+  allocate()/standings() mirror scripts/heats.py and scripts/standings.py.
+-->
+<style>
+:root{
+  --bg:#0b0c0e; --ink:#ededee; --mute:rgba(237,237,238,.58); --faint:rgba(237,237,238,.14);
+  --chrome:#cfcfd2; --volt:#E4FF00; --volt2:#EEFF5C; --volt3:#7F8F00; --blue:#0088FF; --steel:#9AA1AC;
+  --green:#22d36b; --red:#ff2a3a; --yellow:#ffd21f; --purple:#b04dff; --blue:#2f8cff; --orange:#ff7a1a;
+  --line:rgba(237,237,238,.13); --black:#000; --white:#fff; --panel:#121417; --panel2:#181b1f;
+  --on-yellow:#231c00; --bronze:#c27a3a; --gold:#e0b84f; --pa12:#5d6269; --on-green:#06210f; --on-purple:#14001f; --red-lo:#3a0609; --green-lo:#06301a;
+  --num:ui-monospace,"SF Mono","Roboto Mono",Menlo,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Heebo",Arial,sans-serif;
+  --cut:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom));
+  background:
+    repeating-linear-gradient(45deg,color-mix(in srgb,var(--white) 2.2%,transparent) 0 2px,transparent 2px 6px),
+    radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--volt) 16%,transparent),transparent 60%),var(--bg)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--volt2);outline-offset:2px}
+.n{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.02em;direction:ltr;unicode-bidi:isolate}
+.cap{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:700}
+[lang=he] .cap{letter-spacing:.02em;text-transform:none;font-size:12px}
+.chamf{clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.skew{display:inline-block;transform:skewX(-14deg)}.skew>*{display:inline-block;transform:skewX(14deg)}
+
+/* top: checker strip + brand bar */
+.checker{height:8px;background:conic-gradient(var(--ink) 25%,var(--black) 0 50%,var(--ink) 0 75%,var(--black) 0) 0 0/8px 8px;opacity:.85}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1200px;margin:0 auto}
+.logo{height:34px;width:auto;display:block}
+.round{display:flex;flex-direction:column;gap:2px;margin-inline-start:4px;min-width:0}
+.round>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){.logo{height:28px}.round .cap{letter-spacing:.08em;font-size:10px}.bar{gap:8px;padding:10px 12px}}
+.round b{font-size:15px;font-weight:800;letter-spacing:.02em}
+.sp{flex:1}
+.lang{background:transparent;border:1px solid var(--line);height:34px;min-width:44px;padding:0 10px;font-weight:700;color:var(--mute);cursor:pointer}
+.shoplink{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--volt2)}
+.lang:active{transform:scale(.94);color:var(--volt2);border-color:var(--volt)}
+.flagbar{display:flex;align-items:center;gap:10px;padding:7px 16px;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;max-width:1200px;margin:0 auto}
+[lang=he] .flagbar{letter-spacing:0;text-transform:none}
+.flagbar i{width:22px;height:14px;display:block;border-radius:2px}
+.fb-wrap{transition:background-color .2s}
+.fb-wrap[data-f=green]{background:var(--green);color:var(--on-green)}
+.fb-wrap[data-f=yellow]{background:var(--yellow);color:var(--on-yellow)}
+.fb-wrap[data-f=red]{background:var(--red);color:var(--white)}
+.fb-wrap[data-f=blue]{background:var(--blue);color:var(--white)}
+.fb-wrap[data-f=black]{background:var(--black);color:var(--white);border-top:1px solid var(--line)}
+.fb-wrap[data-f=chequered]{background:conic-gradient(var(--ink) 25%,var(--black) 0 50%,var(--ink) 0 75%,var(--black) 0) 0 0/14px 14px;color:var(--white)}
+.fb-wrap[data-f=chequered] .flagbar span{background:var(--black);padding:2px 8px}
+.fb-wrap[data-f=none]{display:none}
+
+main{max-width:1200px;margin:0 auto;padding:16px}
+section[hidden]{display:none}
+h1{font-size:28px;font-weight:900;font-style:italic;letter-spacing:-.01em;line-height:1.05;text-transform:uppercase}
+[lang=he] h1{font-style:normal;text-transform:none}
+h2{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+[lang=he] h2{letter-spacing:.02em;text-transform:none;font-size:14px}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--volt),transparent)}
+[dir=rtl] h2::after{background:linear-gradient(270deg,var(--volt),transparent)}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line)}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}.grid2>*{min-width:0}
+@media (min-width:900px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wide{grid-column:1/-1}}
+.f select,.f input{min-width:0;width:100%}
+
+/* event hero */
+.hero{position:relative;padding:18px 16px 16px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--volt)}
+[dir=rtl] .hero::before{inset:0 0 0 auto}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tag{font-size:12px;font-weight:800;padding:4px 10px;background:var(--faint);letter-spacing:.06em}
+.tag.t{background:var(--volt);color:var(--black)}
+.cd{display:flex;align-items:baseline;gap:10px;margin-top:14px}
+.cd .n{font-size:44px;font-weight:800;font-style:italic;line-height:1}
+.gantry{display:flex;gap:8px;margin-top:14px;direction:ltr}
+.gantry span{flex:1;max-width:44px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a0d10,var(--red-lo));border:2px solid #222;transition:background .08s}
+.gantry span.on{background:radial-gradient(circle at 40% 35%,#ff8a92,var(--red) 55%,#8a0f14);box-shadow:0 0 18px color-mix(in srgb,var(--red) 70%,transparent)}
+.gantry.go span{background:radial-gradient(circle at 40% 35%,#9dffc4,var(--green) 55%,#0b6b33);box-shadow:0 0 18px color-mix(in srgb,var(--green) 60%,transparent)}
+
+/* my heat card */
+.my{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;padding:14px 16px}
+.my .pos{grid-row:span 2;font:italic 900 46px/1 var(--num);color:var(--volt2)}
+.my .lbl{font-weight:800;font-size:18px}
+.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font:700 12px var(--num);padding:3px 8px;border:1px solid var(--line)}
+.chip.ok{border-color:var(--green);color:var(--green)}.chip.bad{border-color:var(--red);color:var(--red)}
+.chip.ch{background:var(--blue);border-color:var(--blue);color:var(--white)}
+
+/* timing sheet (schedule) */
+.sheet{list-style:none}
+.sheet li{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.sheet li:last-child{border-bottom:0}
+.sheet .t{font:700 15px var(--num);color:var(--mute)}
+.sheet li.now{background:linear-gradient(90deg,color-mix(in srgb,var(--volt) 30%,transparent),transparent)}
+[dir=rtl] .sheet li.now{background:linear-gradient(270deg,color-mix(in srgb,var(--volt) 30%,transparent),transparent)}
+.sheet li.now .t{color:var(--volt2)}
+.sheet li.done{opacity:.45}
+.live{font:800 10px var(--sans);letter-spacing:.14em;color:var(--white);background:var(--red);padding:2px 6px}
+
+/* starting grid */
+.heat{padding:14px 14px 16px}
+.heat-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.heat-h b{font:italic 900 22px var(--sans);text-transform:uppercase;white-space:nowrap}
+.band .n{white-space:nowrap}
+@media (max-width:480px){.band .cap{display:none}.meter{width:64px}}
+[lang=he] .heat-h b{font-style:normal}
+.band{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font:700 12px var(--num)}
+.meter{width:84px;height:8px;background:var(--faint);position:relative;direction:ltr}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--green)}
+.meter.over i{background:var(--red)}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;direction:ltr}
+.slot{position:relative;padding:10px 10px 10px 12px;border:1px solid var(--line);border-top:3px solid var(--chrome);background:var(--panel)}
+.slot:nth-child(even){margin-top:26px}
+.slot .p{font:italic 900 13px var(--num);color:var(--mute)}
+.slot .num{font:italic 900 26px/1 var(--num)}
+.slot .nm{font-weight:700;font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.slot .stripe{position:absolute;inset:0 auto 0 0;width:4px}
+[dir=rtl] .slot{direction:rtl}
+.out{margin-top:12px;font-size:13px;color:var(--red)}
+
+/* timing tower */
+.seg{display:inline-flex;border:1px solid var(--line)}
+.seg button{background:transparent;border:0;padding:8px 14px;font-weight:800;font-size:13px;color:var(--mute);cursor:pointer;letter-spacing:.06em}
+.seg button[aria-pressed=true]{background:var(--volt);color:var(--black)}
+.tower{list-style:none}
+.tower li{display:grid;grid-template-columns:44px 6px 54px 1fr auto 64px;align-items:center;gap:10px;padding:0 12px 0 0;height:48px;border-bottom:1px solid var(--line);background:var(--panel)}
+[dir=rtl] .tower li{padding:0 0 0 12px}
+.tower li:nth-child(odd){background:var(--panel2)}
+.tower .ps{height:100%;display:grid;place-items:center;font:italic 900 20px var(--num);background:var(--ink);color:var(--black)}
+.tower li:nth-child(1) .ps{background:var(--yellow)}
+.tower li:nth-child(2) .ps{background:var(--chrome)}
+.tower li:nth-child(3) .ps{background:var(--orange)}
+.tower .tm{height:28px}
+.tower .no{font:italic 900 18px var(--num);color:var(--mute)}
+.tower .who{font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tower .who small{display:block;font-weight:600;font-size:11px;color:var(--mute)}
+.tower .pts{font:900 20px var(--num)}
+.tower .gap{font:700 13px var(--num);color:var(--mute);text-align:end}
+.legend{font-size:12px;color:var(--mute);margin-top:8px}
+
+/* race control */
+.flags{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (min-width:600px){.flags{grid-template-columns:repeat(4,1fr)}}
+.fl{height:74px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;background:var(--panel);position:relative;transition:transform 60ms}
+[lang=he] .fl{letter-spacing:0;text-transform:none;font-size:13px}
+.fl:active{transform:scale(.95)}
+.fl i{width:54px;height:18px;display:block;border-radius:3px;opacity:.35;transition:opacity .15s}
+.fl[aria-pressed=true]{border-color:var(--ink)}
+.fl[aria-pressed=true] i{opacity:1;box-shadow:0 0 16px currentColor}
+.fl.g i{background:var(--green);color:var(--green)}.fl.y i{background:var(--yellow);color:var(--yellow)}.fl.r i{background:var(--red);color:var(--red)}
+.fl.b i{background:var(--blue);color:var(--blue)}.fl.k i{background:var(--black);border:1px solid var(--chrome);color:var(--chrome)}
+.fl.c i{background:conic-gradient(var(--ink) 25%,var(--black) 0 50%,var(--ink) 0 75%,var(--black) 0) 0 0/9px 9px;color:var(--ink)}
+.startbtn{width:100%;margin-top:12px;height:52px;border:0;background:var(--red);color:var(--white);font-weight:900;font-size:15px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+[lang=he] .startbtn{letter-spacing:0;text-transform:none}
+.startbtn:active{transform:scale(.98)}
+
+.checks{display:grid;gap:8px}
+.car{border:1px solid var(--line);background:var(--panel)}
+.car>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+.car>summary::-webkit-details-marker{display:none}
+.car .num{font:italic 900 20px var(--num);min-width:40px}
+.car .st{margin-inline-start:auto}
+.car ul{list-style:none;padding:0 12px 12px;display:grid;gap:6px}
+.car label{display:flex;align-items:center;gap:10px;font-size:14px;padding:6px 0;cursor:pointer}
+.car input[type=checkbox]{appearance:none;width:22px;height:22px;border:2px solid var(--steel);display:grid;place-items:center;flex:none}
+.car input[type=checkbox]:checked{background:var(--green);border-color:var(--green)}
+.car input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid var(--on-green);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+
+.log{list-style:none;font-size:14px}
+.log li{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.log .when{font:700 12px var(--num);color:var(--mute)}
+.log .what{font-weight:700}
+.log .ty{display:inline-block;font:800 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;margin-inline-end:6px}
+.ty.penalty{background:var(--red);color:var(--white)}.ty.flag{background:var(--yellow);color:var(--on-yellow)}
+.ty.technical_yellow{background:var(--faint);color:var(--yellow)}.ty.no_action{background:var(--faint);color:var(--mute)}
+.log .ev{grid-column:2;color:var(--mute);font-size:12px}
+
+form{display:grid;gap:12px;padding:16px}
+.f{display:grid;gap:6px}
+.f input,.f select{height:46px;padding:0 12px;background:var(--black);border:1px solid var(--line);border-bottom:2px solid var(--steel);font-size:16px}
+.f input:focus,.f select:focus{border-bottom-color:var(--volt);outline:none}
+.f small{color:var(--mute);font-size:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:10px;border:1px dashed var(--yellow)}
+.consent input{width:22px;height:22px;accent-color:var(--volt);flex:none}
+.cta{height:54px;border:0;background:var(--volt);color:var(--black);font-weight:900;font-size:16px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+[lang=he] .cta{letter-spacing:0;text-transform:none}
+.cta:active{transform:scale(.98)}
+.cta.sec{background:transparent;color:var(--ink);border:1px solid var(--line);clip-path:none;height:44px;font-size:13px}
+.err{color:var(--red);font-size:13px;min-height:1em}
+.okmsg{color:var(--green);font-size:14px;font-weight:700}
+.note{font-size:12px;color:var(--mute);line-height:1.5;padding:0 16px 16px}
+
+/* tab bar */
+nav{position:fixed;inset:auto 0 0 0;z-index:6;background:color-mix(in srgb,var(--black) 94%,transparent);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .in{display:grid;grid-template-columns:repeat(6,1fr);max-width:720px;margin:0 auto}
+nav button{background:transparent;border:0;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:10.5px;white-space:nowrap;font-weight:800;color:var(--mute);cursor:pointer;position:relative;letter-spacing:.04em}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--ink)}
+nav button[aria-current=page]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;background:var(--volt)}
+nav button:active{transform:scale(.92)}
+.demo{font:800 10px var(--sans);letter-spacing:.14em;color:var(--yellow);border:1px solid var(--yellow);padding:2px 6px}
+/* plans + drive */
+.plans{display:grid;gap:12px}
+@media (min-width:600px){.plans{grid-template-columns:1fr 1fr}}
+.plan{padding:16px;border:1px solid var(--line);background:var(--panel);display:grid;gap:10px;align-content:start;position:relative}
+.plan.elite{border-color:var(--volt);background:linear-gradient(160deg,color-mix(in srgb,var(--volt) 22%,var(--panel)),var(--panel) 60%)}
+.plan .nm{font:italic 900 22px var(--sans);text-transform:uppercase}
+[lang=he] .plan .nm{font-style:normal}
+.price{display:flex;align-items:baseline;gap:6px}.price b{font:900 34px var(--num)}.price span{color:var(--mute);font-size:13px}
+.plan ul{list-style:none;display:grid;gap:6px;font-size:14px}
+.plan li{display:flex;gap:8px;align-items:flex-start}.plan li::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;background:var(--volt);transform:skewX(-14deg)}
+.plan li.no{color:var(--mute)}.plan li.no::before{background:var(--faint)}
+.cur{position:absolute;top:12px;inset-inline-end:12px}
+.prz{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;padding:8px 0;border-block:1px solid var(--line)}
+.prz b{font:900 22px var(--num)}.prz span{color:var(--mute);font-size:12px}
+.path{list-style:none;display:grid;gap:8px;counter-reset:st;margin:0 0 14px;padding:0}
+.path li{counter-increment:st;display:grid;grid-template-columns:28px 1fr;gap:8px;font-size:14px}
+.path li::before{content:counter(st);font:900 18px var(--num);color:var(--volt2)}
+.demo{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:10px}
+.demo select{background:var(--panel);color:var(--fg,inherit);border:1px solid var(--line);padding:6px 8px;font:inherit;min-height:44px}
+.lock{display:flex;gap:12px;align-items:center;padding:14px 16px;border:1px dashed var(--volt);font-size:14px}
+.lock svg{flex:none;width:28px;height:28px;color:var(--volt2)}
+.prize{background:var(--yellow);color:var(--on-yellow)}
+.dhead{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:14px 16px}
+.dhead .big{font:900 30px var(--num)}
+.slotgrid{display:grid;grid-template-columns:58px repeat(var(--cars),minmax(0,1fr));gap:6px;align-items:stretch}
+.slotgrid .tm{font:700 13px var(--num);color:var(--mute);display:flex;align-items:center}
+.slotgrid .ch{font:800 12px var(--sans);text-align:center;color:var(--mute);letter-spacing:.1em;padding-bottom:4px}
+.sl{height:44px;border:1px solid var(--line);background:var(--panel);font:700 12px var(--sans);display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mute);cursor:default;padding:0 6px;overflow:hidden;white-space:nowrap}
+.sl.open{border-color:var(--green);color:var(--green);cursor:pointer;background:color-mix(in srgb,var(--green) 8%,var(--panel))}
+.sl.open:active{transform:scale(.96)}
+.sl.mine{background:var(--volt);color:var(--black);border-color:var(--volt);font-weight:900}
+.sl.past{opacity:.35}
+.sl.taken{background:repeating-linear-gradient(135deg,var(--panel) 0 6px,var(--panel2) 6px 12px)}
+.sess{padding:16px;display:grid;gap:10px}.sess[hidden]{display:none}
+.more{grid-column:1/-1;margin-top:4px}
+.sess .clock{font:italic 900 56px/1 var(--num);color:var(--volt2)}
+.prog{height:10px;background:var(--faint);direction:ltr}.prog i{display:block;height:100%;background:var(--volt);transition:width 1s linear}
+.prog.low i{background:var(--yellow)}
+.toggle{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);padding:10px 0}
+/* incentives */
+.lic{padding:16px;display:grid;gap:12px}
+.lic-top{display:flex;align-items:center;gap:14px}
+.badge{display:inline-block;transform:skewX(-14deg);padding:8px 16px;font:italic 900 20px var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--black)}
+.badge>span{display:inline-block;transform:skewX(14deg)}
+.badge.Rookie{background:var(--steel)}.badge.Bronze{background:var(--bronze)}.badge.Silver{background:var(--chrome)}.badge.Gold{background:var(--gold)}.badge.Pro{background:var(--purple);color:var(--white)}
+.req{display:grid;gap:8px}
+.req div{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px;align-items:center}
+.req .prog{grid-column:1/-1;height:6px}
+.req .ok{color:var(--green)}
+.perk{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+.perk b{color:var(--ink)}
+.chal{padding:16px;display:grid;gap:8px;position:relative;overflow:hidden}
+.chal::after{content:"";position:absolute;inset:0 0 auto auto;width:90px;height:100%;background:conic-gradient(var(--ink) 25%,transparent 0 50%,var(--ink) 0 75%,transparent 0) 0 0/12px 12px;opacity:.08}
+[dir=rtl] .chal::after{inset:0 auto auto 0}
+.chal .tw{font:italic 900 24px var(--sans);text-transform:uppercase;color:var(--yellow)}
+[lang=he] .chal .tw{font-style:normal}
+.kv2{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.kv2 b{display:block;font:900 20px var(--num);color:var(--ink)}
+.owners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.own{background:var(--purple);color:var(--on-purple);padding:10px;display:grid;gap:2px}
+.own .s{font:900 12px var(--sans);letter-spacing:.12em}.own .no{font:italic 900 22px var(--num)}.own .t{font:700 12px var(--num)}
+.own .nm{font-weight:700;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk li{grid-template-columns:44px 6px 1fr auto 70px}
+.wild{font:900 10px var(--sans);letter-spacing:.12em;background:var(--yellow);color:var(--on-yellow);padding:2px 6px;text-transform:uppercase}
+.plate{margin-top:4px;background:linear-gradient(180deg,#686d74,var(--pa12) 40%,#50555b);padding:16px 14px;text-align:center;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -2px 4px rgba(0,0,0,.35)}
+.plate .e{font:800 14px var(--num);letter-spacing:.28em;color:#2e3136;text-shadow:0 1px 0 rgba(255,255,255,.18);direction:ltr;unicode-bidi:isolate}
+.plate .e.sm{font-size:11px;letter-spacing:.2em;margin-top:6px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.sum b{display:block;font:900 22px var(--num)}.sum span{font-size:11px;color:var(--mute)}
+.levelup{background:var(--volt);color:var(--black);font-weight:900;padding:10px 12px;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:1ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="checker" aria-hidden="true"></div>
+  <div class="bar">
+    <img class="logo" alt="VEXAR" src="data:image/png;base64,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">
+    <div class="round"><span class="cap" data-k="season"></span><b id="evname"></b></div>
+    <div class="sp"></div>
+    <span class="demo" data-k="demo"></span>
+    <a class="lang shoplink" href="shop.html" aria-label="Store · חנות" title="Store · חנות"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 12.2H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></a>
+    <button class="lang" id="lang" type="button">EN</button>
+  </div>
+  <div class="fb-wrap" id="fb" data-f="none"><div class="flagbar"><i aria-hidden="true"></i><span id="fbt"></span></div></div>
+</header>
+
+<main>
+<!-- EVENT -->
+<section id="v-event">
+  <div class="grid2">
+    <div class="panel chamf hero">
+      <span class="cap" data-k="nextEvent"></span>
+      <h1 id="heroName"></h1>
+      <div class="meta"><span class="tag t n" id="heroDate"></span><span class="tag" id="heroVenue"></span><span class="tag prize" data-k="prizeTag"></span></div>
+      <div class="cd"><span class="n" id="cd">--:--</span><span class="cap" data-k="toLights"></span></div>
+      <div class="gantry" id="g1" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div>
+      <h2 data-k="myHeat"></h2>
+      <div class="panel chamf my" id="my"></div>
+      <h2 data-k="principles"></h2>
+      <div class="panel chamf" style="padding:12px 16px;font-size:14px;line-height:1.6" id="princ"></div>
+    </div>
+    <div class="wide">
+      <h2 data-k="schedule"></h2>
+      <ol class="panel sheet" id="sched"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- DRIVE -->
+<section id="v-drive" hidden>
+  <div class="grid2">
+    <div>
+      <div class="panel chamf dhead" id="dhead"></div>
+      <div class="panel chamf sess" id="sess" hidden></div>
+      <h2 data-k="licTitle"></h2>
+      <div class="panel chamf lic" id="lic"></div>
+      <h2><span data-k="today"></span> · <span class="n" id="dnow"></span></h2>
+      <div class="slotgrid" id="slotgrid"></div>
+      <p class="err" id="dmsg" role="status" style="margin-top:10px"></p>
+    </div>
+    <div>
+      <h2 data-k="chalTitle"></h2>
+      <div class="panel chamf chal" id="chal"></div>
+      <h2 data-k="ownTitle"></h2>
+      <div class="owners" id="owners"></div>
+      <h2 data-k="wkTitle"></h2>
+      <ol class="tower panel wk" id="wk"></ol>
+      <h2 data-k="hofTitle"></h2>
+      <div class="panel chamf" style="padding:14px 16px"><p style="font-size:13px;color:var(--mute)" data-k="hofText"></p><div class="plate"><div class="e" id="hof1"></div><div class="e sm" id="hof2"></div></div></div>
+      <h2 data-k="driveRules"></h2>
+      <div class="panel chamf" style="padding:12px 16px;font-size:14px;line-height:1.6" id="drules"></div>
+    </div>
+  </div>
+</section>
+
+<!-- HEATS -->
+<section id="v-heats" hidden>
+  <div class="grid2" id="heats"></div>
+  <p class="out" id="notelig"></p>
+</section>
+
+<!-- STANDINGS -->
+<section id="v-stand" hidden>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <h1 data-k="standings"></h1>
+    <div class="seg" role="group" style="margin-inline-start:auto"><button type="button" id="sD" aria-pressed="true" data-k="drivers"></button><button type="button" id="sT" aria-pressed="false" data-k="teams"></button></div>
+  </div>
+  <h2 id="standSub"></h2>
+  <ol class="tower panel" id="tower"></ol>
+  <p class="legend" data-k="legend"></p>
+</section>
+
+<!-- RACE CONTROL -->
+<section id="v-rc" hidden>
+  <div class="grid2">
+    <div>
+      <h2 data-k="flags"></h2>
+      <div class="flags" id="flags"></div>
+      <div class="gantry" id="g2" aria-hidden="true" style="justify-content:center"><span></span><span></span><span></span><span></span><span></span></div>
+      <button class="startbtn" id="startSeq" type="button" data-k="startSeq"></button>
+    </div>
+    <div>
+      <h2><span data-k="precheck"></span> · <span id="pcHeat"></span></h2>
+      <div class="checks" id="checks"></div>
+    </div>
+    <div class="wide">
+      <h2 data-k="decisions"></h2>
+      <div class="panel">
+        <form id="decForm" autocomplete="off">
+          <div class="row2">
+            <div class="f"><span class="cap" data-k="dType"></span><select id="dType"></select></div>
+            <div class="f"><span class="cap" data-k="dCar"></span><select id="dCar"></select></div>
+          </div>
+          <div class="row2">
+            <div class="f"><span class="cap" data-k="dLap"></span><input id="dLap" class="n" inputmode="numeric" value="1"></div>
+            <div class="f"><span class="cap" data-k="dWhat"></span><select id="dWhat"></select></div>
+          </div>
+          <div class="f"><span class="cap" data-k="dEv"></span><input id="dEv" data-ph="evPh"></div>
+          <p class="err" id="dErr"></p>
+          <button class="cta" type="submit" data-k="dSave"></button>
+        </form>
+        <ol class="log" id="log"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTER -->
+<section id="v-reg" hidden>
+  <div class="grid2">
+    <div class="panel chamf">
+      <form id="reg" autocomplete="off" novalidate>
+        <h1 data-k="register"></h1>
+        <div class="row2">
+          <div class="f"><span class="cap" data-k="rName"></span><input id="rName" maxlength="14" data-ph="namePh"></div>
+          <div class="f"><span class="cap" data-k="rNum"></span><input id="rNum" class="n" inputmode="numeric" maxlength="2" placeholder="1–99"></div>
+        </div>
+        <div class="row2">
+          <div class="f"><span class="cap" data-k="rYear"></span><input id="rYear" class="n" inputmode="numeric" maxlength="4" placeholder="2010"></div>
+          <div class="f"><span class="cap" data-k="rTeam"></span><select id="rTeam"></select></div>
+        </div>
+        <div class="row2">
+          <div class="f"><span class="cap" data-k="rSerial"></span><input id="rSerial" class="n" placeholder="S43-0001"></div>
+          <div class="f"><span class="cap" data-k="rPhone"></span><input id="rPhone" data-ph="phonePh"></div>
+        </div>
+        <div class="f"><span class="cap" data-k="rContact"></span><input id="rContact" data-ph="contactPh"><small data-k="contactNote"></small></div>
+        <label class="consent" id="consentRow" hidden><input type="checkbox" id="rConsent"><span data-k="consent"></span></label>
+        <p class="err" id="rErr" role="alert"></p>
+        <button class="cta" type="submit" data-k="rSubmit"></button>
+        <p class="okmsg" id="rOk" role="status"></p>
+      </form>
+      <p class="note" data-k="regNote"></p>
+    </div>
+    <div>
+      <h2 data-k="pathT"></h2>
+      <ol class="path" id="path"></ol>
+      <h2 data-k="plans"></h2>
+      <div class="plans" id="plans"></div>
+      <p class="note" style="padding:10px 0 0" data-k="payNote"></p>
+      <label class="demo"><span data-k="demoPlan"></span><select id="demoPlan"><option value="free"></option><option value="amateur"></option><option value="pro"></option><option value="elite"></option></select></label>
+      <h2 data-k="entry"></h2>
+      <ol class="tower panel" id="entry"></ol>
+      <button class="cta sec" id="reset" type="button" style="margin-top:14px;width:100%" data-k="reset"></button>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav aria-label="VEXAR">
+  <div class="in">
+    <button type="button" data-v="event" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg><span data-k="tEvent"></span></button>
+    <button type="button" data-v="drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M3.8 10.5h6.4M13.8 10.5h6.4M12 14v6.3"/></svg><span data-k="tDrive"></span></button>
+    <button type="button" data-v="heats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="6"/><rect x="14" y="7" width="7" height="6"/><rect x="3" y="13" width="7" height="6"/><rect x="14" y="17" width="7" height="4"/></svg><span data-k="tHeats"></span></button>
+    <button type="button" data-v="stand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21h18"/><rect x="9" y="6" width="6" height="15"/><rect x="2.5" y="11" width="6" height="10"/><rect x="15.5" y="14" width="6" height="7"/></svg><span data-k="tStand"></span></button>
+    <button type="button" data-v="rc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l5-3"/><path d="M12 5v1.5M5 12h1.5M17.5 12H19"/></svg><span data-k="tRc"></span></button>
+    <button type="button" data-v="reg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg><span data-k="tReg"></span></button>
+  </div>
+</nav>
+
+<script>
+"use strict";
+/* ---------- i18n ---------- */
+const T={
+ he:{season:'עונת פיילוט 2027',demo:'הדגמה',nextEvent:'האירוע הבא',free:'השתתפות ללא תשלום',toLights:'עד הזינוק',myHeat:'המקצה שלי',principles:'עקרונות הליגה',schedule:'לוח זמנים',
+  tEvent:'אירוע',tDrive:'נהיגה',tHeats:'מקצים',tStand:'טבלה',tRc:'בקרה',tReg:'חשבון',
+  today:'נסיעה חופשית היום',driveRules:'איך זה עובד',sessToday:'נסיעות היום',planFree:'חינם',planRacer:'Racer',open:'פנוי',mine:'שלך',taken:'תפוס',
+  take:'לקחת',licTitle:'הרישיון שלך',chalTitle:'אתגר השבוע',ownTitle:'בעלי הסקטורים',wkTitle:'טבלת השבוע · נסיעה חופשית',hofTitle:'לוחית היכל התהילה',
+  hofText:'הזמן הנקי המהיר של החודש נחרט בלייזר על לוחית AEQUITAS של מכונית מסלול.',
+  lic:{Rookie:'טירון',Bronze:'ארד',Silver:'כסף',Gold:'זהב',Pro:'מקצוען'},nextLic:'לרישיון ',reqClean:'הקפות נקיות',reqPace:'קצב (ממוצע 3 הטובות)',reqRate:'אחוז נקי',maxLic:'הגעת לרמה הגבוהה. רישיון לא יורד לעולם.',
+  perks:{Rookie:'רוח של השיא השבועי ב‑HUD',Bronze:'רוח של השיא שלך + הפרשי סקטורים',Silver:'+1 נסיעה ביום',Gold:'עדיפות בהמתנה + סלוטי שעת הזהב (19:00–20:00)',Pro:'זכאות ל‑Wildcard, וקביעת האתגר השבועי'},
+  perkNext:'מה נפתח: ',perkNow:'ההטבה שלך: ',chalName:'30% כוח',chalDesc:'מגבלת כוח 30%: מי ששומר מהירות בפניות מנצח, לא מי שלוחץ גז.',yourBest:'הטוב שלך',leader:'מוביל',daysLeft:'ימים לסיום',
+  wildcard:'Wildcard',wildNote:'הנהג החינמי (כסף ומעלה) המהיר בשבוע מקבל כניסה חינם לסיבוב הליגה הבא וחודש חובבן במתנה.',
+  sumLaps:'הקפות',sumClean:'נקיות',sumBest:'הטובה',ghost:'מול הרוח',levelUp:'עלית לרישיון ',moreSlots:'כל הסלוטים היום',less:'רק 90 הדקות הקרובות',book:'להזמין',dTook:'הסלוט שלך: ',dCap:'הגעת למכסת הנסיעות היומית.',dFuture:'בתוכנית החינמית לוקחים רק סלוט פנוי שמתחיל ב‑15 הדקות הקרובות. מנוי יכול להזמין מראש.',dNoCons:'מתחת לגיל 18 נדרש אישור הורה כדי לנהוג.',dSame:'כבר יש לך נסיעה בשעה הזו.',
+  sessNext:'הנסיעה הבאה שלך',sessLive:'בנסיעה',startNow:'התחלת נסיעה',endNow:'סיום',sessDone:'הנסיעה הסתיימה. הסוללה מוחלפת, והמכונית חוזרת לפיט.',car:'מכונית',
+  drules:['<b>5 דקות לנסיעה</b> + 3 דקות להחלפת סוללה. הסוללה מחזיקה 8–10 דקות, וכך היא לא נחלשת באמצע (סוללה חלשה = השהיה גבוהה).','<b>חינם:</b> עד 2 נסיעות ביום, רק על סלוט פנוי עכשיו.','<b>מנוי (כל דרגה):</b> עד 4 ביום, הזמנה עד 24 שעות מראש, וקדימות על סלוטים מוזמנים.','לא הגעת תוך 60 שניות? הסלוט משתחרר. תקלה טכנית לא נספרת במכסה.'],
+  planAm:"חובבן",planPro:"מקצוען",planElite:"עלית",choose:"הצטרפות:",pathT:"הדרך לתואר",przWorld:"יעד פרס: אלוף עולם",przReg:"יעד פרס: אלוף אזורי",demoPlan:"הדגמה: להציג אותי כמנוי",path:["<b>סימולטור:</b> 10 הקפות נקיות ברצף פותחות את ההרשמה למוקדמות. זמן בסימולטור לא קובע דרגה.", "<b>מוקדמות:</b> שלושה ניסיונות על המסלול האמיתי, באותו רכב לכולם. הקצב = ממוצע 5 ההקפות הטובות, באחוזים מזמן הייחוס.", "<b>בחירת דרגה:</b> עד 103% עלית בלבד, 103–110% מקצוען או עלית, מעל 110% כל דרגה. אפשר לבחור למעלה, לא למטה.", "<b>ליגה חודשית:</b> מקצים של 4 רכבים, 5 דקות. נקודות רק מול נהגים מאותה דרגה.", "<b>אליפות אזורית:</b> 16 המובילים בכל דרגה ובכל אזור.", "<b>אליפות עולם:</b> אלופי האזורים, שלושה גמרים נפרדים. אלוף עולם בחובבן או במקצוען עולה דרגה בעונה הבאה."],amFeat:["סימולטור: 10 שעות בחודש", "מוקדמות אחת בחודש", "ליגת החובבנים, דירוג ואליפות", "נהיגה חופשית: עד 4 ביום, הזמנה עד 24 שעות מראש"],proFeat:["סימולטור ללא הגבלה", "שתי מוקדמות בחודש", "ליגת המקצוענים", "ניתוח הקפות ווידאו, שעת מסלול אחת בחודש"],elFeat:["סימולטור ללא הגבלה", "ארבע מוקדמות בחודש", "ליגת העלית", "שמונה שעות מסלול בחודש, מאמן אישי וטלמטריה", "עדיפות בשידור (זמן מצלמה, לא מקום בגריד)"],
+  plans:'מסלולים',curPlan:'המסלול שלך',perMonth:'לחודש',chosen:'פעיל',
+  fFeat:['נהיגה חופשית על סלוט פנוי','עד 2 נסיעות ביום, 5 דקות כל אחת','טבלאות, תוצאות וצפייה במרוצים'],fNo:['השתתפות במרוצי ליגה'],
+  rFeat:['כל מה שבחינם','עד 4 נסיעות ביום והזמנה מראש','השתתפות במרוצי ליגה, בדירוג ובאליפות','מרוצים על פרסים כספיים: גיל 18+, אחרי אישור משפטי'],
+  payNote:'פיילוט: התשלומים עוד לא פעילים ולא נגבה כסף. המחיר והפרסים הכספיים ממתינים לבדיקה של עורך דין ורואה חשבון (דיני הימורים והגנת הצרכן). הפרסים הם יעד: פרס יוצג כמובטח רק כשהכסף שלו בפיקדון או בחוזה ספונסר. ביטול בכל עת.',
+  payOff:'התשלומים עוד לא פעילים (פיילוט). לא נגבה כסף.',demoRacerOld:'',
+  lockRace:'כדי להתחרות בליגה צריך מנוי (חובבן $19, מקצוען $34 או עלית $219 לחודש) ומוקדמות. נהיגה חופשית פתוחה לכולם.',toPlans:'למסלולים',
+  prizeTag:'פרסים כספיים: ממתין לאישור משפטי',heat:'מקצה',band:'פער השהיה',notElig:'לא כשירים (השהיה מעל 60 ms או לא נמדדה): ',
+  standings:'טבלת אליפות',drivers:'נהגים',teams:'קבוצות',afterR:'אחרי סיבוב ',legend:'25‑18‑15‑12‑10‑8 בגמר A, ‏+1 פול, ‏+1 הקפה מהירה. קבוצות: 2 הנהגים הטובים בכל סיבוב.',
+  flags:'דגלים',startSeq:'רצף זינוק',precheck:'בדיקה לפני מקצה',decisions:'יומן החלטות',dType:'סוג',dCar:'מכונית',dLap:'הקפה',dWhat:'החלטה',dEv:'ראיה',evPh:'מזהה קליפ / חלון טלמטריה',dSave:'רישום החלטה',dNoEv:'בלי ראיה ההחלטה נרשמת כ"ללא פעולה".',
+  register:'הרשמת נהג',rName:'שם תצוגה',namePh:'שם פרטי או כינוי',rNum:'מספר מכונית',rYear:'שנת לידה',rTeam:'קבוצה',rSerial:'מספר שלדה',rPhone:'דגם טלפון',phonePh:'למשל Pixel 8',
+  rContact:'טלפון או אימייל ליצירת קשר',contactPh:'נשמר במכשיר בלבד',contactNote:'לא מוצג לאף אחד. בפומבי מופיעים רק שם התצוגה והמספר.',
+  consent:'אני ההורה או האפוטרופוס ומאשר/ת השתתפות. נדרש עד גיל 18.',rSubmit:'הרשמה לעונה',regNote:'הדגמה: הנתונים נשמרים רק במכשיר הזה. אין תשלום, אין שליחת הודעות ואין פרסום.',
+  entry:'רשימת משתתפים',reset:'איפוס נתוני הדגמה',none:'ללא קבוצה',
+  eName:'נא למלא שם תצוגה (2–14 תווים).',eNum:'מספר מכונית 1–99 שעוד לא תפוס.',eYear:'שנת לידה לא תקינה.',eConsent:'מתחת לגיל 18 נדרש אישור הורה.',eSerial:'מספר שלדה בפורמט S43-0000.',
+  okReg:'נרשמת. מספר ',okReg2:' שלך לעונה.',
+  princ:['<b>השהיה היא הקריטריון היחיד:</b> עד 60 ms לכל נהג, ופער של עד 20 ms בתוך מקצה.','<b>AEQUITAS:</b> כל המכוניות S‑43 זהות, וחותמות נבדקות לפני כל מקצה.','<b>שליטה מהטלפון</b> של הנהג עצמו.','<b>ישראל קודם.</b>'],
+  pc:['חותמות מנוע וסוללה שלמות','סוללה ≥ 3.9V, בלי התנפחות','בסיס גלגלים וגובה מגנטים כמו בבדיקה הטכנית','קושחה: ה‑hash תואם לגרסת האירוע','ערוץ וידאו תואם, תמונה נקייה','היגוי, גז וברקס מגיבים; PING ≤ 60 ms'],
+  pass:'עבר',fail:'חסר',ready:'מוכן',
+  fl:{green:'ירוק',yellow:'צהוב',red:'אדום',blue:'כחול',black:'שחור',chequered:'סיום'},
+  fbt:{green:'ירוק: מרוץ',yellow:'צהוב: אסור לעקוף',red:'אדום: כל המכוניות עוצרות',blue:'כחול: לפנות דרך',black:'שחור: פסילה',chequered:'דגל משובץ: סיום'},
+  ty:{penalty:'עונש',flag:'דגל',technical_yellow:'צהוב טכני',no_action:'ללא פעולה'},
+  wh:{p3:'‎+3 שנ׳: זינוק מוקדם',p5y:'‎+5 שנ׳: עקיפה בצהוב',p5c:'‎+5 שנ׳: גרימת התנגשות',lapdel:'מחיקת הקפה: קיצור מסלול',dsq:'פסילה: חלק או קושחה לא חוקיים',warn:'אזהרה'},
+  s:{tech:'בדיקה טכנית + מדידת השהיה',prac:'אימון קבוצה ',qual:'דירוג קבוצה ',heat:'בדיקה + מקצה ',bf:'גמר B',af:'גמר A',res:'תוצאות וטבלה'},
+  grid:'גריד',ch:'ערוץ',lat:'השהיה'},
+ en:{season:'Pilot season 2027',demo:'DEMO',nextEvent:'Next event',free:'Free entry',toLights:'to lights out',myHeat:'My heat',principles:'League principles',schedule:'Schedule',
+  tEvent:'Event',tDrive:'Drive',tHeats:'Heats',tStand:'Standings',tRc:'Control',tReg:'Account',
+  today:'Free drive today',driveRules:'How it works',sessToday:'Sessions today',planFree:'Free',planRacer:'Racer',open:'Open',mine:'Yours',taken:'Taken',
+  take:'Take',licTitle:'Your licence',chalTitle:'Challenge of the week',ownTitle:'Sector owners',wkTitle:'This week · free drive',hofTitle:'Hall of Fame plate',
+  hofText:'The month\'s fastest clean lap is laser-marked on the AEQUITAS plate of a track car.',
+  lic:{Rookie:'Rookie',Bronze:'Bronze',Silver:'Silver',Gold:'Gold',Pro:'Pro'},nextLic:'To ',reqClean:'Clean laps',reqPace:'Pace (avg of best 3)',reqRate:'Clean rate',maxLic:'Top level. A licence never goes down.',
+  perks:{Rookie:'Ghost of the weekly best in the HUD',Bronze:'Ghost of your own best + sector deltas',Silver:'+1 session a day',Gold:'Standby priority + golden-hour slots (19:00–20:00)',Pro:'Wildcard-eligible, sets the weekly challenge'},
+  perkNext:'Unlocks: ',perkNow:'Your perk: ',chalName:'30% power',chalDesc:'Power capped at 30%: carrying speed through the corners wins, not throttle.',yourBest:'Your best',leader:'Leader',daysLeft:'days left',
+  wildcard:'Wildcard',wildNote:'The fastest Free driver of the week (Silver+) gets a free entry to the next league round and a month of Amateur.',
+  sumLaps:'Laps',sumClean:'Clean',sumBest:'Best',ghost:'vs ghost',levelUp:'Licence up: ',moreSlots:'All slots today',less:'Next 90 minutes only',book:'Book',dTook:'Your slot: ',dCap:'You have used today\'s sessions.',dFuture:'On Free you take an open slot that starts within 15 minutes. Paid plans can book ahead.',dNoCons:'Under 18 needs a guardian\'s consent to drive.',dSame:'You already drive at that time.',
+  sessNext:'Your next session',sessLive:'Driving',startNow:'Start session',endNow:'End',sessDone:'Session over. Battery swap, the car goes back to the pit.',car:'Car',
+  drules:['<b>5 minutes per session</b> + 3 for a battery swap. The pack lasts 8–10 min, so it never sags mid-session (a weak pack = higher latency).','<b>Free:</b> up to 2 sessions a day, open slots only, right now.','<b>Paid plans (any tier):</b> up to 4 a day, book up to 24 h ahead, booked slots come first.','Not there within 60 s? The slot is released. A technical fault does not count.'],
+  planAm:"Amateur",planPro:"Pro",planElite:"Elite",choose:"Join",pathT:"The road to a title",przWorld:"prize target: World Champion",przReg:"prize target: Regional Champion",demoPlan:"Demo: show me as",path:["<b>Simulator:</b> 10 clean laps in a row unlock qualifying. A simulator time never sets a tier.", "<b>Qualifying:</b> three attempts on the real track, the same car for everyone. Pace = average of your best 5 laps, as % of the reference time.", "<b>Tier choice:</b> up to 103% Elite only, 103–110% Pro or Elite, over 110% any tier. You may choose up, never down.", "<b>Monthly league:</b> heats of 4 cars, 5 minutes. Points only against drivers of your tier.", "<b>Regional championship:</b> the top 16 of each tier in each region.", "<b>World championship:</b> the regional champions, three separate finals. The Amateur and Pro World Champions move up a tier next season."],amFeat:["Simulator: 10 h / month", "1 qualifying / month", "Amateur league, rating and championship", "Free drive: up to 4 a day, book up to 24 h ahead"],proFeat:["Unlimited simulator", "2 qualifyings / month", "Pro league", "Lap and video analysis, 1 track hour / month"],elFeat:["Unlimited simulator", "4 qualifyings / month", "Elite league", "8 track hours / month, personal coach and telemetry", "Broadcast priority (camera time, never grid position)"],
+  plans:'Plans',curPlan:'Your plan',perMonth:'/ month',chosen:'Active',
+  fFeat:['Free drive on an open slot','Up to 2 sessions a day, 5 min each','Standings, results, watch races'],fNo:['League race entry'],
+  rFeat:['Everything in Free','Up to 4 sessions a day, book ahead','League races, rating and championship','Cash-prize races: 18+, after legal sign-off'],
+  payNote:'Pilot: payments are not live, nothing is charged. Price and cash prizes are pending review by an attorney and an accountant (gambling and consumer law). Prizes are targets: a prize is shown as guaranteed only once its money is in escrow or under a sponsor contract. Cancel anytime.',
+  payOff:'Payments are not live yet (pilot). Nothing was charged.',demoRacer:'Demo: show me as a Racer subscriber',
+  lockRace:'League races need a plan (Amateur $19, Pro $34 or Elite $219 / month) and qualifying. Free drive is open to everyone.',toPlans:'See plans',
+  prizeTag:'Cash prizes: pending legal review',heat:'Heat',band:'Latency band',notElig:'Not eligible (latency over 60 ms or not measured): ',
+  standings:'Championship',drivers:'Drivers',teams:'Teams',afterR:'After round ',legend:'25-18-15-12-10-8 in the A-final, +1 pole, +1 fastest lap. Teams: best 2 drivers per round.',
+  flags:'Flags',startSeq:'Start sequence',precheck:'Pre-heat check',decisions:'Decisions log',dType:'Type',dCar:'Car',dLap:'Lap',dWhat:'Decision',dEv:'Evidence',evPh:'Clip id / telemetry window',dSave:'Log decision',dNoEv:'Without evidence the decision is logged as "no action".',
+  register:'Driver registration',rName:'Display name',namePh:'First name or nickname',rNum:'Car number',rYear:'Birth year',rTeam:'Team',rSerial:'Chassis serial',rPhone:'Phone model',phonePh:'e.g. Pixel 8',
+  rContact:'Phone or email for contact',contactPh:'Stored on this device only',contactNote:'Never shown to anyone. Public lists show the display name and number only.',
+  consent:'I am the parent or guardian and approve participation. Required under 18.',rSubmit:'Register for the season',regNote:'Demo: data stays on this device only. No payment, no messages sent, nothing published.',
+  entry:'Entry list',reset:'Reset demo data',none:'No team',
+  eName:'Enter a display name (2–14 characters).',eNum:'Car number 1–99 that is not taken.',eYear:'Birth year is not valid.',eConsent:'Under 18 needs a guardian\'s consent.',eSerial:'Chassis serial as S43-0000.',
+  okReg:'You are registered. Number ',okReg2:' is yours for the season.',
+  princ:['<b>Latency is the only criterion:</b> 60 ms max per driver, 20 ms max spread within a heat.','<b>AEQUITAS:</b> every S-43 is identical, seals are checked before every heat.','<b>Driven from the driver\'s own phone.</b>','<b>Israel first.</b>'],
+  pc:['Motor and battery seals intact','Battery ≥ 3.9 V, no swelling','Wheelbase and magnet height as at tech','Firmware hash matches the event release','Video channel matches, clean picture','Steering, throttle, brake respond; PING ≤ 60 ms'],
+  pass:'PASS',fail:'OPEN',ready:'READY',
+  fl:{green:'Green',yellow:'Yellow',red:'Red',blue:'Blue',black:'Black',chequered:'Chequered'},
+  fbt:{green:'Green flag: racing',yellow:'Yellow: no overtaking',red:'Red flag: all cars stop',blue:'Blue: let the faster car by',black:'Black flag: disqualified',chequered:'Chequered flag: finish'},
+  ty:{penalty:'Penalty',flag:'Flag',technical_yellow:'Technical yellow',no_action:'No action'},
+  wh:{p3:'+3 s: jump start',p5y:'+5 s: overtaking under yellow',p5c:'+5 s: causing a collision',lapdel:'Lap deleted: track cut',dsq:'DSQ: illegal part or firmware',warn:'Warning'},
+  s:{tech:'Tech inspection + latency check',prac:'Practice group ',qual:'Qualifying group ',heat:'Pre-heat check + Heat ',bf:'B-final',af:'A-final',res:'Results + standings'},
+  grid:'Grid',ch:'CH',lat:'Latency'}
+};
+let L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('vx_lang')||'he';
+const t=k=>T[L][k];
+
+/* ---------- league logic: mirrors scripts/heats.py + scripts/standings.py ---------- */
+const MAX_CARS=6,LAT_MAX=60,LAT_BAND=20,A_PTS=[25,18,15,12,10,8],B_PTS=[6,5,4,3,2,1];
+const SLOT={tech:2,practice:3,qual:5,heat:5,final:7,turn:3};
+function seedOrder(ds){return [...ds].sort((a,b)=>((a.qual_ms==null)-(b.qual_ms==null))||((a.qual_ms||0)-(b.qual_ms||0))||((a.latency_ms??999)-(b.latency_ms??999))||(a.id<b.id?-1:a.id>b.id?1:0))}
+function snake(order,n){const h=Array.from({length:n},()=>[]);order.forEach((d,i)=>{const r=Math.floor(i/n),k=i%n;h[r%2===0?k:n-1-k].push(d)});return h}
+const band=h=>h.length?Math.max(...h.map(d=>d.latency_ms))-Math.min(...h.map(d=>d.latency_ms)):0;
+const vr=h=>{const l=h.map(d=>d.latency_ms),m=l.reduce((a,b)=>a+b,0)/l.length;return l.reduce((a,x)=>a+(x-m)**2,0)};
+const clash=h=>{const tm=h.map(d=>d.team).filter(Boolean);return tm.length-new Set(tm).size};
+const cost=hs=>[hs.reduce((a,h)=>a+Math.max(0,band(h)-LAT_BAND),0),hs.reduce((a,h)=>a+clash(h),0),hs.reduce((a,h)=>a+vr(h),0)];
+const lt=(a,b)=>{for(let i=0;i<a.length;i++){if(a[i]<b[i])return true;if(a[i]>b[i])return false}return false};
+function improve(heats){for(let it=0;it<200;it++){const c0=cost(heats);if(c0[0]===0&&c0[1]===0)break;let best=null;
+  for(let a=0;a<heats.length;a++)for(let b=a+1;b<heats.length;b++)for(let i=0;i<heats[a].length;i++)for(let j=0;j<heats[b].length;j++){
+   const hs=heats.map(h=>[...h]);[hs[a][i],hs[b][j]]=[hs[b][j],hs[a][i]];const c=cost(hs);if(lt(c,c0)&&(!best||lt(c,best[0])))best=[c,hs]}
+  if(!best)break;heats=best[1]}return heats}
+function allocate(drivers,channels=['R1','R2','R3','R4','R5','R6']){
+  const ok=drivers.filter(d=>d.latency_ms!=null&&d.latency_ms<=LAT_MAX),out=drivers.filter(d=>!ok.includes(d)).map(d=>d.id);
+  const n=Math.max(1,Math.ceil(ok.length/MAX_CARS)),order=seedOrder(ok),rank=new Map(order.map((d,i)=>[d.id,i]));
+  const hs=improve(snake(order,n)).map(h=>[...h].sort((a,b)=>rank.get(a.id)-rank.get(b.id)));
+  return {heats:hs.map((h,i)=>({heat:i+1,band_ms:band(h),band_ok:band(h)<=LAT_BAND,cars:h.map((d,k)=>({driver:d.id,channel:channels[k],grid:k+1}))})),not_eligible:out}}
+function schedule(start,nDrivers,nHeats){let [h,m]=start.split(':').map(Number),tm=h*60+m;const rows=[];
+  const add=(k,arg,min)=>{rows.push({at:tm,k,arg,min});tm+=min+SLOT.turn};
+  add('tech','',SLOT.tech*nDrivers);for(let i=1;i<=nHeats;i++)add('prac',i,2*SLOT.practice);for(let i=1;i<=nHeats;i++)add('qual',i,SLOT.qual);
+  for(let i=1;i<=nHeats;i++)add('heat',i,SLOT.heat);if(nDrivers>MAX_CARS)add('bf','',SLOT.final);add('af','',SLOT.final);add('res','',5);return rows}
+function eventPoints(ev){const pts={},places={};
+  for(const [key,tab] of [['final_a',A_PTS],['final_b',B_PTS]])for(const r of ev[key]||[]){const st=r.status||'fin';
+    let p=st==='fin'&&r.pos<=tab.length?tab[r.pos-1]:0;if(key==='final_a'&&st==='fin'&&r.fastest)p+=1;if(st!=='dsq'&&ev.pole===r.driver)p+=1;
+    pts[r.driver]=(pts[r.driver]||0)+p;if(key==='final_a'&&st==='fin')places[r.driver]=r.pos}return [pts,places]}
+function standings(events){const per={},places={};events.forEach((ev,i)=>{const [p,pl]=eventPoints(ev);
+   for(const d of new Set([...Object.keys(p),...Object.keys(per)])){(per[d]=per[d]||Array(i).fill(0)).push(p[d]||0)}
+   for(const [d,v] of Object.entries(pl))(places[d]=places[d]||[]).push(v)});
+  const lastPl=events.length?eventPoints(events[events.length-1])[1]:{};
+  return Object.entries(per).map(([d,l])=>{l=l.concat(Array(events.length-l.length).fill(0));
+    const total=l.reduce((a,b)=>a+b,0)-(events.length>=6?Math.min(...l):0);
+    return {driver:d,points:total,rounds:l,hist:[1,2,3,4,5,6].map(k=>(places[d]||[]).filter(x=>x===k).length),last:lastPl[d]??99}})
+   .sort((a,b)=>b.points-a.points||cmpHist(a,b)||a.last-b.last||(a.driver<b.driver?-1:1))}
+function cmpHist(a,b){for(let i=0;i<6;i++)if(a.hist[i]!==b.hist[i])return b.hist[i]-a.hist[i];return 0}
+function teamStandings(rows,teams){const by={};for(const r of rows){const tm=teams[r.driver];if(tm)(by[tm]=by[tm]||[]).push(r.rounds)}
+  return Object.entries(by).map(([tm,ls])=>({team:tm,points:ls[0].map((_,i)=>ls.map(l=>l[i]).sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0)).reduce((a,b)=>a+b,0)}))
+   .sort((a,b)=>b.points-a.points||(a.team<b.team?-1:1))}
+
+/* ---------- data (fictional demo; localStorage only) ---------- */
+const KEY='vexar_league_v1';
+const TEAMS=[{id:'volt',name:'Volt Apex',c:'#E4FF00'},{id:'blue',name:'Signal Blue',c:'#0088FF'},{id:'apex',name:'Apex 43',c:'#ff7a1a'}];
+function seed(){return {
+  event:{name:{he:'סיבוב 3 · מרכז',en:'Round 3 · Central'},venue:{he:'אולם ספורט, תל אביב',en:'Sports hall, Tel Aviv'},date:'2027-03-12',start:'10:00'},
+  me:'VXR_01',myPlan:'free',myAge:34,
+  day:null,session:null,
+  drivers:[
+   {id:'VXR_MAX',name:'Max',no:7,team:'volt',latency_ms:35,qual_ms:13940},{id:'HAM_32',name:'Lior',no:32,team:'blue',latency_ms:41,qual_ms:14010},
+   {id:'VXR_01',name:'Asaf',no:1,team:'volt',latency_ms:38,qual_ms:14120},{id:'TAL_3',name:'Tal',no:3,team:'apex',latency_ms:66,qual_ms:14200},
+   {id:'ALO_FPV',name:'Alon',no:14,team:'apex',latency_ms:52,qual_ms:14390},{id:'ROI_11',name:'Roi',no:11,team:'blue',latency_ms:58,qual_ms:14550},
+   {id:'NOA_7',name:'Noa',no:27,team:null,latency_ms:44,qual_ms:14600},{id:'YAEL_9',name:'Yael',no:9,team:null,latency_ms:40,qual_ms:14800}],
+  results:[
+   {pole:'HAM_32',final_a:[{driver:'HAM_32',pos:1,status:'fin',fastest:true},{driver:'VXR_MAX',pos:2,status:'fin'},{driver:'VXR_01',pos:3,status:'fin'},{driver:'ALO_FPV',pos:4,status:'fin'},{driver:'ROI_11',pos:5,status:'fin'},{driver:'NOA_7',pos:6,status:'dnf'}],final_b:[{driver:'YAEL_9',pos:1,status:'fin'},{driver:'TAL_3',pos:2,status:'fin'}]},
+   {pole:'VXR_01',final_a:[{driver:'VXR_01',pos:1,status:'fin'},{driver:'VXR_MAX',pos:2,status:'fin',fastest:true},{driver:'HAM_32',pos:3,status:'fin'},{driver:'NOA_7',pos:4,status:'fin'},{driver:'YAEL_9',pos:5,status:'fin'},{driver:'ALO_FPV',pos:6,status:'fin'}],final_b:[{driver:'ROI_11',pos:1,status:'fin'},{driver:'TAL_3',pos:2,status:'fin'}]}],
+  flag:'none',checks:{},log:[
+   {time:'10:58:12',session:'heat_1',lap:3,type:'technical_yellow',car:11,what:'',ev:'PING 140 ms · 2.4 s'},
+   {time:'11:04:32',session:'heat_2',lap:7,type:'penalty',car:14,what:'p5y',ev:'RC-cam 0412'}]}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+/* ---------- free-drive slots: mirrors scripts/slots.py ---------- */
+const SESSION=5,TURN=3,CAP={free:2,amateur:4,pro:4,elite:4},CARS=['C1','C2'],DAY={open:'16:00',close:'20:00'};
+const toM=x=>{const [h,m]=x.split(':').map(Number);return h*60+m},toH=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+function makeSlots(){const out=[];for(let t=toM(DAY.open);t+SESSION<=toM(DAY.close);t+=SESSION+TURN)for(const c of CARS)out.push({car:c,at:toH(t),user:null,kind:null});return out}
+function demoDay(){const sl=makeSlots(),occ=[[0,0,'HAM_32'],[0,1,'NOA_7'],[1,0,'VXR_MAX'],[2,1,'YAEL_9'],[3,0,'ROI_11'],[4,0,'HAM_32'],[4,1,'ALO_FPV'],[6,1,'VXR_MAX'],[9,0,'TAL_3'],[12,1,'HAM_32'],[15,0,'NOA_7']];
+  for(const [r,c,u] of occ){const s=sl[r*CARS.length+c];s.user=u;s.kind='booked'}return sl}
+const DEMO_NOW=toM('16:26'); // demo clock inside opening hours
+const myPlan=()=>S.myPlan==='racer'?'amateur':S.myPlan;   // 'racer' (v0.2) became Amateur
+const paid=p=>p!=='free';
+const planName=p=>t({free:'planFree',amateur:'planAm',pro:'planPro',elite:'planElite'}[p]);
+const canDrive=()=>S.myAge>=18||!!S.myConsent;
+const usedToday=()=>S.day.filter(s=>s.user===S.me).length;
+const capToday=()=>CAP[myPlan()]+(['Silver','Gold','Pro'].includes(licence(myLaps()).lv)?1:0);
+function takeSlot(s){const plan=myPlan(),m=toM(s.at);
+  if(!canDrive())return t('dNoCons');
+  if(usedToday()>=capToday())return t('dCap');
+  if(s.user||m<DEMO_NOW)return t('taken');
+  if(S.day.some(x=>x.user===S.me&&x.at===s.at))return t('dSame');
+  if(plan==='free'&&m>DEMO_NOW+15)return t('dFuture');
+  s.user=S.me;s.kind=paid(plan)&&m>DEMO_NOW+15?'booked':'standby';save();return ''}
+/* ---------- incentives: mirrors scripts/progress.py ---------- */
+const REF=14000,LADDER=[['Rookie',null,0,0],['Bronze',1.2,10,0],['Silver',1.1,30,.7],['Gold',1.05,60,.8],['Pro',1.02,100,.85]];
+const lapValid=l=>l.ping<=LAT_MAX&&l.s.length===3,lapClean=l=>lapValid(l)&&!l.reset&&!l.cut;
+function licence(laps){const v=laps.filter(lapValid),c=v.filter(lapClean),rec=v.slice(-50),rate=rec.length?rec.filter(lapClean).length/rec.length:0;
+  const b3=c.map(l=>l.t).sort((a,b)=>a-b).slice(0,3),pace=b3.length===3?b3.reduce((a,b)=>a+b,0)/3/REF:null;let lv='Rookie';
+  for(const [n,p,k,r] of LADDER.slice(1))if(pace!==null&&pace<=p&&c.length>=k&&rate>=r)lv=n;
+  const i=LADDER.findIndex(x=>x[0]===lv);return {lv,clean:c.length,rate,pace,next:LADDER[i+1]||null}}
+function weeklyBoard(){const best={};for(const l of S.laps)if(lapClean(l)){const b=best[l.d];if(!b||l.t<b.t||(l.t===b.t&&l.ts<b.ts))best[l.d]=l}
+  const rank=Object.values(best).sort((a,b)=>a.t-b.t||a.ts-b.ts),cl=S.laps.filter(lapClean);
+  const owners=[0,1,2].map(i=>cl.reduce((w,l)=>!w||l.s[i]<w.s[i]||(l.s[i]===w.s[i]&&l.ts<w.ts)?l:w,null));return {rank,owners}}
+function rng(seed){return ()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
+function demoLaps(){const r=rng(43),laps=[];let ts=0;
+  const prof={VXR_MAX:[13900,140,.92,'racer'],HAM_32:[13950,90,.9,'racer'],VXR_01:[14700,27,.9,'free'],NOA_7:[14350,70,.85,'free'],YAEL_9:[14250,80,.84,'free'],ALO_FPV:[14500,40,.7,'racer'],ROI_11:[14900,35,.66,'free']};
+  for(const [d,[base,n,cr,plan]] of Object.entries(prof))for(let i=0;i<n;i++){const t=Math.round(base+r()*900*(1-i/n*0.5)),a=Math.round(t*(.32+r()*.02)),b=Math.round(t*(.35+r()*.02));
+    laps.push({d,t,s:[a,b,t-a-b],ping:r()<.04?72:Math.round(32+r()*20),reset:r()>cr,cut:false,ts:ts++,plan})}
+  return laps}
+function myLaps(){return S.laps.filter(l=>l.d===S.me)}
+function raceEligible(){return paid(myPlan())&&canDrive()}
+if(!S.day)S.day=demoDay();if(!S.laps)S.laps=demoLaps();if(!S.myPlan)S.myPlan='free';if(S.myAge==null)S.myAge=34;
+const byId=id=>S.drivers.find(d=>d.id===id);
+const team=id=>TEAMS.find(x=>x.id===id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+
+/* ---------- render ---------- */
+function applyLang(){document.documentElement.lang=L;document.documentElement.dir=L==='he'?'rtl':'ltr';$('#lang').textContent=L==='he'?'EN':'עב';
+  document.querySelectorAll('[data-k]').forEach(e=>{const v=t(e.dataset.k);if(typeof v==='string')e.textContent=v});
+  document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));renderAll()}
+function fmt(min){return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0')}
+let ALLOC;
+function renderEvent(){const ev=S.event;$('#evname').textContent=ev.name[L];$('#heroName').textContent=ev.name[L];$('#heroDate').textContent=ev.date.split('-').reverse().join('.')+' · '+ev.start;$('#heroVenue').textContent=ev.venue[L];
+  $('#princ').innerHTML=t('princ').map(x=>'<div>'+x+'</div>').join('');
+  const rows=schedule(ev.start,S.drivers.length,ALLOC.heats.length),nowIdx=5; // demo clock: running at row 5
+  const s=t('s');$('#sched').innerHTML=rows.map((r,i)=>`<li class="${i<nowIdx?'done':i===nowIdx?'now':''}"><span class="t n">${fmt(r.at)}</span><span>${esc(s[r.k]+(r.arg||''))}</span>${i===nowIdx?'<span class="live">LIVE</span>':`<span class="n" style="color:var(--mute);font-size:12px">${r.min}′</span>`}</li>`).join('');
+  const me=byId(S.me);let mine=null;ALLOC.heats.forEach(h=>h.cars.forEach(c=>{if(c.driver===S.me)mine={h,c}}));
+  const latOk=me&&me.latency_ms<=LAT_MAX;
+  if(!raceEligible()){$('#my').innerHTML=`<div class="lock" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span>${esc(t('lockRace'))}</span><button class="cta sec" type="button" style="width:auto;padding:0 14px;margin-inline-start:auto" onclick="show('reg')">${t('toPlans')}</button></div>`;cd();return}
+  $('#my').innerHTML=mine?`<span class="pos">P${mine.c.grid}</span><span class="lbl">${t('heat')} ${mine.h.heat} · #${me.no} ${esc(me.name)}</span><span class="chip ch">${t('ch')} ${mine.c.channel}</span>
+   <span><span class="chip ${latOk?'ok':'bad'}">${t('lat')} <span class="n">${me.latency_ms} ms</span></span> <span class="chip">${t('band')} <span class="n">${mine.h.band_ms} ms</span></span></span>`
+   :`<span class="lbl" style="grid-column:1/-1">${esc(t('notElig'))}</span>`;
+  cd()}
+function renderHeats(){$('#heats').innerHTML=ALLOC.heats.map(h=>`<div class="panel chamf heat">
+   <div class="heat-h"><b>${t('heat')} ${h.heat}</b><span class="band"><span class="cap">${t('band')}</span><span class="meter ${h.band_ok?'':'over'}"><i style="width:${Math.min(100,h.band_ms/LAT_BAND*100)}%"></i></span><span class="n">${h.band_ms}/${LAT_BAND} ms</span></span></div>
+   <div class="slots">${h.cars.map(c=>{const d=byId(c.driver),tm=team(d.team);return `<div class="slot"><span class="stripe" style="background:${tm?tm.c:'var(--faint)'}"></span>
+     <div class="p">P${c.grid}</div><div class="num">#${d.no}</div><div class="nm">${esc(d.name)}</div>
+     <div class="row"><span class="chip ch">${c.channel}</span><span class="chip n ${d.latency_ms<=LAT_MAX?'ok':'bad'}">${d.latency_ms} ms</span></div></div>`}).join('')}</div></div>`).join('');
+  $('#notelig').textContent=ALLOC.not_eligible.length?t('notElig')+ALLOC.not_eligible.map(id=>'#'+byId(id).no+' '+byId(id).name).join(', '):''}
+let SV='d';
+function renderStand(){const rows=standings(S.results);$('#standSub').textContent=t('afterR')+S.results.length;
+  $('#sD').setAttribute('aria-pressed',SV==='d');$('#sT').setAttribute('aria-pressed',SV==='t');
+  if(SV==='d'){const lead=rows[0]?rows[0].points:0;
+    $('#tower').innerHTML=rows.map((r,i)=>{const d=byId(r.driver),tm=team(d.team);return `<li><span class="ps">${i+1}</span><span class="tm" style="background:${tm?tm.c:'var(--faint)'}"></span><span class="no">#${d.no}</span>
+      <span class="who">${esc(d.name)}<small>${tm?esc(tm.name):t('none')}</small></span><span class="pts">${r.points}</span><span class="gap n">${i?'−'+(lead-r.points):'—'}</span></li>`}).join('')}
+  else{const tr=teamStandings(rows,Object.fromEntries(S.drivers.filter(d=>d.team).map(d=>[d.id,d.team]))),lead=tr[0]?tr[0].points:0;
+    $('#tower').innerHTML=tr.map((r,i)=>{const tm=team(r.team);return `<li><span class="ps">${i+1}</span><span class="tm" style="background:${tm.c}"></span><span class="no"></span>
+      <span class="who">${esc(tm.name)}<small>${S.drivers.filter(d=>d.team===r.team).map(d=>'#'+d.no).join(' ')}</small></span><span class="pts">${r.points}</span><span class="gap n">${i?'−'+(lead-r.points):'—'}</span></li>`}).join('')}}
+const FLAGS=[['green','g'],['yellow','y'],['red','r'],['blue','b'],['black','k'],['chequered','c']];
+function renderRC(){const fl=t('fl');$('#flags').innerHTML=FLAGS.map(([f,c])=>`<button type="button" class="fl ${c}" data-f="${f}" aria-pressed="${S.flag===f}"><i></i>${fl[f]}</button>`).join('');
+  const h=ALLOC.heats[1]||ALLOC.heats[0];$('#pcHeat').textContent=t('heat')+' '+h.heat;
+  let opened=false;$('#checks').innerHTML=h.cars.map(c=>{const d=byId(c.driver),st=S.checks[d.id]||[],n=st.filter(Boolean).length,ok=n===6,op=!ok&&!opened;if(op)opened=true;
+    return `<details class="car"${op?' open':''}><summary><span class="num">#${d.no}</span><span>${esc(d.name)}</span><span class="chip ch">${c.channel}</span><span class="st chip ${ok?'ok':'bad'}">${ok?t('ready'):n+'/6'}</span></summary>
+     <ul>${t('pc').map((x,i)=>`<li><label><input type="checkbox" data-d="${d.id}" data-i="${i}" ${st[i]?'checked':''}>${esc(x)}</label></li>`).join('')}</ul></details>`}).join('');
+  const ty=t('ty'),wh=t('wh');
+  $('#dType').innerHTML=Object.keys(ty).map(k=>`<option value="${k}">${ty[k]}</option>`).join('');
+  $('#dWhat').innerHTML=Object.keys(wh).map(k=>`<option value="${k}">${wh[k]}</option>`).join('');
+  $('#dCar').innerHTML=S.drivers.map(d=>`<option value="${d.no}">#${d.no} ${esc(d.name)}</option>`).join('');
+  $('#log').innerHTML=[...S.log].reverse().map(e=>`<li><span class="when">${e.time}<br>L${e.lap}</span><span class="what"><span class="ty ${e.type}">${ty[e.type]}</span>${e.car?'#'+e.car+' ':''}${e.what?esc(wh[e.what]):''}</span><span class="ev">${esc(e.ev||'')} · ${esc(e.session)}</span></li>`).join('');
+  renderFlagBar()}
+function renderFlagBar(){$('#fb').dataset.f=S.flag;$('#fbt').textContent=S.flag==='none'?'':t('fbt')[S.flag]}
+function renderReg(){$('#rTeam').innerHTML=`<option value="">${t('none')}</option>`+TEAMS.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  $('#entry').innerHTML=[...S.drivers].sort((a,b)=>a.no-b.no).map(d=>{const tm=team(d.team);return `<li><span class="ps" style="background:var(--panel2);color:var(--ink)">#${d.no}</span><span class="tm" style="background:${tm?tm.c:'var(--faint)'}"></span><span class="no"></span><span class="who">${esc(d.name)}<small>${tm?esc(tm.name):t('none')}</small></span><span></span><span class="gap n">${d.latency_ms!=null?d.latency_ms+' ms':'—'}</span></li>`}).join('')}
+let SHOWALL=false;
+function renderDrive(){const plan=myPlan(),used=usedToday();
+  $('#dhead').innerHTML=`<span><span class="cap">${t('curPlan')}</span><br><b style="font-size:20px">${planName(plan)}</b></span><span style="text-align:end"><span class="cap">${t('sessToday')}</span><br><span class="big n">${used}/${capToday()}</span></span>`;
+  $('#dnow').textContent=toH(DEMO_NOW);
+  $('#drules').innerHTML=t('drules').map(x=>'<div style="margin-bottom:6px">'+x+'</div>').join('');
+  const g=$('#slotgrid');g.style.setProperty('--cars',CARS.length);
+  let h='<span></span>'+CARS.map(c=>`<span class="ch">${t('car')} ${c}</span>`).join('');
+  const all=[...new Set(S.day.map(s=>s.at))],times=SHOWALL?all:all.filter(a=>toM(a)+SESSION+TURN>DEMO_NOW-1&&toM(a)<=DEMO_NOW+90);
+  for(const at of times){h+=`<span class="tm">${at}</span>`;for(const c of CARS){const s=S.day.find(x=>x.at===at&&x.car===c),past=toM(at)+SESSION<=DEMO_NOW,i=S.day.indexOf(s);
+    if(s.user===S.me)h+=`<span class="sl mine${past?' past':''}">${t('mine')}</span>`;
+    else if(s.user)h+=`<span class="sl taken${past?' past':''}">${t('taken')}</span>`;
+    else if(toM(at)<DEMO_NOW)h+=`<span class="sl past">—</span>`;
+    else{const soon=toM(at)<=DEMO_NOW+15;h+=`<button type="button" class="sl open" data-i="${i}">${soon||paid(plan)?(soon?t('take'):t('book')):t('open')}</button>`}}}
+  if(times.length<all.length||SHOWALL)h+=`<button type="button" class="cta sec more" id="more">${SHOWALL?t('less'):t('moreSlots')+' ('+all.length+')'}</button>`;
+  g.innerHTML=h;const mb=$('#more');if(mb)mb.onclick=()=>{SHOWALL=!SHOWALL;renderDrive()};renderSess()}
+let TICK=null,SUMMARY=null;
+function endSession(){const before=licence(myLaps()).lv,r=rng(Date.now()%100000),ghost=weeklyBoard().rank[0],n=3;let ts=Math.max(...S.laps.map(l=>l.ts))+1;const add=[];
+  for(let i=0;i<n;i++){const t=Math.round(14300+r()*700),a=Math.round(t*.33),b=Math.round(t*.36);add.push({d:S.me,t,s:[a,b,t-a-b],ping:Math.round(34+r()*14),reset:i===1&&r()<.5,cut:false,ts:ts++,plan:myPlan()})}
+  S.laps.push(...add);S.session=null;const after=licence(myLaps()).lv,cl=add.filter(lapClean),best=cl.length?Math.min(...cl.map(l=>l.t)):null;
+  SUMMARY={n,clean:cl.length,best,ghost:best&&ghost?best-ghost.t:null,up:after!==before?after:null};save();renderAll()}
+const lt3=ms=>ms==null?'—':(ms/1000).toFixed(2);
+function renderSess(){const box=$('#sess'),mine=S.day.filter(s=>s.user===S.me&&toM(s.at)+SESSION>DEMO_NOW).sort((a,b)=>toM(a.at)-toM(b.at))[0];
+  if(S.session){const left=Math.max(0,Math.round((S.session.end-Date.now())/1000)),pct=left/(SESSION*60)*100;box.hidden=false;
+    box.innerHTML=`<span class="cap">${t('sessLive')} · ${t('car')} ${S.session.car}</span><span class="clock n">${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}</span><div class="prog ${left<60?'low':''}"><i style="width:${pct}%"></i></div><button class="cta sec" type="button" id="endS">${t('endNow')}</button>`;
+    $('#endS').onclick=()=>endSession();
+    if(left===0)endSession();
+    if(!TICK)TICK=setInterval(()=>{if(S.session)renderSess();else{clearInterval(TICK);TICK=null}},1000);return}
+  if(SUMMARY){box.hidden=false;const S2=SUMMARY;box.innerHTML=`<span class="cap">${t('sessDone')}</span>${S2.up?`<div class="levelup">${t('levelUp')}${t('lic')[S2.up]}</div>`:''}
+    <div class="sum"><div><b>${S2.n}</b><span>${t('sumLaps')}</span></div><div><b>${S2.clean}</b><span>${t('sumClean')}</span></div><div><b class="n">${lt3(S2.best)}</b><span>${t('sumBest')}</span></div></div>
+    ${S2.ghost!=null?`<div class="kv2"><span>${t('ghost')} <b class="n" style="color:${S2.ghost<=0?'var(--purple)':'var(--yellow)'}">${S2.ghost>0?'+':''}${(S2.ghost/1000).toFixed(2)}</b></span></div>`:''}
+    <button class="cta sec" type="button" id="okSum">OK</button>`;$('#okSum').onclick=()=>{SUMMARY=null;renderSess()};return}
+  if(!mine){box.hidden=true;return}
+  box.hidden=false;box.innerHTML=`<span class="cap">${t('sessNext')}</span><span style="display:flex;align-items:baseline;gap:12px"><span class="clock n">${mine.at}</span><span class="chip ch">${t('car')} ${mine.car}</span></span><button class="cta" type="button" id="startS">${t('startNow')}</button>`;
+  $('#startS').onclick=()=>{S.session={car:mine.car,end:Date.now()+SESSION*60e3};save();renderSess()}}
+function renderPlans(){const plan=myPlan();const li=(a,no)=>a.map(x=>`<li${no?' class="no"':''}>${esc(x)}</li>`).join('');
+  $('#path').innerHTML=t('path').map(x=>`<li><span>${x}</span></li>`).join('');
+  const usd=n=>'$'+n.toLocaleString('en-US');
+  // mirrors .claude/skills/vexar-league/scripts/tiers.py (RULES_VERSION 0.3): prizes are targets, not funded
+  const T=[['amateur',19,75000,7500,'amFeat'],['pro',34,150000,15000,'proFeat'],['elite',219,1000000,100000,'elFeat']];
+  const cur=p=>plan===p?`<span class="chip ok cur">${t('chosen')}</span>`:'';
+  $('#plans').innerHTML=`<div class="plan">${cur('free')}<span class="nm">${t('planFree')}</span><div class="price"><b>$0</b></div><ul>${li(t('fFeat'))}${li(t('fNo'),1)}</ul></div>`+
+   T.map(([k,pr,w,r,f])=>`<div class="plan ${k}">${cur(k)}<span class="nm">${planName(k)}</span><div class="price"><b>$${pr}</b><span>${t('perMonth')}</span></div>
+   <div class="prz"><b class="n">${usd(w)}</b><span>${t('przWorld')}</span><b class="n">${usd(r)}</b><span>${t('przReg')}</span></div>
+   <ul>${li(t(f))}</ul><button class="cta${k==='elite'?'':' sec'}" type="button" data-join="${k}">${t('choose')} ${planName(k)}</button><p class="err" role="status"></p></div>`).join('');
+  document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>{const m=b.nextElementSibling;m.style.color='var(--yellow)';m.textContent=t('payOff')});
+  const sel=$('#demoPlan');[...sel.options].forEach(o=>o.textContent=planName(o.value));sel.value=plan}
+function renderIncent(){const L1=licence(myLaps()),lic=t('lic'),pk=t('perks');
+  let req='';if(L1.next){const [n,p,k,r]=L1.next,pc=L1.pace?L1.pace*100:null;
+    const row=(lab,val,tgt,pct,ok)=>`<div><span>${lab}</span><span class="n ${ok?'ok':''}">${val} / ${tgt}</span><span class="prog"><i style="width:${Math.max(4,Math.min(100,pct))}%"></i></span></div>`;
+    req=`<span class="cap">${t('nextLic')}${lic[n]}</span><div class="req">${row(t('reqClean'),L1.clean,k,L1.clean/k*100,L1.clean>=k)}${row(t('reqPace'),pc?pc.toFixed(1)+'%':'—','≤'+(p*100).toFixed(0)+'%',pc?Math.min(100,(p*100)/pc*100):0,pc&&pc<=p*100)}${r?row(t('reqRate'),Math.round(L1.rate*100)+'%','≥'+r*100+'%',L1.rate/r*100,L1.rate>=r):''}</div>
+     <div class="perk">${t('perkNow')}<b>${pk[L1.lv]}</b><br>${t('perkNext')}<b>${pk[n]}</b></div>`}else req=`<div class="perk">${t('maxLic')}<br>${t('perkNow')}<b>${pk[L1.lv]}</b></div>`;
+  $('#lic').innerHTML=`<div class="lic-top"><span class="badge ${L1.lv}"><span>${lic[L1.lv]}</span></span><span class="n" style="color:var(--mute);font-size:13px">${L1.clean} ${t('reqClean')}</span></div>${req}`;
+  const W=weeklyBoard(),meBest=W.rank.find(l=>l.d===S.me);
+  $('#chal').innerHTML=`<span class="cap">${t('chalTitle')}</span><span class="tw">${t('chalName')}</span><p style="font-size:14px">${t('chalDesc')}</p><div class="kv2"><span>${t('yourBest')}<b class="n">${meBest?lt3(meBest.t):'—'}</b></span><span>${t('leader')}<b class="n">${W.rank[0]?lt3(W.rank[0].t):'—'}</b></span><span>${t('daysLeft')}<b class="n">3</b></span></div>`;
+  $('#owners').innerHTML=W.owners.map((l,i)=>{if(!l)return '';const d=byId(l.d);return `<div class="own"><span class="s">S${i+1}</span><span class="no">#${d.no}</span><span class="nm">${esc(d.name)}</span><span class="t">${lt3(l.s[i])}</span></div>`}).join('');
+  const lic2={};S.drivers.forEach(d=>lic2[d.id]=licence(S.laps.filter(l=>l.d===d.id)).lv);
+  const wild=W.rank.find(l=>l.plan==='free'&&['Silver','Gold','Pro'].includes(lic2[l.d]));
+  $('#wk').innerHTML=W.rank.slice(0,6).map((l,i)=>{const d=byId(l.d),tm=team(d.team);return `<li${l.d===S.me?' style="outline:1px solid var(--volt)"':''}><span class="ps">${i+1}</span><span class="tm" style="background:${tm?tm.c:'var(--faint)'}"></span><span class="who">#${d.no} ${esc(d.name)}<small>${lic[lic2[d.id]]}</small></span><span>${wild&&wild.d===l.d?`<span class="wild">${t('wildcard')}</span>`:''}</span><span class="pts n" style="font-size:16px">${lt3(l.t)}</span></li>`}).join('')+`<li style="display:block;height:auto;padding:10px 12px;font-size:12px;color:var(--mute)">${t('wildNote')}</li>`;
+  const top=W.rank[0],td=top&&byId(top.d);$('#hof1').textContent=td?`AEQUITAS · #${td.no} ${td.name.toUpperCase()}`:'AEQUITAS';$('#hof2').textContent=td?`${lt3(top.t)} · 03/2027 · VEXAR`:''}
+function renderAll(){ALLOC=allocate(S.drivers.filter(d=>d.id!==S.me||raceEligible()));renderDrive();renderIncent();renderPlans();renderEvent();renderHeats();renderStand();renderRC();renderReg()}
+
+/* ---------- interactions ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+function show(v){document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
+$('#lang').addEventListener('click',()=>{L=L==='he'?'en':'he';localStorage.setItem('vx_lang',L);applyLang()});
+$('#sD').addEventListener('click',()=>{SV='d';renderStand()});$('#sT').addEventListener('click',()=>{SV='t';renderStand()});
+$('#flags').addEventListener('click',e=>{const b=e.target.closest('.fl');if(!b)return;const f=b.dataset.f;S.flag=S.flag===f?'none':f;
+  if(S.flag!=='none'){S.log.push({time:new Date().toTimeString().slice(0,8),session:'heat_'+(ALLOC.heats[1]||ALLOC.heats[0]).heat,lap:0,type:'flag',car:0,what:'',ev:t('fl')[f]})}
+  save();renderRC()});
+$('#checks').addEventListener('change',e=>{const c=e.target;if(!c.dataset.d)return;const a=S.checks[c.dataset.d]=S.checks[c.dataset.d]||[];a[+c.dataset.i]=c.checked;save();renderRC()});
+$('#decForm').addEventListener('submit',e=>{e.preventDefault();const lap=parseInt($('#dLap').value,10);if(!(lap>=0&&lap<200)){$('#dErr').textContent=t('dLap')+' ?';return}
+  let type=$('#dType').value;const ev=$('#dEv').value.trim();if(!ev&&type==='penalty'){type='no_action';$('#dErr').textContent=t('dNoEv')}else $('#dErr').textContent='';
+  S.log.push({time:new Date().toTimeString().slice(0,8),session:'heat_'+(ALLOC.heats[1]||ALLOC.heats[0]).heat,lap,type,car:+$('#dCar').value,what:type==='penalty'?$('#dWhat').value:'',ev});save();renderRC()});
+async function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+let seqBusy=false;
+$('#startSeq').addEventListener('click',async()=>{if(seqBusy)return;seqBusy=true;const gs=[$('#g1'),$('#g2')];gs.forEach(g=>g.classList.remove('go'));
+  for(let i=0;i<5;i++){gs.forEach(g=>g.children[i].classList.add('on'));await sleep(1000)}
+  await sleep(700+Math.random()*1800);gs.forEach(g=>{[...g.children].forEach(s=>s.classList.remove('on'));g.classList.add('go')});S.flag='green';save();renderRC();seqBusy=false});
+$('#reg').addEventListener('submit',e=>{e.preventDefault();const name=$('#rName').value.trim(),no=parseInt($('#rNum').value,10),yr=parseInt($('#rYear').value,10),ser=$('#rSerial').value.trim().toUpperCase(),y=new Date().getFullYear();
+  const err=m=>{$('#rErr').textContent=m;$('#rOk').textContent=''};
+  if(name.length<2||name.length>14)return err(t('eName'));
+  if(!(no>=1&&no<=99)||S.drivers.some(d=>d.no===no))return err(t('eNum'));
+  if(!(yr>=y-90&&yr<=y-8))return err(t('eYear'));
+  if(y-yr<18&&!$('#rConsent').checked)return err(t('eConsent'));
+  if(!/^S43-\d{4}$/.test(ser))return err(t('eSerial'));
+  const id=name.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)+'_'+no;
+  S.drivers.push({id,name,no,team:$('#rTeam').value||null,latency_ms:null,qual_ms:null,serial:ser,phone:$('#rPhone').value.trim(),birth_year:yr,guardian_consent:$('#rConsent').checked,contact_private:$('#rContact').value.trim()});
+  save();$('#rErr').textContent='';$('#reg').reset();$('#consentRow').hidden=true;renderAll();$('#rOk').textContent=t('okReg')+no+t('okReg2')});
+$('#rYear').addEventListener('input',()=>{const yr=parseInt($('#rYear').value,10);$('#consentRow').hidden=!(yr>1900&&new Date().getFullYear()-yr<18)});
+$('#reset').addEventListener('click',()=>{S=seed();S.day=demoDay();S.laps=demoLaps();save();renderAll()});
+$('#slotgrid').addEventListener('click',e=>{const b=e.target.closest('.sl.open');if(!b)return;const s=S.day[+b.dataset.i],m=takeSlot(s);
+  $('#dmsg').style.color=m?'var(--red)':'var(--green)';$('#dmsg').textContent=m||t('dTook')+s.at+' · '+t('car')+' '+s.car;renderDrive()});
+$('#demoPlan').addEventListener('change',e=>{S.myPlan=e.target.value;save();renderAll()});
+const CD_T=Date.now()+7*60e3+42e3; // demo clock: the live heat's lights are ~8 min away
+function cd(){let s=Math.max(0,Math.round((CD_T-Date.now())/1000));$('#cd').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+setInterval(cd,1000);
+applyLang();
+const v0=new URLSearchParams(location.search).get('view');if(v0)show(v0);
+window.VX={allocate,standings,teamStandings,schedule,makeSlots,takeSlot,licence,weeklyBoard,state:()=>S};
+</script>
+</body>
+</html>

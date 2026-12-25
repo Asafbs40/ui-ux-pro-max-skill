@@ -1,0 +1,81 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>VEXAR app: design direction v3</title><style>
+/* VEXAR app, design direction 2026-12-25. ?s=drive|home|live|quali|win &lang=en|he &ad=1. Demo data. shots: showcase.js
+   Drive screen rules: Signal Blue is the accent, yellow only for flags, only values the league timing or the car really has. */
+@font-face{font-family:R;src:url(fonts/Rubik.ttf);font-weight:300 900}
+@font-face{font-family:R;src:url(fonts/Rubik-Italic.ttf);font-weight:300 900;font-style:italic}
+:root{--bg:#0C0E11;--v:#E4FF00;--b:#0088FF;--s:#D1D5DB;--c:#171b21;--l:#262c35;--m:#929aa6;--g:#27e07a;--r:#ff3b3b}
+*{box-sizing:border-box;margin:0}html,body{background:transparent}body{font-family:R;color:#fff;-webkit-font-smoothing:antialiased;padding:20px;width:max-content;font-variant-numeric:tabular-nums}
+.ph{position:relative;background:#050607;border-radius:58px;padding:9px;box-shadow:0 0 0 1.5px #5b626c,0 0 0 4px #1c2026,0 0 0 5px #444a53}
+.sc{position:relative;overflow:hidden;border-radius:49px;background:var(--bg)}
+.P .sc{width:390px;height:812px}.L .sc{width:844px;height:390px}
+.isl{position:absolute;background:#000;border-radius:20px;z-index:9}.P .isl{width:104px;height:30px;top:11px;left:143px}.L .isl{width:30px;height:104px;left:11px;top:143px}
+.i{font-style:italic}.k{font-size:12px;letter-spacing:.06em;color:var(--m);font-weight:500}[dir=rtl] .k{letter-spacing:0}
+svg{display:block}
+/* drive */
+.L .road{position:absolute;inset:0;background-size:cover;background-position:center}
+.L .fade{position:absolute;inset:0;background:linear-gradient(#0c0e11d9,#0c0e1100 34%)}
+.L .abs{position:absolute}.tw{left:54px;top:18px;width:172px}.tw div{display:flex;align-items:center;height:25px;gap:8px;font-size:13px;font-weight:500;padding:0 8px;background:#0c0e11a8}.tw div:first-child{border-radius:9px 9px 0 0}.tw div:last-child{border-radius:0 0 9px 9px}.tw .me{background:var(--b);font-weight:700}.tw b{width:11px}.tw i{width:3px;height:13px;border-radius:2px}.tw span:last-child{margin-inline-start:auto;font-weight:500}
+.clk{left:50%;top:14px;transform:translateX(-50%);text-align:center}.clk .t{font-size:44px;font-weight:700;line-height:1;font-style:italic;letter-spacing:-.02em}.d{display:inline-block;margin-top:5px;font-size:16px;font-weight:700;color:#04140a;background:var(--g);border-radius:7px;padding:2px 10px}
+.rt{right:32px;top:18px;text-align:right}.pos{font-size:52px;line-height:.86;font-weight:800;font-style:italic;letter-spacing:-.03em}.pos small{font-size:21px;font-weight:600;color:var(--s);letter-spacing:0}
+.lp{display:flex;gap:14px;margin-top:9px;font-size:13px;justify-content:flex-end}.lp span{color:var(--s)}.lp b{font-weight:700}
+.hood{position:absolute;left:0;bottom:0;width:844px;height:390px}
+.ad{position:absolute;left:0;right:0;bottom:19px;text-align:center}.ad .k{font-size:10px;color:#a9b0ba}.ad .n{font-size:40px;font-weight:800;font-style:italic;line-height:1.05;letter-spacing:-.01em}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;background:var(--r);border-radius:5px;padding:2px 7px}
+/* portrait */
+.st{position:absolute;top:0;left:0;right:0;height:52px;display:flex;justify-content:space-between;padding:16px 32px;font-size:15px;font-weight:600;z-index:8;direction:ltr}
+.hero{position:absolute;left:0;right:0;top:0;background-size:cover}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(#0c0e11b0,#0c0e1100 26%,#0c0e1100 52%,#0c0e11 98%)}
+.bd{position:absolute;left:22px;right:22px}.h1{font-size:43px;font-weight:800;font-style:italic;line-height:.98;letter-spacing:-.025em}[dir=rtl] .h1{font-size:40px;line-height:1.05}
+.v{color:var(--v)}.btn{height:62px;border-radius:18px;background:var(--v);color:#0c0e11;font-size:20px;font-weight:800;font-style:italic;display:flex;align-items:center;justify-content:center}
+.card{background:var(--c);border-radius:22px;padding:18px}.row{display:flex;align-items:center}.sb{justify-content:space-between}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.g3 .card{padding:14px}.big{font-size:27px;font-weight:800;font-style:italic;line-height:1.15}
+.li{display:flex;align-items:center;height:58px;gap:12px;padding:0 14px;border-radius:16px;font-size:17px;font-weight:600}.li .p{width:26px;font-size:23px;font-weight:800;font-style:italic}.li .n{font-size:12px;color:var(--m);font-weight:500}.li .x{margin-inline-start:auto;font-weight:600}.li.me{background:var(--v);color:#0c0e11}.li.me .n{color:#3b4200}
+.num{width:40px;height:30px;border-radius:9px;background:#262c35;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;font-style:italic}.me .num{background:#0c0e11;color:var(--v)}
+.tab{position:absolute;bottom:0;left:0;right:0;height:80px;background:#0c0e11f2;border-top:1px solid var(--l);display:flex;justify-content:space-around;padding-top:13px}.tab svg{width:26px;height:26px;stroke:#69717d;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tab .on svg{stroke:var(--v)}
+</style></head><body><script>
+const q=new URLSearchParams(location.search),s=q.get('s')||'home',he=q.get('lang')=='he',ad=q.get('ad')=='1',T=(a,b)=>he?b:a,R=q.get('r')||'../deck_kit/images/app/';
+const names=he?{a:'נועה',b:'את/ה',c:'מאיה',d:'איתן',e:'ליאו',f:'סם'}:{a:'NOA',b:'YOU',c:'MAYA',d:'ETHAN',e:'LEO',f:'SAM'};
+const pts=TRACK,X=pts.map(p=>p[0]),Y=pts.map(p=>p[1]),mx=Math.min(...X),My=Math.max(...Y),W=Math.max(...X)-mx,H=My-Math.min(...Y);
+const map=(w,car,acc,sw=2.6)=>{const k=w/W,P=pts.map(p=>[(p[0]-mx)*k,(My-p[1])*k]);return `<svg width="${w+16}" height="${H*k+16}" viewBox="-8 -8 ${w+16} ${H*k+16}"><polygon points="${P.map(p=>p.map(v=>v.toFixed(1))).join(' ')}" fill="none" stroke="#0c0e11" stroke-opacity=".6" stroke-width="${sw+3.5}" stroke-linejoin="round"/><polygon points="${P.map(p=>p.map(v=>v.toFixed(1))).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="${sw}" stroke-linejoin="round"/>${car.map(([i,c,r])=>`<circle cx="${P[i][0]}" cy="${P[i][1]}" r="${r}" fill="${c}" stroke="#0c0e11" stroke-width="1.5"/>`).join('')}</svg>`};
+const logo=(n,h)=>`<img src="../brand/src/v2/${n}.png" style="height:${h}px;display:block">`;
+const I={home:'<path d="M3 11 12 4l9 7v9H3z"/>',race:'<path d="M5 21V4h13l-3 4.5 3 4.5H5"/>',rank:'<path d="M4 20v-7h5v7M9 20V5h6v15M15 20v-10h5v10"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'};
+const tab=o=>`<div class="tab">${Object.keys(I).map(k=>`<div class="${k==o?'on':''}"><svg viewBox="0 0 24 24">${I[k]}</svg></div>`).join('')}</div>`;
+const stat=(a,b,c='')=>`<div class="card"><div class="k">${a}</div><div class="big ${c}" style="margin-top:5px"><bdi>${b}</bdi></div></div>`;
+let h='';
+if(s=='drive'){
+ const E=u=>.725-.032*(1-Math.pow(2*u-1,2)); let p='M0 390 '; for(let i=0;i<=60;i++)p+=`L${(i/60*844).toFixed(1)} ${(E(i/60)*390).toFixed(1)} `; const edge=p.slice(8); p+='L844 390Z';
+ h=`<div class="ph L"><div class="isl"></div><div class="sc" dir="ltr"><div class="road" style="background-image:url(${R}${q.get('bg')||'fpva.jpg'})"></div><div class="fade"></div>
+ <svg class="hood" viewBox="0 0 844 390"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4048"/><stop offset=".10" stop-color="#15181d"/><stop offset=".55" stop-color="#0c0e11"/><stop offset="1" stop-color="#07080a"/></linearGradient><radialGradient id="r" cx=".5" cy="0" r=".6"><stop offset="0" stop-color="#7f8a98" stop-opacity=".55"/><stop offset="1" stop-color="#7f8a98" stop-opacity="0"/></radialGradient></defs>
+ <path d="${p}" fill="url(#a)"/><path d="${p}" fill="url(#r)"/><path d="M${edge.slice(1)}" fill="none" stroke="#aab4c0" stroke-opacity=".8" stroke-width="1.4"/>
+ <path d="M262 390C276 340 290 306 306 279M582 390C568 340 554 306 538 279" stroke="#a9b4c2" stroke-opacity=".20" stroke-width="2" fill="none"/></svg>
+ <div class="abs tw">${[['1','','a',''],['2','','c','+0.42'],['3','','b','+0.88'],['4','','d','+2.05']].map((r,i)=>`<div class="${i==2?'me':''}"><b>${r[0]}</b><i style="background:${['#ff3b3b','#27e07a','#fff','#b06bff'][i]}"></i><span ${he?'dir="rtl"':''}>${names[r[2]]}</span><span>${r[3]||T('Leader','מוביל/ה')}</span></div>`).join('')}</div>
+ <div class="abs clk"><div class="t">0:18.64</div><div class="d">−0.31</div></div>
+ <div class="abs rt"><div class="pos">P3<small> /4</small></div><div class="lp"><span ${he?'dir="rtl"':''}>${T('Best','שיא')}</span><b>0:25.92</b></div><div class="lp" style="margin-top:3px"><span ${he?'dir="rtl"':''}>${T('Time left','נותרו')}</span><b>2:41</b></div></div>
+ <div class="abs" style="right:26px;top:120px">${map(118,[[118,'#ff3b3b',4],[104,'#0088FF',5.5],[111,'#27e07a',4],[84,'#b06bff',4]],0,2)}</div>
+ <svg class="abs" style="left:0;top:0" width="844" height="390"><g fill="none" stroke="#fff">
+ <rect x="52" y="308" width="176" height="56" rx="28" stroke-opacity=".35" stroke-width="1.5" fill="#0c0e11" fill-opacity=".5"/><path d="M72 330l-7 6 7 6M208 330l7 6-7 6" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+ <rect x="752" y="216" width="56" height="150" rx="28" stroke-opacity=".35" stroke-width="1.5" fill="#0c0e11" fill-opacity=".5"/></g>
+ <rect x="756" y="246" width="48" height="60" rx="24" fill="#0088FF" fill-opacity=".45"/><circle cx="118" cy="336" r="23" fill="#0088FF"/><circle cx="118" cy="336" r="9" fill="#fff"/><circle cx="780" cy="250" r="23" fill="#0088FF"/><circle cx="780" cy="250" r="9" fill="#fff"/><path d="M773 350h14" stroke="#ff3b3b" stroke-width="4" stroke-linecap="round"/></svg>
+ <div class="ad">${ad?`<div class="k" ${he?'dir="rtl"':''}>${T('VEXAR TITLE PARTNER','ספונסר ראשי של VEXAR')}</div><div class="n" ${he?'dir="rtl"':''}>${T('YOUR BRAND','המותג שלכם')}</div>`:`<div style="display:flex;justify-content:center">${logo('lockup_on_dark',62)}</div>`}</div>
+ </div></div>`}
+else{
+ const bar='<div class="st"><span>20:47</span><span></span></div>';
+ const live=T('LIVE','שידור חי');
+ const b={
+ home:()=>`<div class="hero" style="height:520px;background-image:url(${R}low.jpg);background-position:${q.get('hp')||'50% 50%'}"></div><div class="bd" style="top:62px">${logo('lockup_on_dark',40)}</div>
+  <div class="bd" style="top:388px"><div class="k" style="font-size:14px;color:var(--s)">${T('Heat 3, grid position 3','מקצה 3, מקום 3 בזינוק')}</div><div class="h1" style="margin-top:8px">${T('Lights out in','יוצאים לדרך בעוד')}<br><span class="v"><bdi>04:12</bdi></span></div></div>
+  <div class="bd" style="top:534px"><div class="g3">${stat(T('Your car','הרכב שלך'),'#07')}${stat(T('Rivals','יריבים'),'3')}${stat(T('Your best','השיא שלך'),'25.92')}</div><div class="btn" style="margin-top:16px">${T('Take the wheel','תפסו את ההגה')}</div></div>${tab('home')}`,
+ live:()=>`<div class="hero" style="height:262px;background-image:url(${R}live.jpg);background-position:50% 50%"></div><div class="bd" style="top:62px"><span class="live">${live}</span></div>
+  <div class="bd" style="top:204px"><div class="h1" style="font-size:34px">${T('Heat 3','מקצה 3')} <span class="v"><bdi>2:41</bdi></span></div></div>
+  <div class="bd" style="top:262px">${[['a','12','',''],['c','27','+0.42',''],['b','07','+0.88','me'],['d','31','+2.05','']].map((r,i)=>`<div class="li ${r[3]}"><span class="p">${i+1}</span><span class="num">${r[1]}</span><div>${names[r[0]]}<div class="n">${T('Best','שיא')} <bdi>${['25.71','25.84','25.92','26.88'][i]}</bdi></div></div><span class="x"><bdi>${r[2]||T('Leader','מוביל/ה')}</bdi></span></div>`).join('')}</div>
+  <div class="bd card" style="top:512px;height:204px"><div class="k">${T('Track map, live','מפת המסלול, בזמן אמת')}</div><div style="direction:ltr;display:flex;justify-content:center;margin-top:12px">${map(288,[[118,'#ff3b3b',6],[104,'#E4FF00',8],[111,'#27e07a',6],[84,'#b06bff',6]],0,3.4)}</div></div>${tab('race')}`,
+ quali:()=>{const L=[26.9,26.6,26.7,26.2,26.4,26.1,26.0,25.92],w=302,f=v=>116-(27.1-v)*78;return `<div class="bd" style="top:70px"><div class="k" style="font-size:14px">${T('Qualifying','מוקדמות')}</div><div class="h1" style="margin-top:6px">${T('You are getting','נהיית')}<br><span class="v">${T('faster','מהר יותר')}</span></div></div>
+  <div class="bd card" style="top:206px;height:216px"><div class="row sb"><span class="k">${T('Your last 8 laps','8 ההקפות האחרונות')}</span><span class="k"><bdi>${T('seconds','שניות')}</bdi></span></div><svg width="${w}" height="150" style="margin-top:12px;direction:ltr">${L.map((v,i)=>{const x=i*38+4,hh=30+(v-25.6)*62,best=i==7;return `<rect x="${x}" y="${128-hh}" width="26" height="${hh}" rx="7" fill="${best?'#E4FF00':i>2?'#0088FF':'#2f3742'}"/><text x="${x+13}" y="${120-hh}" text-anchor="middle" font-family="R" font-size="11" font-weight="600" fill="${best?'#E4FF00':'#D1D5DB'}">${v.toFixed(1)}</text>`}).join('')}<text x="0" y="146" font-family="R" font-size="11" fill="#929aa6">${T('First','ראשונה')}</text><text x="${w}" y="146" text-anchor="end" font-family="R" font-size="11" fill="#929aa6">${T('Best','שיא')}</text></svg></div>
+  <div class="bd card" style="top:436px"><div class="row sb"><span style="font-size:17px;font-weight:700">${T('Best 5 average','ממוצע 5 הטובות')}</span><span class="big v"><bdi>26.12</bdi></span></div><div style="height:10px;border-radius:5px;background:#2b313a;margin-top:14px"><div style="width:86%;height:10px;border-radius:5px;background:var(--v)"></div></div><div class="row sb" style="margin-top:9px"><span class="k">${T('Amateur','חובבן')}</span><span class="k">${T('0.12 s to Pro','עוד 0.12 שנ׳ למקצוען')}</span></div></div>
+  <div class="bd" style="top:590px"><div class="btn">${T('One more run','עוד סיבוב')}</div><div style="text-align:center;margin-top:16px;font-size:15px;color:var(--s)">${T('Track time left: 42 min','נותרו לך 42 דקות מסלול')}</div></div>${tab('rank')}`},
+ win:()=>`<div class="hero" style="top:150px;height:400px;background-image:url(${R}win.jpg);background-position:${q.get('hp')||'50% 50%'}"></div>
+  <div class="bd" style="top:78px;text-align:center"><div class="h1 v" style="font-size:112px;line-height:.9">P1</div><div style="font-size:23px;font-weight:700;margin-top:8px">${T('Heat winner','ניצחת במקצה')}</div></div>
+  <div class="bd" style="top:484px"><div class="g3">${stat(T('Points','נקודות'),'+25','v')}${stat(T('Fastest lap','הקפה מהירה'),'25.48')}${stat(T('League','מקום בליגה'),T('4th','4'))}</div>
+  <div class="btn" style="margin-top:16px">${T('Share your race','שתפו את המירוץ')}</div><div class="row" style="height:56px;justify-content:center;font-size:17px;font-weight:600">${T('Watch the replay','לצפייה בהילוך חוזר')}</div></div>${tab('race')}`};
+ h=`<div class="ph P"><div class="isl"></div><div class="sc" dir="${he?'rtl':'ltr'}">${bar}${b[s]()}</div></div>`}
+document.body.innerHTML=h;
+</script></body></html>

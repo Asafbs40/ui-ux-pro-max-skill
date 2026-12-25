@@ -1,0 +1,38 @@
+# VEXAR S-43: standing rules for work in this folder
+
+- **Vision (owner, 2026-12-25):** a real race where anyone can compete and be an athlete, in comfort, through the phone. It leads every deck, page and pitch. Decks: `deck_kit/make_deck.py`; 20 slides, one deck per language. App screens in it come from `app_ui/showcase.html` (design direction v3, demo data).
+- **Latency is the only criterion for technical choices.** Fairness (AEQUITAS) and safety are never traded away.
+- **Presentation principle ("the glass and the juice"), owner rule 2026-12-19.** Apply `PRESENTATION.md` to every decision:
+  - Keep the juice: latency, fairness, grip and the camera.
+  - Then design the glass on purpose: what the customer sees first, touches first and keeps.
+  - Sell one chassis in three glasses (Garage / Race / Signature) with identical race performance.
+  - Every garnish must be true: only measured numbers, no fake scarcity.
+  - The visible design must be ours: no copies of real cars' bodies.
+  - Every report opens with the hero image.
+- **The shell is WR-1, `cad/ref/WR1.stl`: the body of a 1999 WRC Impreza coupe, without the maker's marks** (owner, 2026-12-24: "אני רוצה שהחופה תראה ככה בדיוק רק בלי הסמלים"). It is the default in `s43v2.py`; GX-1 and V2 stay in the repo (`VEXAR_BODY_STL=...` brings one back with its own track width).
+  - Built by `cad/shell_wr1.py` (steps in `cad/shell_wr1_parts.py`); never edit WR1.stl by hand. It must pass `python cad/shell_check.py cad/ref/WR1.stl` (2026-12-24: PASS; wall p5 0.82, clearance min 0.33, 9.1 g PA12). The file name selects the matching chassis, so test copies must also be called WR1*.stl.
+  - Owner's rules for it: **widen the shell, never narrow the chassis** ("תרחיב את החופה אל תצמצם את השאסי"); roof 1.4 mm lower than the photo (`ROOF_K`); **no emphasised lines** anywhere, neither grooves nor paint ("תוריד את ההדגשות של הקימורים"); plain white when printed.
+  - Our Apex V is on it in two places only, both printed in one piece: small in the lower intake, and as a relief on the flat face between the tail lamps (8.1 mm wide, main stroke 0.66 mm, so it prints clearly). The three brand liveries (`cad/render/wr1_art.py`: team, blue, signature) are pictures so far.
+  - **Wheels on the zero line** (owner, 2026-12-24): the tyre face is level with the top of the arch lip, front and rear (`TRACK_F` 36.56, `TRACK_R` 37.88). If the arch shape changes, measure the lip again and move the track, not the lip.
+  - **Bonnet slope and shoulder line** (owner, 2026-12-24): follow the side picture (`HOOD`, `SHOULDER`, `NOSE` in `shell_wr1.py`): about 10 degrees over the bonnet, one calm line from the lamp along the door, no hump at the mirror.
+  - Bonnet, cabin, louvred rear screen and wing follow the owner's six-view picture (2026-12-24); see `cad/SHELLS.md`.
+  - Wheel nuts: plain thin hexagon M1.6, not the big cap nut.
+- **Chassis v4.1 (owner, 2026-12-24): `cad/CHASSIS_V41.md`.** Ribs instead of full walls wherever strength allows: ladder-frame plate, rib-cage ESP cover, lamp carriers merged into crash box and pod. The cell guard sheet under the battery is a safety part, never leave it out.
+- **Chassis v4.0 base (owner, 2026-12-24): `cad/CHASSIS_V4.md`.** One accent colour on the chassis: only the CNC front bridge and motor cage are signal blue. All wires black, under the harness lid. Clean underside. No metal within 15 mm of the antenna, no brake-disc or exhaust dummies.
+  - Open legal flag for the attorney: WR-1 reproduces a real car's body (Subaru Impreza WRC99). Do not sell or publish it until the attorney clears it or a licence exists. Exception by the owner (2026-12-25): it is shown in the partner deck, in gloss black (`deck_kit/scene_black.py`, `LOOK=black studio_wr1.py`). This conflicts with "no copies of real cars' bodies" above; the owner's decision is recorded and the conflict is reported to them. The same hold covers GX-1 (Nissan GT-R).
+  - RX-1 "Negev" (`cad/ref/RX1.stl`, `cad/shell_rx1.py`) is parked: kept in the repo, not developed further.
+  - Subaru SB03 is a reference study only.
+- **Brand v2 "VEXAR Micro Motorsport" (owner, 2026-12-22), in force everywhere.** Source of truth: `brand/BRAND.md` and `brand/src/v2/logo_system_sheet.jpg`.
+  - Palette: Obsidian Carbon `#0C0E11`, Racing Volt Yellow `#E4FF00`, Signal Blue `#0088FF`, Brushed Silver `#D1D5DB`.
+  - Elements: primary lockup, Apex V emblem, horizontal wordmark, colourways team/blue/mono, race numerals and team badge.
+  - Brand v1 (falcon head, teal `#268E93`) is retired: never use it in new work.
+  - On the live driving HUD, yellow is reserved for flags (safety), so the UI accent there is Signal Blue.
+- **The league track is VEXAR Summit, `track/summit/`, and it is locked** (owner, 2026-12-25: "תנעל את העיצוב הזה"): line, floors, mountain, both tunnels, scenery, 10 cameras and 13 board positions. No change without the owner's explicit request. `python track/lock.py check` must pass; `lock.py write` only on such a request.
+  - It replaces Circuit v3 (`track/`, locked 2026-12-24). v3's files stay frozen under the same lock, because Summit reads its scenery code.
+  - Not moved to Summit yet: the partner deck, `broadcast/ads.json`, and the defaults of `drive_sim.py`, `speed_model.py`, `ramp_check.py` and `fpv_check.py`. For Summit use `track/summit/check_summit.py`.
+- The camera is fixed at x 26.3, z 24.8, tilt 6° ("אל תעביר את המיקום מצלמה").
+- Owner-facing replies are in Hebrew. Code and identifiers stay in English.
+- Release limits:
+  - paymentsLive=false.
+  - No emails. Publish nothing.
+  - Never use supplier (AliExpress) photos.
