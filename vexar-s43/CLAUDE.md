@@ -17,6 +17,7 @@
   - **Bonnet slope and shoulder line** (owner, 2026-12-24): follow the side picture (`HOOD`, `SHOULDER`, `NOSE` in `shell_wr1.py`): about 10 degrees over the bonnet, one calm line from the lamp along the door, no hump at the mirror.
   - Bonnet, cabin, louvred rear screen and wing follow the owner's six-view picture (2026-12-24); see `cad/SHELLS.md`.
   - Wheel nuts: plain thin hexagon M1.6, not the big cap nut.
+- **Chassis v4.3 (owner, 2026-12-25): `cad/CHASSIS_V43.md`.** Topology optimization of the other parts (`cad/topo_parts.py`): crash box and rear pod changed at the same weight; bridge, motor cage, servo clamp, rims and cockpit were tested and left alone. If one of them changes, run `topo_parts.py cmp` again.
 - **Chassis v4.2 (owner, 2026-12-25): `cad/CHASSIS_V42.md`.** The aluminium plate follows a topology optimization (`cad/topo_plate.py`): same weight as v4.1, stiffer in all eight loads. If a plate window, hole or foot changes, run `topo_plate.py compare` again.
 - **Chassis v4.1 (owner, 2026-12-24): `cad/CHASSIS_V41.md`.** Ribs instead of full walls wherever strength allows: ladder-frame plate, rib-cage ESP cover, lamp carriers merged into crash box and pod. The cell guard sheet under the battery is a safety part, never leave it out.
 - **Chassis v4.0 base (owner, 2026-12-24): `cad/CHASSIS_V4.md`.** One accent colour on the chassis: only the CNC front bridge and motor cage are signal blue. All wires black, under the harness lid. Clean underside. No metal within 15 mm of the antenna, no brake-disc or exhaust dummies.

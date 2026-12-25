@@ -128,7 +128,7 @@
     {
       "part": "crash_box",
       "note": "MJF PA12 front crash box: lamp board + 2 magnets",
-      "volume_mm3": 326.43,
+      "volume_mm3": 324.8,
       "bbox": [
         -12.4,
         -6.9,
@@ -739,7 +739,7 @@
     {
       "part": "pod_housing",
       "note": "MJF PA12 rear pod gearbox, isolated",
-      "volume_mm3": 1467.37,
+      "volume_mm3": 1465.75,
       "bbox": [
         36.1,
         76.8,

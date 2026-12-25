@@ -1578,33 +1578,40 @@ def drop_slivers(wp, min_vol=0.01):
 
 # ---------------------------------------------------------------- v4.1 ribs instead of full walls (removes material only)
 def light_crash_box(p):
-    """Front lamp carrier printed in one with the crash box, as a raked grille."""
+    """Front lamp carrier printed in one with the crash box, as a raked grille.
+    v4.3 (topo_parts.py): solid V in the middle, stronger ribs beside the lamp seats, paid for with a groove under the screw pad."""
     lb = lamp_board_front()
     z0, z1 = PCB_Z1 + 2.2, 10.6
     keep = [sbox(s * 11.0 - 1.4, 0, s * 11.0 + 1.4, 30) for s in (1, -1)]                        # LED seats
-    reg = sbox(-11.2, z0, 11.2, z1)
-    ribs = [[(s * x, z0 - 0.5), (s * (x + 1.9), z1 + 0.5)] for s in (1, -1) for x in (1.0, 4.0, 7.0)]
-    lb = lattice.cut(lb, lattice.windows(reg, ribs, 1.4, keep), "YZ", LED_X - 1, LED_X + 2)
-    return p.union(lb)
+    lean = lambda y: [(y - 0.95, z0 - 0.5), (y + 0.95, z1 + 0.5)]                                # one rake for the V, the ribs and the lamp blocks; y at mid height
+    vm, slot, block, n = 2.4, 1.1, 8.95, 3; w = (block - vm - n * slot) / (n - 1)                # three 1.1 slots a side, 1.6 ribs between them
+    keep += [Polygon([(s * a, b) for a, b in lean(block) + [(12.0, z1 + 0.5), (12.0, z0 - 0.5)]]) for s in (1, -1)]
+    keep += [Polygon([(-a, b) for a, b in lean(vm)] + lean(vm)[::-1])]
+    ribs = [[(s * a, b) for a, b in lean(vm + slot * (k + 1) + w * (k + 0.5))] for s in (1, -1) for k in range(n - 1)]
+    lb = lattice.cut(lb, lattice.windows(sbox(-11.2, z0, 11.2, z1), ribs, w, keep), "YZ", LED_X - 1, LED_X + 2)
+    return p.union(lb).cut(box(-10.9, -7.0, -1.85, 1.85, PCB_Z1 - 1, PCB_Z1 + 1.3))            # 0.9 roof, 0.8 to the screw pilots
 
 
 def light_pod(p):
     """Rear lamp carrier in one with the tail; the cross beam behind the axle becomes a truss; motor tube with raked ribs."""
     foot = box(REAR_LED_X - 1.0, REAR_LED_X + 0.8, -12.4, 12.4, TAIL_Z + 3.3, TAIL_Z + 4.5)
     p = p.union(lamp_board_rear().union(foot))
-    # beam, y between the worm well and the left bearing cheek
-    keep = [sbox(y - 1.6, 0, y + 1.6, 9.2) for _, y in POD_REL[1:]]                              # screw pilots
-    keep += [sbox(-20, TAIL_Z + 3.1, 20, TAIL_Z + 4.7)]                                          # tail plate root
-    reg = sbox(-5.2, PCB_Z1 + 1.5, 12.4, MOTOR_Z + 0.5)
-    ribs = lattice.warren(-5.2, 12.4, 6.0, 9.4, 5) + [[(y, 10.0), (y + 1.2, 14.0)] for y in (-2.6, 0.6, 3.8, 7.0, 10.2)]
-    p = lattice.cut(p, lattice.windows(reg, ribs, 1.0, keep, r=0.3), "YZ", WB + 1.8, WB + 4.0)
+    # v4.3 (topo_parts.py): the beam is a gusset, tall at the worm well and down to the tail plate at the left cheek. The v4.1 truss put
+    # its metal where the load is not: this is as heavy and 13 % stiffer when one rear wheel is pushed up
+    p = lattice.cut(p, [Polygon([(3.0, MOTOR_Z + 3), (3.0, MOTOR_Z + 1.5), (8.0, TAIL_Z + 4.6), (13.5, TAIL_Z + 4.6), (13.5, MOTOR_Z + 3)])], "YZ", WB + 1.8, WB + 4.0)
     # tail plate: open to 1.8 round the edge, two raked ribs; the badge above has the same middle window
     # motor tube, outer (right) side: rings stay round the can
     reg = sbox(MOTOR_X0 + 0.7, MOTOR_Z - 3.4, MOTOR_X1 - 1.6, MOTOR_Z + 1.9)
     bx = CAGE_XY[0][0]
     keep = [sbox(bx - 2.0, MOTOR_Z - 2.6, bx + 2.0, 30)]
     ribs = lattice.raked(MOTOR_X0 + 0.7, MOTOR_X1 - 1.6, MOTOR_Z - 3.4, MOTOR_Z + 1.9, 3.1)
-    return lattice.cut(p, lattice.windows(reg, ribs, 1.1, keep), "XZ", MOTOR_Y - 7.5, MOTOR_Y - 2.0)
+    p = lattice.cut(p, lattice.windows(reg, ribs, 1.1, keep), "XZ", MOTOR_Y - 7.5, MOTOR_Y - 2.0)
+    # v4.3: the cradle's two top rails are posts now; air reaches the can under the motor cage
+    xa, xb, za = MOTOR_X0 + 1.6, MOTOR_X1 - 2.0, MOTOR_Z + 2.9; n = (xb - xa - 2 * 1.3) / 3
+    for gaps, y0, y1 in (([(xa, bx - 2.2), (bx + 2.2, xb)], MOTOR_Y - 7.5, MOTOR_Y - 2.9), ([(xa + k * (n + 1.3), xa + k * (n + 1.3) + n) for k in range(3)], MOTOR_Y + 2.9, MOTOR_Y + 7.0)):
+        for u, v in gaps:
+            p = lattice.cut(p, lattice.windows([(u, za), (v - 0.5, za), (v, CAGE_Z + 2), (u + 0.5, CAGE_Z + 2)], [], 1, r=0.35), "XZ", y0, y1)
+    return p
 
 
 def light_cockpit(p):

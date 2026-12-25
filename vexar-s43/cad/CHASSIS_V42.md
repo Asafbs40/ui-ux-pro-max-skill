@@ -4,6 +4,8 @@
 
 Owner: "perform a topological optimization on the chassis". Only the aluminium plate changed. Everything that bolts to it stays where it was. Builds on `CHASSIS_V41.md`.
 
+![Before, optimizer, CAD](../out_v2/renders/s43_v42_topology.jpg)
+
 ## Result
 
 v4.2 weighs the same as v4.1 (6.62 g against 6.64 g, CAD volume) and is stiffer in every load that was calculated.
@@ -35,8 +37,8 @@ A second, independent solver (`rib_fem.py`, 3D bricks) gives smaller gains for t
 - Narrowest metal 1.6 mm, equal to the sheet thickness (v4.1 had one spot of 1.1 mm). Same sheet, same cut, same finish, so the cost estimate does not change.
 - The largest opening under the cell is 5.4 mm (v4.1: 5.7). The cell guard still covers it and is still a safety part.
 
-## Why only the plate
-The printed parts were already cut down to ribs of 0.9 to 1.1 mm in v4.1, and PA12 should not go under 0.8 mm, so little is left to remove there. Rims, bridge and motor cage were settled in v4.0 and v4.1.
+## The other parts
+Tested the same day, see `CHASSIS_V43.md`.
 
 ## Checks
 - Shape: one solid, valid, 6.62 g. The plate touches none of the other parts in the CAD (all of them checked at straight-ahead steering). Every other part is unchanged, so the v4.1 checks for steering angle, ramps and shell clearance still apply.
