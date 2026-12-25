@@ -1,6 +1,6 @@
 # VEXAR S-43: standing rules for work in this folder
 
-- **Vision (owner, 2026-12-25):** a real race where anyone can compete and be an athlete, in comfort, through the phone. It leads every deck, page and pitch. Decks: `deck_kit/make_deck.py`; send only the copies without `LEGAL_HOLD` in the name.
+- **Vision (owner, 2026-12-25):** a real race where anyone can compete and be an athlete, in comfort, through the phone. It leads every deck, page and pitch. Decks: `deck_kit/make_deck.py`; 20 slides, one deck per language. App screens in it come from `app_ui/showcase.html` (design direction v3, demo data).
 - **Latency is the only criterion for technical choices.** Fairness (AEQUITAS) and safety are never traded away.
 - **Presentation principle ("the glass and the juice"), owner rule 2026-12-19.** Apply `PRESENTATION.md` to every decision:
   - Keep the juice: latency, fairness, grip and the camera.
@@ -19,7 +19,7 @@
   - Wheel nuts: plain thin hexagon M1.6, not the big cap nut.
 - **Chassis v4.1 (owner, 2026-12-24): `cad/CHASSIS_V41.md`.** Ribs instead of full walls wherever strength allows: ladder-frame plate, rib-cage ESP cover, lamp carriers merged into crash box and pod. The cell guard sheet under the battery is a safety part, never leave it out.
 - **Chassis v4.0 base (owner, 2026-12-24): `cad/CHASSIS_V4.md`.** One accent colour on the chassis: only the CNC front bridge and motor cage are signal blue. All wires black, under the harness lid. Clean underside. No metal within 15 mm of the antenna, no brake-disc or exhaust dummies.
-  - Open legal flag for the attorney: WR-1 reproduces a real car's body (Subaru Impreza WRC99). Do not sell or publish it until the attorney clears it or a licence exists. This conflicts with "no copies of real cars' bodies" above; the owner's decision is recorded and the conflict is reported to them. The same hold covers GX-1 (Nissan GT-R).
+  - Open legal flag for the attorney: WR-1 reproduces a real car's body (Subaru Impreza WRC99). Do not sell or publish it until the attorney clears it or a licence exists. Exception by the owner (2026-12-25): it is shown in the partner deck, in gloss black (`deck_kit/scene_black.py`, `LOOK=black studio_wr1.py`). This conflicts with "no copies of real cars' bodies" above; the owner's decision is recorded and the conflict is reported to them. The same hold covers GX-1 (Nissan GT-R).
   - RX-1 "Negev" (`cad/ref/RX1.stl`, `cad/shell_rx1.py`) is parked: kept in the repo, not developed further.
   - Subaru SB03 is a reference study only.
 - **Brand v2 "VEXAR Micro Motorsport" (owner, 2026-12-22), in force everywhere.** Source of truth: `brand/BRAND.md` and `brand/src/v2/logo_system_sheet.jpg`.

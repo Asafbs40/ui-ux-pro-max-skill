@@ -48,3 +48,11 @@ How the page works:
 - A "Before launch" list covers: N52 magnets (age 14+), LiPo shipping (UN38.3), 14-day cancellation for distance sales, 2.4 GHz approval, shipping price and VAT. All of these are for the attorney.
 - Linked from the bag icon in the `league.html` header.
 - Screenshots: `shots/shop_{he,en}.png`, `shots/shop_full_{he,en}.png`.
+
+## showcase.html: design direction v3 (2026-12-25, for the partner deck)
+
+Five screens (drive, home, live, quali, win), Hebrew and English, demo data. `node showcase.js <out dir>` writes them as transparent PNGs.
+- Type: Rubik (OFL, `fonts/`), the same family for Hebrew and Latin.
+- Drive screen: four things only: positions, lap time with delta, own place with best lap and time left, track map. Blue accent; yellow stays for flags.
+- **Higher picture slice.** The sensor is 4:3 and the phone is about 19.5:9, so the phone can show a higher slice of the same frame: horizon at row .54, body line at row .71 instead of .46. The road gets about 70 % of the screen. The camera does not move. Calculated from the 6 degree tilt and a 55 degree lens; not yet in the firmware page and not tested on the car.
+- Not verified: it is a picture of the design, not wired to the firmware or to `league.html`.

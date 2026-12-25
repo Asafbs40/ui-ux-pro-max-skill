@@ -15,8 +15,8 @@ def mat(n, c, r, m=0, coat=0, emit=0):
     return q
 
 
-# body colour, roughness, metallic, rim: picked with  LOOK=blue|white  (pictures only: the printed part is plain)
-LOOK = dict(white=("#dddedd", .34, .30, ("#7b8087", .28, .9)), blue=("#0b5fd0", .30, .82, ("#f1f2f2", .32, 0)))[os.environ.get("LOOK", "blue")]
+# body colour, roughness, metallic, rim: picked with  LOOK=blue|white|black  (pictures only: the printed part is plain)
+LOOK = dict(white=("#dddedd", .34, .30, ("#7b8087", .28, .9)), blue=("#0b5fd0", .30, .82, ("#f1f2f2", .32, 0)), black=("#0b0c0e", .20, .25, ("#f1f2f2", .32, 0)))[os.environ.get("LOOK", "blue")]
 
 
 def paint():
@@ -33,7 +33,7 @@ def paint():
     lip = m("MULTIPLY", m("LESS_THAN", x, -.40), m("LESS_THAN", z, .243)); k = m("MAXIMUM", m("MAXIMUM", mir, wing), lip)
     rise = m("MINIMUM", m("MAXIMUM", m("MULTIPLY", m("SUBTRACT", ay, .235), 1.6), 0.0), .245); bon = m("MULTIPLY", m("MULTIPLY", m("GREATER_THAN", x, m("ADD", rise, -.345)), m("LESS_THAN", x, .62)), m("MULTIPLY", m("LESS_THAN", ay, .672), m("MULTIPLY", m("GREATER_THAN", z, .78), m("LESS_THAN", z, .935))))      # dark rear bonnet panel with the scoop
     rv = m("MULTIPLY", m("MULTIPLY", m("GREATER_THAN", x, 1.0), m("LESS_THAN", x, 1.485)), m("MULTIPLY", m("LESS_THAN", ay, .205), m("GREATER_THAN", z, 1.20))); k = m("MAXIMUM", k, m("MAXIMUM", bon, rv))
-    mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"; l.new(k, mx.inputs["Factor"]); mx.inputs["A"].default_value = (*lin(LOOK[0]), 1); mx.inputs["B"].default_value = (*lin("#17191c"), 1); l.new(mx.outputs["Result"], n["Principled BSDF"].inputs["Base Color"]); return q
+    mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"; l.new(k, mx.inputs["Factor"]); mx.inputs["A"].default_value = (*lin(LOOK[0]), 1); mx.inputs["B"].default_value = (*lin("#121316" if LOOK[0] == "#0b0c0e" else "#17191c"), 1); l.new(mx.outputs["Result"], n["Principled BSDF"].inputs["Base Color"]); return q
 
 
 d = np.load(os.path.join(wd, "shell.npz")); me = bpy.data.meshes.new("shell"); me.from_pydata(d["v"].tolist(), [], d["f"].tolist())
