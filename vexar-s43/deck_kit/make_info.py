@@ -74,7 +74,7 @@ head("3. המסלול: VEXAR Summit", "The track")
 table([["נתון", "ערך", "איך יודעים"],
        ["אורך הקפה", "38.2 מטר", "מודל נעול"],
        ["שטח", "שולחן של 6.0 × 2.5 מטר, שלוש קומות (0, 13 ו-26 ס\"מ)", "מודל נעול"],
-       ["רוחב הנתיב", "320 מ\"מ, כ-7 רוחבי רכב. בקו הזינוק 640 מ\"מ, מקום ל-8 רכבים בשורה", "מודל נעול"],
+       ["רוחב הנתיב", "320 מ\"מ, כ-7 רוחבי רכב. בקו הזינוק 640 מ\"מ, 8 מקומות בשורה, 6 רכבים במקצה", "מודל נעול"],
        ["נוף", "הר במרכז, עיר בלילה על אספלט ומדבר על דרך ראלי. מנהרת סלע של 74 ס\"מ ומנהרת אור של 70 ס\"מ", "מודל נעול"],
        ["זמן הקפה", "כ-34 שניות בקטגוריה הראשית, נהג ממוצע", "סימולציה"],
        ["שידור", "10 מצלמות סביב המסלול, מצלמה בחדר הנהגים ומצלמה בכל רכב", "תכנון"]], (5, 7.5, 4.5))
@@ -101,8 +101,8 @@ para("האחוזים חושבו במודל, ולא נמדדו בשידור. המ
 para("Percentages are calculated in the 3D model, not measured on a broadcast. The engine that places logos on standing boards works on pictures from the model and has not been tried with a real camera yet.", he=False, col=GREY)
 
 head("5. מבנה הליגה", "How the league works")
-para("סימולטור ← מוקדמות ← ליגה חודשית ← אליפות אזורית ← גמר עולמי. מקצה של 5 דקות, והרכבים מחולקים בהגרלה.")
-para("Simulator, qualifying, monthly league, regional championship, world final. Five-minute heats, with cars drawn by lot. How many cars race together (4 so far, 8 places on the new grid) is still open.", he=False, col=GREY)
+para("סימולטור ← מוקדמות ← ליגה חודשית ← אליפות אזורית ← גמר עולמי. מקצים של 6 רכבים, 5 דקות, והרכבים מחולקים בהגרלה.")
+para("Simulator, qualifying, monthly league, regional championship, world final. Heats of 6 cars, five minutes, with cars drawn by lot. The first test sessions run 4 cars.", he=False, col=GREY)
 table([["דרגה", "מחיר מתוכנן לחודש", "עיקר ההצעה"],
        ["חובבן / Amateur", "$19", "ליגת החובבנים, 10 שעות סימולטור"],
        ["מקצוען / Pro", "$34", "ליגת המקצוענים, ניתוח הקפות, שעת מסלול"],

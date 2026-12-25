@@ -1,6 +1,7 @@
 """VEXAR Summit with the WR-1 shell in gloss black on every car and the sponsors' logos on the boards. track/summit/scene.py is read, never changed.
     WR1=<work dir of cad/render/studio_prep.py> python scene_black_summit.py -- <outdir> <shots> <samples>
     ADS=1 what viewers see (logos)   ADS=0 the real boards, plain matt grey      RES, EXP as in the scene      CAMRES=1920x1080 size of the C shots
+    HEAT=start six cars on the start row (shots wide, gridlow, gate)   HEAT=race (default) cars out on the lap
 Shot measure writes visibility.json: what share of each camera's frame each board fills (ray casting in the model, not a real broadcast)."""
 import os, sys
 H = os.path.dirname(os.path.abspath(__file__)); V_ = os.path.dirname(H); P = os.path.join(V_, "track", "summit", "scene.py"); t = open(P).read(); src = open(os.path.join(H, "scene_black.py")).read(); sys.path.insert(0, os.path.join(V_, "broadcast"))
@@ -22,6 +23,9 @@ def sponsor(ad, w, h):
     if os.environ.get("ADS", "1") != "1": return mat("board_blank", srgb("#3a3d42"), 0, .85)
     im = Image.fromarray(vads.panel(_cfg["sponsors"][_slot[ad["id"]]["sponsor"]], w, h)); return ST.tex(globals(), "ad_" + ad["id"], im, im, .55)
 ''')
+# ---- six cars a heat (rules 0.4): the start shots show places 2-7 and nobody else on the track; every other shot is a race under way, with an empty start row
+swap("for y in T.ROW: place(rowi, y - T.START_Y)\nfor x, e in (", "for y in (list(T.ROW)[1:-1] if START else []): place(rowi, y - T.START_Y)\nfor x, e in () if START else (")
+swap("SIGN = {}\n", "START = os.environ.get('HEAT', 'race') == 'start'\nSIGN = {}\n")
 # ---- more pictures
 swap("from bpy_extras.object_utils import world_to_camera_view as w2c\n", r'''from bpy_extras.object_utils import world_to_camera_view as w2c
 def by(s, a, e, z, a2, e2, z2, f, fs=None):      # camera beside the lap: a mm ahead, e mm to the left, z mm up
