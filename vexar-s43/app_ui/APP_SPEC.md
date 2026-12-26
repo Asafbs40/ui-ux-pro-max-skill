@@ -55,7 +55,7 @@ A simulator time never places a driver in a tier.
 - Minors: guardian consent, first name and car number only.
 - No cash prizes without written legal advice. No loot boxes, no guilt messages, no sold advantages.
 - Every number is measured or marked as an example.
-- The WR-1 body is under a legal hold: it may be shown by hand, not published. The Lovable build keeps `CAR_PICTURES_CLEARED=false` until the attorney clears it.
+- The Lovable build shows the WR-1 (owner, 2026-12-26: "יש אישור מעורך דין"). Never a car maker's name, badge or livery. A neutral car is kept in `web/` as a fallback.
 
 ## For the Lovable build
 Order: (1) type, colours, tab bar and the four portrait screens; (2) result and progress with real lap data; (3) driving screen on the existing WebRTC link; (4) live broadcast. After each step compare with the prototype at 390 x 844 and 844 x 390, Hebrew and English.

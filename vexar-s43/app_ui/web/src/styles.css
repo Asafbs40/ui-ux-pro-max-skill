@@ -1,0 +1,425 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+@import "@fontsource-variable/rubik";
+@import "@fontsource-variable/rubik/wght-italic.css";
+
+@layer base {
+  :root {
+    font-family: "Rubik Variable", ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+@theme inline {
+  --font-sans: "Rubik Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Rubik Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Numbers use the same family with tabular figures (design v3: one font). */
+  --font-mono: "Rubik Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: 9px;
+  --radius-md: 15px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-volt: var(--volt);
+  --color-signal-blue: var(--signal-blue);
+  --color-silver: var(--silver);
+  /* Legacy names kept as aliases of the v2 brand colours. */
+  --color-lime: var(--volt);
+  --color-cyan: var(--signal-blue);
+  --color-carbon: var(--carbon);
+  --color-track: var(--track);
+  --color-sector-purple: var(--sector-purple);
+  --color-sector-green: var(--sector-green);
+  --color-sector-yellow: var(--sector-yellow);
+
+  --shadow-glow-volt: 0 0 30px color-mix(in srgb, var(--volt) 35%, transparent);
+  --shadow-glow-signal-blue: 0 0 30px color-mix(in srgb, var(--signal-blue) 35%, transparent);
+  --shadow-glow-lime: var(--shadow-glow-volt);
+  --shadow-glow-cyan: var(--shadow-glow-signal-blue);
+}
+
+:root {
+  /* VEXAR Micro Motorsport, brand v2. Exact values from the owner's logo system sheet. */
+  --volt: #e4ff00; /* Racing Volt Yellow */
+  --signal-blue: #0088ff; /* Signal Blue */
+  --silver: #d1d5db; /* Brushed Silver */
+  --lime: var(--volt); /* legacy alias */
+  --cyan: var(--signal-blue); /* legacy alias */
+
+  --background: #0c0e11; /* Obsidian Carbon */
+  --foreground: #f5f7fa;
+
+  --card: #171b21;
+  --card-foreground: #f5f7fa;
+  --popover: #171b21;
+  --popover-foreground: #f5f7fa;
+
+  --primary: var(--volt);
+  --primary-foreground: #0c0e11;
+
+  --secondary: var(--signal-blue);
+  --secondary-foreground: #0c0e11; /* dark text on Signal Blue: white fails contrast at small sizes */
+
+  --muted: #262c35;
+  --muted-foreground: #929aa6;
+  --accent: var(--signal-blue);
+  --accent-foreground: #0c0e11;
+  --destructive: oklch(0.62 0.24 25);
+  --destructive-foreground: oklch(0.98 0.005 240);
+
+  --border: #262c35;
+  --input: #262c35;
+  --ring: var(--volt);
+
+  --carbon: #08090b;
+  --track: #181c21;
+  /* F1 timing colours: unchanged by brand v2. */
+  --sector-purple: oklch(0.6 0.22 305);
+  --sector-green: oklch(0.75 0.18 150);
+  --sector-yellow: oklch(0.86 0.17 90);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+  }
+
+  html,
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body {
+    background-image: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-style: italic;
+    letter-spacing: 0;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 40%, transparent);
+    color: var(--foreground);
+  }
+
+  /* Focus ring: keyboard-visible, motorsport-native */
+  :where(a, button, input, select, textarea, [role="button"]):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Slick scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--background);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 6px;
+    border: 2px solid var(--background);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+  }
+}
+
+@utility text-glow-volt {
+  text-shadow: none;
+}
+@utility text-glow-signal-blue {
+  text-shadow: none;
+}
+/* Legacy names kept so older screens keep working. */
+@utility text-glow-lime {
+  text-shadow: none;
+}
+@utility text-glow-cyan {
+  text-shadow: none;
+}
+
+@utility carbon-grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--border) 50%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--border) 50%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@utility racing-stripe {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--volt) 0 12px,
+    transparent 12px 16px,
+    var(--signal-blue) 16px 28px,
+    transparent 28px 32px
+  );
+}
+
+/* Press feedback used on primary CTAs */
+@utility press {
+  transition:
+    transform 120ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+  &:active {
+    transform: translateY(1px) scale(0.99);
+  }
+}
+
+/* Scan-line overlay for cinematic panels */
+@utility scanlines {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      oklch(1 0 0 / 0.02) 2px 3px
+    );
+    mix-blend-mode: overlay;
+  }
+}
+
+@keyframes rowflash-purple {
+  0% {
+    background-color: oklch(0.55 0.22 305 / 0.35);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+@keyframes rowflash-green {
+  0% {
+    background-color: oklch(0.75 0.18 150 / 0.28);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+@keyframes rowflash-red {
+  0% {
+    background-color: oklch(0.6 0.22 25 / 0.3);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+@keyframes rowflash-neutral {
+  0% {
+    background-color: oklch(0.85 0.02 240 / 0.08);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+/* Page transition: subtle rise + fade on route mount */
+@keyframes page-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.page-in {
+  animation: page-in 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Shimmer for skeletons */
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--card) 0%, var(--border) 50%, var(--card) 100%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 4px;
+}
+
+/* Ticker for the manifesto strip */
+@keyframes ticker {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+.ticker-track {
+  display: inline-flex;
+  gap: 3rem;
+  animation: ticker 40s linear infinite;
+  white-space: nowrap;
+}
+
+.remote-shell {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+.remote-header {
+  padding-top: env(safe-area-inset-top);
+}
+.remote-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.info-sheet {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+[dir="rtl"] .direction-icon {
+  transform: scaleX(-1);
+}
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+.remote-input {
+  min-height: 52px;
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: var(--muted);
+  color: var(--foreground);
+  padding: 10px 16px;
+  font-size: 16px;
+}
+.remote-input:disabled {
+  opacity: 0.5;
+}
+input[type="number"],
+time,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+html {
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Live drive screen: yellow is reserved for flags and slower sectors, so the
+   UI accent here is Signal Blue. Dark text on blue keeps small labels readable. */
+.drive-root {
+  --primary: var(--signal-blue);
+  --primary-foreground: #0c0e11;
+  --ring: var(--signal-blue);
+  height: 100dvh;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+/* ---------- Racing design system ----------
+   Design v3: rounded cards on Obsidian, no cut corners and no carbon texture.
+   The old utility names stay, so every screen follows from here. */
+@utility chamfer {
+  border-radius: 22px;
+  overflow: hidden;
+}
+@utility chamfer-sm {
+  border-radius: 9px;
+}
+@utility carbon-weave {
+  background-image: none;
+}
+@utility stripe-thin {
+  background: transparent;
+}
+@utility tab-glow {
+  box-shadow: none;
+}
+.snappy {
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
+}
+.remote-shell {
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+}
+@keyframes light-on {
+  from {
+    transform: scale(0.85);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.light-on {
+  animation: light-on 160ms ease-out both;
+}
+
+/* Driving screen: the video is the only moving layer, so no HUD element or
+   control may transition or animate over it. */
+.drive-root *,
+.drive-root *::before,
+.drive-root *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Small tags ("SIMULATOR", "DEMO") are soft pills, like in the race app. */
+.remote-shell span.border {
+  border-radius: 8px;
+}
