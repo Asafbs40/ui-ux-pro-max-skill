@@ -1,4 +1,4 @@
-"""The car in 3D: chassis v4.3 and the WR-1 shell, as one HTML file.
+"""The car in 3D: chassis v4.4 and the WR-1 shell, as one HTML file.
     WR1=<work dir of cad/render/studio_prep.py> python build_car.py out.html
 Do not publish the result: the WR-1 shell is on hold until the attorney clears it (../CLAUDE.md)."""
 import os, pickle, sys

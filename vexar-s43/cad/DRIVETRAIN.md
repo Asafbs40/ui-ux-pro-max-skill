@@ -10,7 +10,7 @@ Illustrations:
 
 ```
 8520 coreless motor (3.7 V, ~53,000 rpm no-load)
-  -> brass worm m0.3, single start, Ø3.6, pressed on the Ø1.0 motor shaft
+  -> brass worm m0.3, single start, Ø4.0 x 4 (v4.4: the stock part), bore 1.5 + a 1.5/1.0 brass sleeve on the Ø1.0 motor shaft
   -> 20T POM (PTFE-filled) helical worm wheel, D-bore on the axle        ratio 20:1
   -> Ø2 silver-steel rear axle (spool, no differential)                  ~2,650 rpm
   -> brass hex hubs (4.0 AF), bonded on the axle

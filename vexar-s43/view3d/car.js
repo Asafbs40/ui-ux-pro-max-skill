@@ -54,7 +54,7 @@ const U = ui(S, () => [
   h2(t('חתך לאורך הרכב', 'Slice along the car')), slider('cut', t('חתך לאורך הרכב', 'Slice along the car'), st.cut, v => { st.cut = v; apply() }),
   h2(t('מבט', 'View')), row(...[['hero', 'שלושת רבעי', 'Three-quarter'], ['side', 'צד', 'Side'], ['front', 'חזית', 'Front'], ['rear', 'אחור', 'Rear'], ['top', 'מלמעלה', 'Top'], ['under', 'מלמטה', 'Under']].map(([k, h, e]) => btn('v' + k, t(h, e), null, () => { ctl.autoRotate = false; st.sel = null; card(); apply(); see(k); U.draw() }))),
   h2(t('חלקים (לחיצה מבליטה)', 'Parts (tap to single out)')), ...ORDER.map((k, i) => el('button', { class: 'li', 'data-k': 'l' + k, 'aria-pressed': String(st.sel === k), onclick: () => select(k) }, el('i', {}, i + 1), el('span', {}, t(INFO[k][0], INFO[k][1]), el('small', {}, t(INFO[k][4], INFO[k][5]))))),
-  el('p', { class: 'note' }, t('מודל תכנון (CAD), שאסי v4.3 וחופה WR‑1. עוד לא נבנה ולא נוסע. החופה לשימוש פנימי בלבד עד אישור עורך דין.', 'Design model (CAD), chassis v4.3 and WR-1 shell. Not built or driven yet. The shell is for internal use only until the attorney clears it.'))
+  el('p', { class: 'note' }, t('מודל תכנון (CAD), שאסי v4.4 וחופה WR‑1. עוד לא נבנה ולא נוסע. החופה לשימוש פנימי בלבד עד אישור עורך דין.', 'Design model (CAD), chassis v4.3 and WR-1 shell. Not built or driven yet. The shell is for internal use only until the attorney clears it.'))
 ], () => { const s = sz(META.shell); return { doc: 'VEXAR S-43 · 3D', title: el('h1', {}, el('bdi', {}, 'VEXAR S‑43')), sub: t(`רכב מירוץ ‎1:43. החופה: ${s[0]} × ${s[1]} מ״מ, מרחק סרנים ${META.wb} מ״מ. גוררים לסיבוב, צובטים לזום.`, `1:43 race car. Shell ${s[0]} × ${s[1]} mm, wheelbase ${META.wb} mm. Drag to turn, pinch to zoom.`) } })
 U.relang = card
 geo().then(L => {

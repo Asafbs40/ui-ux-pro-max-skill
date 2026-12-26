@@ -75,8 +75,8 @@
    "bump": 0.0
   },
   {
-   "part": "cage_screws",
-   "gap": 0.81,
+   "part": "motor_cage",
+   "gap": 0.8,
    "steer": 0,
    "bump": 0.0
   }

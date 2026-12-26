@@ -1,0 +1,283 @@
+{
+ "overlap": [
+  [
+   3.13,
+   "motor_8520",
+   "worm"
+  ],
+  [
+   2.82,
+   "knuckle_R",
+   "stub_axle_R"
+  ],
+  [
+   2.82,
+   "knuckle_L",
+   "stub_axle_L"
+  ],
+  [
+   1.2,
+   "motor_tabs",
+   "motor_endbell"
+  ],
+  [
+   0.51,
+   "camera",
+   "camera_lens"
+  ],
+  [
+   0.43,
+   "xiao_parts",
+   "wire_antenna_coax"
+  ],
+  [
+   0.39,
+   "worm",
+   "worm_wheel"
+  ],
+  [
+   0.19,
+   "wire_drop_BAT",
+   "wire_front_gnd"
+  ],
+  [
+   0.14,
+   "wire_drv_vin",
+   "wire_drv_gnd"
+  ],
+  [
+   0.14,
+   "wire_drv_gnd",
+   "wire_pod_gnd"
+  ],
+  [
+   0.13,
+   "wire_drop_BAT",
+   "wire_bat_p"
+  ],
+  [
+   0.12,
+   "wire_front_sig",
+   "wire_front_gnd"
+  ],
+  [
+   0.11,
+   "wire_drop_D0",
+   "wire_bat_n"
+  ],
+  [
+   0.1,
+   "pod_housing",
+   "wire_rear_led_L"
+  ],
+  [
+   0.09,
+   "wire_servo_bat",
+   "wire_front_gnd"
+  ],
+  [
+   0.09,
+   "motor_tabs",
+   "wire_motor_p"
+  ],
+  [
+   0.06,
+   "wire_servo_bat",
+   "wire_servo_gnd"
+  ],
+  [
+   0.06,
+   "wire_bat_p",
+   "wire_bat_n"
+  ],
+  [
+   0.05,
+   "motor_tabs",
+   "wire_motor_n"
+  ],
+  [
+   0.05,
+   "bearings_front_R",
+   "rim_front_R"
+  ],
+  [
+   0.05,
+   "bearings_front_L",
+   "rim_front_L"
+  ],
+  [
+   0.05,
+   "antenna",
+   "wire_antenna_coax"
+  ],
+  [
+   0.04,
+   "wire_drop_GND",
+   "wire_front_sig"
+  ],
+  [
+   0.03,
+   "wire_servo_bat",
+   "wire_front_sig"
+  ],
+  [
+   0.03,
+   "wire_drv_vin",
+   "wire_pod_gnd"
+  ],
+  [
+   0.03,
+   "screws_ti",
+   "cockpit_module"
+  ]
+ ],
+ "insertion": [
+  {
+   "step": "thrust ball + worm wheel",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "motor + worm, in one",
+   "ok": true,
+   "in_place": 0.39,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "motor cage + pad",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "bushes + knuckles + stub axles",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "springs, O-rings, collars",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "servo + slider",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "rack bar",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "servo clamp",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "front bridge",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "crash box",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "cell guard",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "battery",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "cockpit module",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "motor driver",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "XIAO",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "camera",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "harness lid (off: up 1.5, then forward from under the camera)",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "cockpit cover",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "pod assembly",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "pod assembly before the cockpit",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  },
+  {
+   "step": "cockpit module after the pod",
+   "ok": true,
+   "in_place": 0.0,
+   "worst": 0.0,
+   "against": []
+  }
+ ]
+}

@@ -134,6 +134,8 @@ PCB_HOLES = [(-10.0, 3.2), (-10.0, -3.2), (-4.4, 8.6), (-4.4, -8.6),          # 
 SCLAMP_XY = [(13.4, 10.5), (13.4, -10.5)]        # v4.0 servo clamp feet, screwed from below
 PCB_HOLES += SCLAMP_XY
 CSK_XY = [(-10.0, 3.2), (-10.0, -3.2), (56.5, 11.6)] + SCLAMP_XY     # v4.0: every fixed screw from below is flush
+CSK_XY += [(22.0, 15.2), (24.6, -6.4), (56.5, -2.6)]     # v4.4: the other three cockpit legs. Their top screws only went into the leg itself: nothing held them to the plate
+BRIDGE_TAP = [(-4.4, 8.6), (-4.4, -8.6)]         # v4.4: tapped M1.4 x 0.3 in the plate (was a clearance hole with no nut)
 CSK_D, CSK_H = 2.7, 0.65                          # DIN 965 M1.4 (head 2.6, 90 deg) + 0.1; the 3 pod screws must slide: pan heads
 KP_HOLES = [(0.0, KP_Y), (0.0, -KP_Y)]
 KP_PTH_D = 1.15                 # Ø1.0 pin at 4 deg through 1.6 FR4 needs 1.0/cos + 1.6 tan = 1.11
@@ -194,7 +196,7 @@ def _board_layer(z0, z1, kp_d=None):
         p = p.cut(cq.Workplane("XY").center((x0 + x1) / 2, y).slot2D(x1 - x0 + 1.5, 1.5, 0)
                   .extrude(z1 - z0 + 2).translate((0, 0, z0 - 1)))
     for x, y in PCB_HOLES:
-        p = p.cut(cyl_z(1.5, z0 - 1, z1 + 1, x, y))
+        p = p.cut(cyl_z(1.15 if (x, y) in BRIDGE_TAP else 1.5, z0 - 1, z1 + 1, x, y))
     for x, y in KP_HOLES:
         p = p.cut(cyl_z(kp_d or KP_PTH_D, z0 - 1, z1 + 1, x, y))
     for y in (6.6, -6.6):
@@ -275,7 +277,7 @@ def cell_guard():
 
 
 def flush_screws():
-    """v4.0: 5x DIN 965 M1.4 A2 countersunk from below, flush with the plate (0.03 under): crash box 2, servo clamp 2, spine leg 1."""
+    """v4.0: 8x DIN 965 M1.4 A2 countersunk from below, flush with the plate (0.03 under): crash box 2, servo clamp 2, cockpit legs 4."""
     out = []
     for x, y in CSK_XY:
         h = cq.Workplane("XY").add(cq.Solid.makeCone(1.25, 0.72, 0.53, cq.Vector(x, y, PCB_Z0 + 0.06), cq.Vector(0, 0, 1)))
@@ -297,7 +299,7 @@ def pcb_mask_edges():
 GOLD_T = 0.05
 LASER_D = 0.05                   # MJF PA12 markings: fibre-laser marked after print (MJF needs >=0.5 mm strokes)
 TEAL_T = 0.03
-LOCKUP_W, LOCKUP_X0 = 25.0, 25.8         # lockup 25 wide across the car, its VEXAR edge at x 25.8 (rear of hole 24.6)
+LOCKUP_W, LOCKUP_X0 = 25.0, 26.2         # lockup 25 wide across the car, its VEXAR edge at x 26.2 (clear of the countersink at 24.6)
 
 
 def _lockup_origin():
@@ -380,7 +382,7 @@ def skid_buttons():
 def button_screws():
     """DIN 912 M1.4 A2 socket cap screws, polished (Ø2.5 x 1.4 head, 1.3 hex) on the visible faces:
     bridge plate, cockpit legs (the crash box and the spine leg are screwed from below)."""
-    spots = [(-4.4, 8.6, KP_TOP), (-4.4, -8.6, KP_TOP)] + [(x, y, DECK_Z + DECK_T + dz) for (x, y), dz in ((LEGS[0], 0.8), (LEGS[1], 0.8), (LEGS[3], 0.0))]   # v4.0: the front two also hold the harness lid
+    spots = [(-4.4, 8.6, KP_TOP), (-4.4, -8.6, KP_TOP)] + [(x, y, DECK_Z + DECK_T + dz) for (x, y), dz in ((LEGS[0], 0.8), (LEGS[1], 0.8))]   # v4.0: the front two also hold the harness lid
     out = []
     for x, y, z in spots:
         h = cyl_z(2.5, z, z + 1.4, x, y).faces(">Z").edges().fillet(0.2)
@@ -599,7 +601,7 @@ def servo_clamp():
         cheek = lattice.cut(cheek, lattice.windows(side, lattice.raked(9.6, 17.0, 6.0, 13.0, 2.75), 0.9, r=0.3), "XZ", -12, 12)      # v4.1 ribs
         x, y = SCLAMP_XY[0][0], s * SCLAMP_XY[0][1]
         foot = cyl_z(3.0, PCB_Z1, PCB_Z1 + 3.0, x, y).union(box(x - 1.5, x + 1.5, *sorted((s * 8.6, y)), PCB_Z1, PCB_Z1 + 3.0))
-        c = c.union(cheek).union(foot).cut(cyl_z(1.1, PCB_Z1 - 1, PCB_Z1 + 2.4, x, y))
+        c = c.union(cheek).union(foot).cut(cyl_z(1.1, PCB_Z1 - 1, PCB_Z1 + 4, x, y))      # v4.4: through, an M1.4 x 4 bottomed out
     return c
 
 
@@ -903,8 +905,8 @@ def cockpit_module():
     dcr = union_all([box(23.4, DRV["x1"], -8.4, -7.6, z0, dz0 + DRV["h"] - 0.5),          # 0.8 = the MJF minimum wall
                      box(23.4, DRV["x1"], DRV["yb"] - 0.4, -7.8, z0, dz0)])
     cm = union_all(legs + [deck, cradle, cheeks, shelf, spine, dcr, side_box()])
-    for x, y in LEGS:
-        cm = cm.cut(cyl_z(1.1, z0 - 1, zd + 3, x, y))
+    for i, (x, y) in enumerate(LEGS):                       # v4.4: leg 4 has no top screw (it held nothing, 13 mm from the antenna)
+        cm = cm.cut(cyl_z(1.1, z0 - 1, zd + (0 if i == 3 else 3), x, y))
     cm = cm.cut(brand_solid("wordmark", (sp["x1"], (sp["y0"] + sp["y1"]) / 2, 21.4), (0, 0, 1), (1, 0, 0), 9.0, 0.2))
     return cm
 
@@ -1149,11 +1151,12 @@ def wiring():
 WORM_M = 0.3
 WORM_STARTS = 1                  # v2.2: stock single-start m0.3 worm -> 20:1 (lead 5.7 deg, drag-brakes on lift-off)
 WHEEL_Z = 20                     # 20T helical worm wheel -> 20:1
-WORM_PD = 3.0
-WORM_LEAD_DEG = math.degrees(math.atan(WORM_STARTS * WORM_M / WORM_PD))   # 11.3
+WORM_OD, WORM_L = 4.0, 4.0      # v4.4: the stock part that exists (Pojezdy.EU brass m0.3 single, 4 x 4, bore 1.5 + a 1.5/1.0 brass sleeve). It was a drawn Ø3.6
+WORM_PD = WORM_OD - 2 * WORM_M   # 3.4
+WORM_LEAD_DEG = math.degrees(math.atan(WORM_STARTS * WORM_M / WORM_PD))   # 5.0
 RATIO = WHEEL_Z / WORM_STARTS
 WHEEL_PHASE = float(os.environ.get('VEXAR_WHEEL_PHASE', '6'))   # tooth phasing vs the worm thread (display)
-MOTOR_Z = AZ + WORM_M * WHEEL_Z / 2 + WORM_PD / 2      # 12.0: motor shaft over the axle
+MOTOR_Z = AZ + WORM_M * WHEEL_Z / 2 + WORM_PD / 2      # 12.2: motor shaft over the axle
 TAIL_Z = TAIL_Z_V35               # v3.5: 11.1 -> 6.0, tail plate 9.3..10.5 (was 14.4..15.6), behind the worm well
 SHIM = 0.3                       # brass shim pocket under the can: sets the worm mesh at assembly
 MOTOR_Y = -9.6                   # offset right; the cell lies left of it
@@ -1192,23 +1195,24 @@ def motor():
 
 
 def worm():
-    """Stock single-start m0.3 brass worm, Ø3.6 OD, 1.0 bore, pressed on the motor shaft
+    """Stock single-start m0.3 brass worm, Ø4.0 OD, 1.5 bore, sleeved to the 1.0 motor shaft
     over the axle. Its rear end bears on a Ø1 steel thrust ball in the beam."""
-    x0, x1 = WB - 2.2, WB + 2.2
+    x0, x1 = WB - WORM_L / 2, WB + WORM_L / 2
     lead = math.pi * WORM_M * WORM_STARTS
-    core = cyl_x(2.3, x0, x1, MOTOR_Y, MOTOR_Z)
+    ro, rr = WORM_OD / 2, WORM_OD / 2 - 2.2 * WORM_M
+    core = cyl_x(2 * rr, x0, x1, MOTOR_Y, MOTOR_Z)
     h = x1 - x0 - 0.6
-    prof = cq.Wire.makePolygon([cq.Vector(1.1, 0, -0.32), cq.Vector(1.8, 0, -0.12), cq.Vector(1.8, 0, 0.12),
-                                cq.Vector(1.1, 0, 0.32)], close=True)
+    prof = cq.Wire.makePolygon([cq.Vector(rr - 0.04, 0, -0.32), cq.Vector(ro, 0, -0.12), cq.Vector(ro, 0, 0.12),
+                                cq.Vector(rr - 0.04, 0, 0.32)], close=True)
     ths = []
     for k in range(WORM_STARTS):
-        helix = cq.Wire.makeHelix(lead, h, 1.15, center=cq.Vector(0, 0, 0), dir=cq.Vector(0, 0, 1))
+        helix = cq.Wire.makeHelix(lead, h, rr, center=cq.Vector(0, 0, 0), dir=cq.Vector(0, 0, 1))
         th = cq.Workplane("XY").add(cq.Solid.sweep(prof, [], helix, isFrenet=True))
         th = th.rotate((0, 0, 0), (0, 0, 1), 360.0 * k / WORM_STARTS)
         ths.append(th.rotate((0, 0, 0), (0, 1, 0), 90).translate((x0 + 0.3, MOTOR_Y, MOTOR_Z)))
     w = core.union(union_all(ths))
     return w if all(v.isValid() for v in w.vals()) else core.union(union_all(
-        cyl_x(3.6, x0 + 0.3 + i * lead, x0 + 0.3 + i * lead + 0.3, MOTOR_Y, MOTOR_Z) for i in range(int(h / lead))))
+        cyl_x(WORM_OD, x0 + 0.3 + i * lead, x0 + 0.3 + i * lead + 0.3, MOTOR_Y, MOTOR_Z) for i in range(int(h / lead))))
 
 
 def worm_wheel():
@@ -1268,6 +1272,7 @@ def pod_housing():
     # rear hit loads it), cell-side wall 0.4 -> 0.8 (MJF minimum).
     well = box(WB - 4.3, WB + 3.9, MOTOR_Y - 3.4, MOTOR_Y + 3.4, AZ - 4.4, MOTOR_Z + 4.3)   # v2.9: floor 0.5 -> 0.8
     well = well.union(box(WB + 3.9, WB + 4.8, MOTOR_Y - 3.4, MOTOR_Y + 3.4, AZ - 4.1, TAIL_Z + 3.3))  # thick back wall, under the tail badge
+    well = well.union(box(WB + 3.9, WB + 4.8, MOTOR_Y - 3.4, MOTOR_Y + 3.4, TAIL_Z + 5.05, 15.6))   # v4.4: v3.5 lowered the tail and left 0.3 behind the thrust ball: 1.2 again, over the badge
     zb0 = PCB_Z1 + 0.6                                                     # rubber grommet under each boss
     beam = box(WB + 1.9, WB + 3.9, -13.4, 13.4, zb0, MOTOR_Z + 1.4)
     cheeks = []
@@ -1291,7 +1296,7 @@ def pod_housing():
     h = h.cut(cyl_x(8.55, MOTOR_X0 - 0.4, MOTOR_X1 + 0.1, MOTOR_Y, MOTOR_Z))               # can bore
     h = h.cut(cyl_x(8.55, MOTOR_X0 - 0.4, MOTOR_X1 + 0.1, MOTOR_Y, MOTOR_Z - SHIM))        # shim pocket
     h = h.cut(box(WB - 3.5, WB + 3.6, MOTOR_Y - 2.6, MOTOR_Y + 2.6, AZ - 3.6, AZ + 3.4))      # gear well (wheel: 0.21 clear)
-    h = h.cut(box(WB - 2.9, WB + 3.6, MOTOR_Y - 2.6, MOTOR_Y + 2.6, AZ + 3.4, MOTOR_Z + 4.4))  # worm well; v2.9 front wall above the wheel 1.2
+    h = h.cut(box(WB - 3.1, WB + 3.6, MOTOR_Y - 2.6, MOTOR_Y + 2.6, AZ + 3.4, MOTOR_Z + 4.4))  # worm well; v4.4 6.7 long (was 6.5: the Ø6.6 wheel did not pass); front wall 1.0
     h = h.cut(cyl_x(3.6, MOTOR_X1 - 0.5, WB + 2.4, MOTOR_Y, MOTOR_Z))                      # shaft / worm tunnel
     h = h.cut(box(MOTOR_X1 - 0.5, WB - 2.9, MOTOR_Y - 1.8, MOTOR_Y + 1.8, MOTOR_Z, MOTOR_Z + 5))  # open from above (to the worm well)
     h = h.cut(cyl_x(1.05, WB + 2.4, WB + 3.6, MOTOR_Y, MOTOR_Z))                           # thrust-ball pocket
@@ -1302,12 +1307,12 @@ def pod_housing():
         h = h.cut(cyl_z(1.1, 0, zb0 + 2.6, x, y))  # M1.4 thread-forming, from below; drill Ø1.15 after print (MJF min hole 1.5)
     h = h.cut(box(MOTOR_X0 - 2, MOTOR_X1, -4.95, 0, MOTOR_Z - 6, MOTOR_Z + 6))             # flat face toward the cell
     h = h.cut(box(MOTOR_X1 - 6.0, WB + 2.0, MOTOR_Y - 3.5, MOTOR_Y + 3.0, MOTOR_Z + 4.3, MOTOR_Z + 7))  # v2.9: seat for the worm cover over the Ø10.8 tube
-    h = h.union(box(WB + 3.0, WB + 3.9, MOTOR_Y - 3.4, MOTOR_Y + 3.4, 15.6, MOTOR_Z + 4.3))  # v2.9: back wall over the worm 0.3 -> 0.9 (worm top is z 13.8); v3.5: fixed at z 15.6, not on the (lowered) plate, or it fills the thrust-ball pocket
+    h = h.union(box(WB + 3.6, WB + 4.8, MOTOR_Y - 3.4, MOTOR_Y + 3.4, 15.5, MOTOR_Z + 4.3))  # back wall over the worm, 1.2; v4.4: outside the well (it reached in to WB + 3.0 and the worm wheel could not pass)
     h = h.cut(box(MOTOR_X0 + 0.6, MOTOR_X1, MOTOR_Y - 3.5, MOTOR_Y + 3.5, CAGE_Z, CAGE_Z + 3))        # v4.0 flat seat for the motor cage
     for (x, y), zb in zip(CAGE_XY, (10.0, 12.6)):                                       # v4.0 cage screw bosses
         bs = cyl_z(2.9, zb, CAGE_Z, x, y)
         inner = box(x - 1.45, x + 1.45, y, MOTOR_Y - 4.6, zb, CAGE_Z - 1.6) if y < MOTOR_Y - 4 else box(WB + 3.8, x, y - 1.45, y + 1.45, zb, CAGE_Z)
-        h = h.union(bs.union(inner)).cut(cyl_z(1.1, CAGE_Z - 3.0, CAGE_Z + 1, x, y))
+        h = h.union(bs.union(inner)).cut(cyl_z(1.1, CAGE_Z - 3.2, CAGE_Z + 1, x, y))
     for y in MAG_R_Y:
         h = h.cut(cyl_z(2.0, MAG_R_BOSS[0] - 1, MAG_R_BOSS[1] + 1, MAG_R_X, y))
     return h
@@ -1601,16 +1606,17 @@ def light_pod(p):
     p = lattice.cut(p, [Polygon([(3.0, MOTOR_Z + 3), (3.0, MOTOR_Z + 1.5), (8.0, TAIL_Z + 4.6), (13.5, TAIL_Z + 4.6), (13.5, MOTOR_Z + 3)])], "YZ", WB + 1.8, WB + 4.0)
     # tail plate: open to 1.8 round the edge, two raked ribs; the badge above has the same middle window
     # motor tube, outer (right) side: rings stay round the can
-    reg = sbox(MOTOR_X0 + 0.7, MOTOR_Z - 3.4, MOTOR_X1 - 1.6, MOTOR_Z + 1.9)
+    reg = sbox(MOTOR_X0 + 0.7, MOTOR_Z - 3.4, MOTOR_X1 - 1.6, MOTOR_Z + 0.7)
     bx = CAGE_XY[0][0]
     keep = [sbox(bx - 2.0, MOTOR_Z - 2.6, bx + 2.0, 30)]
-    ribs = lattice.raked(MOTOR_X0 + 0.7, MOTOR_X1 - 1.6, MOTOR_Z - 3.4, MOTOR_Z + 1.9, 3.1)
+    ribs = lattice.raked(MOTOR_X0 + 0.7, MOTOR_X1 - 1.6, MOTOR_Z - 3.4, MOTOR_Z + 0.7, 3.1)
     p = lattice.cut(p, lattice.windows(reg, ribs, 1.1, keep), "XZ", MOTOR_Y - 7.5, MOTOR_Y - 2.0)
-    # v4.3: the cradle's two top rails are posts now; air reaches the can under the motor cage
-    xa, xb, za = MOTOR_X0 + 1.6, MOTOR_X1 - 2.0, MOTOR_Z + 2.9; n = (xb - xa - 2 * 1.3) / 3
-    for gaps, y0, y1 in (([(xa, bx - 2.2), (bx + 2.2, xb)], MOTOR_Y - 7.5, MOTOR_Y - 2.9), ([(xa + k * (n + 1.3), xa + k * (n + 1.3) + n) for k in range(3)], MOTOR_Y + 2.9, MOTOR_Y + 7.0)):
-        for u, v in gaps:
-            p = lattice.cut(p, lattice.windows([(u, za), (v - 0.5, za), (v, CAGE_Z + 2), (u + 0.5, CAGE_Z + 2)], [], 1, r=0.35), "XZ", y0, y1)
+    # v4.4: a real U-cradle, open to the full can width. Until v4.3 the opening was 6.0 for a Ø8.5 can and the front lip closed the
+    # axial way in: the motor could not be fitted at all. The motor cage and its pad hold it down; the lip still stops it going forward.
+    p = p.cut(box(MOTOR_X0 - 0.4, MOTOR_X1 + 0.1, MOTOR_Y - 4.3, MOTOR_Y + 5.6, MOTOR_Z, CAGE_Z + 4))
+    p = p.cut(box(bx - 1.45, bx + 1.45, MOTOR_Y - 4.6, MOTOR_Y - 4.2, MOTOR_Z + 1.8, CAGE_Z + 4))
+    for u, v in ((MOTOR_X0 - 0.4, bx - 1.45), (bx + 1.45, MOTOR_X1 + 0.1)):                    # no thin edge on the outer wall
+        p = p.cut(box(u, v, MOTOR_Y - 5.6, MOTOR_Y - 4.2, MOTOR_Z + 1.8, CAGE_Z + 4))
     return p
 
 
@@ -1671,7 +1677,7 @@ def build(with_body=True, steer=0.0):
         ("skid_buttons", skid_buttons(), "#1a1b1d", "6x printed PA12 skid buttons, 1.3 proud, replaceable: protect the silver"),
         ("motor_driver", motor_driver(), "#1f4fa0", "v3.8 Pololu #4733 MP6550 motor driver carrier 12.7x15.2 (stock), on edge right of the cockpit, VHB-bonded; 2.5 A limit"),
         ("driver_cap", driver_cap(), "#8a6d3b", "v3.8 220 uF 6.3 V polymer cap (stock) soldered across the carrier's VIN/GND"),
-        ("screws_ti", button_screws(), TITAN, "5x DIN 912 M1.4 A2 socket cap screws, polished (stock)"),
+        ("screws_ti", button_screws(), TITAN, "4x DIN 912 M1.4 A2 socket cap screws, polished (stock)"),
         ("connectors", union_all(list(inline_plugs().values())), "#1b1c1e",
          "v4.0: each mated plug wrapped in black PET tape (it also locks the pair against vibration). v3.8 in-line plugs (stock): Spektrum SPMA2000 lead on the servo's JST-SHR, Molex PicoBlade 3p front lamps, 4p rear pod (motor + rear lamps); keyed by pin count"),
         ("crash_box", crash_box(), PA12, "MJF PA12 front crash box: lamp board + 2 magnets"),
@@ -1682,7 +1688,7 @@ def build(with_body=True, steer=0.0):
         ("front_bridge", front_bridge(), SIGNAL_BLUE, "v4.0 CNC 6061-T6, one piece, signal-blue hard anodise: bridge plate + legs + ribs (was a 1.0 sheet plate on two titanium legs)"),
         ("front_bridge_mark", _bridge_text(0.02, -LASER_D + 0.02), SILVER, "laser mark through the blue anodise"),
         ("servo_clamp", drop_slivers(servo_clamp()), PA12, "v4.0 MJF PA12 servo clamp: strap + two slotted cheeks, 2x M1.4 from below"),
-        ("flush_screws", flush_screws(), TITAN, "v4.0 5x DIN 965 M1.4 A2 countersunk (stock), flush under the plate"),
+        ("flush_screws", flush_screws(), TITAN, "v4.4 8x DIN 965 M1.4 A2 countersunk (stock), flush under the plate"),
         ("kingpins", kingpins(), TITAN, "2x Ø1.0 silver-steel rod (stock), cut, soldered in PTH fingers, pressed in the plate"),
         ("kingpin_bushes", kingpin_bushes(), BRASS, "2x stock brass tube 1.6 x 0.3 wall, cut, in the knuckles"),
         ("springs_front", springs_front(), "#d0d3d6", "2x stock Lee CID010ZL03S stainless springs (OD 1.30, wire 0.10), trimmed to 6 coils"),
