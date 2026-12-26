@@ -1,6 +1,6 @@
 # The VEXAR app: what it is, screen by screen
 
-Version 1, 2026-12-26. The working prototype is in `app/`. It is the reference for the Lovable build: same screens, same words, same numbers.
+Version 1, 2026-12-26. This describes the prototype in `app/` (used for the deck and demos). **It is not the spec of the Lovable app:** the owner rejected it there because it had no race management. The Lovable app is described in `web/README.md` and `web/KNOWLEDGE.md`.
 
 ## The idea
 A real race where anyone can compete and be an athlete, in comfort, through the phone. So the app does one thing at a time, and the next step is always one large button.
@@ -55,7 +55,4 @@ A simulator time never places a driver in a tier.
 - Minors: guardian consent, first name and car number only.
 - No cash prizes without written legal advice. No loot boxes, no guilt messages, no sold advantages.
 - Every number is measured or marked as an example.
-- The Lovable build shows the WR-1 (owner, 2026-12-26: "יש אישור מעורך דין"). Never a car maker's name, badge or livery. A neutral car is kept in `web/` as a fallback.
-
-## For the Lovable build
-Order: (1) type, colours, tab bar and the four portrait screens; (2) result and progress with real lap data; (3) driving screen on the existing WebRTC link; (4) live broadcast. After each step compare with the prototype at 390 x 844 and 844 x 390, Hebrew and English.
+- The app shows the WR-1 (owner, 2026-12-26: "יש אישור מעורך דין"). Never a car maker's name, badge or livery. A neutral car is kept in `web/` as a fallback.

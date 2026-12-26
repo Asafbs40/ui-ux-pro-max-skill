@@ -1,0 +1,31 @@
+// node race_day_check.cjs <url> [out folder] [m]   one full race day in Race Control, on the sample season
+const {chromium}=require('playwright');(async()=>{const m=process.argv.includes('m'),U=process.argv[2],O=(process.argv[3]||'.')+'/';
+const b=await chromium.launch();const c=await b.newContext(m?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}:{viewport:{width:1280,height:900}});await c.addInitScript(()=>localStorage.setItem('vexar.language','en'));
+const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>console.log('ERR',e.message.slice(0,400)));p.on('console',x=>x.type()==='error'&&console.log('cons',x.text().slice(0,300)));
+const btn=n=>p.getByRole('button',{name:n});const step=async(n,f)=>{try{await f();await p.waitForTimeout(250);console.log('ok',n)}catch(e){console.log('FAIL',n,e.message.split('\n').slice(0,3).join(' | '));await p.screenshot({path:O+'fail_'+n.replace(/\W/g,'_')+'.png',fullPage:true})}};
+await p.goto(''+U+'/control',{waitUntil:'networkidle'});await btn(/Try race control/).click();await p.waitForTimeout(500);
+const status=async()=>console.log('  live session pills:',(await p.locator('ol.panel li').allInnerTexts()).map(x=>x.replace(/\n+/g,' ')).join(' || '));
+await status();
+await step('stewards penalty',async()=>{const f=p.locator('form');await p.getByLabel('Code').fill('H1-01');await p.getByLabel(/Reason/).fill('Jump start');await btn('Add decision').click();await p.getByText('Jump start').first().waitFor()});
+await step('wait laps then finish heat1',async()=>{await p.waitForTimeout(6000);await btn('Finish session').click();await btn('Publish results').waitFor()});
+await step('publish',async()=>{await btn('Publish results').click();await btn('Make results final').first().waitFor()});
+await step('final',async()=>{await btn('Make results final').first().click();await p.getByRole('alertdialog').getByRole('button',{name:'Make results final'}).click();await p.locator('ol.panel li',{hasText:'Heat 1'}).getByText('Final',{exact:true}).waitFor()});
+await step('heat2 select',async()=>{await p.locator('ol.panel button',{hasText:'Heat 2'}).click();await btn('Start session').waitFor()});
+await status();
+await step('draw cars',async()=>{await btn('Draw cars by lot').click();await p.waitForTimeout(400)});
+await p.screenshot({path:O+'flow_ready.png',fullPage:true});
+await step('start heat2',async()=>{await btn('Start session').click();const d=p.getByRole('alertdialog');if(await d.count()){console.log('  asks:',(await d.innerText()).replace(/\n/g,' '));await d.getByRole('button',{name:'Start session'}).click()}await btn('Finish session').waitFor()});
+await step('timing runs',async()=>{await p.waitForTimeout(14000)});
+await p.screenshot({path:O+'flow_live.png',fullPage:true});
+await step('finish+publish heat2',async()=>{await btn('Finish session').click();await btn('Publish results').click();await btn('Make results final').first().waitFor()});
+await step('final session fill',async()=>{await p.locator('ol.panel button',{hasText:/^\s*\d.*Final|Final\s/}).last().click();await btn('Fill from the heats').click();await p.waitForTimeout(500);console.log('  field',await p.locator('table tbody tr').count())});
+await step('final publish grid',async()=>{await btn('Publish the grid').click();await p.waitForTimeout(300)});
+await step('final lock',async()=>{const l=btn('Close entry');if(await l.count())await l.click();await btn('Draw cars by lot').click();await p.waitForTimeout(300);await btn('Start session').click();const d=p.getByRole('alertdialog');if(await d.count())await d.getByRole('button',{name:'Start session'}).click();await btn('Finish session').waitFor()});
+await step('final run',async()=>{await p.waitForTimeout(12000);await btn('Finish session').click();await btn('Publish results').click();await btn('Make results final').first().waitFor()});
+await status();
+await p.screenshot({path:O+'flow_end.png',fullPage:true});
+await step('plan round',async()=>{await p.getByRole('tab',{name:'Plan a round'}).or(btn('Plan a round')).first().click();await p.waitForTimeout(300);await p.screenshot({path:O+'flow_plan.png',fullPage:true});await btn('Create the round').click();await p.waitForTimeout(600);await status()});
+for(const n of ['Cars','Records'])await step(n,async()=>{await p.getByRole('tab',{name:n}).or(btn(n)).first().click();await p.waitForTimeout(300);await p.screenshot({path:O+'flow_'+n+'.png',fullPage:true})});
+await step('standings show it',async()=>{await p.goto(''+U+'/leaderboard',{waitUntil:'networkidle'});console.log('  ',(await p.locator('table tbody tr').allInnerTexts()).slice(0,4).map(x=>x.replace(/\s+/g,' ')).join(' | '))});
+await step('enter round 4',async()=>{await p.goto(''+U+'/race',{waitUntil:'networkidle'});await p.locator('a[href^="/race/"]').first().click();await p.waitForTimeout(500);await p.screenshot({path:O+'flow_enter.png',fullPage:true});await btn(/Enter this round|Register/).first().click();await p.waitForTimeout(500);await p.getByText('You are in').first().waitFor()});
+await b.close()})()

@@ -15,13 +15,15 @@ This is NOT ROBUR. Ignore the ROBUR workspace sections on vocabulary (Earner/Mis
 - Clean modular code, documented data model, no extra personal data.
 
 ## The league car
-VEXAR S-43: 1:43 scale, ESP32-S3 with onboard camera, league class capped at 1250 mm/s, laps of about 34 s on the 38 m VEXAR Summit track. Use "1:43" everywhere. Six cars a heat. The driver link to the real car is NOT built in this app yet; everything a driver drives here is the simulator. The race app shows the VEXAR car with its WR-1 shell; its pictures and 3D model come only from the owner's files. Never add a car maker's name, badge or livery, and never name a real car model.
+VEXAR S-43: 1:43 scale, ESP32-S3 with onboard camera, league class capped at 1250 mm/s, laps of about 34 s on the 38 m VEXAR Summit track. Use "1:43" everywhere. Six cars a heat. The driver link to the real car is NOT built in this app yet; everything a driver drives here is the simulator. The app shows the VEXAR car with its WR-1 shell; its pictures and 3D model come only from the owner's files. Never add a car maker's name, badge or livery, and never name a real car model.
 
-## The race app (src/race-app, src/components/race-app.tsx)
-- Home, Race, Progress, Profile, Drive and Try are drawn by one plain JavaScript app with a three.js track. RaceApp in __root.tsx mounts it for the routes in RACE_APP_ROUTES, outside RacingProvider. Those route files only hold metadata.
-- src/race-app/*.js, *.css, *.json and everything in public/race-app are GENERATED from the owner's prototype. Do not edit, reformat, split or "clean up" them. Changes arrive as new files. When a file in public/race-app changes, bump ASSETS_VERSION in race-app.tsx.
-- Real data reaches it only through src/lib/race-app-data.ts. No race = no countdown; no published results = no league table; simulated heats carry the SIMULATOR tag.
-- The league track VEXAR Summit is locked: never change its geometry.
+## How the app is built
+- The league and race management are the product. The simulator lives only at /drive and /try and never takes over another screen.
+- Race Control (/control, src/components/control) is an event desk: plan a day, check in, draw cars, set the grid, start, live timing, penalties, publish, final, fill the final from the heats. A race day is a group of `races` rows (src/lib/race-ops.ts). Writes go through src/lib/race-ops.functions.ts and stewards.functions.ts.
+- Six cars a session, two on each Wi-Fi channel (1, 6, 11), cars drawn by lot. First real sessions: four cars.
+- Sample season (src/lib/demo.ts): runs in the browser only, always labelled, never mixed with real data. Screens reach data through race-api.tsx.
+- src/sim and public/sim are GENERATED from the owner's files. Do not edit, reformat or "clean up" them. The league track VEXAR Summit is locked: never change its geometry.
+- Prices (planned, nothing is charged): Free $0, Amateur $19, Pro $34, Elite $219, training hour $9.90, S-43 Atelier kit $199. They live in src/lib/plans.ts and the catalog. No prize sum is shown until it is funded.
 
 ## Sporting standard (F1 Sporting Regulations as the reference, adapted to remote 1:43)
 - Sessions: practice, qualifying, heat, semi-final, final. Qualifying sets the grid by best VALID lap; equal times are separated by who set the time first.
@@ -36,17 +38,16 @@ VEXAR S-43: 1:43 scale, ESP32-S3 with onboard camera, league class capped at 125
 ## Vocabulary
 Driver, Race, Round, Hangar ("Location" is also fine), Car, Lap, Grid, Prize, Marshal, Race Control, Stewards. Never call drivers "users" in the UI.
 
-## Brand: DESIGN V3 (tokens in src/styles.css only, never hardcode colours in components)
-- Obsidian background, Volt = primary (one main action per screen, active tab, own row), Signal Blue = second accent and the only accent while driving (yellow is reserved for flags there), Silver text.
-- One font: Rubik Variable (self-hosted @fontsource-variable/rubik). Headings are bold italic. Numbers use tabular figures, dir="ltr". Never bring back Orbitron, Space Grotesk, JetBrains Mono, cut corners, carbon texture, stripes or glows.
-- Rounded cards (22 px), buttons (15-18 px), inputs (13 px). Premium motorsport, confident, no exclamation marks.
-- Tab bar everywhere: Home /, Race /live, Progress /progress, Profile /me; icons only, with aria-labels.
+## Brand (tokens in src/styles.css only, never hardcode colours in components)
+- Obsidian #0C0E11, Volt #E4FF00 = primary (one main action per screen), Signal Blue #0088FF = second accent and the only accent while driving (yellow is reserved for flags there), Silver #D1D5DB text.
+- Headings and numbers: Saira Semi Condensed; text and Hebrew: Heebo. Numbers use tabular figures, dir="ltr". Never bring back Orbitron, Space Grotesk, JetBrains Mono, cut corners, carbon texture, stripes or glows.
+- Mature motorsport look: large real renders, calm surfaces, plain words, no exclamation marks. All pictures are renders and the pages say so. Never use supplier photos.
 
 ## Languages
-English + Hebrew, runtime switch, full RTL for Hebrew (logical properties; mirror icons that imply direction). Page strings come from the single dictionary file. VEXAR, callsigns and car names carry translate="no". Never machine-translate legal text.
+English + Hebrew, runtime switch, full RTL for Hebrew (logical properties; mirror icons that imply direction). Visible words live in src/lib/copy.ts as `key: [en, he]`. VEXAR, callsigns and car names carry translate="no". Never machine-translate legal text.
 
 ## Layout
-Design at 390px first. Tap targets at least 44px. Respect safe-area insets. No horizontal scroll. Body text at least 14px, nothing readable below 11px.
+Design at 390px first, and use the full width on desktop. Tap targets at least 44px. Respect safe-area insets. No horizontal scroll. Body text at least 14px, nothing readable below 11px.
 
 ## Data honesty
 No fabricated drivers, lap times, counts, leaderboards, testimonials or "live" numbers. Empty data = empty state with a real action. Simulated content is labelled SIMULATOR on screen.
