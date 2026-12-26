@@ -56,3 +56,7 @@ Five screens (drive, home, live, quali, win), Hebrew and English, demo data. `no
 - Drive screen: four things only: positions, lap time with delta, own place with best lap and time left, track map. Blue accent; yellow stays for flags.
 - **Higher picture slice.** The sensor is 4:3 and the phone is about 19.5:9, so the phone can show a higher slice of the same frame: horizon at row .54, body line at row .71 instead of .46. The road gets about 70 % of the screen. The camera does not move. Calculated from the 6 degree tilt and a 55 degree lens; not yet in the firmware page and not tested on the car.
 - Not verified: it is a picture of the design, not wired to the firmware or to `league.html`.
+
+## app/: the working prototype (2026-12-26)
+
+The showcase design as an app you can drive: see `APP_SPEC.md` (what each screen does) and `app/README.md` (build and tests).
