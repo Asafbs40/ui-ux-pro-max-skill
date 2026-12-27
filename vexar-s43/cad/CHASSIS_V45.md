@@ -39,11 +39,11 @@ Owner's request: no turned parts (metal 3D print or stock), all electronics from
 The numbers are from search extracts of JLC's pages; the pages could not be opened from here. JLC's own check at upload is the final word.
 
 ## Shell WR-1
-Same outside (pictures compared). Walls 1.20 -> 1.34, slats and blades to 1.0 and up, sealed cavities (trapped powder) removed. 9.1 -> 10.0 g.
+Same outside (pictures compared). Walls 1.20 -> 1.34, slats and blades to 1.0 and up, sealed cavities (trapped powder) removed. 9.1 -> 9.9 g.
 
 ## Checked
 - `dfam_check.py`: all 19 printed chassis parts pass.
-- `shell_check.py ref/WR1.stl`: pass at steer 0 / 20 / full lock and full bump. Smallest gap 0.36 mm (front tyre). Wall p5 1.00; 3.7 % of the surface is under 0.95 (edges, grille). The clearance test now samples whole faces: corners alone had missed a 0.04 mm gap at the cockpit, now fixed.
+- `shell_check.py ref/WR1.stl`: pass at steer 0 / 20 / full lock and full bump. Smallest gap 0.40 mm (crash box). Front tyre at least 0.70 at every steering angle since the front arch was widened 0.45 all round (owner, 2026-12-27); it was 0.31 at 10 degrees of steer, an angle the check did not use to test and now does. Wall p5 1.00; 3.9 % of the surface is under 0.95 (edges, grille). The clearance test now samples whole faces: corners alone had missed a 0.04 mm gap at the cockpit, now fixed.
 - `assembly_check.py`: every step fits when the pod goes in before the cockpit.
 - `ramp_check.py`: 2.27 mm left on the worst ramp, 1.36 with a 0.75 bump.
 - `topo_plate.py compare`: 6.52 g, 101 to 149 % of v4.1's stiffness.
@@ -52,6 +52,7 @@ Same outside (pictures compared). Walls 1.20 -> 1.34, slats and blades to 1.0 an
 
 ## Open
 - Nothing has been built. The AliExpress pages could not be opened: stock, shipping to Israel and exact sizes are unchecked. The servo is drawn from the maker's drawing, the driver from a shop's photos.
+- **Driver chip package.** TI rates the DRV8833 with a metal pad under it (PWP) at 3 A RMS with both bridges in parallel, and the one without (PW) at 1 A. One 8520 listing gives 5.1 A at stall. Buy the PWP version and measure its temperature on car no. 1. Hobby ESCs that take a servo signal are not used: a 50 Hz signal can add up to 20 ms, our direct 20 kHz PWM adds almost nothing.
 - Measure first: servo arm and board against the drawing, driver board size and pad order, standoff 4.0 across flats, battery with its protection board, UHMW tape thickness.
 - Knuckles in PA12 were not load-tested by calculation. Print spares.
 - Bridge and cage print as titanium: worse heat conductor than aluminium. Measure motor temperature on car no. 1.

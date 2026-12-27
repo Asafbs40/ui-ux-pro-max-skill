@@ -24,7 +24,7 @@ B = [
  ("Electronics","Camera OV5640 for XIAO Sense","Seeed OV5640 module made for the XIAO Sense, the spec sensor (rules 0.2)",1,6.37,"Q","stock",
   "https://www.aliexpress.us/item/3256806812593836.html","skip if the Sense batch already ships OV5640"),
  ("Electronics","Motor driver module","DRV8833 dual H-bridge, 18.5 x 16 x 1, two rows of six holes along the 16 mm edges, both bridges in parallel, EEP (nSLEEP) to 3V3",1,1.24,"Q","stock",
-  "https://www.aliexpress.com/item/32752397186.html","$2.48 for two; measure the board before gluing: sellers print package sizes, not board sizes"),
+  "https://www.aliexpress.com/item/32752397186.html","$2.48 for two; the chip must be DRV8833PWP (metal pad under it), not PW: 3 A against 1 A in parallel; measure the board before gluing: sellers print package sizes, not board sizes"),
  ("Electronics","Servo","AGFRC C1.5CLS PRO linear, 1.5 g, digital coreless, 9 mm stroke, JST version, right-hand",1,9.95,"Q","stock",
   "https://www.aliexpress.us/item/3256801647384224.html","maker's store; $9.95 to $18.61 seen on different days"),
  ("Electronics","Motor","8520 coreless 3.7 V, shaft 1.0 mm (not 1.2)",1,1.50,"E","stock",

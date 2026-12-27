@@ -120,7 +120,7 @@ def scan(steer):
 
 
 import multiprocessing as mp
-angles = (0,) if a.fast else (0, 20, -20, m.STEER_MAX, -m.STEER_MAX)      # v3.7: the car's real lock and bump (were fixed 25 / 0.75)
+angles = (0,) if a.fast else (0, 10, -10, 20, -20, m.STEER_MAX, -m.STEER_MAX)      # +-10 added 2026-12-27: the lower rear edge of the front arch is tightest there; v3.7: the car's real lock and bump (were fixed 25 / 0.75)
 pq.on_surface(np.zeros((1, 3)))      # build the search tree once, before the fork
 with mp.get_context("fork").Pool(min(3, len(angles))) as pool:
     parts = pool.map(scan, angles, chunksize=1)

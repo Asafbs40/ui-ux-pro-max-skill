@@ -21,6 +21,7 @@ WB_REAL, WB = 2.520, 61.5
 S = WB / WB_REAL                    # 24.40 mm per metre = 1:41, uniform: the shell grows to the chassis (owner: widen the shell, do not narrow the chassis)
 YF_STL, BODY_DZ = 26.25, 0.5       # frame that s43v2.body_mesh() expects
 R_ARCH, FLARE, WALL = .356, .040, 1.34
+R_FRONT = R_ARCH + .45 / S      # owner 2026-12-27: front wheel opening 0.45 mm wider all round (air round the steered tyre); the lip keeps its distance from the centre line
 Y_LIP = 20.80 / 24.40            # the bevel behind the front arch lip starts here
 crv = lambda *p: PchipInterpolator(*np.array(p, float).T, extrapolate=True)
 
@@ -135,7 +136,7 @@ def skin(x, y, z, extras=True, floor=True, intake=True):
     r_up = 3.345 - .16 * y ** 2 - .33 * y ** 4 - np.clip(z - .80, 0, None) * .35
     r_bu = 3.440 - .12 * y ** 2 - .36 * y ** 4 - np.clip(.42 - z, 0, None) * .45
     side = PLAN(x) + SECT(z) + side_form(x, z); top = HOOD(x) - DROP(x) * (y / .72) ** 2.6 + np.where(x < .75, bonnet_form(x, y) * 1, 0)
-    zz = (z - .325) * np.where(z > .325, 1, .75); fl = lambda r, w: np.clip(1 - (r - R_ARCH) / w, 0, 1.0) ** 1.6      # blistered arches
+    zz = (z - .325) * np.where(z > .325, 1, .75); fl = lambda r, w, ra=R_ARCH: np.clip(1 - (r - ra) / w, 0, 1.0) ** 1.6      # blistered arches
     side = side + FLARE * np.maximum(fl(np.hypot(x, zz), .27), fl(np.hypot(x - WB_REAL, zz), .30))
     up = smax(smax(f_up - x, x - r_up, .02), smax(y - side, (z - SHOULDER(x)) * .66 + (y - side) * .75, .055), .10); up = smax(up, (z - top) * .97, .036 + .039 * sst((x + .66) / .20))      # tighter edge over the lamps than along the bonnet
     bs = side + .010
@@ -298,11 +299,11 @@ def outer(ax):
     F = sample(ax); G = F / np.clip(np.sqrt(sum(g ** 2 for g in np.gradient(F, ax[0][1] - ax[0][0]))), .6, 1.6)      # about a true distance near the skin
     body = iso(F, ax)
     arch = []                                                  # wheel openings: round top, straight sides down, open inside
-    for cx in (0, WB_REAL):
-        s = unary_union([sg.Point(cx, .325).buffer(R_ARCH, 64), sg.box(cx - R_ARCH, 0, cx + R_ARCH, .325)])
+    for cx, ra in ((0, R_FRONT), (WB_REAL, R_ARCH)):
+        s = unary_union([sg.Point(cx, .325).buffer(ra, 64), sg.box(cx - ra, 0, cx + ra, .325)])
         arch += [prism(s, "xz", .50, 1.0), prism(s, "xz", -1.0, -.50)]
     for k in (1, -1):                                          # hidden bevel behind the front arch lip: room for the steered tyre at full bump, the lip itself stays
-        t = trimesh.creation.revolve([(0, .76), (R_ARCH + .0055 + (Y_LIP - .76) * .54, .76), (R_ARCH, Y_LIP), (0, Y_LIP)], sections=128); v = t.vertices.copy(); t.vertices = np.c_[v[:, 0], k * v[:, 2], .325 + v[:, 1]]; t.fix_normals(); arch.append(man(t))
+        t = trimesh.creation.revolve([(0, .76), (R_FRONT + .0055 + (Y_LIP - .76) * .54, .76), (R_FRONT, Y_LIP), (0, Y_LIP)], sections=128); v = t.vertices.copy(); t.vertices = np.c_[v[:, 0], k * v[:, 2], .325 + v[:, 1]]; t.fix_normals(); arch.append(man(t))
     body = body - m3.Manifold.batch_boolean(arch, m3.OpType.Add)
     inner, cut = {}, {}
     for n, pl, sh, rg, d in CUTS:
