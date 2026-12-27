@@ -19,7 +19,7 @@
 |---|---|---|---|---|---|---|---|---|
 | 1 | Electronics | XIAO ESP32S3 Sense | Seeed board + Sense camera board; 2.4 GHz FPC antenna with U.FL in the box | 1 | 12.87 | 12.87 | Q | [link](https://www.aliexpress.us/item/3256807453551230.html) |
 | 2 | Electronics | Camera OV5640 for XIAO Sense | Seeed OV5640 module made for the XIAO Sense, the spec sensor (rules 0.2) | 1 | 6.37 | 6.37 | Q | [link](https://www.aliexpress.us/item/3256806812593836.html) |
-| 3 | Electronics | Motor driver module | DRV8833 dual H-bridge, 18.5 x 16, both bridges in parallel, EEP (nSLEEP) to 3V3 | 1 | 1.24 | 1.24 | Q | [link](https://www.aliexpress.com/item/32752397186.html) |
+| 3 | Electronics | Motor driver module | DRV8833 dual H-bridge, 18.5 x 16 x 1, two rows of six holes along the 16 mm edges, both bridges in parallel, EEP (nSLEEP) to 3V3 | 1 | 1.24 | 1.24 | Q | [link](https://www.aliexpress.com/item/32752397186.html) |
 | 4 | Electronics | Servo | AGFRC C1.5CLS PRO linear, 1.5 g, digital coreless, 9 mm stroke, JST version, right-hand | 1 | 9.95 | 9.95 | Q | [link](https://www.aliexpress.us/item/3256801647384224.html) |
 | 5 | Electronics | Motor | 8520 coreless 3.7 V, shaft 1.0 mm (not 1.2) | 1 | 1.50 | 1.50 | E | [link](https://www.aliexpress.us/item/3256808828854746.html) |
 | 6 | Electronics | Battery 1S LiPo | 702030 ~300 mAh 25C WITH protection board, up to 31.7 x 19.9 x 7.6 over all | 1 | 4.05 | 4.05 | SV | [link](https://www.aliexpress.us/item/3256802488998084.html) |
@@ -36,7 +36,7 @@
 | 17 | Drive | Thrust ball | steel ball dia 1.5, G10 to G100 | 1 | 0.05 | 0.05 | E | [link](https://simplybearings.co.uk/shop/p35906/1.5mm-Diameter-Grade-100-Hardened-52100-Chrome-Steel-Ball-Bearings/product_info.html) |
 | 18 | Drive | Rear bearings | MR52ZZ 2x5x2.5 | 2 | 0.85 | 1.70 | Q | [link](https://bearingscanada.com/products/mr52zz-miniature-shielded-bearing-2x5x2) |
 | 19 | Drive | Axles | stock Ø2.0 ground steel shaft: 1 rear, 2 front stubs; M2 thread cut by hand with a round die | 3 | 0.12 | 0.36 | E | [link](https://www.aliexpress.us/item/3256808032571507.html) |
-| 20 | Drive | Rear hubs | brass hex standoff M2 x 3, female-female, 4 mm across flats, used as it comes | 2 | 0.10 | 0.20 | SV | [link](https://www.aliexpress.us/item/2251832718469363.html) |
+| 20 | Drive | Rear hubs | brass hex standoff M2 x 3, female-female, 4 mm across flats, filed to 2.3 long | 2 | 0.10 | 0.20 | SV | [link](https://www.aliexpress.us/item/2251832718469363.html) |
 | 21 | Front | Front bearings | 682 2x5x1.5 open | 4 | 0.45 | 1.80 | Q | [link](https://www.aliexpress.com/i/10000304698557.html) |
 | 22 | Front | Springs | stainless, wire 0.10, OD 1.2 to 1.4, cut to 6 coils | 2 | 0.69 | 1.38 | Q | [link](https://www.ebay.com/itm/226080845452) |
 | 23 | Front | Kingpins | stock hardened dowel pin Ø1 x 8 | 2 | 0.05 | 0.10 | E | [link](https://www.aliexpress.com/i/3256803957537916.html) |
@@ -58,14 +58,14 @@
 | 39 | Printed | Cockpit cover | JLC3DP MJF PA12-HP black | 1 | 2.50 | 2.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
 | 40 | Printed | Servo clamp | JLC3DP MJF PA12-HP black | 1 | 1.50 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
 | 41 | Printed | Harness lid | JLC3DP MJF PA12-HP black | 1 | 1.50 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 42 | Printed | Rack bar | JLC3DP MJF PA12-HP black; print it after measuring the servo's slider | 1 | 1.00 | 1.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 42 | Printed | Rack bar | JLC3DP MJF PA12-HP black; pinned to the servo's own arm by two 0.8 wire pins | 1 | 1.00 | 1.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
 | 43 | Printed | Knuckles L/R | JLC3DP MJF PA12-HP black (was titanium) | 2 | 1.00 | 2.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 44 | Printed | Rims | JLC3DP SLA tough resin, white (was titanium) | 4 | 1.50 | 6.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 45 | Printed | Tyres | JLC3DP MJF TPU | 4 | 1.50 | 6.00 | E | [link](https://jlc3dp.com/help/article/tpu) |
+| 44 | Printed | Tyres | JLC3DP MJF TPU | 4 | 1.50 | 6.00 | E | [link](https://jlc3dp.com/help/article/tpu) |
+| 45 | Metal print | Rims | JLC3DP SLM aluminium 6061, original 15-spoke face, 11 x 5.05, about 0.9 g, spoke pockets painted black | 4 | 5.00 | 20.00 | E | [link](https://jlc3dp.com/help/article/aluminium6061) |
 | 46 | Metal print | Front bridge | JLC3DP SLM titanium TC4, 1.5 walls, painted signal blue | 1 | 12.00 | 12.00 | E | [link](https://jlc3dp.com/3d-printing/selective-laser-melting) |
 | 47 | Metal print | Motor cage | JLC3DP SLM titanium TC4, 1.5 walls, painted signal blue | 1 | 14.00 | 14.00 | E | [link](https://jlc3dp.com/3d-printing/selective-laser-melting) |
 
-**Per car: $122.56** (stock $54.41, custom $68.15; of which $81.97 is estimate or unverified SKU). **100 cars: $12,256.**
+**Per car: $136.56** (stock $54.41, custom $82.15; of which $95.97 is estimate or unverified SKU). **100 cars: $13,656.**
 <!-- BOM:END -->
 
 ## דגלים פתוחים

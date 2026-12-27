@@ -4,7 +4,7 @@
   "motor_cage": 1.91,
   "thermal_pad": 0.05,
   "cage_screws": 0.21,
-  "servo_clamp": 0.25,
+  "servo_clamp": 0.31,
   "harness_lid": 0.33,
   "side_boxes": 0.43
  },
@@ -13,7 +13,7 @@
   "bridge_plate": 0.26,
   "worm_cover": 0.12
  },
- "mass_change_g": 3.86,
+ "mass_change_g": 3.92,
  "bridge_arm": {
   "section_mm2": 6.01,
   "I_mm4": 0.606,

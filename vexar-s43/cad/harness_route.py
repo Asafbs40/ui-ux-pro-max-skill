@@ -75,10 +75,11 @@ def foot(*nets):
 # Signal: 30 AWG Kynar wire-wrap, OD 0.50. Power: 28 AWG PTFE (MIL-W-16878 ET), OD 0.66, ~2.5 A over 60 mm.
 # LED leads: the LEDs' own pre-wired litz pair, OD ~0.5 as a twisted pair.
 SIG, PWR, LITZ = 0.50, 0.66, 0.50
-# v4.5 DRV8833 module: two rows of six pads along its 18.5 sides, logic row up, power row down (pad order: check on the part).
-ROW = lambda k, top: (D["x0"] + 2.9 + 2.54 * k, D["yb"] - 0.6, D["z0"] + (D["h"] - 1.3 if top else 1.3))
-DRV_IN1, DRV_IN2, DRV_VCC = ROW(5, 1), ROW(4, 1), ROW(3, 1)          # IN1+IN3, IN2+IN4 bridged on the module; the 3V3 wire goes to EEP (nSLEEP)
-DRV_O1, DRV_O2, DRV_VIN, DRV_GND = ROW(5, 0), ROW(4, 0), ROW(1, 0), ROW(0, 0)
+# v4.5 DRV8833 module, rows as printed on the real board (s43v2.drv_pad). VCC and GND are in the INPUT row; the 3V3 wire goes to EEP (nSLEEP).
+# On the module: IN1+IN3, IN2+IN4, OUT1+OUT3, OUT2+OUT4 are joined by short jumpers.
+ROW = lambda k, rear: (m.drv_pad(k, rear)[0], D["yb"] - 0.6, m.drv_pad(k, rear)[2])
+DRV_IN1, DRV_IN2, DRV_VIN, DRV_GND = ROW(5, 1), ROW(4, 1), ROW(3, 1), ROW(2, 1)
+DRV_VCC, DRV_O1, DRV_O2 = ROW(0, 0), ROW(1, 0), ROW(2, 0)
 XBAT_P = (34.7, XI["yc"] + XI["w"] / 2 + 0.6, m.DECK_Z + m.DECK_T + 3.0)
 X3V3 = (XI["x0"] + 2.89 + 4 * 2.54, XI["yc"] - XI["w"] / 2 - 0.6, m.DECK_Z + m.DECK_T + 3.9)   # right row, pin 12 (3V3)
 # one row at the PicoBlade 1.25 pitch on the plug centreline (y -13.6); the old diagonal put contact 4 outside the plug, 0.04 from the shell
@@ -86,7 +87,7 @@ PODF = lambda k: (21.8, -13.6, m.PCB_Z1 + 7.0 + k * 1.25)        # pod plug, cha
 PODR = lambda k: (33.0, -13.6, m.PCB_Z1 + 7.0 + k * 1.25)        # pod plug, pod-side contacts
 FRONT_C = lambda k: (-0.9 + k * 1.25, 5.6, m.PCB_Z1 + 1.6)                 # front plug, chassis side
 FRONT_L = lambda k: (-0.9 + k * 1.25, -5.6, m.PCB_Z1 + 1.6)                # front plug, lamp side
-SERVO_C = lambda k: (18.1, 9.9 + k * 1.0, m.PCB_Z1 + 9.0)           # servo plug lies on the servo, its wires leave at the rear under the lid
+SERVO_C = lambda k: (19.05 + k * 1.25, 9.1, m.PCB_Z1 + 8.2)           # servo plug lies across the servo's motor, contacts to the left
 BUNDLES = [
     # D1, BAT, GND -> servo plug
     ("servo_sig", 1, SIG, foot("D1"), SERVO_C(0)),
@@ -122,11 +123,11 @@ BUNDLES = [
     ("rear_led_L", 2, LITZ, (m.REAR_LED_X - 0.5, 11.6, m.REAR_LED_Z), PODR(2)),
     ("rear_led_R", 2, LITZ, (m.REAR_LED_X - 0.5, -11.6, m.REAR_LED_Z), PODR(3)),
 ]
-SKIP = ("wire_bat", "wire_ctl", "wire_servo", "wire_front", "wire_pod", "wire_motor", "wire_rear")
+SKIP = ("servo_pads", "wire_bat", "wire_ctl", "wire_servo", "wire_front", "wire_pod", "wire_motor", "wire_rear")
 
 
 # parts that move with the steering: the others are voxelised once (steer 0), the union is the same
-MOVING = ("servo_slider", "rack_bar", "tie_rods", "knuckle_", "stub_axle_", "bearings_front", "rim_front", "tyre_front", "cap_front", "letters_front")
+MOVING = ("servo_slider", "servo_pins", "rack_bar", "tie_rods", "knuckle_", "stub_axle_", "bearings_front", "rim_front", "tyre_front", "cap_front", "letters_front", "spokepaint_front")
 _STATIC = []
 
 

@@ -14,7 +14,7 @@ Illustrations:
   -> 20T POM (PTFE-filled) helical worm wheel, D-bore on the axle        ratio 20:1
   -> Ø2 silver-steel rear axle (spool, no differential)                  ~2,650 rpm
   -> stock M2x3 brass hex standoffs (4.0 AF), screwed on the axle's thread, Loctite 638
-  -> resin rims (hex bore), locked by the M2 thin hexagon nut
+  -> printed aluminium 6061 rims (hex bore, hub filed to 2.3), locked by the M2 thin hexagon nut
   -> Ø15 tyres                                                           ≈2.1 m/s no-load, firmware cap 1.5 m/s
 ```
 
@@ -51,6 +51,6 @@ Illustrations:
 ## Steering (front)
 
 - Linear servo AGFRC C1.5CLS PRO: 9 mm stroke, ±2.6 mm used for ±25°.
-- The servo slider carries a rack bar (MJF PA12; it clips on). Two Ø0.8 steel tie rods run 1.0 above the bar and arm eyes and drop through them with a Z-bend (holes 0.9 / 1.0).
+- The servo's own arm carries a rack bar (MJF PA12, pinned by two 0.8 wire pins). Two Ø0.8 steel tie rods run 1.0 above the bar and arm eyes and drop through them with a Z-bend (holes 0.9 / 1.0).
 - Knuckle: MJF PA12, stock Ø1 x 8 pin as kingpin, 4° caster. A coil spring on the kingpin gives the front suspension.
 - There are no gears in the steering path, so there is no backlash to wear.

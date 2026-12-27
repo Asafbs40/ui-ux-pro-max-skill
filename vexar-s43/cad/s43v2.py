@@ -412,22 +412,48 @@ def button_screws():
 DRV = dict(x0=14.1, x1=32.6, yb=-10.2, t=1.0, z0=PCB_Z1 + 1.0, h=16.0)        # 0.6 VHB between board and wall (-9.0..-8.4)
 
 
-def motor_driver():
+def drv_pad(k, rear):
+    """Pad k (0 at the top) of the module's rows, seen on the component side. The rows of six run along its 16 mm edges:
+    rear row IN4 IN3 GND VCC IN2 IN1, front row EEP OUT1 OUT2 OUT3 OUT4 ULT (read off the board's own print, 2026-12-27)."""
     d = DRV
-    board = box(d["x0"], d["x1"], d["yb"], d["yb"] + d["t"], d["z0"], d["z0"] + d["h"])
-    chip = box(20.4, 26.0, d["yb"] - 1.1, d["yb"], d["z0"] + 5.0, d["z0"] + 11.0)            # MP6550 QFN + passives zone
-    return board.union(chip)
+    return (d["x1"] - 1.6 if rear else d["x0"] + 1.6, d["yb"], d["z0"] + 14.35 - 2.54 * k)
+
+
+def motor_driver():
+    """The bare black board with its twelve plated holes open."""
+    d = DRV
+    b = box(d["x0"], d["x1"], d["yb"], d["yb"] + d["t"], d["z0"], d["z0"] + d["h"])
+    return b.cut(union_all(cyl_y(1.0, d["yb"] - 1, d["yb"] + 2, x, z) for r in (0, 1) for k in range(6) for x, _, z in [drv_pad(k, r)]))
+
+
+def driver_pads():
+    d = DRV
+    return union_all(cyl_y(1.9, d["yb"] - 0.06, d["yb"] + d["t"] + 0.06, x, z).cut(cyl_y(1.0, d["yb"] - 1, d["yb"] + 2, x, z))
+                     for r in (0, 1) for k in range(6) for x, _, z in [drv_pad(k, r)])
+
+
+def driver_parts():
+    """TSSOP-16 DRV8833 and its legs, the small parts round it."""
+    d = DRV; xc, zc, y = (d["x0"] + d["x1"]) / 2, d["z0"] + 8.0, d["yb"]
+    return box(xc - 2.2, xc + 2.2, y - 1.1, y - 0.05, zc - 2.5, zc + 2.5).union(box(xc - 4.6, xc - 3.6, y - 0.5, y, zc + 2.8, zc + 4.6))
+
+
+def driver_legs():
+    d = DRV; xc, zc, y = (d["x0"] + d["x1"]) / 2, d["z0"] + 8.0, d["yb"]
+    legs = union_all(box(xc - 3.2, xc + 3.2, y - 0.25, y - 0.02, zc - 2.275 + 0.65 * k - 0.12, zc - 2.275 + 0.65 * k + 0.12) for k in range(8))
+    return legs.cut(box(xc - 2.2, xc + 2.2, y - 3, y + 1, zc - 3, zc + 3)).union(box(xc - 0.8, xc + 1.2, y - 0.6, y, zc + 3.6, zc + 4.6))
 
 
 def driver_cap():
     d = DRV
-    return box(18.6, 22.1, d["yb"] - 1.9, d["yb"] - 0.05, d["z0"] + 0.6, d["z0"] + 3.4)     # 220 uF polymer, case B, on VIN/GND
+    # 220 uF polymer, case B, lying in the free corner under the chip, two short wires to the VCC and GND holes (rear row, 4th and 3rd)
+    return box(d["x1"] - 7.6, d["x1"] - 4.1, d["yb"] - 1.98, d["yb"] - 0.08, d["z0"] + 0.5, d["z0"] + 3.3)
 
 
 # Molex PicoBlade 1.25 in-line pairs (51021 receptacle + 51047 plug), different pin counts so nothing mis-plugs:
 # 2p battery (unchanged), 3p front lamps (one pin blank), 4p rear pod (motor + rear lamps).
 # The servo keeps its own JST-SHR plug, mated to a Spektrum SPMA2000 ultra-micro extension cut to length.
-PLUGS = dict(servo=(9.0, 17.6, 9.2, 13.2, PCB_Z1 + 7.3, PCB_Z1 + 10.6),
+PLUGS = dict(servo=(18.2, 22.4, 0.6, 8.8, PCB_Z1 + 6.9, PCB_Z1 + 9.5),
              front=(-2.2, 3.4, -5.0, 5.0, PCB_Z1 + 0.05, PCB_Z1 + 3.25),
              pod=(22.4, 32.4, -15.2, -12.0, PCB_Z1 + 5.4, PCB_Z1 + 12.6))     # pod front wall is at x 33.6 at WB 59
 
@@ -582,17 +608,24 @@ def _bridge_text(d, dz=0.0):
 
 
 def servo_clamp():
-    """v4.5 MJF PA12, one piece: a strap over the AGFRC servo, a raked cheek each side, two feet screwed from below."""
-    zs, (ya, yb) = PCB_Z1 + SERVO["h"], servo_y()
-    t = 1.1
-    c = box(14.2, 17.2, ya - 0.1 - t, yb + 0.1 + t, zs + 0.05, zs + 0.05 + t)
-    c = c.union(box(10.2, 17.2, ya - 0.1 - t, ya + 1.6, zs + 0.05, zs + 0.05 + t))                  # over the right foot; the rack never comes here
-    for s, (y0, y1), (xa, xb), (x, y) in ((1, (yb + 0.1, yb + 0.1 + t), (9.8, 17.2), SCLAMP_XY[0]), (-1, (ya - 0.1 - t, ya - 0.1), (10.0, 13.7), SCLAMP_XY[1])):
-        ch = box(xa, xb, y0, y1, PCB_Z1, zs + 0.05 + t)
-        if s > 0:
-            ch = ch.cut(cq.Workplane("XZ").polyline([(xa - 1, 9.0), (xa - 1, zs + 2), (14.2, zs + 2), (14.2, zs + 0.05 + t)]).close().extrude(30, both=True))
-        c = c.union(ch)
-        foot = cyl_z(SCR["boss"] + 0.2, PCB_Z1, PCB_Z1 + 4.7, x, y).union(box(x - 1.7, x + 1.7, *sorted((y, y1 if s > 0 else y0)), PCB_Z1, PCB_Z1 + 4.7))
+    """v4.5 MJF PA12, one piece: a strap on the servo's screw housing and motor cage, an arch over its gear, a cheek at each end that
+    stops the board's ears, two feet screwed from below."""
+    z0 = PCB_Z1 + SERVO["dz"]; zs = z0 + SERVO["h"] + 0.05
+    ya, yg = SERVO["y0"], SERVO["y0"] + 18.4                     # the board's two ends; the gear stands outside yg
+    t, xa, xb = 1.1, 14.7, 17.7
+    zg = z0 + 7.5 + 0.35                                         # over the gear
+    c = box(xa, xb, ya - 0.1 - t, yg - 0.35, zs, zs + t)
+    c = c.union(box(xa, xb, yg - 1.35, yg - 0.35, zs, zg + t)).union(box(xa, xb, yg - 1.35, yg + 3.15, zg, zg + t))
+    c = c.union(box(9.4, xb, ya - 0.1 - t, ya + 1.0, zs, zs + t))                                           # over the right foot
+    # right cheek: bears on the front ear
+    c = c.union(box(8.6, 13.7, ya - 0.1 - t, ya - 0.1, PCB_Z1, zs + t))
+    # left cheek: outside the gear, with a finger that reaches in front of it to the other front ear
+    ch = box(9.8, 16.3, yg + 1.9, yg + 3.15, PCB_Z1, zg + t)
+    ch = ch.cut(cq.Workplane("XZ").polyline([(0, 8.6), (0, 40), (xa, 40), (xa, zg + t)]).close().extrude(60, both=True))
+    fin = cq.Workplane("XY").polyline([(8.4, yg + 0.1), (9.8, yg + 0.1), (9.8, yg + 1.9), (11.4, yg + 1.9), (11.4, yg + 3.15), (9.8, yg + 3.15), (8.4, yg + 1.6)]).close().extrude(3.0).translate((0, 0, PCB_Z1))
+    c = c.union(ch).union(fin).union(box(xa, 16.3, yg + 1.9, yg + 3.15, zg - 1.2, zg + t))
+    for s, (x, y), ye in ((1, SCLAMP_XY[0], yg + 3.15), (-1, SCLAMP_XY[1], ya - 0.1 - t)):
+        foot = cyl_z(SCR["boss"] + 0.2, PCB_Z1, PCB_Z1 + 4.7, x, y).union(box(x - 1.7, x + 1.7, *sorted((y, ye)), PCB_Z1, PCB_Z1 + 4.7))
         c = c.union(foot).cut(cyl_z(SCR["pilot"], PCB_Z1 - 1, PCB_Z1 + 3.7, x, y))
     return c
 
@@ -693,11 +726,25 @@ def springs_front():
 
 
 # ---------------------------------------------------------------- linear-servo steering
-SERVO = dict(x0=8.2, l=15.2, w=21.4, h=6.0, yc=2.8)     # v4.5 AGFRC C1.5CLS PRO (AliExpress): 21.4 (stroke axis, Y) x 15.2 x 6.0, set 2.8 left so the driver keeps its place
+# v4.5 AGFRC C1.5CLS PRO (AliExpress), drawn from the maker's own dimension drawing (2026-12-27). It is an open frame, not a case: a 18.4 x 15.2 board,
+# component side down, with the screw housing (front), the motor (behind it), a Ø7 gear at the left end that stands 1.6 above the body, and an arm 6.0
+# tall on the slider. u = along the stroke from the board's right end (car Y), v = across (car X), w = height over the lowest component.
+SERVO = dict(x0=8.2, y0=-7.9, l=15.2, w=21.4, h=6.0, dz=0.35, u_arm=9.9, v_scr=5.4, v_mot=9.65)     # dz: the ears stand on two layers of 0.6 VHB (1.2), the components clear the plate by 0.35
 
 
 def servo_y():
-    return SERVO["yc"] - SERVO["w"] / 2, SERVO["yc"] + SERVO["w"] / 2
+    return SERVO["y0"], SERVO["y0"] + SERVO["w"]
+
+
+def _sb(u0, u1, v0, v1_, w0, w1):
+    """box in the servo frame."""
+    X, Y, Z = SERVO["x0"], SERVO["y0"], PCB_Z1 + SERVO["dz"]
+    return box(X + v0, X + v1_, Y + u0, Y + u1, Z + w0, Z + w1)
+
+
+def _sc(d, u0, u1, v, w):
+    """cylinder along the stroke in the servo frame."""
+    return cyl_y(d, SERVO["y0"] + u0, SERVO["y0"] + u1, SERVO["x0"] + v, PCB_Z1 + SERVO["dz"] + w)
 
 
 # v4.4 and before:       # SPMSA2005: 16 (stroke axis, Y) x 15 x 8.2
@@ -706,37 +753,111 @@ TR_DZ = 1.0                                         # v3.1: tie rods run 1.0 ove
 RACK_Y = 6.6                                        # rack-bar ball, each side
 
 
+def servo_board():
+    """Blue-purple circuit board with its four eared corners and Ø1.2 holes, 0.75 thick."""
+    X, Y, Z = SERVO["x0"], SERVO["y0"], PCB_Z1 + SERVO["dz"]
+    q = [(0.45, 0), (2.5, 0), (3.0, 0.5), (3.0, 1.3), (3.7, 2.0)]                                  # one ear, then mirrored round
+    q0 = [(0.6, 2.6), (0, 2.0), (0, 0.45)]
+    c = q0 + q
+    pts = c + [(18.4 - u, v) for u, v in reversed(c)] + [(18.4 - u, 15.2 - v) for u, v in c] + [(u, 15.2 - v) for u, v in reversed(c)]
+    b = poly_plate([(X + v, Y + u) for u, v in pts], Z + 0.85, Z + 1.6)
+    for u in (1.5, 16.9):
+        for v in (1.55, 13.65):
+            b = b.cut(cyl_z(1.2, Z, Z + 3, X + v, Y + u))
+    return b
+
+
 def servo():
-    """AGFRC C1.5CLS PRO linear servo, drawn to its real envelope: two-shell moulded case
-    (split line), slider track on top, 4 case screws, label recess, lead exit on the rear face."""
-    x0, l, w, h = SERVO["x0"], SERVO["l"], SERVO["w"], SERVO["h"]
-    z0 = PCB_Z1
-    body = box(x0, x0 + l, -w / 2, w / 2, z0, z0 + h).edges("|X").fillet(0.6)
-    slot = box(x0 + 1.5, x0 + 5.5, -w / 2 + 1.0, w / 2 - 1.0, z0 + h - 0.4, z0 + h + 0.1)
-    body = body.cut(slot)
-    zs = z0 + h * 0.45                                                              # case split line
-    ring = box(x0 - 1, x0 + l + 1, -w / 2 - 1, w / 2 + 1, zs - 0.08, zs + 0.08).cut(
-        box(x0 + 0.15, x0 + l - 0.15, -w / 2 + 0.15, w / 2 - 0.15, zs - 1, zs + 1))
-    body = body.cut(ring)
-    for xx in (x0 + 7.0, x0 + l - 1.2):                                             # case screws (top)
-        for yy in (-w / 2 + 1.1, w / 2 - 1.1):
-            body = body.cut(cyl_z(0.9, z0 + h - 0.15, z0 + h + 1, xx, yy)).cut(cyl_z(0.4, z0 + h - 0.6, z0 + h + 1, xx, yy))
-    body = body.cut(box(x0 + 7.8, x0 + l - 2.2, -w / 2 + 2.2, w / 2 - 2.2, z0 + h - 0.12, z0 + h + 1))   # label recess
-    body = body.cut(box(x0 + l - 0.6, x0 + l + 1, -1.6, 1.6, z0 + 1.0, z0 + 2.4))    # lead exit grommet pocket
-    return body.translate((0, SERVO["yc"], 0))
+    """White nylon: end blocks of the screw housing, the two-window motor cage."""
+    e = _sb(2.0, 3.2, 3.0, 7.8, 1.6, 6.0).union(_sb(16.6, 17.6, 3.0, 7.8, 1.6, 6.0))
+    vm = SERVO["v_mot"]
+    cage = _sb(9.7, 17.6, 7.8, 12.2, 1.6, 3.8).union(_sc(4.9, 9.7, 17.6, vm, 3.55)).intersect(_sb(9, 18, 7.4, 12.3, 1.6, 6.0))
+    cage = cage.cut(_sc(4.0, 0, 17.1, vm, 3.55))
+    for u in (10.4, 13.8):
+        cage = cage.cut(_sb(u, u + 2.4, 7.9, 9.2, 4.0, 7)).cut(_sb(u, u + 2.4, 10.1, 11.7, 4.0, 7))
+    return e.union(cage).cut(_sc(1.6, 0, 19, SERVO["v_scr"], 4.0))
+
+
+def servo_metal():
+    """Bright metal: the folded aluminium screw housing with its slot, the lead screw, the Ø4 coreless motor, the shafts."""
+    vs, vm = SERVO["v_scr"], SERVO["v_mot"]
+    h = _sb(3.2, 16.6, 3.05, 7.75, 1.7, 5.98).edges("|Y").fillet(0.5).cut(_sb(2, 18, 3.55, 7.25, 1.0, 5.55)).cut(_sb(2.9, 16.9, 4.65, 6.2, 5, 7))
+    scr = _sc(1.3, 1.6, 18.2, vs, 4.0)
+    for k in range(40):
+        u = 3.6 + k * 0.32
+        scr = scr.union(_sc(1.55, u, u + 0.13, vs, 4.0))
+    ends = _sc(2.3, 1.15, 2.0, vs, 4.0).union(_sc(0.6, 18.2, 20.2, vs, 4.0))
+    mot = _sc(4.0, 4.6, 17.1, vm, 3.55).union(_sc(0.6, 17.0, 21.4, vm, 3.55)).union(_sc(1.8, 17.1, 18.0, vm, 3.55))
+    return h.union(scr).union(ends).union(mot)
+
+
+def servo_gears():
+    """White gear pair at the left end: 7.0 on the screw, 2.3 pinion on the motor."""
+    vs, vm = SERVO["v_scr"], SERVO["v_mot"]
+    X, Y, Z = SERVO["x0"], SERVO["y0"], PCB_Z1 + SERVO["dz"]
+    n = 38; pts = []
+    for k in range(n):
+        for a, r in ((-0.30, 3.12), (-0.16, 3.5), (0.16, 3.5), (0.30, 3.12)):
+            t = 2 * math.pi * (k + a) / n
+            pts.append((X + vs + r * math.cos(t), Z + 4.0 + r * math.sin(t)))
+    g = cq.Workplane("XZ").polyline(pts).close().extrude(-1.1).translate((0, Y + 18.4, 0)).union(_sc(2.4, 17.7, 19.9, vs, 4.0))
+    pn = _sc(1.7, 18.05, 20.2, vm, 3.55)
+    for k in range(8):
+        t = 45 * k + 10
+        pn = pn.union(_sb(18.3, 20.2, vm - 0.18, vm + 0.18, 3.55, 3.55 + 1.12).rotate((X + vm, 0, Z + 3.55), (X + vm, 1, Z + 3.55), t))
+    return g.cut(_sc(0.6, 17, 21, vs, 4.0)).union(pn.cut(_sc(0.6, 17, 22, vm, 3.55)))
+
+
+def servo_chips():
+    """Underside of the board: the SO-8 controller and the small parts (seen from below through the plate windows)."""
+    b = _sb(5.6, 10.5, 5.6, 9.5, 0.0, 0.85)
+    for u, v in ((2.6, 3.5), (3.6, 11.2), (12.6, 4.0), (13.4, 9.0), (15.2, 11.0), (12.0, 11.4)):
+        b = b.union(_sb(u, u + 0.8, v, v + 1.4, 0.35, 0.85))
+    return b
+
+
+def servo_lead():
+    """The servo's own three wires, cut short, from the hole in its board to the plug that lies on its motor."""
+    z = PCB_Z1
+    return union_all(_path([(18.0 + 0.7 * k, -5.7, z + 2.0), (18.6 + 0.8 * k, -6.4, z + 4.0), (19.0 + 1.25 * k, -4.6, z + 7.6), (19.05 + 1.25 * k, -2.0, z + 8.2), (19.05 + 1.25 * k, 0.6, z + 8.2)], 0.75) for k in range(3))
+
+
+def servo_pads():
+    """Two layers of 0.6 VHB under each ear."""
+    return union_all(_sb(u, u + 2.6, v, v + 1.7, -SERVO["dz"], 0.85) for u in (0.2, 15.6) for v in (0.2, 13.3))
 
 
 def servo_slider(shift=0.0):
-    x0, h = SERVO["x0"], SERVO["h"]
-    return box(x0 + 1.8, x0 + 5.2, SERVO["yc"] - 1.6 + shift, SERVO["yc"] + 1.6 + shift, PCB_Z1 + h - 0.4, PCB_Z1 + h + 0.8)
+    """The slider's own arm, as delivered: 1.3 thick, 2.9 wide at the foot, three Ø1.0 holes, top 12.0 above the lowest component."""
+    X, Y, Z, u, v = SERVO["x0"], SERVO["y0"] + shift, PCB_Z1 + SERVO["dz"], SERVO["u_arm"], SERVO["v_scr"]
+    a = cq.Workplane("YZ").polyline([(Y + u - 1.45, Z + 5.3), (Y + u + 1.45, Z + 5.3), (Y + u + 1.2, Z + 11.2), (Y + u + 0.6, Z + 12.0), (Y + u - 0.6, Z + 12.0),
+                                    (Y + u - 1.2, Z + 11.2)]).close().extrude(1.3).translate((X + v - 0.65, 0, 0))
+    a = a.union(box(X + v - 0.75, X + v + 0.75, Y + u - 1.7, Y + u + 1.7, Z + 4.8, Z + 6.0))
+    for w in ARM_HOLES:
+        a = a.cut(cyl_x(1.0, 0, 30, Y + u, Z + w))
+    return a
+
+
+ARM_HOLES = (7.6, 9.2, 10.8)
+
+
+def servo_pins(shift=0.0):
+    """Two bits of the 0.8 music wire, 3 long, through the rack bar and the arm's top and bottom holes, a drop of CA on each."""
+    X, Z, y = SERVO["x0"] + SERVO["v_scr"] - 0.7, PCB_Z1 + SERVO["dz"], SERVO["y0"] + shift + SERVO["u_arm"]
+    return union_all(cyl_x(0.8, X - 1.5, X + 1.5, y, Z + w) for w in (ARM_HOLES[0], ARM_HOLES[1]))
 
 
 def rack_bar(shift=0.0):
-    """MJF PA12: bonded on the servo slider, drops in front of the servo to the tie-rod line."""
-    x0, h, yc = SERVO["x0"], SERVO["h"], SERVO["yc"]
-    zt = PCB_Z1 + h + 0.8
-    b = box(x0 - 1.4, x0 + 5.6, yc - 2.2, yc + 2.2, zt, zt + 1.1)
-    b = b.union(box(x0 - 1.4, x0 - 0.2, yc - 2.2, yc + 2.2, ARM_Z - 0.6, zt + 1.1))
+    """MJF PA12: a channel that takes the servo's arm from the front, two Ø0.8 wire pins through the arm's own holes, then over the
+    screw housing and down in front of the board to the tie-rod line."""
+    X, Z, yc = SERVO["x0"], PCB_Z1 + SERVO["dz"], SERVO["y0"] + SERVO["u_arm"]
+    xa = X + SERVO["v_scr"] - 0.65 - 0.05                                                      # arm's front face
+    zt, w = Z + 6.4, 2.75
+    b = box(X - 1.4, xa, yc - w, yc + w, zt, zt + 1.2)
+    b = b.union(box(xa - 1.3, xa + 1.3, yc - w, yc + w, zt, Z + 10.4)).cut(
+        cq.Workplane("YZ").polyline([(yc - 1.55, zt - 1), (yc + 1.55, zt - 1), (yc + 1.3, Z + 11), (yc - 1.3, Z + 11)]).close().extrude(5).translate((xa, 0, 0)))
+    b = b.union(cq.Workplane("XZ").polyline([(xa - 1.2, zt + 1.1), (xa - 1.2, Z + 9.6), (xa - 4.2, zt + 1.1)]).close().extrude(1.2).translate((0, yc + 0.6, 0)))   # rib
+    b = b.union(box(X - 1.4, X - 0.2, yc - 2.4, yc + 2.4, ARM_Z - 0.6, zt + 1.2))
     b = b.union(box(RACK_X - 1.5, RACK_X + 1.5, -RACK_Y - 1.5, RACK_Y + 1.5, ARM_Z - 0.6, ARM_Z + 0.6))
     for s in (1, -1):
         b = b.cut(cyl_z(0.9, 0, 30, RACK_X, s * RACK_Y))                              # drilled by hand, solid in the print file
@@ -1241,7 +1362,7 @@ def rear_hubs():
     M2 thread with retaining compound (v4.5: was drilled Ø2.0). They drive the rims' hex bores."""
     out = []
     for s in (1, -1):
-        y0, y1 = sorted((s * (TRACK_R / 2 + HUB_END - 3.0), s * (TRACK_R / 2 + HUB_END)))   # v3: into the rim's hex bore (was +0.6: never reached the rim)
+        y0, y1 = sorted((s * (TRACK_R / 2 + HUB_END - HUB_L), s * (TRACK_R / 2 + HUB_END)))   # v3: into the rim's hex bore (was +0.6: never reached the rim)
         hx = (cq.Workplane("XZ").polygon(6, 4.0 / math.cos(math.pi / 6)).extrude(-(y1 - y0))
               .translate((WB, y0, AZ)))
         out.append(hx.cut(cyl_y(2.0, -30, 30, WB, AZ)))
@@ -1428,12 +1549,12 @@ def brand_cap_letters(x, yc, side):
 WNUT_S, WNUT_M, WNUT_CH, WNUT_THREAD = 4.0, 1.2, 0.2, 2.0      # v4.5: M2 thin hexagon (DIN 439 / GB 6172), was M1.6: no turned step on the axle, the M2 thread is cut by hand with a die
 NUT_TIP = 0.15                   # the axle end shows this much past the nut: full thread engagement, 1.0 mm = 2.9 turns
 NUT_POCKET = 5.0                 # clear of the nut's corners (4.62)
-HUB_END = 0.66                   # rear hex hub end beyond the wheel centre plane: a stock 3.0 long standoff starts 0.1 off the bearing
+HUB_L, HUB_END = 2.3, -0.04      # v4.5: stock 3.0 brass standoff filed to 2.3, so the rim keeps a 1.5 clamp web under the nut (was 0.8); it starts 0.1 off the bearing
 
 
 def nut_seat(yc, side, front):
     """Wheel-centre plane offset of the nut's clamping face."""
-    return yc + side * (1.6 if front else HUB_END + 0.8)     # front: on the bearing's inner race; rear: on the rim's 0.8 clamp web over the hex bore
+    return yc + side * (1.6 if front else HUB_END + 1.5)     # front: on the bearing's inner race; rear: on the rim's 1.5 clamp web over the hex bore
 
 
 def wheel_nut(x, yc, side, front):
@@ -1450,35 +1571,53 @@ def axle_end(s, track, front, x):
     return cyl_y(WNUT_THREAD - .06, *sorted((y - s * 0.3, y + s * (WNUT_M + NUT_TIP))), x, AZ), y - s * 0.1
 
 
+# v4.5 (owner 2026-12-27): SLM aluminium 6061 rims with the original WR-1 face, 15 slim spokes. JLC3DP asks 1.5 mm walls in this
+# alloy, so the body behind the face is one solid ring (nothing of the chassis sits in there) and the spoke windows are 1.0 deep
+# pockets, painted black. Every load-bearing wall is >= 1.5; the spokes and the outer lip are raised detail on solid metal.
+RIM_FACE, RIM_LIP, RIM_POCKET = 2.15, 2.75, 1.0      # from the wheel centre plane: spoke face, lip edge (flush with the tyre), window depth
+RIM_BACK, RIM_BACK_IN = -2.30, -1.90                 # outer ring / centre: a 0.4 step keeps the centre clear of the rear bearing housing
+
+
+def rim_pockets(x, yc, side, a, b, inset=0.0):
+    ya, yb = sorted((yc + side * a, yc + side * b))
+    return union_all(cq.Workplane("XZ").polyline(v1._sector(x, 3.15 + inset, 4.55 - inset, 90 + i * 24, 5.0 - 2 * inset, 8.2 - 2 * inset)).close()
+                     .extrude(-(yb - ya)).translate((0, ya, 0)) for i in range(15))
+
+
+def rim(x, yc, side, front, face=True):
+    """One rim. face=False leaves the raised face detail out: the solid that dfam_check.py measures against the 1.5 wall rule."""
+    Y = lambda a, b: sorted((yc + side * a, yc + side * b))
+    rd = v1.P["rim_d"]
+    r = cyl_y(rd, *Y(RIM_BACK if face else RIM_BACK_IN, RIM_LIP if face else RIM_FACE - RIM_POCKET), x, AZ).cut(cyl_y(9.2, *Y(-4, RIM_BACK_IN), x, AZ))
+    if face:
+        r = r.cut(cyl_y(rd - 1.0, *Y(RIM_FACE, 4), x, AZ)).cut(rim_pockets(x, yc, side, RIM_FACE - RIM_POCKET, RIM_FACE + 0.5))
+        r = r.cut(cyl_y(NUT_POCKET, *Y(nut_seat(0, 1, front), 4), x, AZ))
+    elif not front:
+        r = r.union(cyl_y(6.3, *Y(0.5, nut_seat(0, 1, front)), x, AZ))              # the solid centre the nut clamps on
+    if front:
+        return r.cut(cyl_y(5.0, *Y(-4, 4), x, AZ))                                  # both MR52 bearings
+    hx = cq.Workplane("XZ").polygon(6, 4.05 / math.cos(math.pi / 6)).extrude(-(HUB_END + 4.0))      # hex bore on the brass hub (s 4.0 + 0.05)
+    hx = hx.translate((x, yc - 4.0 if side > 0 else yc - HUB_END, AZ))
+    return r.cut(hx).cut(cyl_y(2.1, *Y(-4, 4), x, AZ))
+
+
 def wheels(steer=0.0):
     """Reuse the v1 rally wheel; front rims get Ø5 MR52 seats (bearing in the wheel)."""
     out = []
     for side, s in ((1, "L"), (-1, "R")):
         for pos, x, tr in (("front", 0.0, TRACK_F), ("rear", WB, TRACK_R)):
-            r, t, c, l = v1.wheel(TYRE_W, x, side * tr / 2, side)
+            _, t, c, l = v1.wheel(TYRE_W, x, side * tr / 2, side)
             _, l = brand_cap_letters(x, side * tr / 2, side)
             yc = side * tr / 2
             c = wheel_nut(x, yc, side, pos == "front")
-            # v3.1 hub tube: the v1 face held the bore only over its 1.4 face depth, so the inboard 682
-            # had no seat and the hex engaged ~1.5 mm. The tube carries both bearings / the full hex.
-            ti = 1.4 if pos == "front" else 1.9
-            r = r.union(cyl_y(6.8, *sorted((yc - side * ti, yc + side * (1.0 if pos == "front" else HUB_END + 0.8))), x, AZ))
-            r = r.cut(cyl_y(NUT_POCKET, *sorted((nut_seat(yc, side, pos == "front"), yc + side * 4)), x, AZ))  # nut pocket
-            if pos == "rear":                                                              # hex bore on the brass hub (s 4.0 + 0.05)
-                hx = (cq.Workplane("XZ").polygon(6, 4.05 / math.cos(math.pi / 6)).extrude(-(HUB_END + 3.0)).translate((x, yc - 3.0, AZ))
-                      if side > 0 else cq.Workplane("XZ").polygon(6, 4.05 / math.cos(math.pi / 6)).extrude(HUB_END + 3.0).translate((x, yc + 3.0, AZ)))
-                r = r.cut(hx).cut(cyl_y(2.1, yc - 4, yc + 4, x, AZ))
+            r = rim(x, yc, side, pos == "front")
+            k = rim_pockets(x, yc, side, RIM_FACE - RIM_POCKET, RIM_FACE - RIM_POCKET + 0.02, 0.03)
             if pos == "front":
-                r = r.cut(cyl_y(5.0, yc - 2.4, yc + 2.4, x, AZ))
-                yi = yc - side * TYRE_W / 2                       # inner face; v2.5: rim back lip set 0.6 in (was 0.2),
-                rd = v1.P["rim_d"]                                # so at full bump it passes outside the PCB kingpin tab (y 14.1)
-                lip = cyl_y(rd + 1.0, *sorted((yi - side * 1.0, yi + side * 0.6)), x, AZ).cut(cyl_y(5.2, yi - 3, yi + 3, x, AZ))
-                r = r.cut(lip)
                 if steer:
                     piv = ((0, side * KP_Y, 0), (0, side * KP_Y, 1))
-                    r, t, c, l = (q.rotate(*piv, steer) for q in (r, t, c, l))
-                r, t, c, l = (caster(q, side) for q in (r, t, c, l))
-            out += [(f"rim_{pos}_{s}", r), (f"tyre_{pos}_{s}", t), (f"cap_{pos}_{s}", c), (f"letters_{pos}_{s}", l)]
+                    r, t, c, l, k = (q.rotate(*piv, steer) for q in (r, t, c, l, k))
+                r, t, c, l, k = (caster(q, side) for q in (r, t, c, l, k))
+            out += [(f"rim_{pos}_{s}", r), (f"tyre_{pos}_{s}", t), (f"cap_{pos}_{s}", c), (f"letters_{pos}_{s}", l), (f"spokepaint_{pos}_{s}", k)]
     return out
 
 
@@ -1663,7 +1802,10 @@ def build(with_body=True, steer=0.0):
         ("plate_engrave_lockup", underside_gold(), SILVER, "decal sheet: VEXAR Micro Motorsport lockup, S-43, No. 001, wheelbase scale (modelled 0.05 proud for the render)"),
         ("plate_engrave_lines", underside_lines(), SILVER, "decal sheet: lockup swooshes, edge line, pocket outlines"),
         ("skid_buttons", skid_buttons(), "#1a1b1d", "6x dots punched from stock 1.0 UHMW-PE slide tape"),
-        ("motor_driver", motor_driver(), "#17181a", "DRV8833 mini module 18.5x16 (AliExpress), on edge right of the cockpit, both bridges in parallel, taped to the cockpit wall"),
+        ("motor_driver", motor_driver(), "#141517", "DRV8833 mini module 18.5x16 (AliExpress), on edge right of the cockpit, both bridges in parallel, taped to the cockpit wall"),
+        ("driver_pads", driver_pads(), "#d8dadd", "the module's twelve tinned holes"),
+        ("driver_parts", driver_parts(), "#26282c", "DRV8833 chip and small parts"),
+        ("driver_legs", driver_legs(), "#c9ccd1", "chip legs"),
         ("driver_cap", driver_cap(), "#8a6d3b", "220 uF 6.3 V 3528 polymer/tantalum cap (AliExpress) across the module's VM/GND"),
         ("screws_ti", button_screws(), TITAN, "1x M2x5 countersunk A2 (the car's one screw) through the harness lid"),
         ("connectors", union_all(list(inline_plugs().values())), "#1b1c1e",
@@ -1686,9 +1828,16 @@ def build(with_body=True, steer=0.0):
         ("stub_axle_R", stub_axles(steer, (-1,)), TITAN, "stock ground steel shaft 2 mm, cut, M2 thread cut by hand with a die, bonded in the knuckle"),
         ("bearings_front_L", bearings_front(steer, (1,)), "#e6e6e6", "2x 682 (2x5x1.5) in the wheel"),
         ("bearings_front_R", bearings_front(steer, (-1,)), "#e6e6e6", "2x 682 (2x5x1.5) in the wheel"),
-        ("servo", servo(), "#1f2328", "AGFRC C1.5CLS PRO linear servo 21.4x15.2x6.0, 9 mm stroke (AliExpress)"),
-        ("servo_slider", servo_slider(sh), "#3a3f45", "servo slider"),
-        ("rack_bar", drop_slivers(rack_bar(sh)), PA12, "MJF PA12 rack bar on the servo slider"),
+        ("servo", servo(), "#e9eae8", "AGFRC C1.5CLS PRO linear servo 21.4x15.2x6.0, 9 mm stroke (AliExpress): white nylon frame"),
+        ("servo_board", servo_board(), "#2d2c5e", "the servo's own circuit board"),
+        ("servo_metal", servo_metal(), "#c9ccd1", "the servo's screw housing, lead screw and coreless motor"),
+        ("servo_gears", servo_gears(), "#f1f2f0", "the servo's gear pair"),
+        ("servo_chips", servo_chips(), "#17181a", "the servo's controller (underside)"),
+        ("servo_lead", servo_lead(), "#141517", "the servo's own lead in black sleeve, cut to 30 mm"),
+        ("servo_pads", servo_pads(), "#3a3c40", "VHB 0.6, two layers under each ear"),
+        ("servo_slider", servo_slider(sh), "#f1f2f0", "the servo's own arm (9 mm stroke, the car uses 5.3)"),
+        ("servo_pins", servo_pins(sh), TITAN, "2x Ø0.8 music wire, 3 long: rack bar to servo arm"),
+        ("rack_bar", drop_slivers(rack_bar(sh)), PA12, "MJF PA12 rack bar, pinned to the servo's arm with two 0.8 wire pins"),
         ("tie_rods", tie_rods(steer), TITAN, "2x Ø0.8 music wire (stock), Z-bend ends"),
         ("cell_guard", cell_guard(), "#101214", "v4.1 0.25 black FR4 (G10) sheet, laser/knife cut, bonded on the ladder plate under the cell: puncture and edge guard"),
         ("battery_pcm", battery_pcm(), "#151618", "Cell protection board + tabs under black kapton (v3.3)"),
@@ -1745,10 +1894,10 @@ def build(with_body=True, steer=0.0):
         col = "#c08a2d" if name == "camera_flex" else "#141517"
         parts.append((f"wire_{name}", solid, col, "wiring"))
     for name, solid in wheels(steer):
-        col = {"rim": "#d9dce0", "tyre": "#1b1c1e", "cap": "#a4a8ad", "letters": VOLT}[name.split("_")[0]]
-        parts.append((name, solid, col, {"rim": "SLA resin rim (JLC3DP, tough resin), walls 0.8, painted", "tyre": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
+        col = {"rim": "#d9dce0", "tyre": "#1b1c1e", "cap": "#a4a8ad", "letters": VOLT, "spokepaint": "#101113"}[name.split("_")[0]]
+        parts.append((name, solid, col, {"rim": "SLM aluminium 6061 rim (JLC3DP), original 15-spoke face, body walls 1.5 and up", "tyre": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
                                   "cap": "M2 thin hexagon nut DIN 439 / GB 6172, A2 (the car's one nut), 4.0 across flats, 1.2 thick",
-                                  "letters": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)"}[name.split("_")[0]]))
+                                  "spokepaint": "black paint in the spoke windows (not a printed part)", "letters": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)"}[name.split("_")[0]]))
     if with_body:
         parts += body_parts()
     return parts

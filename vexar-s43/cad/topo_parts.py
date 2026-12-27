@@ -12,6 +12,7 @@ from scipy.ndimage import gaussian_filter, label, binary_dilation
 import rib_fem as R
 import s43v2 as m
 
+E_AL = 69000.       # v4.5: rims are SLM aluminium 6061
 E_TI = 110000.      # v4.5: bridge and cage are SLM TC4
 near = R.near
 
@@ -66,11 +67,11 @@ PARTS = {
 
 
 def rim(x, y0, y1):
-    """titanium wheel, hub held: the ground pushes at twelve places round the rim, sideways load, drive torque"""
+    """aluminium wheel, hub held: the ground pushes at twelve places round the rim, sideways load, drive torque"""
     r = lambda P: np.hypot(P[:, 0] - x, P[:, 2] - AZ); an = lambda P: np.arctan2(P[:, 2] - AZ, P[:, 0] - x); at = lambda P, a: (r(P) > 5.0) & (np.cos(an(P) - a) > .985); A = np.arange(12) * np.pi / 6
     L = {"ground, %d" % (30 * k): (lambda P, a=A[k]: [(at(P, a), (-5 * np.cos(a), 0, -5 * np.sin(a)))]) for k in range(12)}
     L["sideways"] = lambda P: [(at(P, a), (0, .5, 0)) for a in A]; L["torque"] = lambda P: [(at(P, a), (-.4 * np.sin(a), 0, .4 * np.cos(a))) for a in A]
-    return (.15, E_TI, 4.43, lambda P: r(P) < 2.75, L, lambda P: (r(P) < 3.05) | (r(P) > 4.95))
+    return (.15, E_AL, 2.70, lambda P: r(P) < 2.75, L, lambda P: (r(P) < 3.05) | (r(P) > 4.95))
 
 
 PARTS["rim_rear_L"], PARTS["rim_front_L"] = rim(WB, 16, 22), rim(0, 16, 21)

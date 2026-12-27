@@ -43,7 +43,7 @@ STEPS = [  # (what goes in, way out of the car, parts already there are kept in 
  ("plate + skids + kingpins", g("chassis_plate", "skid", "kingpins"), None),
  ("bushes + knuckles + stub axles", g("kingpin_bushes", "knuckle", "stub_axle"), (math.sin(c), 0, math.cos(c))),
  ("springs, O-rings", g("springs_front", "bump_"), (math.sin(c), 0, math.cos(c))),
- ("servo + slider", ["servo", "servo_slider"], UP),
+ ("servo + slider", [n for n in names if n.startswith("servo") and n != "servo_clamp"], UP),
  ("rack bar", ["rack_bar"], UP),
  ("servo clamp", ["servo_clamp"], UP),
  ("front bridge", ["front_bridge"], (math.sin(c), 0, math.cos(c))),
@@ -51,10 +51,10 @@ STEPS = [  # (what goes in, way out of the car, parts already there are kept in 
  ("cell guard", ["cell_guard"], UP),
  ("battery", g("battery"), UP),
  ("cockpit module", ["cockpit_module"], UP),
- ("motor driver", g("motor_driver", "driver_cap"), UP),
+ ("motor driver", g("motor_driver", "driver_"), UP),
  ("XIAO", g("xiao"), UP),
  ("camera", ["camera"], UP),
- ("harness lid (off: left 1.8 out of the hook, up 1.5, then forward from under the camera)", ["harness_lid"], [(0, .6, 0), (0, 1.2, 0), (0, 1.8, 0), (0, 1.8, .5), (0, 1.8, 1), (0, 1.8, 1.5)] + [(-x, 1.8, 1.5) for x in (.5, 1, 2, 3, 4, 6, 8, 10, 13, 16, 20, 25)]),
+ ("harness lid (off: left 1.8 out of the hook, up 1.5, forward 2 from under the camera, then straight up)", ["harness_lid"], [(0, .6, 0), (0, 1.2, 0), (0, 1.8, 0), (0, 1.8, .5), (0, 1.8, 1), (0, 1.8, 1.5), (-1, 1.8, 1.5), (-2, 1.8, 1.5)] + [(-2, 1.8, z) for z in (2, 3, 4, 5, 6, 8, 10, 13, 16, 20, 25)]),
  ("cockpit cover", ["cockpit_cover"], UP),
 ]
 POD = [("pod", ["pod_housing"], None),
@@ -82,8 +82,8 @@ def run(steps, base=()):
 print("\npod, on the bench"); r1, pod = run(POD)
 print("\nchassis"); r2, ch = run(STEPS)
 print("\npod onto the car (from above, axle and wheels after it)"); r3, _ = run([("pod assembly", pod, UP)], [x for x in ch])
-r4, _ = run([("pod assembly before the cockpit", pod, UP)], [x for x in ch if not x.startswith(("cockpit", "xiao", "harness", "camera", "motor_driver", "driver_cap"))])
-print("\ncockpit after the pod"); r5, _ = run([("cockpit module after the pod", ["cockpit_module"], UP)], [x for x in ch if not x.startswith(("cockpit", "xiao", "harness", "camera", "motor_driver", "driver_cap"))] + pod)
+r4, _ = run([("pod assembly before the cockpit", pod, UP)], [x for x in ch if not x.startswith(("cockpit", "xiao", "harness", "camera", "motor_driver", "driver_"))])
+print("\ncockpit after the pod"); r5, _ = run([("cockpit module after the pod", ["cockpit_module"], UP)], [x for x in ch if not x.startswith(("cockpit", "xiao", "harness", "camera", "motor_driver", "driver_"))] + pod)
 if len(sys.argv) > 1: json.dump(dict(overlap=over, insertion=r1 + r2 + r3 + r4 + r5), open(sys.argv[1], "w"), indent=1)
 need = {"pod_housing", "motor_8520", "worm", "cockpit_module", "battery", "servo", "front_bridge", "chassis_plate_al"}
 if need - set(names): print("FAIL: not checked:", need - set(names))

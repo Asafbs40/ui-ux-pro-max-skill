@@ -6,15 +6,18 @@ import s43v2 as m
 parts = m.build(with_body=False)
 # JLC3DP limits, read as search extracts of JLC's own pages on 2026-12-26 (the pages could not be opened from here; JLC's DFM at upload is the final word):
 #   MJF PA12-HP  wall 1.0, hole 1.5, least part 5x5x5 or 10x2x2     jlc3dp.com/capabilities/3d-printing-service/multi-jet-fusion
-#   SLA resin    wall 0.8, hole 1.0, least part 5x5x5 or 10x2x2     jlc3dp.com/help/article/3d-printing-design-guideline
+#   SLM Al6061   wall 1.5 (2.0 recommended), least part 5x5x5          jlc3dp.com/help/article/aluminium6061
 #   SLM TC4      wall 1.5, hole 1.5, least part 5x5x5               jlc3dp.com/events/titanium-tc4
 #   MJF TPU      wall 1.0, hole 1.5                                 jlc3dp.com/help/article/tpu
-RULE = {"SLM TC4": (1.5, 1.5, 5), "MJF PA12": (1.0, 1.5, 5), "MJF TPU": (1.0, 1.5, 5), "SLA resin": (0.8, 1.0, 5)}      # wall, hole, least part
+RULE = {"SLM TC4": (1.5, 1.5, 5), "MJF PA12": (1.0, 1.5, 5), "MJF TPU": (1.0, 1.5, 5), "SLM Al6061": (1.5, 1.5, 5)}      # wall, hole, least part
 PROC = {"front_bridge": "SLM TC4", "motor_cage": "SLM TC4", **{k: "MJF PA12" for k in ("crash_box", "servo_clamp", "knuckle_L", "knuckle_R", "rack_bar", "cockpit_module", "cockpit_cover", "harness_lid", "pod_housing")}}
 
 
+RIM_BODY = lambda pos, side: m.rim(0.0 if pos == "front" else m.WB, side * (m.TRACK_F if pos == "front" else m.TRACK_R) / 2, side, pos == "front", face=False)
+
+
 def proc(name, desc):
-    return "SLA resin" if name.startswith("rim") else "MJF TPU" if name.startswith("tyre") else PROC.get(name)
+    return "SLM Al6061" if name.startswith("rim") else "MJF TPU" if name.startswith("tyre") else PROC.get(name)
 
 
 def size_ok(e, least):
@@ -26,6 +29,8 @@ out = []
 for name, wp, col, desc in parts:
     p = proc(name, desc)
     if not p: continue
+    if name.startswith("rim"):      # walls are judged on the body behind the face; the 15 spokes are 1.0 high relief on it, not walls
+        _, pos, s = name.split("_"); wp = RIM_BODY(pos, 1 if s == "L" else -1)
     f = tempfile.mktemp(suffix=".stl")
     m.cq.exporters.export(wp, f, tolerance=0.01, angularTolerance=0.1)
     g = trimesh.load(f); os.remove(f)

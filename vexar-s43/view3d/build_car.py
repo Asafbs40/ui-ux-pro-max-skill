@@ -11,14 +11,14 @@ G = {  # id: names (prefix), explode vector (mm)
     "camera": (("camera", "wire_camera"), (-6, 0, 48)),
     "brain": (("xiao", "antenna", "wire_antenna"), (6, 0, 40)),
     "cockpit": (("cockpit", "harness_lid", "deck_badge"), (0, 0, 24)),
-    "driver": (("motor_driver", "driver_cap"), (0, -26, 10)),
+    "driver": (("motor_driver", "driver_"), (0, -26, 10)),
     "battery": (("battery",), (0, 34, 6)),
     "motor": (("motor", "thermal", "cage_screws", "worm", "thrust"), (22, -8, 26)),
     "pod": (("pod_", "leds_rear", "magnets_rear", "tail_badge", "rear_axle", "bearings_rear", "rear_hubs"), (34, 0, 0)),
     "crash": (("crash_box", "leds_front", "magnets_front"), (-44, 0, 0)),
     "steering": (("servo", "rack_bar", "tie_rods"), (-4, 0, 30)),
     "front": (("front_bridge", "bridge_", "kingpin", "springs", "bump", "knuckle", "stub_axle", "bearings_front"), (-22, 0, 14)),
-    "wheels": (("rim", "tyre", "cap", "letters"), None)}
+    "wheels": (("rim", "tyre", "cap", "letters", "spokepaint"), None)}
 ORDER = ["wires", "camera", "brain", "battery", "wheels", "motor", "driver", "pod", "crash", "steering", "front", "cockpit", "plate"]
 # first match wins, in this order; exact cases that share a prefix
 FIX = {"motor_driver": "driver", "driver_cap": "driver", "servo_clamp": "steering"}
@@ -36,7 +36,7 @@ def look(n, c):      # roughness, metalness
     if n.startswith(("tyre", "wire", "bump_o", "pod_gro")): return .75, 0
     if n in ("front_bridge", "motor_cage", "chassis_plate_al", "deck_badge"): return .38, .55
     if n.startswith("camera_lens"): return .05, .2
-    if c in ("#d6d8db", "#e6e6e6", "#c9a24a", "#8d939b", "#c8ccd2", "#a9aeb5", "#d0d3d6", "#9aa0a8", "#2a2b2e", "#c9ccd1", "#a4a8ad"): return .30, .9
+    if c in ("#d6d8db", "#e6e6e6", "#c9a24a", "#8d939b", "#c8ccd2", "#a9aeb5", "#d0d3d6", "#9aa0a8", "#2a2b2e", "#c9ccd1", "#a4a8ad", "#d9dce0", "#d8dadd"): return .30, .9
     return .62, 0
 
 
@@ -47,7 +47,6 @@ for q in np.unique(g):
 box = {}; tot = 0
 for name, v, ff, c in pickle.load(open(W + "/chassis.pkl", "rb")):
     v = np.asarray(v, float) * K; ff = np.asarray(ff); gr = group(name); c = c if isinstance(c, str) else "#444444"
-    if name.startswith("rim"): c = "#f1f2f2"
     big = len(ff); target = None
     if name.startswith("springs"): target = 14000
     elif name.startswith("wire"): target = max(500, big // 4)

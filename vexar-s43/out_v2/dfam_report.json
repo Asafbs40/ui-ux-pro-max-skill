@@ -35,11 +35,11 @@
   "part": "servo_clamp",
   "process": "MJF PA12",
   "watertight": true,
-  "vol_mm3": 245.4,
+  "vol_mm3": 305.6,
   "bbox": [
-   7.4,
+   9.3,
    29.9,
-   7.2
+   9.3
   ],
   "wall_p02": 1.0,
   "size_ok": true,
@@ -83,17 +83,17 @@
   "part": "rack_bar",
   "process": "MJF PA12",
   "watertight": true,
-  "vol_mm3": 119.0,
+  "vol_mm3": 164.8,
   "bbox": [
-   9.1,
+   9.5,
    16.2,
-   7.4
+   10.2
   ],
-  "wall_p02": 1.1,
+  "wall_p02": 1.2,
   "size_ok": true,
   "pct_below_min": 0.0,
   "min_wall_rule": 1.0,
-  "desc": "MJF PA12 rack bar on the servo slider"
+  "desc": "MJF PA12 rack bar, pinned to the servo's arm with two 0.8 wire pins"
  },
  {
   "part": "cockpit_module",
@@ -177,19 +177,19 @@
  },
  {
   "part": "rim_front_L",
-  "process": "SLA resin",
+  "process": "SLM Al6061",
   "watertight": true,
-  "vol_mm3": 202.5,
+  "vol_mm3": 229.9,
   "bbox": [
    11.0,
-   4.7,
+   3.1,
    11.0
   ],
-  "wall_p02": 0.8,
+  "wall_p02": 3.0,
   "size_ok": true,
   "pct_below_min": 0.0,
-  "min_wall_rule": 0.8,
-  "desc": "SLA resin rim (JLC3DP, tough resin), walls 0.8, painted"
+  "min_wall_rule": 1.5,
+  "desc": "SLM aluminium 6061 rim (JLC3DP), original 15-spoke face, body walls 1.5 and up"
  },
  {
   "part": "tyre_front_L",
@@ -209,19 +209,19 @@
  },
  {
   "part": "rim_rear_L",
-  "process": "SLA resin",
+  "process": "SLM Al6061",
   "watertight": true,
-  "vol_mm3": 248.1,
+  "vol_mm3": 267.8,
   "bbox": [
    11.0,
-   5.1,
+   3.4,
    11.0
   ],
-  "wall_p02": 0.8,
+  "wall_p02": 1.5,
   "size_ok": true,
   "pct_below_min": 0.0,
-  "min_wall_rule": 0.8,
-  "desc": "SLA resin rim (JLC3DP, tough resin), walls 0.8, painted"
+  "min_wall_rule": 1.5,
+  "desc": "SLM aluminium 6061 rim (JLC3DP), original 15-spoke face, body walls 1.5 and up"
  },
  {
   "part": "tyre_rear_L",
@@ -241,19 +241,19 @@
  },
  {
   "part": "rim_front_R",
-  "process": "SLA resin",
+  "process": "SLM Al6061",
   "watertight": true,
-  "vol_mm3": 202.5,
+  "vol_mm3": 229.9,
   "bbox": [
    11.0,
-   4.7,
+   3.1,
    11.0
   ],
-  "wall_p02": 0.8,
+  "wall_p02": 3.0,
   "size_ok": true,
   "pct_below_min": 0.0,
-  "min_wall_rule": 0.8,
-  "desc": "SLA resin rim (JLC3DP, tough resin), walls 0.8, painted"
+  "min_wall_rule": 1.5,
+  "desc": "SLM aluminium 6061 rim (JLC3DP), original 15-spoke face, body walls 1.5 and up"
  },
  {
   "part": "tyre_front_R",
@@ -273,19 +273,19 @@
  },
  {
   "part": "rim_rear_R",
-  "process": "SLA resin",
+  "process": "SLM Al6061",
   "watertight": true,
-  "vol_mm3": 248.1,
+  "vol_mm3": 267.8,
   "bbox": [
    11.0,
-   5.1,
+   3.4,
    11.0
   ],
-  "wall_p02": 0.8,
+  "wall_p02": 1.5,
   "size_ok": true,
   "pct_below_min": 0.0,
-  "min_wall_rule": 0.8,
-  "desc": "SLA resin rim (JLC3DP, tough resin), walls 0.8, painted"
+  "min_wall_rule": 1.5,
+  "desc": "SLM aluminium 6061 rim (JLC3DP), original 15-spoke face, body walls 1.5 and up"
  },
  {
   "part": "tyre_rear_R",

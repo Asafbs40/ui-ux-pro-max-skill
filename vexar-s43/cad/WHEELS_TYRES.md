@@ -17,6 +17,11 @@ Section drawing: `out_v2/renders/wheel_sections.png`. Illustrations: `out_v2/ren
 
 The front wheel spins on its own bearings around a fixed stub. The rear wheel is locked to the axle by the hex. The axle turns in the two MR52ZZ bearings in the gearbox pod.
 
+**v4.5 rims (current, 2026-12-27).** SLM aluminium 6061 at JLC3DP, original 15-spoke face, nut and thread M2. Where this block and the tables below differ, this block holds:
+- 11.0 x 5.05, 0.83 g front, 0.92 g rear. Solid body, walls 1.5 and up. Windows are 1.0 deep pockets painted black, with no holes through.
+- Front bore 5.0 through, reamed by hand. Rear hex 4.05 AF, 1.5 web under the nut, hub filed to 2.3.
+- Material rule: wall 1.5 at least, 2.0 recommended ([JLC](https://jlc3dp.com/help/article/aluminium6061)). `dfam_check.py` checks the body without the relief.
+
 ## 2. Rim: fixed interface (do not change)
 
 | Feature | Value | Why |

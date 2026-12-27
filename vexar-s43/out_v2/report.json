@@ -76,27 +76,66 @@
     {
       "part": "motor_driver",
       "note": "DRV8833 mini module 18.5x16 (AliExpress), on edge right of the cockpit, both bridges in parallel, taped to the cockpit wall",
-      "volume_mm3": 332.96,
+      "volume_mm3": 286.58,
       "bbox": [
         14.1,
         32.6,
-        -11.3,
+        -10.2,
         -9.2,
         6.2,
         22.2
       ]
     },
     {
+      "part": "driver_pads",
+      "note": "the module's twelve tinned holes",
+      "volume_mm3": 27.55,
+      "bbox": [
+        14.75,
+        31.95,
+        -10.26,
+        -9.14,
+        6.9,
+        21.5
+      ]
+    },
+    {
+      "part": "driver_parts",
+      "note": "DRV8833 chip and small parts",
+      "volume_mm3": 24.0,
+      "bbox": [
+        18.75,
+        25.55,
+        -11.3,
+        -10.2,
+        11.7,
+        18.8
+      ]
+    },
+    {
+      "part": "driver_legs",
+      "note": "chip legs",
+      "volume_mm3": 2.08,
+      "bbox": [
+        20.15,
+        26.55,
+        -10.8,
+        -10.2,
+        11.8,
+        18.8
+      ]
+    },
+    {
       "part": "driver_cap",
       "note": "220 uF 6.3 V 3528 polymer/tantalum cap (AliExpress) across the module's VM/GND",
-      "volume_mm3": 18.13,
+      "volume_mm3": 18.62,
       "bbox": [
-        18.6,
-        22.1,
-        -12.1,
-        -10.25,
-        6.8,
-        9.6
+        25.0,
+        28.5,
+        -12.18,
+        -10.28,
+        6.7,
+        9.5
       ]
     },
     {
@@ -115,12 +154,12 @@
     {
       "part": "connectors",
       "note": "v4.0: each mated plug wrapped in black PET tape (it also locks the pair against vibration). v3.8 in-line plugs (stock): MX1.25 family: servo plug, 3p front lamps, 4p rear pod (motor + rear lamps); keyed by pin count",
-      "volume_mm3": 523.12,
+      "volume_mm3": 499.14,
       "bbox": [
         -2.2,
         32.4,
         -15.2,
-        13.2,
+        8.8,
         5.25,
         17.8
       ]
@@ -193,14 +232,14 @@
     {
       "part": "servo_clamp",
       "note": "MJF PA12 servo clamp, 2x M2x5 from below",
-      "volume_mm3": 245.45,
+      "volume_mm3": 305.61,
       "bbox": [
-        9.8,
-        17.2,
+        8.4,
+        17.7,
         -12.2,
         17.7,
         5.2,
-        12.35
+        14.5
       ]
     },
     {
@@ -361,41 +400,132 @@
     },
     {
       "part": "servo",
-      "note": "AGFRC C1.5CLS PRO linear servo 21.4x15.2x6.0, 9 mm stroke (AliExpress)",
-      "volume_mm3": 1900.3,
+      "note": "AGFRC C1.5CLS PRO linear servo 21.4x15.2x6.0, 9 mm stroke (AliExpress): white nylon frame",
+      "volume_mm3": 85.85,
+      "bbox": [
+        11.2,
+        20.4,
+        -5.9,
+        9.7,
+        7.15,
+        11.55
+      ]
+    },
+    {
+      "part": "servo_board",
+      "note": "the servo's own circuit board",
+      "volume_mm3": 159.68,
       "bbox": [
         8.2,
         23.4,
         -7.9,
+        10.5,
+        6.4,
+        7.15
+      ]
+    },
+    {
+      "part": "servo_metal",
+      "note": "the servo's screw housing, lead screw and coreless motor",
+      "volume_mm3": 254.7,
+      "bbox": [
+        11.25,
+        19.85,
+        -6.75,
         13.5,
+        7.1,
+        11.53
+      ]
+    },
+    {
+      "part": "servo_gears",
+      "note": "the servo's gear pair",
+      "volume_mm3": 47.66,
+      "bbox": [
+        10.1,
+        18.98,
+        9.8,
+        12.3,
+        6.06,
+        13.04
+      ]
+    },
+    {
+      "part": "servo_chips",
+      "note": "the servo's controller (underside)",
+      "volume_mm3": 19.6,
+      "bbox": [
+        11.7,
+        21.0,
+        -5.3,
+        8.1,
+        5.55,
+        6.4
+      ]
+    },
+    {
+      "part": "servo_lead",
+      "note": "the servo's own lead in black sleeve, cut to 30 mm",
+      "volume_mm3": 15.23,
+      "bbox": [
+        17.64,
+        21.93,
+        -6.69,
+        0.6,
+        7.02,
+        13.78
+      ]
+    },
+    {
+      "part": "servo_pads",
+      "note": "VHB 0.6, two layers under each ear",
+      "volume_mm3": 21.22,
+      "bbox": [
+        8.4,
+        23.2,
+        -7.7,
+        10.3,
         5.2,
-        11.2
+        6.4
       ]
     },
     {
       "part": "servo_slider",
-      "note": "servo slider",
-      "volume_mm3": 13.06,
+      "note": "the servo's own arm (9 mm stroke, the car uses 5.3)",
+      "volume_mm3": 22.64,
       "bbox": [
-        10.0,
-        13.4,
-        1.2,
-        4.4,
-        10.8,
-        12.0
+        12.85,
+        14.35,
+        0.3,
+        3.7,
+        10.35,
+        17.55
+      ]
+    },
+    {
+      "part": "servo_pins",
+      "note": "2x \u00d80.8 music wire, 3 long: rack bar to servo arm",
+      "volume_mm3": 3.02,
+      "bbox": [
+        11.4,
+        14.4,
+        1.6,
+        2.4,
+        12.75,
+        15.15
       ]
     },
     {
       "part": "rack_bar",
-      "note": "MJF PA12 rack bar on the servo slider",
-      "volume_mm3": 118.99,
+      "note": "MJF PA12 rack bar, pinned to the servo's arm with two 0.8 wire pins",
+      "volume_mm3": 164.79,
       "bbox": [
         4.7,
-        13.8,
+        14.2,
         -8.1,
         8.1,
         5.7,
-        13.1
+        15.95
       ]
     },
     {
@@ -895,12 +1025,12 @@
     {
       "part": "rear_hubs",
       "note": "2x stock brass hex standoff M2x3 female-female, s4, screwed on the axle's thread, Loctite 638",
-      "volume_mm3": 64.29,
+      "volume_mm3": 49.29,
       "bbox": [
         59.19,
         63.81,
-        -19.6,
-        19.6,
+        -18.9,
+        18.9,
         5.5,
         9.5
       ]
@@ -986,7 +1116,7 @@
     {
       "part": "wire_drop_GND",
       "note": "wiring",
-      "volume_mm3": 4.46,
+      "volume_mm3": 4.47,
       "bbox": [
         32.67,
         34.63,
@@ -999,11 +1129,11 @@
     {
       "part": "wire_drop_BAT",
       "note": "wiring",
-      "volume_mm3": 4.43,
+      "volume_mm3": 4.47,
       "bbox": [
         33.94,
-        35.34,
-        13.56,
+        35.33,
+        13.57,
         16.44,
         6.39,
         17.93
@@ -1012,98 +1142,98 @@
     {
       "part": "wire_drop_D0",
       "note": "wiring",
-      "volume_mm3": 2.51,
+      "volume_mm3": 2.52,
       "bbox": [
         35.29,
         36.54,
-        14.36,
-        16.31,
-        6.4,
-        18.71
-      ]
-    },
-    {
-      "part": "wire_drop_D1",
-      "note": "wiring",
-      "volume_mm3": 2.57,
-      "bbox": [
-        36.56,
-        39.08,
-        14.41,
-        16.32,
+        14.43,
+        16.3,
         6.4,
         18.74
       ]
     },
     {
+      "part": "wire_drop_D1",
+      "note": "wiring",
+      "volume_mm3": 2.56,
+      "bbox": [
+        36.56,
+        39.08,
+        14.4,
+        16.32,
+        6.4,
+        18.73
+      ]
+    },
+    {
       "part": "wire_servo_sig",
       "note": "wiring",
-      "volume_mm3": 4.5,
+      "volume_mm3": 4.51,
       "bbox": [
-        17.91,
-        36.85,
-        9.7,
-        15.33,
-        6.03,
-        14.42
+        18.81,
+        36.88,
+        8.93,
+        14.98,
+        5.58,
+        13.59
       ]
     },
     {
       "part": "wire_servo_bat",
       "note": "wiring",
-      "volume_mm3": 3.87,
+      "volume_mm3": 3.84,
       "bbox": [
-        17.91,
-        34.39,
-        10.7,
+        20.05,
+        34.31,
+        8.93,
         15.34,
-        6.16,
-        14.41
+        6.02,
+        13.59
       ]
     },
     {
       "part": "wire_servo_gnd",
       "note": "wiring",
-      "volume_mm3": 3.71,
+      "volume_mm3": 3.45,
       "bbox": [
-        17.9,
-        33.11,
-        11.66,
-        15.84,
-        5.6,
-        14.37
+        21.33,
+        33.09,
+        8.92,
+        15.36,
+        6.16,
+        13.6
       ]
     },
     {
       "part": "wire_front_sig",
       "note": "wiring",
-      "volume_mm3": 8.53,
+      "volume_mm3": 7.79,
       "bbox": [
-        -0.91,
-        35.66,
+        -0.93,
+        35.65,
         5.35,
-        15.87,
-        6.16,
-        13.07
+        15.43,
+        5.52,
+        8.5
       ]
     },
     {
       "part": "wire_front_gnd",
       "note": "wiring",
-      "volume_mm3": 7.77,
+      "volume_mm3": 7.07,
       "bbox": [
-        1.43,
-        33.18,
+        1.44,
+        33.14,
         5.41,
-        16.34,
-        5.96,
-        13.26
+        15.87,
+        5.57,
+        9.0
       ]
     },
     {
       "part": "wire_bat_p",
       "note": "wiring",
-      "volume_mm3": 11.18,
+      "volume_mm3": 11.17,
       "bbox": [
         34.4,
         59.98,
@@ -1116,111 +1246,111 @@
     {
       "part": "wire_bat_n",
       "note": "wiring",
-      "volume_mm3": 11.48,
+      "volume_mm3": 11.45,
       "bbox": [
         33.69,
-        59.97,
+        59.98,
         3.15,
-        15.38,
+        15.39,
         10.84,
-        17.91
+        17.9
       ]
     },
     {
       "part": "wire_drv_vin",
       "note": "wiring",
-      "volume_mm3": 12.91,
+      "volume_mm3": 9.58,
       "bbox": [
-        19.21,
-        35.26,
-        -11.16,
-        13.84,
-        5.5,
-        17.91
+        30.98,
+        35.65,
+        -11.17,
+        13.65,
+        12.6,
+        17.93
       ]
     },
     {
       "part": "wire_drv_gnd",
       "note": "wiring",
-      "volume_mm3": 13.1,
+      "volume_mm3": 9.52,
       "bbox": [
-        16.72,
-        34.53,
-        -11.13,
-        13.87,
-        5.52,
+        30.74,
+        34.56,
+        -11.21,
+        13.83,
+        15.14,
         17.91
       ]
     },
     {
       "part": "wire_drv_in1",
       "note": "wiring",
-      "volume_mm3": 6.39,
+      "volume_mm3": 7.53,
       "bbox": [
-        29.53,
-        41.62,
-        -11.05,
-        15.31,
-        17.3,
-        21.09
+        30.81,
+        41.51,
+        -11.07,
+        15.35,
+        7.69,
+        18.71
       ]
     },
     {
       "part": "wire_drv_in2",
       "note": "wiring",
-      "volume_mm3": 7.05,
+      "volume_mm3": 7.8,
       "bbox": [
-        26.93,
-        44.14,
-        -11.04,
-        15.34,
-        16.88,
-        22.98
+        30.31,
+        44.03,
+        -11.05,
+        15.35,
+        10.2,
+        18.72
       ]
     },
     {
       "part": "wire_drv_vcc",
       "note": "wiring",
-      "volume_mm3": 4.98,
+      "volume_mm3": 6.63,
       "bbox": [
-        24.44,
+        15.56,
         46.65,
-        -11.07,
+        -11.28,
         -3.71,
         16.82,
-        21.08
+        20.76
       ]
     },
     {
       "part": "wire_pod_m1",
       "note": "wiring",
-      "volume_mm3": 3.81,
+      "volume_mm3": 3.13,
       "bbox": [
-        21.47,
-        29.71,
-        -13.91,
-        -10.46,
-        7.17,
-        12.32
+        15.47,
+        22.07,
+        -13.86,
+        -10.47,
+        11.92,
+        18.24
       ]
     },
     {
       "part": "wire_pod_m2",
       "note": "wiring",
-      "volume_mm3": 3.27,
+      "volume_mm3": 2.42,
       "bbox": [
-        21.47,
-        27.34,
-        -13.89,
-        -10.51,
-        7.18,
-        13.62
+        15.53,
+        22.01,
+        -13.86,
+        -10.5,
+        13.12,
+        15.78
       ]
     },
     {
       "part": "wire_pod_lamp",
       "note": "wiring",
-      "volume_mm3": 9.78,
+      "volume_mm3": 9.64,
       "bbox": [
         21.55,
         47.13,
@@ -1233,14 +1363,14 @@
     {
       "part": "wire_pod_gnd",
       "note": "wiring",
-      "volume_mm3": 7.27,
+      "volume_mm3": 8.64,
       "bbox": [
         21.55,
-        34.5,
-        -13.8,
-        13.75,
-        15.8,
-        22.99
+        34.43,
+        -13.85,
+        13.83,
+        5.6,
+        17.83
       ]
     },
     {
@@ -1248,7 +1378,7 @@
       "note": "wiring",
       "volume_mm3": 4.22,
       "bbox": [
-        -11.22,
+        -11.23,
         -0.68,
         -5.85,
         10.72,
@@ -1259,14 +1389,14 @@
     {
       "part": "wire_front_led_R",
       "note": "wiring",
-      "volume_mm3": 2.87,
+      "volume_mm3": 2.88,
       "bbox": [
-        -11.26,
+        -11.27,
         1.68,
         -10.72,
         -5.36,
         6.55,
-        9.83
+        9.82
       ]
     },
     {
@@ -1278,27 +1408,27 @@
         36.93,
         -13.89,
         -10.91,
-        11.91,
+        11.92,
         15.08
       ]
     },
     {
       "part": "wire_motor_n",
       "note": "wiring",
-      "volume_mm3": 2.38,
+      "volume_mm3": 2.49,
       "bbox": [
-        32.73,
-        36.97,
-        -13.79,
-        -7.81,
-        13.12,
-        15.13
+        32.69,
+        36.85,
+        -13.71,
+        -7.69,
+        13.03,
+        15.11
       ]
     },
     {
       "part": "wire_rear_led_L",
       "note": "wiring",
-      "volume_mm3": 12.02,
+      "volume_mm3": 11.94,
       "bbox": [
         32.82,
         75.5,
@@ -1311,11 +1441,11 @@
     {
       "part": "wire_rear_led_R",
       "note": "wiring",
-      "volume_mm3": 9.18,
+      "volume_mm3": 9.17,
       "bbox": [
         32.81,
         75.5,
-        -15.85,
+        -15.82,
         -11.35,
         9.32,
         16.14
@@ -1323,13 +1453,13 @@
     },
     {
       "part": "rim_front_L",
-      "note": "SLA resin rim (JLC3DP, tough resin), walls 0.8, painted",
-      "volume_mm3": 202.58,
+      "note": "SLM aluminium 6061 rim (JLC3DP), original 15-spoke face, body walls 1.5 and up",
+      "volume_mm3": 307.31,
       "bbox": [
         -5.28,
         5.72,
-        16.13,
-        20.83,
+        15.98,
+        21.03,
         1.99,
         12.99
       ]
@@ -1374,14 +1504,27 @@
       ]
     },
     {
+      "part": "spokepaint_front_L",
+      "note": "black paint in the spoke windows (not a printed part)",
+      "volume_mm3": 0.37,
+      "bbox": [
+        -4.3,
+        4.73,
+        19.43,
+        19.45,
+        2.97,
+        12.0
+      ]
+    },
+    {
       "part": "rim_rear_L",
-      "note": "SLA resin rim (JLC3DP, tough resin), walls 0.8, painted",
-      "volume_mm3": 248.23,
+      "note": "SLM aluminium 6061 rim (JLC3DP), original 15-spoke face, body walls 1.5 and up",
+      "volume_mm3": 341.67,
       "bbox": [
         56.0,
         67.0,
-        16.39,
-        21.49,
+        16.64,
+        21.69,
         2.0,
         13.0
       ]
@@ -1426,14 +1569,27 @@
       ]
     },
     {
+      "part": "spokepaint_rear_L",
+      "note": "black paint in the spoke windows (not a printed part)",
+      "volume_mm3": 0.37,
+      "bbox": [
+        56.98,
+        66.02,
+        20.09,
+        20.11,
+        2.99,
+        12.02
+      ]
+    },
+    {
       "part": "rim_front_R",
-      "note": "SLA resin rim (JLC3DP, tough resin), walls 0.8, painted",
-      "volume_mm3": 202.58,
+      "note": "SLM aluminium 6061 rim (JLC3DP), original 15-spoke face, body walls 1.5 and up",
+      "volume_mm3": 307.31,
       "bbox": [
         -5.28,
         5.72,
-        -20.83,
-        -16.13,
+        -21.03,
+        -15.98,
         1.99,
         12.99
       ]
@@ -1478,14 +1634,27 @@
       ]
     },
     {
+      "part": "spokepaint_front_R",
+      "note": "black paint in the spoke windows (not a printed part)",
+      "volume_mm3": 0.37,
+      "bbox": [
+        -4.3,
+        4.73,
+        -19.45,
+        -19.43,
+        2.97,
+        12.0
+      ]
+    },
+    {
       "part": "rim_rear_R",
-      "note": "SLA resin rim (JLC3DP, tough resin), walls 0.8, painted",
-      "volume_mm3": 248.23,
+      "note": "SLM aluminium 6061 rim (JLC3DP), original 15-spoke face, body walls 1.5 and up",
+      "volume_mm3": 341.67,
       "bbox": [
         56.0,
         67.0,
-        -21.49,
-        -16.39,
+        -21.69,
+        -16.64,
         2.0,
         13.0
       ]
@@ -1527,6 +1696,19 @@
         -21.69,
         0.75,
         14.25
+      ]
+    },
+    {
+      "part": "spokepaint_rear_R",
+      "note": "black paint in the spoke windows (not a printed part)",
+      "volume_mm3": 0.37,
+      "bbox": [
+        56.98,
+        66.02,
+        -20.11,
+        -20.09,
+        2.99,
+        12.02
       ]
     },
     {

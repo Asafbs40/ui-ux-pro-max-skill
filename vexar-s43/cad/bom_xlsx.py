@@ -39,7 +39,7 @@ V44 = json.loads((H / "bom_v44_groups.json").read_text()); now = {}
 for r in R: now[r["group"]] = now.get(r["group"], 0) + int(r["qty_per_car"]) * float(r["unit_usd_at_100"])
 S = [("סה\"כ v4.4", round(sum(V44.values()), 2))] + [(f"{he}", round(a, 2)) for he, a in (
     ("אלקטרוניקה, סוללה וסרוו: אלי אקספרס", now["Electronics"] - V44["elec"]), ("תמסורת, מתלה וברגים: בורג אחד, אום אחד, בלי חרט", now["Drive"] + now["Front"] + now["Fasteners"] - V44["mech"]),
-    ("חישוקים ופרקי היגוי: שרף וניילון במקום טיטניום, ושאר ההדפסות", now["Printed"] - V44["print"]), ("פלטה, גשר וכלוב: טיטניום מודפס במקום CNC, מדבקות במקום תגים", now["Chassis"] + now["Metal print"] - V44["metal"]))] + [("סה\"כ v4.5", f"=SUM(B2:B6)")]
+    ("פרקי היגוי מניילון במקום טיטניום, ושאר ההדפסות (החישוקים עברו לשורת המתכת)", now["Printed"] - V44["print"]), ("פלטה, גשר, כלוב וחישוקים: מתכת מודפסת, מדבקות במקום תגים", now["Chassis"] + now["Metal print"] - V44["metal"]))] + [("סה\"כ v4.5", f"=SUM(B2:B6)")]
 for i, (a, v) in enumerate(S, 2):
     d.cell(i, 1, a); c = d.cell(i, 2, v); c.number_format = "0.00"
     if a.startswith("סה"): d.cell(i, 1).font = c.font = Font(bold=True)

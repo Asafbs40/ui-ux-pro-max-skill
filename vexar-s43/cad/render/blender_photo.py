@@ -51,7 +51,9 @@ M = dict(
     mask=mat("solder_mask", srgb("#0d0e10"), 0.0, 0.35, coat=0.6),
     mask_blue=mat("xiao_pcb", srgb("#1c2a52"), 0.0, 0.35, coat=0.6),
     rubber=mat("tyre_rubber", srgb("#111112"), 0.0, 0.78),
-    rim=mat("rim_white", srgb("#f1f2f2"), 0.0, 0.32),            # v4.5: painted resin, white (owner)
+    rim=mat("rim_alloy", srgb("#c8cbd0"), 1.0, 0.24),            # v4.5: SLM aluminium 6061, bare metal
+    nylon=mat("servo_nylon", srgb("#e9eae8"), 0.0, 0.45),
+    servo_pcb=mat("servo_pcb", srgb("#2d2c5e"), 0.0, 0.35, coat=0.6),
     pvc=mat("pvc_shrink", srgb("#141416"), 0.0, 0.48, coat=0.2),
     label=mat("silver_foil", srgb("#a9adb3"), 1.0, 0.3),
     volt=mat("volt_enamel", srgb("#E4FF00"), 0.0, 0.3, coat=0.5),
@@ -109,7 +111,12 @@ def pick(n):
     if n == "camera_lens": return M["lens"]
     if n == "leds_front": return M["led_w"]
     if n == "leds_rear": return M["led_r"]
-    if n in ("servo", "servo_slider"): return M["servo"]
+    if n in ("servo", "servo_slider", "servo_gears"): return M["nylon"]
+    if n == "servo_board": return M["servo_pcb"]
+    if n in ("servo_metal", "driver_legs", "driver_pads"): return M["shield"]
+    if n in ("servo_chips", "driver_parts"): return M["chip"]
+    if n == "servo_pads": return M["silicone"]
+    if n.startswith("spokepaint"): return M["pa12"]
     if n == "motor_8520": return M["motor"]
     if n == "motor_endbell": return M["chip"]
     if n == "pod_grommets": return M["silicone"]
