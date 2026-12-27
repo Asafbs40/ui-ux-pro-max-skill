@@ -1,4 +1,4 @@
-"""Can the car be put together? (v4.4) Two checks on the CAD parts, both volumes in mm3.
+"""Can the car be put together? (v4.5) Two checks on the CAD parts, both volumes in mm3.
   1. overlap: every pair of parts, in place. Bonded, pressed and threaded pairs are listed in FITS.
   2. insertion: each step of the build order moves a group of parts along its way in, against everything already on the car.
 Run from cad/: <venv python> assembly_check.py [out.json]   (exit 1 on a FAIL)"""
@@ -42,8 +42,8 @@ g = lambda *k: [n for n in names if any(n.startswith(x) for x in k)]
 STEPS = [  # (what goes in, way out of the car, parts already there are kept in order)
  ("plate + skids + kingpins", g("chassis_plate", "skid", "kingpins"), None),
  ("bushes + knuckles + stub axles", g("kingpin_bushes", "knuckle", "stub_axle"), (math.sin(c), 0, math.cos(c))),
- ("springs, O-rings, collars", g("springs_front", "bump_"), (math.sin(c), 0, math.cos(c))),
- ("servo + slider", g("servo", "servo_slider"), UP),
+ ("springs, O-rings", g("springs_front", "bump_"), (math.sin(c), 0, math.cos(c))),
+ ("servo + slider", ["servo", "servo_slider"], UP),
  ("rack bar", ["rack_bar"], UP),
  ("servo clamp", ["servo_clamp"], UP),
  ("front bridge", ["front_bridge"], (math.sin(c), 0, math.cos(c))),
@@ -54,7 +54,7 @@ STEPS = [  # (what goes in, way out of the car, parts already there are kept in 
  ("motor driver", g("motor_driver", "driver_cap"), UP),
  ("XIAO", g("xiao"), UP),
  ("camera", ["camera"], UP),
- ("harness lid (off: up 1.5, then forward from under the camera)", ["harness_lid"], [(0, 0, .5), (0, 0, 1), (0, 0, 1.5)] + [(-x, 0, 1.5) for x in (.5, 1, 2, 3, 4, 6, 8, 10, 13, 16, 20, 25)]),
+ ("harness lid (off: left 1.8 out of the hook, up 1.5, then forward from under the camera)", ["harness_lid"], [(0, .6, 0), (0, 1.2, 0), (0, 1.8, 0), (0, 1.8, .5), (0, 1.8, 1), (0, 1.8, 1.5)] + [(-x, 1.8, 1.5) for x in (.5, 1, 2, 3, 4, 6, 8, 10, 13, 16, 20, 25)]),
  ("cockpit cover", ["cockpit_cover"], UP),
 ]
 POD = [("pod", ["pod_housing"], None),

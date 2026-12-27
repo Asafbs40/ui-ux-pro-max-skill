@@ -1,17 +1,17 @@
 import { T, META, geo, stage, ui, el, t, h2, row, btn, slider, calm } from './core.js'
 const sz = b => b[1].map((x, i) => (x - b[0][i]).toFixed(1))
 const INFO = {      // name, one line, what it does, material. Text checked against cad/BOM.csv and cad/CHASSIS_V41.md
-  shell: ['חופה WR‑1', 'WR‑1 shell', 'הגוף שרואים במירוץ. יורד ועולה ביד: ארבעה מגנטים מחזיקים אותו.', 'The body people see in the race. It comes off by hand: four magnets hold it.', 'הדפסת PA12, כ־9.1 גרם (חישוב)', 'PA12 print, about 9.1 g (calculated)'],
+  shell: ['חופה WR‑1', 'WR‑1 shell', 'הגוף שרואים במירוץ. יורד ועולה ביד: ארבעה מגנטים מחזיקים אותו.', 'The body people see in the race. It comes off by hand: four magnets hold it.', 'הדפסת PA12, כ־10 גרם (חישוב)', 'PA12 print, about 10 g (calculated)'],
   camera: ['מצלמת הנהג', 'Driver camera', 'העין של הנהג. התמונה שלה היא מה שרואים בטלפון.', 'The driver\u2019s eye. Its picture is what the phone shows.', 'OV5640', 'OV5640'],
   brain: ['מחשב ואנטנה', 'Computer and antenna', 'מקבל את ההיגוי והגז מהטלפון ושולח חזרה את הווידאו.', 'Takes steering and throttle from the phone and sends the video back.', 'XIAO ESP32S3 Sense, Wi‑Fi 2.4 GHz', 'XIAO ESP32S3 Sense, 2.4 GHz Wi-Fi'],
   cockpit: ['תא האלקטרוניקה', 'Electronics cockpit', 'מחזיק את המצלמה, המחשב והסוללה במקום אחד.', 'Holds the camera, the computer and the cell in one place.', 'הדפסת PA12', 'PA12 print'],
   battery: ['סוללה', 'Battery', 'תא אחד. מגן דק מתחתיו מפריד בינו לבין הכביש.', 'One cell. A thin guard under it keeps the road away.', 'LiPo 1S, כ־300 mAh, עם לוח הגנה', '1S LiPo, about 300 mAh, with a protection board'],
-  driver: ['בקר מנוע', 'Motor driver', 'הופך את פקודת הגז לזרם למנוע.', 'Turns the throttle command into motor current.', 'Pololu MP6550', 'Pololu MP6550'],
-  motor: ['מנוע ותמסורת', 'Motor and drive', 'מנוע 8520 מסובב תולעת וגלגל תולעת ביחס 20:1. הכלוב הכחול מקרר ומקשיח.', 'An 8520 motor turns a worm and wheel, 20:1. The blue cage cools and stiffens it.', 'כלוב אלומיניום 6061 בכרסום CNC', 'Cage: CNC 6061 aluminium'],
+  driver: ['בקר מנוע', 'Motor driver', 'הופך את פקודת הגז לזרם למנוע.', 'Turns the throttle command into motor current.', 'מודול DRV8833', 'DRV8833 module'],
+  motor: ['מנוע ותמסורת', 'Motor and drive', 'מנוע 8520 מסובב תולעת וגלגל תולעת ביחס 20:1. הכלוב הכחול מקרר ומקשיח.', 'An 8520 motor turns a worm and wheel, 20:1. The blue cage cools and stiffens it.', 'כלוב טיטניום TC4 בהדפסת מתכת', 'Cage: 3D-printed TC4 titanium'],
   pod: ['יחידה אחורית', 'Rear pod', 'תיבת ההינע, הסרן האחורי ופנסי הבלימה. יושבת על בידוד סיליקון.', 'Gearbox, rear axle and brake lamps. It sits on silicone isolators.', 'הדפסת PA12, סרן פלדה 2 מ״מ', 'PA12 print, 2 mm steel axle'],
   crash: ['קופסת ריסוק ופנסים', 'Crash box and lamps', 'סופגת את המכה הראשונה מלפנים ומחזיקה את פנסי ה־LED.', 'Takes the first hit at the front and carries the LED lamps.', 'הדפסת PA12', 'PA12 print'],
-  steering: ['היגוי', 'Steering', 'סרוו קווי דוחף מסרק, והמוטות מסובבים את הגלגלים.', 'A linear servo pushes a rack, and the rods turn the wheels.', 'Spektrum A2005, ‏1.8 גרם', 'Spektrum A2005, 1.8 g'],
-  front: ['מתלה קדמי', 'Front suspension', 'גשר אחד מאלומיניום, ציר היגוי וקפיץ לכל צד.', 'One aluminium bridge, a kingpin and a spring on each side.', 'אלומיניום 6061, פלדה, פליז', '6061 aluminium, steel, brass'],
+  steering: ['היגוי', 'Steering', 'סרוו קווי דוחף מסרק, והמוטות מסובבים את הגלגלים.', 'A linear servo pushes a rack, and the rods turn the wheels.', 'AGFRC C1.5CLS PRO, ‏1.5 גרם', 'AGFRC C1.5CLS PRO, 1.5 g'],
+  front: ['מתלה קדמי', 'Front suspension', 'גשר אחד מטיטניום, ציר היגוי וקפיץ לכל צד.', 'One titanium bridge, a kingpin and a spring on each side.', 'טיטניום TC4 מודפס, פלדה, פליז', '3D-printed TC4 titanium, steel, brass'],
   wheels: ['גלגלים', 'Wheels', 'צמיגים רכים על חישוקים לבנים, מיסבים בכל ארבע הפינות.', 'Soft tyres on white rims, with bearings at all four corners.', 'צמיג TPU 85A', 'TPU 85A tyres'],
   plate: ['פלטת השאסי', 'Chassis plate', 'השלדה שעליה הכול מתברג. מחורצת לצלעות כדי להוריד משקל.', 'The spine everything bolts to. Cut into ribs to save weight.', 'אלומיניום 6061, ‏1.6 מ״מ, אנודייז שחור', '6061 aluminium, 1.6 mm, black anodised'],
   wires: ['חיווט', 'Wiring', 'חוטים שחורים במסלול קבוע, בלי לוח מעגלים מיוחד.', 'Black wires on a fixed route, with no special circuit board.', 'AWG 30 ו־28', '30 and 28 AWG'] }
@@ -54,7 +54,7 @@ const U = ui(S, () => [
   h2(t('חתך לאורך הרכב', 'Slice along the car')), slider('cut', t('חתך לאורך הרכב', 'Slice along the car'), st.cut, v => { st.cut = v; apply() }),
   h2(t('מבט', 'View')), row(...[['hero', 'שלושת רבעי', 'Three-quarter'], ['side', 'צד', 'Side'], ['front', 'חזית', 'Front'], ['rear', 'אחור', 'Rear'], ['top', 'מלמעלה', 'Top'], ['under', 'מלמטה', 'Under']].map(([k, h, e]) => btn('v' + k, t(h, e), null, () => { ctl.autoRotate = false; st.sel = null; card(); apply(); see(k); U.draw() }))),
   h2(t('חלקים (לחיצה מבליטה)', 'Parts (tap to single out)')), ...ORDER.map((k, i) => el('button', { class: 'li', 'data-k': 'l' + k, 'aria-pressed': String(st.sel === k), onclick: () => select(k) }, el('i', {}, i + 1), el('span', {}, t(INFO[k][0], INFO[k][1]), el('small', {}, t(INFO[k][4], INFO[k][5]))))),
-  el('p', { class: 'note' }, t('מודל תכנון (CAD), שאסי v4.4 וחופה WR‑1. עוד לא נבנה ולא נוסע. החופה לשימוש פנימי בלבד עד אישור עורך דין.', 'Design model (CAD), chassis v4.3 and WR-1 shell. Not built or driven yet. The shell is for internal use only until the attorney clears it.'))
+  el('p', { class: 'note' }, t('מודל תכנון (CAD), שאסי v4.5 וחופה WR‑1. עוד לא נבנה ולא נוסע.', 'Design model (CAD), chassis v4.5 and WR-1 shell. Not built or driven yet.'))
 ], () => { const s = sz(META.shell); return { doc: 'VEXAR S-43 · 3D', title: el('h1', {}, el('bdi', {}, 'VEXAR S‑43')), sub: t(`רכב מירוץ ‎1:43. החופה: ${s[0]} × ${s[1]} מ״מ, מרחק סרנים ${META.wb} מ״מ. גוררים לסיבוב, צובטים לזום.`, `1:43 race car. Shell ${s[0]} × ${s[1]} mm, wheelbase ${META.wb} mm. Drag to turn, pinch to zoom.`) } })
 U.relang = card
 geo().then(L => {

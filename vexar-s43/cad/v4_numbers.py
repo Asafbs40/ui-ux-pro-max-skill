@@ -8,7 +8,7 @@ AL, PA, TI, SI, ST = 2.70, 1.01, 4.43, 2.5, 7.9            # g/cm3
 V = lambda w: sum(s.Volume() for s in w.solids().vals()) / 1000
 bb = lambda w: cq.Compound.makeCompound(w.vals()).BoundingBox()
 r = {}
-new = dict(front_bridge=(m.front_bridge(), AL), motor_cage=(m.motor_cage(), AL), thermal_pad=(m.thermal_pad(), SI), cage_screws=(m.cage_screws(), ST),
+new = dict(front_bridge=(m.front_bridge(), TI), motor_cage=(m.motor_cage(), TI), thermal_pad=(m.thermal_pad(), SI), cage_screws=(m.cage_screws(), ST),
            servo_clamp=(m.servo_clamp(), PA), harness_lid=(m.harness_lid(), PA), side_boxes=(m.side_box(), PA))
 r["mass_g"] = {k: round(V(w) * d, 2) for k, (w, d) in new.items()}
 # v3.9 parts these replace, from its own CAD: Ti legs, 1.0 bridge plate, 0.8 worm cover (out_v2/report.json of v3.9)

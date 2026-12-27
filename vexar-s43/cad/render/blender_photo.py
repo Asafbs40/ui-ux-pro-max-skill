@@ -51,7 +51,7 @@ M = dict(
     mask=mat("solder_mask", srgb("#0d0e10"), 0.0, 0.35, coat=0.6),
     mask_blue=mat("xiao_pcb", srgb("#1c2a52"), 0.0, 0.35, coat=0.6),
     rubber=mat("tyre_rubber", srgb("#111112"), 0.0, 0.78),
-    rim=mat("rim_alloy", srgb("#c8cbd0"), 1.0, 0.16),
+    rim=mat("rim_white", srgb("#f1f2f2"), 0.0, 0.32),            # v4.5: painted resin, white (owner)
     pvc=mat("pvc_shrink", srgb("#141416"), 0.0, 0.48, coat=0.2),
     label=mat("silver_foil", srgb("#a9adb3"), 1.0, 0.3),
     volt=mat("volt_enamel", srgb("#E4FF00"), 0.0, 0.3, coat=0.5),
@@ -80,15 +80,14 @@ def pick(n):
     if n.startswith("plate_engrave"): return M["alu_bright"]
     if n == "cell_guard": return M["mask"]
     if n in ("xiao_pads", "motor_tabs"): return M["gold"]
-    if n == "motor_driver": return mat("pololu", srgb("#1f4fa0"), 0, 0.45, coat=0.4)
+    if n == "motor_driver": return M["mask"]         # wrapped in black kapton: one accent colour on the car
     if n in ("front_bridge", "motor_cage"): return M["accent"]
     if n in ("front_bridge_mark", "motor_cage_mark", "deck_badge_mark"): return M["silver_enamel"]
     if n == "deck_badge": return M["anod"]
     if n == "thermal_pad": return M["silicone"]
-    if n in ("screws_ti", "kingpins", "stub_axle_L", "stub_axle_R", "rear_axle", "tie_rods", "thrust_ball", "springs_front", "flush_screws", "cage_screws", "pod_screws"): return M["ti"]
-    if n.startswith(("mag_studs", "mag_nuts")): return M["oxide"]
+    if n in ("screws_ti", "kingpins", "stub_axle_L", "stub_axle_R", "rear_axle", "tie_rods", "thrust_ball", "springs_front", "flush_screws", "cage_screws", "pod_screws", "bridge_nuts"): return M["ti"]
     if n in ("magnets_front", "magnets_rear"): return M["ti"]
-    if n in ("bump_collars", "kingpin_bushes", "worm", "rear_hubs"): return M["brass"]
+    if n in ("kingpin_bushes", "bridge_bushes", "worm", "rear_hubs"): return M["brass"]
     if n.startswith("bearings"): return M["ti"]
     if n.startswith("tyre"): return M["rubber"]
     if n.startswith("letters"): return M["letters"]

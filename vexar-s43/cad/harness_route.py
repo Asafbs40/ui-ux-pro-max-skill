@@ -75,13 +75,10 @@ def foot(*nets):
 # Signal: 30 AWG Kynar wire-wrap, OD 0.50. Power: 28 AWG PTFE (MIL-W-16878 ET), OD 0.66, ~2.5 A over 60 mm.
 # LED leads: the LEDs' own pre-wired litz pair, OD ~0.5 as a twisted pair.
 SIG, PWR, LITZ = 0.50, 0.66, 0.50
-DRV_VIN = (D["x0"] - 0.5, D["yb"] - 0.5, D["z0"] + 1.4)
-DRV_GND = (D["x0"] - 0.5, D["yb"] - 0.5, D["z0"] + 2.7)
-DRV_IN1 = (D["x0"] - 0.5, D["yb"] - 0.5, D["z0"] + D["h"] - 1.4)
-DRV_IN2 = (D["x0"] - 0.5, D["yb"] - 0.5, D["z0"] + D["h"] - 2.7)
-DRV_VCC = (D["x0"] + 2.0, D["yb"] - 0.5, D["z0"] + D["h"] + 0.5)
-DRV_O1 = (D["x1"] + 0.5, D["yb"] - 0.5, D["z0"] + 9.6)
-DRV_O2 = (D["x1"] + 0.5, D["yb"] - 0.5, D["z0"] + 8.3)
+# v4.5 DRV8833 module: two rows of six pads along its 18.5 sides, logic row up, power row down (pad order: check on the part).
+ROW = lambda k, top: (D["x0"] + 2.9 + 2.54 * k, D["yb"] - 0.6, D["z0"] + (D["h"] - 1.3 if top else 1.3))
+DRV_IN1, DRV_IN2, DRV_VCC = ROW(5, 1), ROW(4, 1), ROW(3, 1)          # IN1+IN3, IN2+IN4 bridged on the module; the 3V3 wire goes to EEP (nSLEEP)
+DRV_O1, DRV_O2, DRV_VIN, DRV_GND = ROW(5, 0), ROW(4, 0), ROW(1, 0), ROW(0, 0)
 XBAT_P = (34.7, XI["yc"] + XI["w"] / 2 + 0.6, m.DECK_Z + m.DECK_T + 3.0)
 X3V3 = (XI["x0"] + 2.89 + 4 * 2.54, XI["yc"] - XI["w"] / 2 - 0.6, m.DECK_Z + m.DECK_T + 3.9)   # right row, pin 12 (3V3)
 # one row at the PicoBlade 1.25 pitch on the plug centreline (y -13.6); the old diagonal put contact 4 outside the plug, 0.04 from the shell
@@ -89,7 +86,7 @@ PODF = lambda k: (21.8, -13.6, m.PCB_Z1 + 7.0 + k * 1.25)        # pod plug, cha
 PODR = lambda k: (33.0, -13.6, m.PCB_Z1 + 7.0 + k * 1.25)        # pod plug, pod-side contacts
 FRONT_C = lambda k: (-0.9 + k * 1.25, 5.6, m.PCB_Z1 + 1.6)                 # front plug, chassis side
 FRONT_L = lambda k: (-0.9 + k * 1.25, -5.6, m.PCB_Z1 + 1.6)                # front plug, lamp side
-SERVO_C = lambda k: (20.6, 10.4 + k * 1.0, m.PCB_Z1 + 4.75)          # servo plug: wires leave its top (boxed in by leg + PCM)
+SERVO_C = lambda k: (18.1, 9.9 + k * 1.0, m.PCB_Z1 + 9.0)           # servo plug lies on the servo, its wires leave at the rear under the lid
 BUNDLES = [
     # D1, BAT, GND -> servo plug
     ("servo_sig", 1, SIG, foot("D1"), SERVO_C(0)),

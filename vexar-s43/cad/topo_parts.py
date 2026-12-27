@@ -12,7 +12,7 @@ from scipy.ndimage import gaussian_filter, label, binary_dilation
 import rib_fem as R
 import s43v2 as m
 
-E_TI = 110000.
+E_TI = 110000.      # v4.5: bridge and cage are SLM TC4
 near = R.near
 
 
@@ -52,15 +52,15 @@ PARTS = {
         "wall": lambda P: [(near(P, (-13, -12.1), None, (7, 12)), (20, 0, 0))], "corner hit": lambda P: [(near(P, (-13, -11.3), (7.5, 13), (7, 12)), (10, -3, 0))],
         "shell pushed": lambda P: [(cyl(P, m.MAG_F_X, y, 1.9, (Z0 + 3, 99)), (2.5, 0, 0)) for y in m.MAG_F_Y], "shell sideways": lambda P: [(cyl(P, m.MAG_F_X, y, 1.9, (Z0 + 3, 99)), (0, 2.5, 0)) for y in m.MAG_F_Y]},
         lambda P: any_(*[cyl(P, m.MAG_F_X, y, 1.95) for y in m.MAG_F_Y], near(P, (-11.5, -8.4), (-4.8, 4.8)), near(P, None, (9.5, 13)), near(P, None, (-13, -9.5)), near(P, None, None, (10.7, 13)))),
-    "front_bridge": (.2, R.E_AL, 2.70, lambda P: low(P, .5), {
+    "front_bridge": (.2, E_TI, 4.43, lambda P: low(P, .5), {
         "kerb": lambda P: [(cyl(P, 0, m.KP_Y, 1.3), (10, 0, 0))], "cornering": lambda P: [(cyl(P, 0, s * m.KP_Y, 1.3), (0, 3, 0)) for s in (1, -1)], "bump": lambda P: [(cyl(P, 0, s * m.KP_Y, 1.3), (0, 0, 3)) for s in (1, -1)]},
-        lambda P: any_(*[cyl(P, 0, s * m.KP_Y, 1.45) for s in (1, -1)], *[cyl(P, -4.4, s * 8.6, 1.6) for s in (1, -1)], low(P, .9), near(P, (-6.1, -1.9), (-3.4, 3.4), (m.KP_TOP - .8, 99)))),
-    "motor_cage": (.2, R.E_AL, 2.70, lambda P: any_(*[cyl(P, x, y, 1.6, (m.CAGE_Z - .1, m.CAGE_Z + .3)) for x, y in m.CAGE_XY]), {
+        lambda P: any_(*[cyl(P, 0, s * m.KP_Y, 1.45) for s in (1, -1)], *[cyl(P, x, y, 1.6) for x, y in m.BRIDGE_XY], low(P, .9), near(P, (-6.1, -1.9), (-3.4, 3.4), (m.KP_TOP - .8, 99)))),
+    "motor_cage": (.2, E_TI, 4.43, lambda P: any_(*[cyl(P, x, y, 1.6, (m.CAGE_Z - .1, m.CAGE_Z + .3)) for x, y in m.CAGE_XY]), {
         "pad pushes up": lambda P: [(cylx(P, MY, MZ, m.PAD_R + .25, (m.MOTOR_X0, m.MOTOR_X1)), (0, 0, 5))], "motor sideways": lambda P: [(cylx(P, MY, MZ, m.PAD_R + .25, (m.MOTOR_X0, m.MOTOR_X1)), (0, 3, 0))], "pressed on the fins": lambda P: [(near(P, None, None, (m.CAGE_Z + 3, 99)), (0, 0, -10))]},
         lambda P: any_(*[cyl(P, x, y, 1.6) for x, y in m.CAGE_XY], P[:, 2] < m.CAGE_Z - .05, near(P, (m.MOTOR_X1 - .3, 99), (MY - 3.4, MY + 3.1)))),
     "servo_clamp": (.2, R.E_PA, 1.01, lambda P: low(P, .5), {
         "servo lifts": lambda P: [(near(P, (14.8, 17.6), (-8, 8)), (0, 0, 5))], "steering force": lambda P: [(near(P, (14.8, 17.6), None, (Z0 + m.SERVO["h"], 99)), (0, 4, 0))], "front hit": lambda P: [(near(P, (14.8, 17.6), None, (Z0 + m.SERVO["h"], 99)), (4, 0, 0))]},
-        lambda P: any_(*[cyl(P, m.SCLAMP_XY[0][0], s * m.SCLAMP_XY[0][1], 1.7) for s in (1, -1)], low(P, .9))),
+        lambda P: any_(*[cyl(P, x, y, 1.7) for x, y in m.SCLAMP_XY], low(P, .9))),
 }
 
 
@@ -143,7 +143,7 @@ if __name__ == "__main__":
             if k == "cockpit_module":                                                              # the two side guards without slots
                 s, zt = m.SIDE, m.DECK_Z + m.DECK_T; pl = lambda q, y, a: m.cq.Workplane("XZ").polyline(q).close().extrude(-a).translate((0, y, 0))
                 fu = fu.union(pl([(s["x0"] + 3.4, s["z0"]), (s["x1"] - 1.6, s["z0"]), (s["x1"], s["z0"] + 2.6), (s["x1"], zt), (s["x0"], zt), (s["x0"], zt - 2.4)], s["y0"], s["y1"] - s["y0"]))
-                fu = fu.union(pl([(20.6, 4.7), (33.0, 4.7), (33.0, 17.4), (29.0, 17.4), (18.0, 13.8), (18.0, 11.4)], -17.3, .8))
+                fu = fu.union(pl([(20.6, 4.7), (33.0, 4.7), (33.0, 17.4), (29.0, 17.4), (18.0, 13.8), (18.0, 11.4)], -17.05, 1.0))
             ex(fu, f"{d}/{k}_full.stl"); print(k, round(now[k].val().Volume() if len(now[k].vals()) == 1 else sum(v.Volume() for v in now[k].vals())), round(sum(v.Volume() for v in fu.vals())))
     elif c == "run": run(sys.argv[2], sys.argv[3], float(sys.argv[4]) if len(sys.argv) > 4 else 1.0)
     else: compare(sys.argv[2], sys.argv[3], sys.argv[4:])

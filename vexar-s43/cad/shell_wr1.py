@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WB_REAL, WB = 2.520, 61.5
 S = WB / WB_REAL                    # 24.40 mm per metre = 1:41, uniform: the shell grows to the chassis (owner: widen the shell, do not narrow the chassis)
 YF_STL, BODY_DZ = 26.25, 0.5       # frame that s43v2.body_mesh() expects
-R_ARCH, FLARE, WALL = .356, .040, 1.20
+R_ARCH, FLARE, WALL = .356, .040, 1.34
 Y_LIP = 20.80 / 24.40            # the bevel behind the front arch lip starts here
 crv = lambda *p: PchipInterpolator(*np.array(p, float).T, extrapolate=True)
 
@@ -122,11 +122,11 @@ def si_band(a, b, z0, z1, n=24):
 def si_slot():
     """the open slot, plane (x, z): two windows, one above and one below the blade"""
     q = lambda a, b: si_band(lambda z: -si_w(z), -.006, a, b).buffer(-.012).buffer(.012, 8)
-    return unary_union([q(SI_BOT + .022, SI_BLADE - .022), q(SI_BLADE + .014, SI_TOP - .016)])
+    return unary_union([q(SI_BOT + .022, SI_BLADE - .0252), q(SI_BLADE + .0172, SI_TOP - .016)])
 
 
-SI_FRAME = unary_union([si_band(-.008, lambda z: .026 + .012 * sst((z - .27) / .20), SI_BOT - .010, SI_TOP + .034, 40), si_band(lambda z: -si_w(z) - .05, .038, SI_TOP - .002, SI_TOP + .034, 6)]).buffer(.006).buffer(-.012).buffer(.006, 8)
-_sx = float(si_x(SI_BLADE)); SI_BLADE_XZ = sg.Polygon([(_sx + .004, SI_BLADE + .0175), (_sx - .24, SI_BLADE + .0055), (_sx - .27, SI_BLADE - .012), (_sx - .24, SI_BLADE - .0275), (_sx + .004, SI_BLADE - .0175)])
+SI_FRAME = unary_union([si_band(-.008, lambda z: .046 - .008 * sst((z - .27) / .30), SI_BOT - .010, SI_TOP + .034, 40), si_band(lambda z: -si_w(z) - .05, .038, SI_TOP - .002, SI_TOP + .034, 6)]).buffer(.006).buffer(-.012).buffer(.006, 8)
+_sx = float(si_x(SI_BLADE)); SI_BLADE_XZ = sg.Polygon([(_sx + .004, SI_BLADE + .0208), (_sx - .24, SI_BLADE + .0088), (_sx - .27, SI_BLADE - .012), (_sx - .24, SI_BLADE - .0308), (_sx + .004, SI_BLADE - .0208)])
 
 
 def skin(x, y, z, extras=True, floor=True, intake=True):
@@ -316,7 +316,7 @@ def outer(ax):
     # slats
     sl = []
     for zc, w, x0 in [(z, .30, NOSE - .838) for z in (.605,)] + [(z, .40, NOSE - .918) for z in (.316, .369, .422)]:
-        sl.append(prism(sg.Polygon([(x0 + .10 * y * y, y) for y in np.linspace(-w, w, 21)] + [(x0 + .055 + .10 * y * y, y) for y in np.linspace(w, -w, 21)]), "xy", zc - .0172, zc + .0172))
+        sl.append(prism(sg.Polygon([(x0 + .10 * y * y, y) for y in np.linspace(-w, w, 21)] + [(x0 + .055 + .10 * y * y, y) for y in np.linspace(w, -w, 21)]), "xy", zc - .0208, zc + .0208))
     body = body + (m3.Manifold.batch_boolean(sl, m3.OpType.Add) ^ (prism(GRILLE.buffer(.004), "yz", *FR) + prism(INTAKE.buffer(.004), "yz", *FR)))
     # rear screen louvres: each slat is the skin lifted along its length, so its trailing edge is a crisp 0.9 mm step
     X, Y = np.meshgrid(ax[0], ax[1], indexing="ij"); a = lou_x(0, Y); T = (X - a) / (lou_x(1, Y) - a) * LOU_N; i0, i1 = np.searchsorted(ax[0], (2.10, 3.0)); k0 = np.searchsorted(ax[2], .86); sub = (ax[0][i0:i1], ax[1], ax[2][k0:])
@@ -354,7 +354,7 @@ def to_stl(t):                                      # metres -> shell frame of s
 
 # ------------------------------------------------------------------ 3. inside
 PAD = (70.0, 14.0, 18.6)                          # rear magnets: x, y, pad face z (chassis frame, mm)
-NEAR, KEEP = .43, .86                               # mm: air around the chassis, least wall left by a pocket
+NEAR, KEEP = .43, 1.03                              # mm: air around the chassis, least wall left by a pocket
 
 
 def true_dist(F, ax): return F / np.clip(np.sqrt(sum(g ** 2 for g in np.gradient(F, ax[0][1] - ax[0][0]))), .6, 1.6)
@@ -397,13 +397,14 @@ def hollow(body, G, ax, files):
         D[Gi <= -w - 1.6 * NEAR / S] = np.minimum(D[Gi <= -w - 1.6 * NEAR / S], -.001)          # the cavity side is already air
         pk = pk0 = iso(np.maximum(D, Gi + KEEP / S), ax)
         for d, cs in deep.items():      # a pocket may not break into the wall behind a grille, plate or vent either
-            if cs: pk = pk - (m3.Manifold.batch_boolean(cs, m3.OpType.Add) - iso(Gi + d + .84 / S, ax))
+            if cs: pk = pk - (m3.Manifold.batch_boolean(cs, m3.OpType.Add) - iso(Gi + d + 1.02 / S, ax))
         cav = cav + (pk ^ (cav + pk0))
     rib = unary_union([si_band(-.02, .050, SI_BOT - .03, SI_TOP + .045), si_band(lambda z: -si_w(z) - .07, .050, SI_TOP - .020, SI_TOP + .050, 6)])      # solid rib round each intake
     cav = cav - prism(rib, "xz", .750, 1.0) - prism(rib, "xz", -1.0, -.750)
     burr = unary_union([si_band(-.03, .060, SI_BOT - .04, SI_TOP + .05), si_band(lambda z: -si_w(z) - .08, .060, SI_TOP - .040, SI_TOP + .055, 6)])       # flat inner face, no burrs
-    cav = cav + ((prism(burr, "xz", .55, .750) + prism(burr, "xz", -.750, -.55)) ^ iso(Gi + .95 / S, ax))
+    cav = cav + ((prism(burr, "xz", .55, .750) + prism(burr, "xz", -.750, -.55)) ^ iso(Gi + 1.03 / S, ax))
     leaf = burr.intersection(sg.box(0, 0, 4, SI_TOP + .006)); cav = cav + prism(leaf, "xz", .55, .750) + prism(leaf, "xz", -.750, -.55)      # behind the slot nothing may hang
+    air = sorted(cav.decompose(), key=lambda q: -q.volume()); print("closed voids dropped (trapped powder):", len(air) - 1, [round(q.volume() * S ** 3, 2) for q in air[1:]]); cav = air[0]
     out = body - cav - screen_cut() - prism(B2(DUCT), "yz", -.90, -.56) - prism(DIFF, "yz", 3.15, 3.6) - prism(si_slot(), "xz", .60, 1.0) - prism(si_slot(), "xz", -1.0, -.60)      # windscreen open for the camera
     pads = prism(unary_union([sg.Point(PAD[0] / S, k * PAD[1] / S).buffer(2.9 / S, 32) for k in (1, -1)]), "xy", PAD[2] / S, .95)     # rear strike pads hang under the boot lid
     return out + (pads ^ iso(Gi + .3 / S, ax))
@@ -415,6 +416,7 @@ if __name__ == "__main__":
     parts = sorted(body.decompose(), key=lambda q: -abs(q.volume())); print("pieces", len(parts), "dropped mm3", round(sum(q.volume() for q in parts[1:]) * S ** 3, 3))
     out = os.environ.get("OUT", os.path.join(HERE, "ref", "WR1.stl"))
     for eps in (.008, .006, .004, .002, .001, 0):                       # lighter mesh, but only one that is still closed after the STL round trip
-        t = tri(parts[0].simplify(eps / S) if eps else parts[0]); (t if os.environ.get("OUTER") else to_stl(t)).export(out); q = trimesh.load(out)
+        t = max(tri(parts[0].simplify(eps / S) if eps else parts[0]).split(only_watertight=False), key=lambda q: q.volume);      # outer skin only: a closed void would trap powder
+        (t if os.environ.get("OUTER") else to_stl(t)).export(out); q = trimesh.load(out)
         if q.is_watertight: break
     print(len(q.faces), "faces, simplified", eps, "mm", (t.extents * S).round(2), "watertight", q.is_watertight, "%.1f g PA12" % (t.volume * S ** 3 * 1.01e-3))

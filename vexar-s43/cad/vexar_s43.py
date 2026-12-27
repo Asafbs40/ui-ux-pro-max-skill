@@ -46,7 +46,7 @@ WB_NOMINAL = 58.0          # rally body (WRC-class sedan) is drawn for 58
 P = dict(
     front_track=35.0, rear_track=36.0,
     tyre_d=15.0, front_tyre_w=5.5, rear_tyre_w=5.5,   # narrow gravel rally tyres
-    rim_d=11.0, rim_wall=0.7,
+    rim_d=11.0, rim_wall=0.8,
     axle_z=7.5,
     plate_z=2.5, plate_t=1.5,       # 7075-T6 main plate and pod plate
     deck_z=12.6, deck_t=1.2,        # carbon upper deck (raised for a taller battery)
@@ -609,10 +609,10 @@ def wheel(w, x, yc, side):
         back, front = (y0 + face + 0.6, y1), (y0 - 0.1, y0 + 0.6)
         fy0, fy1 = y0 - 0.2, y0 + face + 0.7
     rim = rim.cut(cyl_y(rd - 2 * wall, back[0] - 0.1, back[1] + 0.1, x, AZ))
-    rim = rim.cut(cyl_y(rd - 1.0, front[0], front[1], x, AZ))
+    rim = rim.cut(cyl_y(rd - 1.6, front[0], front[1], x, AZ))
     windows = []
     if SPOKES == 15:                                           # WR-1 (2026-12-24): 15 slim spokes, 0.6 mm, like the rally tarmac wheel
-        windows = [_sector(x, 1.9, 4.55, 90 + i * 24, 5.0, 8.2) for i in range(15)]
+        windows = [_sector(x, 3.35, 4.62, 90 + i * 24, 4.6, 6.8) for i in range(15)]      # v4.5: spokes 0.8 (JLC SLA)
     for i in range(5 if SPOKES == 5 else 0):                   # split 5-spoke: 5 windows + 5 split slots
         a = 90 + i * 72
         windows.append(_sector(x, 1.9, 4.55, a, 8.0, 13.0))

@@ -6,7 +6,7 @@
 Checks, each PASS/FAIL (or INFO where the limit is still a proposal):
   size      width over the rear arches (INFO: the scale rule is >= 44.5, clearance is the real test)
   watertight the print file must be closed
-  wall      sampled wall thickness, 5th percentile >= 0.8 (MJF PA12 rule: >= 1.0 nominal, 0.8 local)
+  wall      sampled wall thickness, 5th percentile >= 1.0 (JLC3DP rule for MJF PA12)
   mass      PA12 mass (proposal, INFO only)
   magnets   strike plates in reach of the adjustable studs, front and rear
   clearance every chassis part to the shell at steer 0 / +-20 / +-STEER_MAX (the GT-R arch is tightest at 20-22 deg), wheels also at the car's bump travel (BUMP): >= 0.3
@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, trimesh                      # noqa: E402
 import s43v2 as m                                # noqa: E402  (reads the env above at import)
 
-GAP_MIN, WIDTH_MIN, WALL_P5_MIN = 0.3, 44.5, 0.8
+GAP_MIN, WIDTH_MIN, WALL_P5_MIN = 0.3, 44.5, 1.0        # wall: JLC3DP MJF PA12 wants 1.0 (was 0.8)
 sh = m.body_mesh()
 V = sh.vertices
 res, ok = {"stl": os.path.basename(a.stl), "wb": m.WB}, True
@@ -56,11 +56,13 @@ pts, fi = trimesh.sample.sample_surface(sh, 6000, seed=1)
 d = -sh.face_normals[fi]
 t = np.full(len(pts), np.inf)
 for k in range(0, len(pts), 500):                 # chunked: a 400k-face mesh without embree runs out of memory
-    loc, ri, _ = sh.ray.intersects_location(pts[k:k + 500] + d[k:k + 500] * 0.01, d[k:k + 500], multiple_hits=False)
-    t[k + ri] = np.linalg.norm(loc - pts[k + ri], axis=1)
+    loc, ri, ti = sh.ray.intersects_location(pts[k:k + 500] + d[k:k + 500] * 0.01, d[k:k + 500], multiple_hits=False)
+    ln = np.linalg.norm(loc - pts[k + ri], axis=1)
+    wall = (sh.face_normals[ti] * d[k + ri]).sum(1) > 0.7      # v4.5: a wall has two faces that look away from each other; a ray across an edge or a corner measures no wall
+    t[k + ri[wall]] = ln[wall]
 t = t[np.isfinite(t)]
 p = np.percentile(t, [5, 50, 95])
-put("wall", "p5 %.2f / p50 %.2f / p95 %.2f mm" % tuple(p), p[0] >= WALL_P5_MIN)
+put("wall", "p5 %.2f / p50 %.2f / p95 %.2f mm, %.1f %% under 0.95" % (*p, 100 * (t < 0.95).mean()), p[0] >= WALL_P5_MIN)
 
 # magnets: the raw height each stud would need, against its range
 mz = m.MAGZ
@@ -83,25 +85,33 @@ cloud = cKDTree(np.r_[trimesh.remesh.subdivide_to_size(near.vertices, near.faces
 
 def gap(Q):
     """Exact smallest distance from the points Q to the shell: a dense vertex cloud picks the 60 nearest points, the triangles decide."""
-    d = cloud.query(Q)[0]
-    return d.min() if d.min() > 1.5 else pq.on_surface(Q[np.argsort(d)[:40]])[1].min()      # far parts: the cloud (within 0.13 mm) is enough
+    d = cloud.query(Q, distance_upper_bound=1.7)[0]      # inf = farther than that: a part in the middle of the car costs nothing
+    return min(d.min(), 1.7) if d.min() > 1.5 else pq.on_surface(Q[np.argsort(d)[:40]])[1].min()      # far parts: the cloud (within 0.13 mm) is enough
+
+
+MOVES = ("tyre", "rim", "cap", "knuckle", "stub", "bearings_front", "tie_rods", "rack_bar", "servo_slider", "letters")
 
 
 def scan(steer):
     """Smallest gap per part at one steering angle, wheels and axles also at full bump."""
     worst = {}
+    if steer:
+        os.environ["VEXAR_NO_HARNESS"] = "1"                       # wires do not steer: they are measured once, at 0
     for name, wp, c, desc in m.build(with_body=False, steer=steer):
-        if name.startswith("body"):
+        if name.startswith("body") or (steer and not name.startswith(MOVES)):
             continue
-        try:
-            v, f = wp.val().tessellate(0.05, 0.3)
-        except Exception:
+        P = []
+        for shp in wp.vals():                     # v4.5: every solid of the part (it used to be the first one only)
+            try:
+                v, f = shp.tessellate(0.05, 0.3)
+            except Exception:
+                continue
+            q = np.array([(p.x, p.y, p.z) for p in v])
+            if len(q):                            # v4.5: points all over the faces; corners alone missed a 0.04 gap on a flat wall
+                P += [q, trimesh.sample.sample_surface(trimesh.Trimesh(q, np.array(f), process=False), 3000 // max(1, len(wp.vals())) + 200, seed=0)[0]]
+        if not P:
             continue
-        P = np.array([(q.x, q.y, q.z) for q in v])
-        if len(P) > 4000:
-            P = P[np.random.default_rng(0).choice(len(P), 4000, replace=False)]
-        if not len(P):
-            continue
+        P = np.concatenate(P)
         for dz in ((0.0, m.BUMP) if name.startswith(("tyre", "rim", "cap", "knuckle", "nut", "stub")) else (0.0,)):
             dist = gap(P + [0, 0, dz])
             if dist < worst.get(name, (9e9,))[0]:
