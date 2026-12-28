@@ -8,9 +8,9 @@ Owner: "I want the shell to look exactly like this, only without Subaru's symbol
 
 | | Value |
 |---|---|
-| Size (2026-12-28) | 105.2 x 43.4 x 29.3 mm (44.0 over the rear wheel nuts), top at z 32.7 |
+| Size (2026-12-28) | 105.2 x 43.5 x 29.3 mm (44.0 over the rear wheel nuts), top at z 32.7 |
 | Scale | 1:41 (24.4 mm per metre), so the body meets the chassis' wheelbase (61.5) undistorted |
-| Mass | 10.3 g PA12 (calculated) |
+| Mass | 10.4 g PA12 (calculated) |
 | Wall | p5 1.00, median 1.34 mm (v4.5, JLC MJF rule 1.0) |
 | Colour | plain white; no grooves or painted lines on the curves |
 | Emblem | Apex V, 5.8 mm wide in the lower intake; 8.1 x 5.4 mm on the flat face between the tail lamps, 0.6 mm proud, main stroke 0.66 mm, 0.4 at the tips of the outer swoosh (owner, 2026-12-24). The front one still has 0.42 mm bars |
@@ -21,14 +21,16 @@ Owner: "I want the shell to look exactly like this, only without Subaru's symbol
   - scoop sat 3 mm too far back against the screen, with a thin slit. Now further forward and taller;
   - shoulder line (violet line): it was up to 0.7 mm low over the front wheel and only level 0.5 m (12 mm) further back. `SHOULDER` now reaches its height at the front axle and stays level to the tail;
   - nose 1.1 mm short with corners too round, lamps too low and thin, lower body ending 1 mm too high, side glass too low under the roof, mirrors bulky: all corrected.
-  - Side outline against the picture from the lamp to the front of the scoop: within 0.15 mm at the 8 points checked. The roof stays lower than the picture by the owner's earlier request, and the bonnet's rear edge and screen follow it down.
+  - second pass the same day (owner's blue lines on the front and side views): the bonnet was still a dome across, falling to the wings. `DROP` cut from 0.050-0.062 m to 0.012-0.026 m over the front axle, vents now level, lamps rise towards the outside as in the picture. The front arch flare fades out over 0.46 m (was 0.27): it used to draw a line that dived from the door into the arch. The nose is 0.4 to 0.6 mm fuller than the picture on purpose, for a softer fall;
+  - side intakes (owner's blue line): moved back 5 to 7 mm along the rear arch, leaning further back, running out to a point at the bottom; shorter blade.
+  - First pass: side outline against the picture from the lamp to the front of the scoop: within 0.15 mm at the 8 points checked. The roof stays lower than the picture by the owner's earlier request, and the bonnet's rear edge and screen follow it down.
 - **Measured:** side and front three-quarter, from two photos whose cameras were solved together (1.5 px error). **Not measured:** rear face and plan view, which are not in the photos and are drawn from the car type.
 - **Roof:** 1.4 mm lower than the photo, at the owner's request. The limit is the camera (top z 29.6).
 - **Form (owner's pictures, 2026-12-24).** Curves are shape, not drawn lines. Bonnet, cabin width, rear screen and wing were set by laying our plan, front and rear views next to the owner's six-view picture:
   - bonnet: one calm bulge whose edges run straight from the inner lamp corner to the foot of the screen (`bonnet_form()`), near-rectangular vents with a raised rim and one blade, a wide short scoop;
   - rear screen: wider towards the boot, with five louvres. Each is a real 0.9 mm step (`lou_zone()`). It is closed, not an opening;
   - wider cabin and wing; wider, shorter roof vent.
-  - bonnet slope and nose (owner, 2026-12-24, second pass): the top line was measured from the side picture with both wheel centres laid on ours. The bonnet now climbs about 10 degrees (was about 5.5) and the nose is 3.8 mm shorter, as in the picture. Our whole line sits 1 mm lower than the picture's, evenly, so that it meets the lamps and the belt line;
+  - bonnet slope and nose (owner, 2026-12-24, second pass): the top line was measured from the side picture with both wheel centres laid on ours. The bonnet now climbs about 10 degrees (was about 5.5) and the nose is 3.8 mm shorter, as in the picture. Our whole line sat 1 mm lower than the picture's, evenly, so that it meets the lamps and the belt line;
   - shoulder line (owner's red line): `SHOULDER` runs from the lamp over the front arch and along the door in one calm rise. No hump at the mirror;
   - Not copied: headlamps, bumper blades and exhaust are not modelled.
 - **Side intakes, both sides:** the door skin rolls inwards to a tall leaning slot, a frame flush with the body behind it, one blade. Open right through: air to the motor on the right, to the electronics on the left. The cooling effect is not measured (`side_intake()`, `si_solids()`).
@@ -36,7 +38,7 @@ Owner: "I want the shell to look exactly like this, only without Subaru's symbol
 - **Chassis changes for it:** front track 33 -> 36.56 mm, rear 37 -> 37.88, left shoulder of the cockpit cover leans in, 15-spoke rims, thin M1.6 hexagon wheel nuts. The camera did not move. The wider front track raises the steering scrub from 3.1 to 4.9 mm: the servo works about 57 % harder than at 33 mm and 19 % harder than at 35 (calculated in proportion to scrub, **not tested**). If the steering feels slow on the first car, bring the front track in first.
 - **Colours are pictures only:** metallic blue body, white rims, dark bonnet panel, scoops, wing, mirrors and splitter (`render/studio_wr1.py`, `LOOK=blue|white`). The printed part is one plain colour; the dark parts need paint or film. The earlier team and signature pictures (`wr1_team_hero.jpg`, `wr1_signature_hero.jpg`) show the shell before this redesign.
 - **Legal hold:** this is a real car's design. Removing the badges does not clear it. Not to be sold or published until the attorney clears it or a licence exists.
-- **Gate:** `python shell_check.py ref/WR1.stl`. Result: PASS on 2026-12-28: wall p5 1.00, smallest gap 0.37 mm (plate edge), front tyre 0.67 at full lock and full bump, rear tyres 0.53, camera view 45 % covered. Earlier: PASS on 2026-12-27, smallest gap 0.40 mm (crash box), front tyre 0.70 after the front arch opening was widened 0.45 mm all round (`R_FRONT`) — before that, on 2026-12-24: 0.33 mm (camera module), tyres 0.37 in steering and full bump, camera view 43.2% covered (37.3% before the steeper bonnet) (GT-R reference about 42%)
+- **Gate:** `python shell_check.py ref/WR1.stl`. Result: PASS on 2026-12-28: wall p5 1.02, smallest gap 0.37 mm (plate edge), front tyre 0.67 at full lock and full bump, rear tyres 0.53, camera view 45.5 % covered. Earlier: PASS on 2026-12-27, smallest gap 0.40 mm (crash box), front tyre 0.70 after the front arch opening was widened 0.45 mm all round (`R_FRONT`) — before that, on 2026-12-24: 0.33 mm (camera module), tyres 0.37 in steering and full bump, camera view 43.2% covered (37.3% before the steeper bonnet) (GT-R reference about 42%)
 - Nothing has been printed or driven yet.
 
 

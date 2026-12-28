@@ -2,7 +2,7 @@
  "stl": "WR1.stl",
  "wb": 61.5,
  "size": {
-  "value": "L 105.2 W 43.4 top 32.7, width over rear arches 43.4",
+  "value": "L 105.2 W 43.5 top 32.7, width over rear arches 43.5",
   "result": "INFO",
   "note": "scale rule >= 44.5; the clearance check below is the real test"
  },
@@ -12,17 +12,17 @@
   "note": ""
  },
  "mass": {
-  "value": "10.3 g PA12",
+  "value": "10.4 g PA12",
   "result": "INFO",
   "note": "proposal <= 12 g for the GT-R class"
  },
  "wall": {
-  "value": "p5 1.00 / p50 1.34 / p95 2.87 mm, 3.8 % under 0.95",
+  "value": "p5 1.02 / p50 1.34 / p95 2.73 mm, 2.6 % under 0.95",
   "result": "PASS",
   "note": ""
  },
  "magnet_F": {
-  "value": "needs top z 17.3, stud range 17.1-17.4",
+  "value": "needs top z 17.7, stud range 17.5-17.9",
   "result": "PASS",
   "note": ""
  },
@@ -39,14 +39,14 @@
    "bump": 0.0
   },
   {
-   "part": "motor_cage",
-   "gap": 0.4,
+   "part": "cockpit_module",
+   "gap": 0.41,
    "steer": 0,
    "bump": 0.0
   },
   {
-   "part": "cockpit_module",
-   "gap": 0.42,
+   "part": "motor_cage",
+   "gap": 0.44,
    "steer": 0,
    "bump": 0.0
   },
@@ -63,13 +63,13 @@
    "bump": 0.0
   },
   {
-   "part": "tyre_rear_L",
+   "part": "tyre_rear_R",
    "gap": 0.53,
    "steer": 0,
    "bump": 0.6
   },
   {
-   "part": "tyre_rear_R",
+   "part": "tyre_rear_L",
    "gap": 0.53,
    "steer": 0,
    "bump": 0.6
@@ -87,7 +87,7 @@
   "note": ""
  },
  "camera": {
-  "value": "45.0 % of the view covered",
+  "value": "45.5 % of the view covered",
   "result": "INFO",
   "note": "GT-R V2 reference ~42 %"
  },

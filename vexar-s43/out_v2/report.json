@@ -167,14 +167,14 @@
     {
       "part": "crash_box",
       "note": "MJF PA12 front crash box: lamp board + 2 magnets",
-      "volume_mm3": 570.25,
+      "volume_mm3": 580.3,
       "bbox": [
         -12.4,
         -6.55,
         -12.0,
         12.0,
         5.2,
-        17.2
+        17.6
       ]
     },
     {
@@ -199,8 +199,8 @@
         -7.6,
         -8.1,
         8.1,
-        15.7,
-        17.2
+        16.1,
+        17.6
       ]
     },
     {
@@ -1714,12 +1714,12 @@
     {
       "part": "body_ref",
       "note": "Shell WR1.stl (WR-1, 1999 WRC coupe type, MJF PA12)",
-      "volume_mm3": 16864.13,
+      "volume_mm3": 17010.27,
       "bbox": [
         -21.23,
         83.95,
-        -21.71,
-        21.71,
+        -21.75,
+        21.75,
         3.36,
         32.67
       ]
@@ -1727,14 +1727,14 @@
     {
       "part": "body_strike_pads",
       "note": "4x \u00d84.4 x 0.5 steel strike discs bonded in the shell",
-      "volume_mm3": 88.16,
+      "volume_mm3": 80.79,
       "bbox": [
         -11.65,
         72.55,
         -16.55,
         16.55,
-        17.38,
-        19.04
+        17.82,
+        19.3
       ]
     }
   ]

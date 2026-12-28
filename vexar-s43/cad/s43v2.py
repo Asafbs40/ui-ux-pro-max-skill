@@ -509,7 +509,7 @@ MAG_R_X, MAG_R_Y = WB + 8.5, (14.0, -14.0)                   # v3.7 2 mm forward
                                                              # so the stud can run down past it at any wheelbase
 # v4.5: fixed printed posts, magnet bonded in a pocket on top. No stud, no nut, and no steel under the antenna any more.
 # The height is made for the WR-1 shell; another shell brings its strike plates to these heights (INTERFACES.md).
-MAG_SEAT = {"F": 17.2, "R": 17.9}
+MAG_SEAT = {"F": 17.6, "R": 17.9}
 MAG_F_RANGE, MAG_R_RANGE = ((MAG_SEAT[k] - 0.1, MAG_SEAT[k] + 0.25) for k in "FR")      # the glue line and the 0.15 gap take this much
 MAG_GAP = 0.15                       # magnet top to strike plate, so the shell lifts off cleanly
 STRIKE_T = 0.5                       # 0.5 mm steel disc bonded in the shell

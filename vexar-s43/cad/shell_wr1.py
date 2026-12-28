@@ -35,18 +35,18 @@ def smin(a, b, k): return -smax(-a, -b, k)
 # Bonnet line and nose, owner 2026-12-24 ("make sure the slope is exactly as in the picture"): the top line of the side picture, measured with both wheel
 # centres laid on ours (209 px per metre in the 923 px wide picture) and lowered evenly by .040 so that it meets our lamps and belt line. NOSE: the face is that
 # much further back than in the first WR-1; the chassis ends at x -.524, behind it. SC: the scoop sits that much further back too.
-NOSE, SC, SM, SMH = .110, .020, .857, .052                                                     # SM, SMH: lower edge and height of the scoop mouth
-HOOD = crv((-.895, .50), (-.805, .570), (-.760, .628), (-.735, .674), (-.706, .699), (-.620, .743), (-.495, .782), (-.355, .811), (-.216, .841), (-.056, .866), (.10, .889), (.296, .912), (.42, .920), (.62, .914), (.9, .912), (2.7, .932), (2.937, .939), (3.195, .936), (3.383, .905), (3.5, .87))
-DROP = crv((-.745, .035), (-.50, .062), (-.22, .050), (.2, .044), (.55, .028), (2.4, .035), (2.8, .045), (3.4, .035))
+NOSE, SC, SM, SMH = .110, .020, .868, .052                                                     # SM, SMH: lower edge and height of the scoop mouth
+HOOD = crv((-.895, .50), (-.805, .570), (-.760, .628), (-.735, .682), (-.706, .713), (-.620, .766), (-.495, .806), (-.355, .832), (-.216, .853), (-.056, .872), (.10, .889), (.296, .912), (.42, .920), (.62, .914), (.9, .912), (2.7, .932), (2.937, .939), (3.195, .936), (3.383, .905), (3.5, .87))
+DROP = crv((-.745, .000), (-.50, .012), (-.22, .022), (.2, .026), (.55, .026), (2.4, .035), (2.8, .045), (3.4, .035))
 ROOF = crv((.9, 1.30), (1.045, 1.328), (1.26, 1.350), (1.588, 1.361), (1.932, 1.356), (2.16, 1.337), (2.33, 1.283), (2.60, 1.118), (2.80, .996), (2.937, .938), (3.2, .77))
 PLAN = crv((-.845, .760), (-.52, .806), (-.3, .815), (0, .822), (.6, .835), (2.0, .845), (2.6, .850), (2.8, .838), (3.0, .808), (3.3, .765), (3.5, .73))
 # The bonnet is flat from side to side and turns down only near the wing (2026-12-28). With 2.6 all along it was a round mound and the vents hung down outwards.
-HOOD_FLAT = crv((-.8, 4.6), (-.05, 4.6), (.45, 2.6), (3.5, 2.6))
+HOOD_FLAT = crv((-.8, 5.5), (.10, 5.5), (.55, 2.6), (3.5, 2.6))
 # Shoulder line (owner's red line, 2026-12-24): one calm line from the lamp over the front arch and along the door, rising all the way. Above it the wing and
 # the door lean inwards, below it they stand. Without it the edge of the wing climbed to the mirror and dropped again at the door.
 # 2026-12-28, the owner's violet line (measured on both cars): in the picture it is up at the front axle and then level to the tail; ours only got there 0.5 m further
 # back, 0.7 mm low over the front wheel, so the nose looked as if it hung down.
-SHOULDER = crv((-.72, .702), (-.60, .720), (-.41, .745), (-.24, .766), (-.06, .784), (.11, .794), (.30, .797), (.80, .799), (1.20, .804), (1.50, .826), (1.72, .870), (1.90, .960), (3.5, 1.5))
+SHOULDER = crv((-.72, .722), (-.60, .745), (-.41, .770), (-.24, .785), (-.06, .794), (.11, .798), (.30, .799), (.80, .799), (1.20, .804), (1.50, .826), (1.72, .870), (1.90, .960), (3.5, 1.5))
 SECT = crv((.15, -.030), (.30, -.012), (.45, -.002), (.56, 0), (.68, -.008), (.78, -.030), (.88, -.072), (.95, -.11))
 
 
@@ -78,8 +78,8 @@ DOME_Y = crv((-.80, .355), (-.66, .380), (-.30, .455), (-.12, .520), (.28, .590)
 
 
 def bonnet_form(x, y):
-    dome = .010 * sst((x + .90 - NOSE) / .26) * (1 - sst((y - DOME_Y(x) + .075) / .150)) * (1 - sst((x - .11) / .17))
-    crown = .008 * np.exp(-((x - .02) / .36) ** 2) * np.exp(-((y - .720) / .085) ** 2)
+    dome = .003 * sst((x + .90 - NOSE) / .26) * (1 - sst((y - DOME_Y(x) + .075) / .150)) * (1 - sst((x - .11) / .17))
+    crown = .003 * np.exp(-((x - .02) / .36) ** 2) * np.exp(-((y - .720) / .085) ** 2)
     return dome + crown
 
 
@@ -96,8 +96,9 @@ def side_form(x, z):
 # SIDE_MAX: nothing here may make the car wider than its arches.
 SIDE_MAX, SI_DEEP, SI_BLADE = .888, .056, .560
 SI_BOT, SI_TOP = .300, .800
-si_x = crv((.20, 1.600), (.30, 1.735), (.38, 1.872), (.48, 1.972), (.60, 2.035), (.72, 2.066), (.80, 2.074), (.95, 2.08))      # rear edge of the slot
-si_w = crv((.28, .066), (.38, .092), (.52, .118), (.70, .138), (.80, .142))                                                       # slot width
+# 2026-12-28, the owner's blue line: moved back 0.2 to 0.3 m so that it runs along the rear arch, and leaning further back at the top. Between the frame and the arch: 1 mm of body.
+si_x = crv((.20, 1.880), (.30, 1.972), (.38, 2.034), (.48, 2.094), (.60, 2.172), (.72, 2.285), (.80, 2.372), (.95, 2.54))      # rear edge of the slot
+si_w = crv((.28, .040), (.38, .078), (.52, .122), (.70, .160), (.80, .176))                                                       # slot width
 si_l = crv((.25, .18), (.45, .30), (.80, .40))                                                                                          # length of the roll-in
 
 
@@ -135,8 +136,8 @@ def si_slot():
     return unary_union([q(SI_BOT + .022, SI_BLADE - .0252), q(SI_BLADE + .0172, SI_TOP - .016)])
 
 
-SI_FRAME = unary_union([si_band(-.008, lambda z: .046 - .008 * sst((z - .27) / .30), SI_BOT - .010, SI_TOP + .034, 40), si_band(lambda z: -si_w(z) - .05, .038, SI_TOP - .002, SI_TOP + .034, 6)]).buffer(.006).buffer(-.012).buffer(.006, 8)
-_sx = float(si_x(SI_BLADE)); SI_BLADE_XZ = sg.Polygon([(_sx + .004, SI_BLADE + .0208), (_sx - .24, SI_BLADE + .0088), (_sx - .27, SI_BLADE - .012), (_sx - .24, SI_BLADE - .0308), (_sx + .004, SI_BLADE - .0208)])
+SI_FRAME = unary_union([si_band(-.008, lambda z: .010 + .032 * sst((z - .30) / .14), SI_BOT + .006, SI_TOP + .034, 40), si_band(lambda z: -si_w(z) - .05, .038, SI_TOP - .002, SI_TOP + .034, 6)]).buffer(.006).buffer(-.012).buffer(.006, 8)
+_sx = float(si_x(SI_BLADE)); SI_BLADE_XZ = sg.Polygon([(_sx + .004, SI_BLADE + .0208), (_sx - .165, SI_BLADE + .0100), (_sx - .200, SI_BLADE - .012), (_sx - .165, SI_BLADE - .0308), (_sx + .004, SI_BLADE - .0208)])
 
 
 # plan curve of the nose: y^2 and y^4 terms (upper face, bumper, lip). Squarer corners since 2026-12-28: they fell back 0.15 m, twice as much as in the picture.
@@ -151,7 +152,7 @@ def skin(x, y, z, extras=True, floor=True, intake=True):
     r_bu = 3.440 - .12 * y ** 2 - .36 * y ** 4 - np.clip(.42 - z, 0, None) * .45
     side = PLAN(x) + SECT(z) + side_form(x, z); top = HOOD(x) - DROP(x) * (y / .72) ** HOOD_FLAT(x) + np.where(x < .75, bonnet_form(x, y) * 1, 0)
     zz = (za - AZ_M) * np.where(za > AZ_M, 1, .75); fl = lambda r, w, ra=R_ARCH: np.clip(1 - (r - ra) / w, 0, 1.0) ** 1.6      # blistered arches
-    side = side + FLARE * np.maximum(fl(np.hypot(x, zz), .27), fl(np.hypot(x - WB_REAL, zz), .30))
+    side = side + FLARE * np.maximum(fl(np.hypot(x, zz), .46), fl(np.hypot(x - WB_REAL, zz), .30))
     up = smax(smax(f_up - x, x - r_up, .02), smax(y - side, (z - SHOULDER(x)) * .66 + (y - side) * .75, .055), .10); up = smax(up, (z - top) * .97, .036 + .039 * sst((x + .66) / .20))      # tighter edge over the lamps than along the bonnet
     bs = side + .010
     bf = smax(smax(f_bu - x, y - bs, CORNER_R), z - (.512 - .012 * np.clip(y / .8, 0, 1)), .018); bf = np.maximum(bf, x - .02)
@@ -190,7 +191,7 @@ B2 = lambda s: unary_union([s, sscale(s, xfact=-1, origin=(0, 0))])          # b
 Y2 = lambda s: unary_union([s, sscale(s, yfact=-1, origin=(0, 0))])          # both sides, plane (x, y)
 ring = lambda s, w=.0065: s.buffer(w).difference(s.buffer(-w))
 ys = np.linspace(-.85, .85, 41)
-LAMP = R([(.352, .538), (.95, .524), (.95, .660), (.372, .648)], .010); GRILLE = R([(-.262, .536), (.262, .536), (.318, .646), (-.318, .646)])
+LAMP = R([(.352, .532), (.95, .530), (.95, .676), (.372, .640)], .010); GRILLE = R([(-.262, .536), (.262, .536), (.318, .646), (-.318, .646)])
 INTAKE = R([(-.385, .258), (.385, .258), (.322, .452), (-.322, .452)], .022); IND = R([(.565, .400), (.95, .400), (.95, .440), (.545, .446)])
 DUCT = R([(.580, .382), (.95, .382), (.95, .362), (.83, .325), (.72, .287), (.63, .287)], .018); TAIL = R([(.440, .648), (.95, .648), (.95, .798), (.70, .811), (.470, .811)], .015)
 PLATE = R([(-.262, .640), (.262, .640), (.262, .765), (-.262, .765)]); DIFF = R([(-.36, .10), (.36, .10), (.36, .235), (.32, .325), (-.32, .325), (-.36, .235)], .015)
@@ -214,7 +215,7 @@ def lou_zone(t0, t1, grow=0.):
     return R(e(t0, 1) + e(t1, -1), .012 if grow else .002)
 
 
-CUTS = [("lamp", "yz", B2(ring(LAMP)), (-1.2, -.505), .010), ("lamp_end", "xy", Y2(sg.box(-.530, .6, -.518, .95)), (.521, .658), .010), ("lampdiv", "yz", B2(sg.box(.600, .55, .612, .66)), (-1.2, -.53), .010),
+CUTS = [("lamp", "yz", B2(ring(LAMP)), (-1.2, -.505), .010), ("lamp_end", "xy", Y2(sg.box(-.530, .6, -.518, .95)), (.527, .670), .010), ("lampdiv", "yz", B2(sg.box(.600, .55, .612, .67)), (-1.2, -.53), .010),
         ("grille", "yz", GRILLE, FR, .040), ("intake", "yz", INTAKE, FR, .060), ("cheek", "yz", B2(L([(.385, .478), (.325, .25)], .008)), FR, .011),
         ("ind", "yz", B2(ring(IND)), (-1.2, -.60), .010), ("ind_end", "xy", Y2(sg.box(-.612, .6, -.600, .95)), (.394, .449), .010), ("duct", "yz", B2(DUCT), (-1.2, -.605), .045), ("shelf", "yz", B2(sg.box(.35, .491, .95, .503)), FR, .008),
         ("tail", "yz", B2(ring(TAIL)), (2.975, 3.7), .010), ("tail_end", "xy", Y2(sg.box(2.969, .6, 2.982, .95)), (.644, .811), .010), ("taildiv", "yz", B2(sg.box(.45, .703, .95, .713)), (2.98, 3.7), .009),
@@ -362,7 +363,7 @@ def classify(c):
     m = shapely.contains_xy(Y2(unary_union([VENT_RIM, VENT_BAR[0].intersection(VENT)])).buffer(.0005), *uv["xy"].T) & (c[:, 2] > .70); g[m] = 6
     d = c - REAR_C; uv2 = np.c_[c[:, 1], d @ REAR_UP]; n_ = np.abs(d @ REAR_N) < .08; art = rear_art()
     m = n_ & shapely.contains_xy(art, *uv2.T); g[m] = 5
-    m = (np.abs(c[:, 1]) < .2482) & (c[:, 0] > SC - .225) & (c[:, 0] < SC - .1595) & (c[:, 2] > SM - .0002) & (c[:, 2] < SM + SMH + .0002); m |= (np.abs(c[:, 1]) < .1452) & (c[:, 0] > 1.06) & (c[:, 0] < 1.127) & (c[:, 2] > ROOF_MOUTH[0] - .0002) & (c[:, 2] < ROOF_MOUTH[1] + .0002); g[m] = 3; g[g == 4] = 0      # the grooves around the lamps take the body colour
+    m = (np.abs(c[:, 1]) < .2495) & (c[:, 0] > SC - .2135 + .16 * c[:, 1] ** 2) & (c[:, 0] < SC - .1595) & (c[:, 2] > SM - .0002) & (c[:, 2] < SM + SMH + .0002); m |= (np.abs(c[:, 1]) < .1452) & (c[:, 0] > 1.06) & (c[:, 0] < 1.127) & (c[:, 2] > ROOF_MOUTH[0] - .0002) & (c[:, 2] < ROOF_MOUTH[1] + .0002); g[m] = 3; g[g == 4] = 0      # the grooves around the lamps take the body colour
     return g
 
 

@@ -3,11 +3,11 @@
   "part": "crash_box",
   "process": "MJF PA12",
   "watertight": true,
-  "vol_mm3": 570.1,
+  "vol_mm3": 580.2,
   "bbox": [
    5.8,
    24.0,
-   12.0
+   12.4
   ],
   "wall_p02": 1.0,
   "size_ok": true,
