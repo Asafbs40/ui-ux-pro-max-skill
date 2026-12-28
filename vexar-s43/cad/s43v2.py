@@ -469,6 +469,10 @@ def inline_plugs():
 
 # ---------------------------------------------------------------- front: crash box, lights, bulkhead
 LED_X = -12.2
+# v4.6 (owner, 2026-12-28): the shell cannot be printed clear, so its lamps are round holes, two a side, and one LED stands on the axis of each hole.
+# (y, z) of the hole centres, chassis frame; shell_wr1.py cuts the same numbers (LAMP_F, LAMP_R there) and shell_check.py looks along each axis.
+# Other shells keep one LED a side at the old low place.
+LAMP_F = [(10.4, 14.45), (13.5, 14.45), (16.6, 14.45)] if _SHELL == "WR1" else [(11.0, 10.7)]
 
 
 def crash_box():
@@ -476,7 +480,7 @@ def crash_box():
     z0 = PCB_Z1
     half = [(-12.4, 0), (-12.4, 8.0), (-11.0, 10.6), (-8.6, 10.6), (-8.6, 0)]
     base = poly_plate(sym(half), z0, z0 + 1.4)
-    cb = base.union(union_all(mag_post(MAG_F_X, y, z0, MAG_F_Z1, 4.0) for y in MAG_F_Y)).union(box(-11.3, -8.6, -4.6, 4.6, z0, z0 + 2.2))
+    cb = base.union(union_all(mag_post(MAG_F_X, y, z0, MAG_F_Z1, CUP_D) for y in MAG_F_Y)).union(box(-11.3, -8.6, -4.6, 4.6, z0, z0 + 2.2))
     for x, y in [(-10.0, 3.2), (-10.0, -3.2)]:                     # v4.0: blind M1.4 pilots (were clearance holes with no thread), 0.8 wall to the lamp slot
         cb = cb.union(cyl_z(SCR["boss"], z0, z0 + 4.8, x, y)).cut(cyl_z(SCR["pilot"], z0 - 1, z0 + 3.7, x, y))      # v4.5
     cb = cb.cut(box(LED_X - 0.6, LED_X + 1.0, -12.05, 12.05, z0 + 1.0, z0 + 2))           # lamp-board rabbet, board bonded on it
@@ -484,14 +488,23 @@ def crash_box():
     return cb
 
 
+def poly_yz(pts, x0, x1):
+    return cq.Workplane("YZ").polyline(pts).close().extrude(x1 - x0).translate((x0, 0, 0))
+
+
 def lamp_board_front():
     """0.8 mm FR4 lamp board standing on the crash box, 2x side-view white LEDs per side,
-    behind the body's headlamp lenses (y 9-15.2, z 10-12.2)."""
-    return box(LED_X, LED_X + 1.0, -12.0, 12.0, PCB_Z1 + 1.0, 11.8)   # v2.9: sits on the 0.8 rabbet floor
+    behind the body's headlamp openings. v4.6: with an arm a side up to the round lamps of WR-1."""
+    b = box(LED_X, LED_X + 1.0, -12.0, 12.0, PCB_Z1 + 1.0, 11.8)   # v2.9: sits on the 0.8 rabbet floor
+    if len(LAMP_F) > 1:
+        arm = [(9.3, 11.0), (9.3, 14.9), (9.8, 15.4), (17.2, 15.4), (17.7, 14.9), (17.7, 13.8), (12.0, 9.2), (11.4, 9.2)]      # top 15.4: the shell's socket round the magnet post comes down to 15.8
+        b = b.union(union_all(poly_yz([(s * y, z) for y, z in arm], LED_X, LED_X + 1.0) for s in (1, -1)))
+        b = b.cut(union_all(cyl_x(0.6, LED_X - 1, LED_X + 2, s * y, z) for s in (1, -1) for y, z in LAMP_F))      # the two litz leads go through behind each LED
+    return b
 
 
 def leds_front():
-    return union_all(box(LED_X - 0.6, LED_X, s * 11.0 - 0.8, s * 11.0 + 0.8, 10.2, 11.2) for s in (1, -1))
+    return union_all(box(LED_X - 0.6, LED_X, s * y - 0.8, s * y + 0.8, z - 0.5, z + 0.5) for s in (1, -1) for y, z in LAMP_F)
 
 
 MAG_D, MAG_T = 3.0, 1.5
@@ -554,7 +567,8 @@ def fit_magnet_heights():
 
 
 def mag_post(x, y, z0, z1, d):
-    """Printed post with a magnet cup on top: shaft d, 45 deg cone, cup CUP_D, pocket Ø3.1 x 1.5 (magnet flush)."""
+    """v4.6: shaft as thick as the cup (was 4.0): the shell's crash sockets push on the top of the post, and the foot carried it with half the strength.
+    Printed post with a magnet cup on top: shaft d, 45 deg cone, cup CUP_D, pocket Ø3.1 x 1.5 (magnet flush)."""
     zc = z1 - MAG_T - 1.2
     p = cyl_z(d, z0, z1, x, y).union(cyl_z(CUP_D, zc, z1, x, y))
     if CUP_D > d:
@@ -1268,6 +1282,10 @@ def wiring():
                         out.append((x + res * (1 - s / tot), y, z))
                         if i < len(seg): s += seg[i]
                     pts = out
+            if r["name"].startswith("front_led") and len(LAMP_F) > 1:            # v4.6: down the back of the carrier from both lamps to the old start
+                s = 1 if pts[0][1] > 0 else -1; pts = [(LED_X + 1.35, s * LAMP_F[-1][0], LAMP_F[-1][1]), (LED_X + 1.35, s * LAMP_F[0][0], LAMP_F[0][1] - 1.0)] + pts
+            if r["name"].startswith("rear_led") and len(LAMP_R) > 1:
+                s = 1 if pts[0][1] > 0 else -1; pts = [(REAR_LED_X - 3.65, s * LAMP_R[-1][0], LAMP_R[-1][1]), (REAR_LED_X - 3.65, s * 17.0, 15.7), (REAR_LED_X - 2.6, s * 12.8, 15.7), (REAR_LED_X - 0.4, s * 11.8, 15.0)] + pts
             w[r["name"]] = _path(pts, r["d"])
     return w
 
@@ -1290,6 +1308,7 @@ MOTOR_X0 = MOTOR_X1 - 20.0       # 8520
 BRG_Y = (14.0, 16.5)             # MR52 seats, inside the wheels (track 37)
 REAR_LED_X = WB + REAR_OH
 REAR_LED_Z = TAIL_Z + 5.6        # v3.5: 11.6 (was 16.7), near the front LEDs' 10.7
+LAMP_R = [(11.1, 17.8, 1.0), (13.9, 17.8, -1.2), (16.7, 17.8, -2.2)] if _SHELL == "WR1" else [(11.6, REAR_LED_Z, 1.0)]      # v4.6: y, z, back of the LED behind REAR_LED_X (the shell curves forward at the corner)
 
 
 def motor_endbell():
@@ -1411,7 +1430,7 @@ def pod_housing():
     tail = box(WB + 1.9, REAR_LED_X + 0.2, -13.0, 13.0, TAIL_Z + 3.3, TAIL_Z + 4.5)
     tail = tail.cut(box(WB + 6.0, REAR_LED_X - 2.0, -9.2, 9.2, TAIL_Z + 3.0, TAIL_Z + 5.0).edges("|Z").fillet(1.0))
     pillar = box(WB + 1.9, WB + 3.9, -6.0, 6.0, min(MOTOR_Z + 1.4, TAIL_Z + 3.3), max(MOTOR_Z + 1.4, TAIL_Z + 3.4))
-    posts = union_all([mag_post(MAG_R_X, y, TAIL_Z + 3.3, MAG_R_Z1, 4.0) for y in MAG_R_Y] +
+    posts = union_all([mag_post(MAG_R_X, y, TAIL_Z + 3.3, MAG_R_Z1, CUP_D) for y in MAG_R_Y] +
                       [box(MAG_R_X - 2.4, MAG_R_X + 2.4, *sorted((s * 12.0, s * 14.0)), TAIL_Z + 3.3, TAIL_Z + 4.5) for s in (1, -1)])
     xf, yf = POD_MOUNTS[0]
     mounts = [cyl_z(SCR["boss"], zb0, 10.2, xf, yf).union(box(xf, xf + 3.4, yf - 1.9, yf + 1.9, zb0, 10.2))]       # v4.5: boss ahead of the can
@@ -1516,12 +1535,21 @@ def pod_screws():
 
 
 def lamp_board_rear():
-    return box(REAR_LED_X, REAR_LED_X + 1.0, -12.4, 12.4, TAIL_Z + 4.5, TAIL_Z + 6.9)   # v3.5: 2.4 tall on the lower plate
+    b = box(REAR_LED_X, REAR_LED_X + 1.0, -12.4, 12.4, TAIL_Z + 4.5, TAIL_Z + 6.9)   # v3.5: 2.4 tall on the lower plate
+    if len(LAMP_R) > 1:                                                                # v4.6: a post a side up to the inner lamp, a step forward to the outer one
+        x = REAR_LED_X
+        for s in (1, -1):
+            b = b.union(poly_yz([(s * q, z) for q, z in ((9.4, TAIL_Z + 4.5), (9.7, 16.2), (9.7, 19.0), (10.2, 19.5), (13.2, 19.5), (13.2, 16.2), (12.4, TAIL_Z + 4.5))], x, x + 1.0))
+            b = b.union(box(x - 2.2, x + 1.0, *sorted((s * 12.2, s * 13.2)), 16.2, 19.5)).union(box(x - 2.2, x - 1.2, *sorted((s * 12.2, s * 16.0)), 16.2, 19.5))      # three steps that follow the corner of the shell
+            b = b.union(box(x - 3.2, x - 1.2, *sorted((s * 15.0, s * 16.0)), 16.2, 19.5)).union(poly_yz([(s * q, z) for q, z in ((15.0, 16.2), (15.0, 19.5), (16.4, 19.5), (17.8, 18.5), (17.8, 17.0), (17.2, 16.2))], x - 3.2, x - 2.2))
+            b = b.union(box(x - 4.0, x - 2.2, *sorted((s * 15.0, s * 16.0)), 16.2, 17.5))      # tied to the magnet post, no slit left between them
+            for y, z, dx in LAMP_R: b = b.cut(cyl_x(0.6, x + dx - 2, x + dx + 0.5, s * y, z))
+    return b
 
 
 def leds_rear():
-    return union_all(box(REAR_LED_X + 1.0, REAR_LED_X + 1.6, s * 11.6 - 0.8, s * 11.6 + 0.8, REAR_LED_Z - 0.5, REAR_LED_Z + 0.5)
-                     for s in (1, -1))
+    return union_all(box(REAR_LED_X + dx, REAR_LED_X + dx + 0.6, s * y - 0.8, s * y + 0.8, z - 0.5, z + 0.5)
+                     for s in (1, -1) for y, z, dx in LAMP_R)
 
 
 def magnets_rear():
@@ -1821,7 +1849,7 @@ def build(with_body=True, steer=0.0):
         ("connectors", union_all(list(inline_plugs().values())), "#1b1c1e",
          "v4.0: each mated plug wrapped in black PET tape (it also locks the pair against vibration). v3.8 in-line plugs (stock): MX1.25 family: servo plug, 3p front lamps, 4p rear pod (motor + rear lamps); keyed by pin count"),
         ("crash_box", crash_box(), PA12, "MJF PA12 front crash box: lamp board + 2 magnets"),
-        ("leds_front", leds_front(), "#f5f6f8", "2x pre-wired 0603 white LEDs on micro litz wire (stock), bonded to the carrier"),
+        ("leds_front", leds_front(), "#f5f6f8", f"{2 * len(LAMP_F)}x pre-wired 0603 white LEDs on micro litz wire (stock), bonded to the carrier"),
         ("magnets_front", magnets_front(), "#9aa0a8", "2x Ø3x1.5 N52 magnets"),
         ("front_bridge", front_bridge(), SIGNAL_BLUE, "SLM TC4 (JLC3DP), one piece, 1.5 walls, painted signal blue"),
         ("front_bridge_mark", _bridge_text(0.02, -LASER_D + 0.02), SILVER, "decal"),
@@ -1887,7 +1915,7 @@ def build(with_body=True, steer=0.0):
         ("rear_axle", rear_axle(), TITAN, "stock ground steel shaft 2 mm, cut, flat filed, M2 thread cut by hand on both ends"),
         ("bearings_rear", bearings_rear(), "#e6e6e6", "2x MR52ZZ"),
         ("rear_hubs", rear_hubs(), SILVER, "2x stock brass hex standoff M2x3 female-female, s4, screwed on the axle's thread, Loctite 638"),
-        ("leds_rear", leds_rear(), "#e0242b", "2x pre-wired 0603 red LEDs on micro litz wire (stock): tail + brake"),
+        ("leds_rear", leds_rear(), "#e0242b", f"{2 * len(LAMP_R)}x pre-wired 0603 red LEDs on micro litz wire (stock): tail + brake"),
         ("magnets_rear", magnets_rear(), "#9aa0a8", "2x Ø3x1.5 N52 magnets"),
         ("tail_badge", tail_badge(), "#111214", "decal sheet"),
         ("tail_badge_mark", tail_badge_mark(), "#a3a7ad", "decal sheet"),

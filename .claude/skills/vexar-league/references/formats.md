@@ -1,4 +1,4 @@
-# Formats and points (RULES_VERSION 0.4)
+# Formats and points (RULES_VERSION 0.5)
 
 Each tier (Amateur, Pro, Elite) runs its own championship with its own standings (`tiers.md`). The monthly league uses heats of 6 cars and 5 minutes. The regional championship and finals use the event day below. Cars are drawn by lot before every heat.
 
@@ -29,6 +29,7 @@ Ramp-up: the first real sessions run 4 cars, and 6 cars start only after a 6-car
 More wins, then more 2nd places, and so on. Then best finish in the last round. Then the earlier registration date.
 
 ## Change log
+- 0.5 (2026-12-28, owner): car number 1 is reserved for the season champion; everyone else is numbered from 2 up (`drivers.md`).
 - 0.4 (2026-12-25, owner): monthly league heats go from 4 to 6 cars; start places 2 to 7; ramp-up from 4 cars; 8 cars only as a show event. Corrected the reason for the limit: 2.4 GHz Wi-Fi channels, not 5.8 GHz.
 - 0.1: initial draft (not yet reviewed by drivers).
 - 0.3 (2026-12-23, owner's infographic): three tiers with their own championships (Amateur $19, Pro $34, Elite $219 a month). Pathway: simulator → qualifying (best 5 average) → tier choice (up, never down) → monthly league in heats of 4 → regional championship (top 16) → World Final. Prizes are designed, not live (`tiers.md`). Replaces the Rookie/Pro classes.

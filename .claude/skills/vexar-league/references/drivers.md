@@ -2,6 +2,7 @@
 
 ## Registration (minimum data)
 - display_name (first name or nickname), car_number (unique per season), birth_year, guardian_consent (bool; required if under 18), contact (stored privately and never shown publicly), car_serial, phone_model.
+- Car number 1 belongs only to that year's season champion; all other drivers are numbered from 2 up. Still open: which of the three tier champions carries it.
 - Public listing: display_name + car_number + rating band. Nothing else.
 
 ## Teams

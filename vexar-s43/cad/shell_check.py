@@ -70,6 +70,34 @@ for k, rng in (("F", m.MAG_F_RANGE), ("R", m.MAG_R_RANGE)):
     raw = mz[k + "_raw"]
     put("magnet_" + k, "needs top z %.1f, stud range %.1f-%.1f" % (raw, *rng), rng[0] <= raw <= rng[1])
 
+# lamps: every LED must look straight out through its hole, and see a cone of light round it
+if len(m.LAMP_F) > 1:
+    rows = []
+    for name, L in (("front", [((m.LED_X - .6, k * y, z), -1) for y, z in m.LAMP_F for k in (1, -1)]), ("rear", [((m.REAR_LED_X + dx + .6, k * y, z), 1) for y, z, dx in m.LAMP_R for k in (1, -1)])):
+        open_deg = []
+        for o, sx in L:
+            for deg in range(0, 41):
+                w = np.linspace(0, 2 * np.pi, 16, endpoint=False); r = np.tan(np.radians(deg)); D = np.c_[np.full(16, float(sx)), r * np.cos(w), r * np.sin(w)]
+                if sh.ray.intersects_any(np.repeat([o], 16, 0), D).any(): break
+            open_deg.append(deg - 1)
+        rows.append((name, min(open_deg)))
+    put("lamps", ", ".join("%s: LED free to %d deg" % q for q in rows), min(q[1] for q in rows) >= 5, "clear cone round the axis of each LED, smallest of four")
+
+# openings: every intake of WR-1 must be a real hole. Straight ones: free share of rays through the opening, 6 mm deep; mouths with a throat: rays must get in at the mouth and up the throat
+if m._SHELL == "WR1":
+    import shell_wr1 as W, shapely
+    def free(P, D, depth):
+        P, D = np.asarray(P, float) * W.S, np.repeat([D], len(P), 0).astype(float); hit = np.zeros(len(P), bool); loc, ri, _ = sh.ray.intersects_location(P, D); dd = np.linalg.norm(loc - P[ri], axis=1); hit[ri[dd < depth]] = True
+        return 100 * (1 - hit.mean())
+    def pts(shape, n=400):
+        a, b, c_, d_ = shape.bounds; q = np.random.default_rng(0).uniform((a, b), (c_, d_), (4 * n, 2)); return q[shapely.contains_xy(shape, *q.T)][:n]
+    yz = lambda s, x: [(x, *q) for q in pts(s)]; T = W.THROATS
+    share = {"grille": free(yz(W.GRILLE, -1.0), (1, 0, 0), 10), "lower intake": free(yz(W.INTAKE, -1.0), (1, 0, 0), 10), "bumper ducts": free(yz(W.B2(W.DUCT), -1.0), (1, 0, 0), 8), "rear screen gaps": max(free([(2.60 + (1.235 - z) * 1.82, y, z) for y in np.linspace(-.28, .28, 24) for z in np.linspace(1.02, 1.20, 60)], (-1, 0, -q), 13) for q in (0., .15, .3)), "front wing slots": free([(q[0], .95, q[1]) for q in pts(W.FEND_S)], (0, -1, 0), 6), "rear quarters": free([(q[0], .95, q[1]) for q in pts(W.GILLS_ALL)], (0, -1, 0), 12), "side intakes": free([(q[0], .95, q[1]) for q in pts(W.si_slot())], (0, -1, 0), 6), **{"bonnet vents " + n_: free([(q[0] + .042, q[1], .955) for q in pts(v_)], (-.5, 0, -1), 4) for n_, v_ in zip(("outer", "inner"), W.VENTS)}}
+    for k, (y, x, z), z1 in (("bonnet scoops", T[0], W.SM),):
+        import shapely.geometry as sg
+        share[k] = min(free(yz(sg.box(y[0] + .01, z1 + .004, y[1] - .01, z[1] - .004), x[0] - .10), (1, 0, 0), .10 * W.S + .6), free([(*q, z[0] - .01) for q in pts(sg.box(x[0] + .01, y[0] + .01, x[1] - .01, y[1] - .01))], (0, 0, 1), (z1 - z[0]) * W.S))
+    put("openings", ", ".join("%s %.0f %%" % q for q in share.items()), min(share.values()) > 25, "free area of each intake, bars and emblem counted as closed")
+
 # clearance
 near = sh
 if len(sh.faces) > 60000 and sh.is_watertight:      # distances only: the same skin within 0.01 mm, with far fewer triangles

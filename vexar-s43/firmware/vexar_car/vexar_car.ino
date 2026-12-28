@@ -38,11 +38,11 @@
  *     back to the 1-11 Mbps 802.11b rates (one frame at 1 Mbps is ~75 ms of airtime); optional fixed exposure.
  *
  * Wiring (XIAO pin -> part):
- *   D0  (GPIO1) -> front lights (white LEDs, 220R each)
+ *   D0  (GPIO1) -> front lights (6 white LEDs in parallel, one 47R for all)
  *   D1  (GPIO2) -> steering servo signal
  *   D2  (GPIO3) -> DRV8833 AIN1
  *   D3  (GPIO4) -> DRV8833 AIN2      (AOUT1/AOUT2 -> 8520 motor)
- *   D4  (GPIO5) -> rear lights (red LEDs, 220R each)
+ *   D4  (GPIO5) -> rear lights (6 red LEDs in parallel, one 100R for all)
  *   D5  (GPIO6) -> battery sense: BAT+ -100k- D5 -100k- GND (optional)
  *   BAT+/BAT- pads on the back -> 1S LiPo. DRV8833 VM and servo + -> BAT+ too.
  *   All grounds common.

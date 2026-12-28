@@ -64,7 +64,7 @@ for x, ys, ztop in ((m.MAG_F_X, m.MAG_F_Y, m.MAG_F_Z1), (m.MAG_R_X, m.MAG_R_Y, m
     for y in ys:
         d = trimesh.creation.cylinder(2.2, m.STRIKE_T, sections=32)
         d.apply_translation([x, y, ztop + m.MAG_GAP + m.STRIKE_T / 2]); mk.append(d)
-for (x, y, z) in [(m.LED_X - 1.0, s * 11.0, 10.7) for s in (1, -1)] + [(m.REAR_LED_X + 1.6, s * 11.6, 16.7) for s in (1, -1)]:
+for (x, y, z) in [(m.LED_X - 1.0, s * y, z) for s in (1, -1) for y, z in m.LAMP_F] + [(m.REAR_LED_X + dx + 0.6, s * y, z) for s in (1, -1) for y, z, dx in m.LAMP_R]:
     b = trimesh.creation.box([0.6, 3.0, 2.0]); b.apply_translation([x, y, z]); mk.append(b)
 s = trimesh.creation.icosphere(2, 0.8); s.apply_translation(lens); mk.append(s)
 M = trimesh.util.concatenate(mk); M.vertices = to_stl(M.vertices); M.export(os.path.join(OUT, "S43_markers.stl"))
