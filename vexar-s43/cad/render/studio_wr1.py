@@ -16,7 +16,7 @@ def mat(n, c, r, m=0, coat=0, emit=0):
 
 
 # body colour, roughness, metallic, rim: picked with  LOOK=blue|white|black  (pictures only: the printed part is plain)
-LOOK = dict(white=("#dddedd", .34, .30, ("#7b8087", .28, .9)), blue=("#0b5fd0", .30, .82, ("#f1f2f2", .32, 0)), black=("#0b0c0e", .20, .25, ("#f1f2f2", .32, 0)))[os.environ.get("LOOK", "blue")]
+LOOK = dict(allwhite=("#f1f2f2", .30, 0, ("#8d9299", .28, .9)), white=("#dddedd", .34, .30, ("#7b8087", .28, .9)), blue=("#0b5fd0", .30, .82, ("#f1f2f2", .32, 0)), black=("#0b0c0e", .20, .25, ("#f1f2f2", .32, 0)))[os.environ.get("LOOK", "blue")]
 
 
 def paint():
@@ -33,7 +33,7 @@ def paint():
     lip = m("MULTIPLY", m("LESS_THAN", x, -.40), m("LESS_THAN", z, .243)); k = m("MAXIMUM", m("MAXIMUM", mir, wing), lip)
     rise = m("MINIMUM", m("MAXIMUM", m("MULTIPLY", m("SUBTRACT", ay, .235), 1.6), 0.0), .245); bon = m("MULTIPLY", m("MULTIPLY", m("GREATER_THAN", x, m("ADD", rise, -.345)), m("LESS_THAN", x, .62)), m("MULTIPLY", m("LESS_THAN", ay, .672), m("MULTIPLY", m("GREATER_THAN", z, .78), m("LESS_THAN", z, .935))))      # dark rear bonnet panel with the scoop
     rv = m("MULTIPLY", m("MULTIPLY", m("GREATER_THAN", x, 1.0), m("LESS_THAN", x, 1.485)), m("MULTIPLY", m("LESS_THAN", ay, .205), m("GREATER_THAN", z, 1.20))); k = m("MAXIMUM", k, m("MAXIMUM", bon, rv))
-    mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"; l.new(k, mx.inputs["Factor"]); mx.inputs["A"].default_value = (*lin(LOOK[0]), 1); mx.inputs["B"].default_value = (*lin("#121316" if LOOK[0] == "#0b0c0e" else "#17191c"), 1); l.new(mx.outputs["Result"], n["Principled BSDF"].inputs["Base Color"]); return q
+    mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"; l.new(k, mx.inputs["Factor"]); mx.inputs["A"].default_value = (*lin(LOOK[0]), 1); mx.inputs["B"].default_value = (*lin("#121316" if LOOK[0] == "#0b0c0e" else LOOK[0] if os.environ.get("LOOK") == "allwhite" else "#17191c"), 1); l.new(mx.outputs["Result"], n["Principled BSDF"].inputs["Base Color"]); return q
 
 
 d = np.load(os.path.join(wd, "shell.npz")); me = bpy.data.meshes.new("shell"); me.from_pydata(d["v"].tolist(), [], d["f"].tolist())
@@ -64,6 +64,18 @@ for a in (-3.0, 1.0, 5.0):                    # light lines on the back wall
 cam = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cam); sc.collection.objects.link(co); sc.camera = co; cam.sensor_width = 36
 VIEW = dict(plan=((1.24, 0, 16), (1.24, .0001, 0), 24, (1700, 860)), hero=((-4.7, -4.9, 1.75), (1.10, 0, .58), 34, (1600, 900)), q3=((-3.9, -5.6, 2.3), (1.15, 0, .55), 34, (1600, 900)), side=((1.27, -12, 1.0), (1.27, 0, .66), 22, (1600, 640)), rear=((7.4, -4.6, 1.9), (1.45, 0, .58), 29, (1600, 900)),
             front=((-8.5, -.6, 1.2), (0, 0, .62), 14.5, (1200, 800)), top=((-3.6, -.9, 4.4), (.25, 0, .8), 20, (1400, 900)), wheel=((-3.3, -2.9, .95), (.35, -.8, .52), 44, (1500, 900)), wheelr=((5.4, -3.3, 1.05), (2.30, -.8, .54), 44, (1500, 900)), intake=((-.6, -4.6, 1.35), (1.95, -.8, .56), 17, (1200, 900)))
+# eight-view sheet (sheet8.py): same distance and lens for the four elevations; walls and floor that stand between car and camera are hidden
+VIEW.update(s_front=((-9.6, 0, 1.0), (0, 0, .60), 17.5, (1200, 800)), s_rear=((12.1, 0, 1.0), (2.5, 0, .60), 17.5, (1200, 800)), s_left=((1.24, -10.4, 1.0), (1.24, 0, .60), 26, (1200, 800)), s_right=((1.24, 10.4, 1.0), (1.24, 0, .60), 26, (1200, 800)),
+            s_q=((-5.6, -5.9, 2.5), (1.15, 0, .50), 30, (1200, 800)), s_qr=((8.1, 5.9, 2.5), (1.35, 0, .50), 30, (1200, 800)), s_top=((1.24, 0, 12), (1.24, .0001, 0), 23, (1200, 800)), s_under=((1.24, 0, -12), (1.24, .0001, 0), 23, (1200, 800)))
+planes = {o.location.y > 10 and o.location.z == 5 and "yp" or "": o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("Plane")}
+if any(s.startswith("s_") for s in shots.split(",")):
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(1, -11, 5), rotation=(math.pi / 2, 0, 0)); yn = bpy.context.object; yn.data.materials.append(wl); flo = next(o for o in bpy.data.objects if o.type == "MESH" and o.data.materials and o.data.materials[0] == fl)
+    for o in bpy.data.objects:
+        if o.type == "MESH" and o.data.materials and o.data.materials[0].name.startswith("tube"): o.hide_render = True
+    under = [(1.2, y, -5) for y in (-2.2, 2.2)]
+    if "s_under" in shots:
+        for q in under: strip(q, (1.2, 0, 0), 6.0, .8, 130)
 for s in shots.split(","):
+    if s.startswith("s_"): planes["yp"].hide_render = s in ("s_right", "s_qr"); yn.hide_render = s in ("s_left", "s_q"); flo.hide_render = s == "s_under"
     at, to, fv, rs = VIEW[s]; co.location = at; co.rotation_euler = (V(to) - V(at)).to_track_quat("-Z", "Y").to_euler(); cam.angle = math.radians(fv)
     sc.render.resolution_x, sc.render.resolution_y = (int(q * K) for q in rs); sc.render.image_settings.file_format = "PNG"; sc.render.filepath = f"{out}_{s}.png"; bpy.ops.render.render(write_still=True)
