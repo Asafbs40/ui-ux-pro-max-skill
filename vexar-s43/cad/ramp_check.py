@@ -17,7 +17,7 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WB, R_TYRE = 61.5, 7.5
+WB, R_TYRE, AZ = 61.5, 8.0, 7.5      # 16 mm tyres since 2026-12-28; the axle stays at z 7.5, so the road is at z -0.5
 GRADE, HEIGHT = 0.10, 80.0
 
 
@@ -84,8 +84,8 @@ def run(R, bump, ux, uz, W, g, step=1.0):
             hr = wheel_centre(Wr, W, g)
             th = math.atan2(hf - hr, Wf - Wr)
             Wr = Wf - WB * math.cos(th)
-        # car point (x rearward, z up) -> world: front axle centre (Wf, hf) is car (0, R_TYRE - bump)
-        zc = uz - R_TYRE - bump * (1 - ux / WB)               # bump: the body pivots down about the rear axle
+        # car point (x rearward, z up) -> world: front axle centre (Wf, hf) is car (0, AZ - bump)
+        zc = uz - AZ - bump * (1 - ux / WB)               # bump: the body pivots down about the rear axle
         Pw = Wf - ux * math.cos(th) - zc * math.sin(th)
         Pz = hf - ux * math.sin(th) + zc * math.cos(th)
         gap = Pz - np.interp(Pw, W, g)
@@ -97,7 +97,7 @@ def run(R, bump, ux, uz, W, g, step=1.0):
 
 def main_v1():
     ux, uz = underside()
-    flat = float(uz.min())
+    flat = float(uz.min()) + R_TYRE - AZ
     print(f"underside lowest point on flat ground: {flat:.2f} mm at x {ux[np.argmin(uz)]:.1f}")
     out = []
     for R in (0, 200, 400, 800, 1200, 1600):
@@ -142,7 +142,7 @@ def main():
     for q in rows:
         print(q)
     worst = {part: {b: min(q["gap_mm"] for q in rows if q["part"] == part and q["bump"] == b) for b in (-0.3, 0.0, 0.75)} for part in ("chassis", "with shell")}
-    flat = {part: round(float(underside(part != "chassis")[1].min()), 2) for part in worst}
+    flat = {part: round(float(underside(part != "chassis")[1].min()) + R_TYRE - AZ, 2) for part in worst}
     ok = min(worst["chassis"].values()) > 0.15
     print("flat ground:", flat, "worst:", worst, "PASS" if ok else "FAIL")
     json.dump(dict(flat_ground_mm=flat, worst_mm=worst, chassis_pass=ok, rows=rows), open(os.path.join(HERE, "..", "out_v2", "ramp_check.json"), "w"), indent=1)

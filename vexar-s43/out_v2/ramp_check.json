@@ -1,18 +1,18 @@
 {
  "flat_ground_mm": {
-  "chassis": 2.6,
-  "with shell": 2.6
+  "chassis": 2.87,
+  "with shell": 2.87
  },
  "worst_mm": {
   "chassis": {
-   "-0.3": 2.32,
-   "0.0": 2.27,
-   "0.75": 1.36
+   "-0.3": 2.82,
+   "0.0": 2.77,
+   "0.75": 1.86
   },
   "with shell": {
-   "-0.3": 2.32,
-   "0.0": 2.27,
-   "0.75": 1.36
+   "-0.3": 2.82,
+   "0.0": 2.77,
+   "0.75": 1.86
   }
  },
  "chassis_pass": true,
@@ -23,7 +23,7 @@
    "line": "inside",
    "grade_pct": 11.3,
    "bump": -0.3,
-   "gap_mm": 2.32,
+   "gap_mm": 2.82,
    "at_x": 72
   },
   {
@@ -32,7 +32,7 @@
    "line": "inside",
    "grade_pct": 11.3,
    "bump": 0.0,
-   "gap_mm": 2.27,
+   "gap_mm": 2.77,
    "at_x": -12
   },
   {
@@ -41,7 +41,7 @@
    "line": "inside",
    "grade_pct": 11.3,
    "bump": 0.75,
-   "gap_mm": 1.36,
+   "gap_mm": 1.86,
    "at_x": -12
   },
   {
@@ -50,8 +50,8 @@
    "line": "centre",
    "grade_pct": 9.0,
    "bump": -0.3,
-   "gap_mm": 2.4,
-   "at_x": 70
+   "gap_mm": 2.88,
+   "at_x": 62
   },
   {
    "part": "chassis",
@@ -59,8 +59,8 @@
    "line": "centre",
    "grade_pct": 9.0,
    "bump": 0.0,
-   "gap_mm": 2.37,
-   "at_x": -12
+   "gap_mm": 2.86,
+   "at_x": 0
   },
   {
    "part": "chassis",
@@ -68,7 +68,7 @@
    "line": "centre",
    "grade_pct": 9.0,
    "bump": 0.75,
-   "gap_mm": 1.47,
+   "gap_mm": 1.97,
    "at_x": -12
   },
   {
@@ -77,8 +77,8 @@
    "line": "outside",
    "grade_pct": 9.0,
    "bump": -0.3,
-   "gap_mm": 2.44,
-   "at_x": 70
+   "gap_mm": 2.88,
+   "at_x": 62
   },
   {
    "part": "chassis",
@@ -86,8 +86,8 @@
    "line": "outside",
    "grade_pct": 9.0,
    "bump": 0.0,
-   "gap_mm": 2.43,
-   "at_x": -12
+   "gap_mm": 2.86,
+   "at_x": 0
   },
   {
    "part": "chassis",
@@ -95,7 +95,7 @@
    "line": "outside",
    "grade_pct": 9.0,
    "bump": 0.75,
-   "gap_mm": 1.53,
+   "gap_mm": 2.03,
    "at_x": -12
   },
   {
@@ -104,8 +104,8 @@
    "line": "inside",
    "grade_pct": 11.4,
    "bump": -0.3,
-   "gap_mm": 2.39,
-   "at_x": 70
+   "gap_mm": 2.88,
+   "at_x": 62
   },
   {
    "part": "chassis",
@@ -113,7 +113,7 @@
    "line": "inside",
    "grade_pct": 11.4,
    "bump": 0.0,
-   "gap_mm": 2.33,
+   "gap_mm": 2.83,
    "at_x": 18
   },
   {
@@ -122,7 +122,7 @@
    "line": "inside",
    "grade_pct": 11.4,
    "bump": 0.75,
-   "gap_mm": 1.45,
+   "gap_mm": 1.95,
    "at_x": -12
   },
   {
@@ -131,8 +131,8 @@
    "line": "centre",
    "grade_pct": 9.0,
    "bump": -0.3,
-   "gap_mm": 2.4,
-   "at_x": 70
+   "gap_mm": 2.88,
+   "at_x": 62
   },
   {
    "part": "chassis",
@@ -140,8 +140,8 @@
    "line": "centre",
    "grade_pct": 9.0,
    "bump": 0.0,
-   "gap_mm": 2.37,
-   "at_x": -12
+   "gap_mm": 2.86,
+   "at_x": 0
   },
   {
    "part": "chassis",
@@ -149,7 +149,7 @@
    "line": "centre",
    "grade_pct": 9.0,
    "bump": 0.75,
-   "gap_mm": 1.47,
+   "gap_mm": 1.97,
    "at_x": -12
   },
   {
@@ -158,8 +158,8 @@
    "line": "outside",
    "grade_pct": 9.0,
    "bump": -0.3,
-   "gap_mm": 2.41,
-   "at_x": 70
+   "gap_mm": 2.88,
+   "at_x": 62
   },
   {
    "part": "chassis",
@@ -167,8 +167,8 @@
    "line": "outside",
    "grade_pct": 9.0,
    "bump": 0.0,
-   "gap_mm": 2.38,
-   "at_x": -12
+   "gap_mm": 2.86,
+   "at_x": 0
   },
   {
    "part": "chassis",
@@ -176,7 +176,7 @@
    "line": "outside",
    "grade_pct": 9.0,
    "bump": 0.75,
-   "gap_mm": 1.48,
+   "gap_mm": 1.98,
    "at_x": -12
   },
   {
@@ -185,7 +185,7 @@
    "line": "inside",
    "grade_pct": 11.3,
    "bump": -0.3,
-   "gap_mm": 2.32,
+   "gap_mm": 2.82,
    "at_x": 72
   },
   {
@@ -194,7 +194,7 @@
    "line": "inside",
    "grade_pct": 11.3,
    "bump": 0.0,
-   "gap_mm": 2.27,
+   "gap_mm": 2.77,
    "at_x": -12
   },
   {
@@ -203,7 +203,7 @@
    "line": "inside",
    "grade_pct": 11.3,
    "bump": 0.75,
-   "gap_mm": 1.36,
+   "gap_mm": 1.86,
    "at_x": -12
   },
   {
@@ -212,8 +212,8 @@
    "line": "centre",
    "grade_pct": 9.0,
    "bump": -0.3,
-   "gap_mm": 2.4,
-   "at_x": 70
+   "gap_mm": 2.88,
+   "at_x": 62
   },
   {
    "part": "with shell",
@@ -221,8 +221,8 @@
    "line": "centre",
    "grade_pct": 9.0,
    "bump": 0.0,
-   "gap_mm": 2.37,
-   "at_x": -12
+   "gap_mm": 2.86,
+   "at_x": 0
   },
   {
    "part": "with shell",
@@ -230,7 +230,7 @@
    "line": "centre",
    "grade_pct": 9.0,
    "bump": 0.75,
-   "gap_mm": 1.47,
+   "gap_mm": 1.97,
    "at_x": -12
   },
   {
@@ -239,8 +239,8 @@
    "line": "outside",
    "grade_pct": 9.0,
    "bump": -0.3,
-   "gap_mm": 2.44,
-   "at_x": 70
+   "gap_mm": 2.88,
+   "at_x": 62
   },
   {
    "part": "with shell",
@@ -248,8 +248,8 @@
    "line": "outside",
    "grade_pct": 9.0,
    "bump": 0.0,
-   "gap_mm": 2.43,
-   "at_x": -12
+   "gap_mm": 2.86,
+   "at_x": 0
   },
   {
    "part": "with shell",
@@ -257,7 +257,7 @@
    "line": "outside",
    "grade_pct": 9.0,
    "bump": 0.75,
-   "gap_mm": 1.53,
+   "gap_mm": 2.03,
    "at_x": -12
   },
   {
@@ -266,8 +266,8 @@
    "line": "inside",
    "grade_pct": 11.4,
    "bump": -0.3,
-   "gap_mm": 2.39,
-   "at_x": 70
+   "gap_mm": 2.88,
+   "at_x": 62
   },
   {
    "part": "with shell",
@@ -275,7 +275,7 @@
    "line": "inside",
    "grade_pct": 11.4,
    "bump": 0.0,
-   "gap_mm": 2.33,
+   "gap_mm": 2.83,
    "at_x": 18
   },
   {
@@ -284,7 +284,7 @@
    "line": "inside",
    "grade_pct": 11.4,
    "bump": 0.75,
-   "gap_mm": 1.45,
+   "gap_mm": 1.95,
    "at_x": -12
   },
   {
@@ -293,8 +293,8 @@
    "line": "centre",
    "grade_pct": 9.0,
    "bump": -0.3,
-   "gap_mm": 2.4,
-   "at_x": 70
+   "gap_mm": 2.88,
+   "at_x": 62
   },
   {
    "part": "with shell",
@@ -302,8 +302,8 @@
    "line": "centre",
    "grade_pct": 9.0,
    "bump": 0.0,
-   "gap_mm": 2.37,
-   "at_x": -12
+   "gap_mm": 2.86,
+   "at_x": 0
   },
   {
    "part": "with shell",
@@ -311,7 +311,7 @@
    "line": "centre",
    "grade_pct": 9.0,
    "bump": 0.75,
-   "gap_mm": 1.47,
+   "gap_mm": 1.97,
    "at_x": -12
   },
   {
@@ -320,8 +320,8 @@
    "line": "outside",
    "grade_pct": 9.0,
    "bump": -0.3,
-   "gap_mm": 2.41,
-   "at_x": 70
+   "gap_mm": 2.88,
+   "at_x": 62
   },
   {
    "part": "with shell",
@@ -329,8 +329,8 @@
    "line": "outside",
    "grade_pct": 9.0,
    "bump": 0.0,
-   "gap_mm": 2.38,
-   "at_x": -12
+   "gap_mm": 2.86,
+   "at_x": 0
   },
   {
    "part": "with shell",
@@ -338,7 +338,7 @@
    "line": "outside",
    "grade_pct": 9.0,
    "bump": 0.75,
-   "gap_mm": 1.48,
+   "gap_mm": 1.98,
    "at_x": -12
   }
  ]

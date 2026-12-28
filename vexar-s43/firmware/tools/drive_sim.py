@@ -35,7 +35,7 @@ import track_plan as T  # noqa: E402
 G = 9.81
 # ---------------------------------------------------------------- firmware (vexar_car.ino v0.5)
 CLASSES = {"ROOKIE": (750, 75, 250), "PRO": (1250, 85, 0), "RACE": (1500, 95, 0), "OPEN": (0, 0, 0)}
-CAL_DEFAULT, REVERSE_SHARE, VBAT_ASSUME = 420.0, 0.6, 4.2
+CAL_DEFAULT, REVERSE_SHARE, VBAT_ASSUME = 448.0, 0.6, 4.2
 WB_M, LOCK_DEG = 0.0615, 25.0
 VEST_TAU_UP, VEST_TAU_DN = 0.30, 0.15
 FW_DT = 0.005

@@ -2,7 +2,7 @@
  "stl": "WR1.stl",
  "wb": 61.5,
  "size": {
-  "value": "L 104.1 W 43.5 top 32.7, width over rear arches 43.5",
+  "value": "L 105.2 W 43.4 top 32.7, width over rear arches 43.4",
   "result": "INFO",
   "note": "scale rule >= 44.5; the clearance check below is the real test"
  },
@@ -12,17 +12,17 @@
   "note": ""
  },
  "mass": {
-  "value": "9.9 g PA12",
+  "value": "10.3 g PA12",
   "result": "INFO",
   "note": "proposal <= 12 g for the GT-R class"
  },
  "wall": {
-  "value": "p5 1.00 / p50 1.34 / p95 2.66 mm, 3.9 % under 0.95",
+  "value": "p5 1.00 / p50 1.34 / p95 2.87 mm, 3.8 % under 0.95",
   "result": "PASS",
   "note": ""
  },
  "magnet_F": {
-  "value": "needs top z 16.9, stud range 16.9-17.2",
+  "value": "needs top z 17.3, stud range 17.1-17.4",
   "result": "PASS",
   "note": ""
  },
@@ -33,8 +33,8 @@
  },
  "tightest": [
   {
-   "part": "crash_box",
-   "gap": 0.4,
+   "part": "chassis_plate_al",
+   "gap": 0.37,
    "steer": 0,
    "bump": 0.0
   },
@@ -51,12 +51,6 @@
    "bump": 0.0
   },
   {
-   "part": "magnets_front",
-   "gap": 0.43,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
    "part": "harness_lid",
    "gap": 0.47,
    "steer": 0,
@@ -69,10 +63,16 @@
    "bump": 0.0
   },
   {
-   "part": "pod_housing",
-   "gap": 0.59,
+   "part": "tyre_rear_L",
+   "gap": 0.53,
    "steer": 0,
-   "bump": 0.0
+   "bump": 0.6
+  },
+  {
+   "part": "tyre_rear_R",
+   "gap": 0.53,
+   "steer": 0,
+   "bump": 0.6
   },
   {
    "part": "camera",
@@ -82,12 +82,12 @@
   }
  ],
  "clearance": {
-  "value": "min 0.40 (crash_box)",
+  "value": "min 0.37 (chassis_plate_al)",
   "result": "PASS",
   "note": ""
  },
  "camera": {
-  "value": "43.5 % of the view covered",
+  "value": "45.0 % of the view covered",
   "result": "INFO",
   "note": "GT-R V2 reference ~42 %"
  },

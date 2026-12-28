@@ -16,7 +16,7 @@ def mat(n, c, r, m=0, coat=0, emit=0):
 
 
 # body colour, roughness, metallic, rim: picked with  LOOK=blue|white|black  (pictures only: the printed part is plain)
-LOOK = dict(allwhite=("#f1f2f2", .30, 0, ("#8d9299", .28, .9)), white=("#dddedd", .34, .30, ("#7b8087", .28, .9)), blue=("#0b5fd0", .30, .82, ("#f1f2f2", .32, 0)), black=("#0b0c0e", .20, .25, ("#f1f2f2", .32, 0)))[os.environ.get("LOOK", "blue")]
+LOOK = dict(allwhite=("#f1f2f2", .30, 0, ("#f1f2f2", .32, 0)), white=("#dddedd", .34, .30, ("#7b8087", .28, .9)), blue=("#0b5fd0", .30, .82, ("#f1f2f2", .32, 0)), black=("#0b0c0e", .20, .25, ("#f1f2f2", .32, 0)))[os.environ.get("LOOK", "blue")]
 
 
 def paint():
@@ -45,7 +45,7 @@ for n, vv, ff, c in pickle.load(open(os.path.join(wd, "chassis.pkl"), "rb")):
     if key not in mats: mats[key] = mat(key, *dict(tyre=("#0f1012", .72), rim=LOOK[3], letters=("#54575b", .7)).get(key, (key if key[0] == "#" else "#444444", .5)))
     m = bpy.data.meshes.new(n); m.from_pydata(vv.tolist(), [], ff.tolist()); m.materials.append(mats[key]); sc.collection.objects.link(bpy.data.objects.new(n, m))
 # room: dark concrete floor, grey walls, strip lights
-fl = mat("floor", "#6b6d70", .30); bpy.ops.mesh.primitive_plane_add(size=60); bpy.context.object.data.materials.append(fl)
+fl = mat("floor", "#6b6d70", .30); bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -.5 / 24.40)); bpy.context.object.data.materials.append(fl)
 nt = fl.node_tree; no = nt.nodes.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 1.3; no.inputs["Detail"].default_value = 9; r = nt.nodes.new("ShaderNodeMapRange"); r.inputs["To Min"].default_value = .22; r.inputs["To Max"].default_value = .50; nt.links.new(no.outputs[0], r.inputs[0]); nt.links.new(r.outputs[0], nt.nodes["Principled BSDF"].inputs["Roughness"])
 wl = mat("wall", "#a9acb0", .8)
 for at, rot in (((1, 11, 5), (math.pi / 2, 0, 0)), ((13, 0, 5), (0, math.pi / 2, 0)), ((-14, 0, 5), (0, math.pi / 2, 0))): bpy.ops.mesh.primitive_plane_add(size=30, location=at, rotation=rot); bpy.context.object.data.materials.append(wl)

@@ -20,8 +20,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WB_REAL, WB = 2.520, 61.5
 S = WB / WB_REAL                    # 24.40 mm per metre = 1:41, uniform: the shell grows to the chassis (owner: widen the shell, do not narrow the chassis)
 YF_STL, BODY_DZ = 26.25, 0.5       # frame that s43v2.body_mesh() expects
-R_ARCH, FLARE, WALL = .356, .040, 1.34
-R_FRONT = R_ARCH + .45 / S      # owner 2026-12-27: front wheel opening 0.45 mm wider all round (air round the steered tyre); the lip keeps its distance from the centre line
+AZ_M, GROUND_M = 7.5 / S, -.5 / S      # axle height and the ground, on this drawing's z axis: 16 mm tyres (2026-12-28) reach 0.5 mm further down, the chassis did not move
+R_ARCH, FLARE, WALL = .374, .040, 1.34      # openings centred on the axle (they sat 0.43 mm above it); the top of each lip is where it was
+R_FRONT = R_ARCH + .70 / S      # owner 2026-12-27: front wheel opening 0.45 mm wider all round (air round the steered tyre); the lip keeps its distance from the centre line
 Y_LIP = 20.80 / 24.40            # the bevel behind the front arch lip starts here
 crv = lambda *p: PchipInterpolator(*np.array(p, float).T, extrapolate=True)
 
@@ -34,14 +35,18 @@ def smin(a, b, k): return -smax(-a, -b, k)
 # Bonnet line and nose, owner 2026-12-24 ("make sure the slope is exactly as in the picture"): the top line of the side picture, measured with both wheel
 # centres laid on ours (209 px per metre in the 923 px wide picture) and lowered evenly by .040 so that it meets our lamps and belt line. NOSE: the face is that
 # much further back than in the first WR-1; the chassis ends at x -.524, behind it. SC: the scoop sits that much further back too.
-NOSE, SC, SM, SMH = .155, .10, .864, .025                                                     # SM, SMH: lower edge and height of the scoop mouth
-HOOD = crv((-.85, .50), (-.76, .570), (-.715, .622), (-.690, .666), (-.663, .688), (-.583, .729), (-.471, .766), (-.343, .794), (-.216, .831), (-.056, .858), (.10, .884), (.296, .912), (.42, .920), (.62, .914), (.9, .912), (2.7, .932), (2.937, .939), (3.195, .936), (3.383, .905), (3.5, .87))
-DROP = crv((-.745, .035), (-.50, .092), (-.22, .058), (.2, .044), (.55, .028), (2.4, .035), (2.8, .045), (3.4, .035))
+NOSE, SC, SM, SMH = .110, .020, .857, .052                                                     # SM, SMH: lower edge and height of the scoop mouth
+HOOD = crv((-.895, .50), (-.805, .570), (-.760, .628), (-.735, .674), (-.706, .699), (-.620, .743), (-.495, .782), (-.355, .811), (-.216, .841), (-.056, .866), (.10, .889), (.296, .912), (.42, .920), (.62, .914), (.9, .912), (2.7, .932), (2.937, .939), (3.195, .936), (3.383, .905), (3.5, .87))
+DROP = crv((-.745, .035), (-.50, .062), (-.22, .050), (.2, .044), (.55, .028), (2.4, .035), (2.8, .045), (3.4, .035))
 ROOF = crv((.9, 1.30), (1.045, 1.328), (1.26, 1.350), (1.588, 1.361), (1.932, 1.356), (2.16, 1.337), (2.33, 1.283), (2.60, 1.118), (2.80, .996), (2.937, .938), (3.2, .77))
 PLAN = crv((-.845, .760), (-.52, .806), (-.3, .815), (0, .822), (.6, .835), (2.0, .845), (2.6, .850), (2.8, .838), (3.0, .808), (3.3, .765), (3.5, .73))
+# The bonnet is flat from side to side and turns down only near the wing (2026-12-28). With 2.6 all along it was a round mound and the vents hung down outwards.
+HOOD_FLAT = crv((-.8, 4.6), (-.05, 4.6), (.45, 2.6), (3.5, 2.6))
 # Shoulder line (owner's red line, 2026-12-24): one calm line from the lamp over the front arch and along the door, rising all the way. Above it the wing and
 # the door lean inwards, below it they stand. Without it the edge of the wing climbed to the mirror and dropped again at the door.
-SHOULDER = crv((-.60, .722), (-.22, .734), (0, .738), (.20, .743), (.50, .756), (.80, .777), (1.20, .802), (1.50, .826), (1.72, .870), (1.90, .960), (3.5, 1.5))
+# 2026-12-28, the owner's violet line (measured on both cars): in the picture it is up at the front axle and then level to the tail; ours only got there 0.5 m further
+# back, 0.7 mm low over the front wheel, so the nose looked as if it hung down.
+SHOULDER = crv((-.72, .702), (-.60, .720), (-.41, .745), (-.24, .766), (-.06, .784), (.11, .794), (.30, .797), (.80, .799), (1.20, .804), (1.50, .826), (1.72, .870), (1.90, .960), (3.5, 1.5))
 SECT = crv((.15, -.030), (.30, -.012), (.45, -.002), (.56, 0), (.68, -.008), (.78, -.030), (.88, -.072), (.95, -.11))
 
 
@@ -62,6 +67,10 @@ def poly_sd(u, v, P):
 
 # Form pass (owner's design picture, 2026-12-24): the curves are SHAPE, never drawn lines. Bonnet: a centre dome between two creases, a crown over each
 # front wheel, soft pads round the vents. Side: one soft crease along the door, muscle over both arches, a sill that climbs into the rear arch.
+# Lower body, 2026-12-28: everything under z .50 is stretched down (1.1 mm at the sills), so the skirt line sits as low against the wheels as in the owner's picture.
+Z_LOW, K_LOW = .50, .15
+down = lambda z: np.where(z < Z_LOW, z - K_LOW * (Z_LOW - z), z)             # drawn height -> model height
+undown = lambda z: np.where(z < Z_LOW, Z_LOW - (Z_LOW - z) / (1 + K_LOW), z)
 sst = lambda t: (lambda q: q * q * (3 - 2 * q))(np.clip(t, 0, 1))
 # Bonnet and rear screen measured from the owner's six-view picture (2026-12-24, plan view 274 px per metre): one calm power bulge whose edges run straight
 # from the inner lamp corner to the foot of the screen, two near-rectangular vents on those edges, a wide short scoop in the middle.
@@ -69,7 +78,7 @@ DOME_Y = crv((-.80, .355), (-.66, .380), (-.30, .455), (-.12, .520), (.28, .590)
 
 
 def bonnet_form(x, y):
-    dome = .015 * sst((x + .90 - NOSE) / .26) * (1 - sst((y - DOME_Y(x) + .020) / .075)) * (1 - sst((x - .11) / .17))
+    dome = .010 * sst((x + .90 - NOSE) / .26) * (1 - sst((y - DOME_Y(x) + .075) / .150)) * (1 - sst((x - .11) / .17))
     crown = .008 * np.exp(-((x - .02) / .36) ** 2) * np.exp(-((y - .720) / .085) ** 2)
     return dome + crown
 
@@ -78,7 +87,7 @@ def side_form(x, z):
     zr = .520 + .022 * (x - 1.2); w = sst((x - .42) / .30) * (1 - sst((x - 1.62) / .30))
     q = np.sqrt((z - zr) ** 2 + .014 ** 2) - .014; crease = .021 * w * np.where(z > zr, np.clip(1 - q / .20, 0, 1) ** 1.7, np.clip(1 - q / .085, 0, 1) ** 1.4)
     tuck = -.006 * w * np.exp(-((z - .385) / .055) ** 2)
-    hip = .024 * np.exp(-((x - 2.47) / .36) ** 2 - ((z - .775) / .085) ** 2) + .0093 * np.exp(-((x + .02) / .36) ** 2 - ((z - .67) / .10) ** 2)      # the second one keeps the front arch lip where the wheels were set to it
+    hip = .024 * np.exp(-((x - 2.47) / .36) ** 2 - ((z - .795) / .085) ** 2) + .0093 * np.exp(-((x + .02) / .36) ** 2 - ((z - .67) / .10) ** 2)      # the second one keeps the front arch lip where the wheels were set to it
     return crease + tuck + hip
 
 
@@ -106,9 +115,9 @@ def side_intake(x, y, z, side, body):
 
 def si_solids(ax):
     """frame and blade as exact solids: sharp edges, one piece with the body"""
-    x, y, z = ax; X, Z = np.meshgrid(x, z, indexing="ij"); side = PLAN(X) + SECT(Z) + side_form(X, Z)
-    zz = (Z - .325) * np.where(Z > .325, 1, .75); fl = lambda r, w_: np.clip(1 - (r - R_ARCH) / w_, 0, 1.0) ** 1.6; side = side + FLARE * fl(np.hypot(X - WB_REAL, zz), .30)
-    lip = si_lip(X, Z, side, 0) + .007; u = X - si_x(Z); lead = np.clip(1 + u / .30, 0, 1); bl = np.minimum(side - .034 + .046 * lead ** .8, SIDE_MAX)
+    x, y, z = ax; X, Z = np.meshgrid(x, z, indexing="ij"); Zu = undown(Z); side = PLAN(X) + SECT(Zu) + side_form(X, Zu)
+    zz = (Z - AZ_M) * np.where(Z > AZ_M, 1, .75); fl = lambda r, w_: np.clip(1 - (r - R_ARCH) / w_, 0, 1.0) ** 1.6; side = side + FLARE * fl(np.hypot(X - WB_REAL, zz), .30)
+    lip = si_lip(X, Zu, side, 0) + .007; u = X - si_x(Zu); lead = np.clip(1 + u / .30, 0, 1); bl = np.minimum(side - .034 + .046 * lead ** .8, SIDE_MAX)
     ay = np.abs(y)[None, :, None]; vol = lambda o: iso(np.maximum(ay - np.minimum(o, SIDE_MAX + .003)[:, None, :], (side - .085)[:, None, :] - ay).astype(np.float32), ax)
     P = lambda s: prism(s, "xz", .5, 1.0) + prism(s, "xz", -1.0, -.5)
     return (P(SI_FRAME) ^ vol(lip)) + (P(SI_BLADE_XZ) ^ vol(bl))
@@ -117,7 +126,7 @@ def si_solids(ax):
 def si_band(a, b, z0, z1, n=24):
     """strip between two offsets from the slot's rear edge, plane (x, z); a and b may be functions of z"""
     zz = np.linspace(z0, z1, n); f = lambda k: k(zz) if callable(k) else np.full(n, k)
-    return sg.Polygon(np.r_[np.c_[si_x(zz) + f(a), zz], np.c_[si_x(zz) + f(b), zz][::-1]])
+    zd = down(zz); return sg.Polygon(np.r_[np.c_[si_x(zz) + f(a), zd], np.c_[si_x(zz) + f(b), zd][::-1]])
 
 
 def si_slot():
@@ -130,22 +139,27 @@ SI_FRAME = unary_union([si_band(-.008, lambda z: .046 - .008 * sst((z - .27) / .
 _sx = float(si_x(SI_BLADE)); SI_BLADE_XZ = sg.Polygon([(_sx + .004, SI_BLADE + .0208), (_sx - .24, SI_BLADE + .0088), (_sx - .27, SI_BLADE - .012), (_sx - .24, SI_BLADE - .0308), (_sx + .004, SI_BLADE - .0208)])
 
 
+# plan curve of the nose: y^2 and y^4 terms (upper face, bumper, lip). Squarer corners since 2026-12-28: they fell back 0.15 m, twice as much as in the picture.
+CORNER, CORNER_R = (.080, .22, .24, .22), .11
+
+
 def skin(x, y, z, extras=True, floor=True, intake=True):
-    f_up = NOSE - .868 + .108 * y ** 2 + .40 * y ** 4 + np.clip(z - .55, 0, None) * .06                        # nose with lamps and grille
-    f_bu = NOSE - .950 + .10 * y ** 2 + .43 * y ** 4 + np.clip(.40 - z, 0, None) * .12                         # bumper
+    za = z; z = undown(z)
+    f_up = NOSE - .868 + CORNER[0] * y ** 2 + CORNER[1] * y ** 4 + np.clip(z - .55, 0, None) * .06                        # nose with lamps and grille
+    f_bu = NOSE - .950 + CORNER[0] * y ** 2 + CORNER[2] * y ** 4 + np.clip(.40 - z, 0, None) * .12                         # bumper
     r_up = 3.345 - .16 * y ** 2 - .33 * y ** 4 - np.clip(z - .80, 0, None) * .35
     r_bu = 3.440 - .12 * y ** 2 - .36 * y ** 4 - np.clip(.42 - z, 0, None) * .45
-    side = PLAN(x) + SECT(z) + side_form(x, z); top = HOOD(x) - DROP(x) * (y / .72) ** 2.6 + np.where(x < .75, bonnet_form(x, y) * 1, 0)
-    zz = (z - .325) * np.where(z > .325, 1, .75); fl = lambda r, w, ra=R_ARCH: np.clip(1 - (r - ra) / w, 0, 1.0) ** 1.6      # blistered arches
+    side = PLAN(x) + SECT(z) + side_form(x, z); top = HOOD(x) - DROP(x) * (y / .72) ** HOOD_FLAT(x) + np.where(x < .75, bonnet_form(x, y) * 1, 0)
+    zz = (za - AZ_M) * np.where(za > AZ_M, 1, .75); fl = lambda r, w, ra=R_ARCH: np.clip(1 - (r - ra) / w, 0, 1.0) ** 1.6      # blistered arches
     side = side + FLARE * np.maximum(fl(np.hypot(x, zz), .27), fl(np.hypot(x - WB_REAL, zz), .30))
     up = smax(smax(f_up - x, x - r_up, .02), smax(y - side, (z - SHOULDER(x)) * .66 + (y - side) * .75, .055), .10); up = smax(up, (z - top) * .97, .036 + .039 * sst((x + .66) / .20))      # tighter edge over the lamps than along the bonnet
     bs = side + .010
-    bf = smax(smax(f_bu - x, y - bs, .16), z - (.530 - .012 * np.clip(y / .8, 0, 1)), .018); bf = np.maximum(bf, x - .02)
+    bf = smax(smax(f_bu - x, y - bs, CORNER_R), z - (.512 - .012 * np.clip(y / .8, 0, 1)), .018); bf = np.maximum(bf, x - .02)
     br = smax(smax(x - r_bu, y - bs, .16), z - .598, .018); br = np.maximum(br, 2.5 - x)
     body = np.minimum(np.minimum(up, bf), br)
     if intake and extras: body = side_intake(x, y, z, side, body)      # before the sill, which stays whole
     rise = sst((x - 1.50) / .62); sk = smax(smax(y - (.866 + .020 * rise - np.clip(z - .20, 0, None) * (.28 - .16 * rise)), z - (.285 + .060 * rise), .034), np.maximum(.2 - x, x - 2.35), .01); body = np.minimum(body, sk)      # sill
-    lip = smax(NOSE - .980 + .10 * y ** 2 + .38 * y ** 4 - x, y - (side + .018), .09); lip = np.maximum(smax(lip, np.abs(z - .220) - .022, .012), x + .30); body = smin(body, lip, .014)
+    lip = smax(NOSE - .980 + CORNER[0] * y ** 2 + CORNER[3] * y ** 4 - x, y - (side + .018), .07); lip = np.maximum(smax(lip, np.abs(z - .220) - .022, .012), x + .30); body = smin(body, lip, .014)
     if floor: body = np.maximum(body, np.where(x < 0, .198, np.where(x > WB_REAL, .205 + np.clip(x - 3.05, 0, None) * .10, .185)) - z)
     zp = np.where(z > BELT, BELT + (z - BELT) / ROOF_K, z)                                                # back to the photo's height
     ws = .202 + (zp - .882) * 1.90 + (.46 + np.clip(zp - .89, 0, None) * .5) * y ** 2                      # screen
@@ -155,7 +169,7 @@ def skin(x, y, z, extras=True, floor=True, intake=True):
     if not extras: return body
     # bonnet scoop and roof vent: volumes that grow out of the surface, mouth cut in step 2
     x_ = x; x = x - SC; sx = np.clip((x + .210) / .325, 0, 1); hw = .302 - .018 * sx
-    sc = smax(z - (HOOD(x_) + .068 * (1 - sx ** 2.3) - .05 * (y / .3) ** 4 * .25), (y - hw) * .80, .040); sc = np.maximum(smax(sc, -.215 + .16 * y ** 2 - x, .012), x - .12); body = smin(body, np.maximum(sc, .70 - z), .026); x = x_
+    sc = smax(z - (HOOD(x_) + .090 * (1 - sx ** 2.3) - .05 * (y / .3) ** 4 * .25), (y - hw) * .80, .040); sc = np.maximum(smax(sc, -.215 + .16 * y ** 2 - x, .012), x - .12); body = smin(body, np.maximum(sc, .70 - z), .026); x = x_
     vx = np.clip((x - 1.09) / .40, 0, 1); vh = low(ROOF(x)) + .050 * np.clip((x - 1.06) / .10, .85, 1) ** .5 * (1 - vx ** 2.4) - .28 * y ** 2
     rv = smax(z - vh, (y - (.200 - .022 * vx)) * .8, .045); rv = np.maximum(smax(rv, 1.085 + .8 * y ** 2 - x, .010), x - 1.50); body = smin(body, np.maximum(rv, 1.16 - z), .020)
     # wing: leaning end plates on the boot corners, one blade
@@ -165,7 +179,7 @@ def skin(x, y, z, extras=True, floor=True, intake=True):
     bl = np.maximum(np.abs(z - (1.122 + (x - 3.03) * .05 + .25 * (x - 3.03) ** 2)) - np.interp(x, [3.01, 3.05, 3.12, 3.27], [.019, .022, .023, .019]), np.maximum(np.abs(x - 3.14) - .130, y - .60))
     body = np.minimum(body, np.minimum(np.minimum(ep, foot), bl))
     # mirrors
-    q = (np.abs((x - .690 - .30 * (y - .78)) / .085) ** 2.6 + np.abs((y - .795) / .090) ** 2.6 + np.abs((z - .948 - .15 * (y - .795)) / .066) ** 2.6) ** (1 / 2.6)
+    q = (np.abs((x - .690 - .30 * (y - .78)) / .085) ** 2.6 + np.abs((y - .795) / .090) ** 2.6 + np.abs((z - .948 - .15 * (y - .795)) / .056) ** 2.6) ** (1 / 2.6)
     mi = np.maximum((q - 1) * .066, x - (.735 + .30 * (y - .78))); ms = np.maximum(np.maximum(np.abs(x - .69) - .045, np.abs(z - .895) - .020), np.maximum(y - .80, .60 - y)); return np.minimum(body, smin(mi, ms, .02))
 
 
@@ -176,17 +190,17 @@ B2 = lambda s: unary_union([s, sscale(s, xfact=-1, origin=(0, 0))])          # b
 Y2 = lambda s: unary_union([s, sscale(s, yfact=-1, origin=(0, 0))])          # both sides, plane (x, y)
 ring = lambda s, w=.0065: s.buffer(w).difference(s.buffer(-w))
 ys = np.linspace(-.85, .85, 41)
-LAMP = R([(.352, .560), (.95, .548), (.95, .652), (.372, .640)], .010); GRILLE = R([(-.262, .556), (.262, .556), (.318, .652), (-.318, .652)])
-INTAKE = R([(-.385, .258), (.385, .258), (.322, .476), (-.322, .476)], .022); IND = R([(.565, .400), (.95, .400), (.95, .440), (.545, .446)])
-DUCT = R([(.580, .382), (.95, .382), (.95, .362), (.83, .325), (.72, .287), (.63, .287)], .018); TAIL = R([(.440, .632), (.95, .632), (.95, .770), (.70, .785), (.470, .785)], .015)
+LAMP = R([(.352, .538), (.95, .524), (.95, .660), (.372, .648)], .010); GRILLE = R([(-.262, .536), (.262, .536), (.318, .646), (-.318, .646)])
+INTAKE = R([(-.385, .258), (.385, .258), (.322, .452), (-.322, .452)], .022); IND = R([(.565, .400), (.95, .400), (.95, .440), (.545, .446)])
+DUCT = R([(.580, .382), (.95, .382), (.95, .362), (.83, .325), (.72, .287), (.63, .287)], .018); TAIL = R([(.440, .648), (.95, .648), (.95, .798), (.70, .811), (.470, .811)], .015)
 PLATE = R([(-.262, .640), (.262, .640), (.262, .765), (-.262, .765)]); DIFF = R([(-.36, .10), (.36, .10), (.36, .235), (.32, .325), (-.32, .325), (-.36, .235)], .015)
 spl = lambda *p: [tuple(q) for q in np.c_[np.linspace(0, 1, 25), np.linspace(0, 1, 25)] * 0 + np.c_[PchipInterpolator(np.linspace(0, 1, len(p)), np.array(p)[:, 0])(np.linspace(0, 1, 25)), PchipInterpolator(np.linspace(0, 1, len(p)), np.array(p)[:, 1])(np.linspace(0, 1, 25))]]
-WIN_F = R([(1.785, .902), (.735, .902)] + spl((.735, .902), (.93, 1.070), (1.09, 1.195), (1.25, 1.252), (1.45, 1.268), (1.665, 1.268)), .014); WIN_Q = R([(2.475, .902), (1.848, .902), (1.713, 1.268)] + spl((1.713, 1.268), (1.86, 1.262), (2.02, 1.215), (2.18, 1.120), (2.32, 1.015), (2.475, .902)), .014)
+WIN_F = R([(1.785, .902), (.735, .902)] + spl((.735, .902), (.93, 1.070), (1.09, 1.195), (1.25, 1.268), (1.45, 1.290), (1.675, 1.291)), .014); WIN_Q = R([(2.475, .902), (1.848, .902), (1.722, 1.291)] + spl((1.722, 1.291), (1.86, 1.281), (2.02, 1.228), (2.18, 1.120), (2.32, 1.015), (2.475, .902)), .014)
 SCREEN = R([(-.640, .908), (-.45, .922), (0, .934), (.45, .922), (.640, .908), (.512, 1.250), (.40, 1.285), (0, 1.300), (-.40, 1.285), (-.512, 1.250)], .025); REARW = R([(-.545, .985), (.545, .985), (.40, 1.262), (0, 1.285), (-.40, 1.262)], .03)
 WIN_F, WIN_Q, SCREEN, REARW = (shapely.transform(q.segmentize(.02), lambda c: np.c_[c[:, 0], low(c[:, 1])]) for q in (WIN_F, WIN_Q, SCREEN, REARW))
 DOOR = [(.590, .885), (.525, .80), (.490, .55), (.500, .300), (1.800, .300), (1.840, .42), (1.910, .60), (1.900, .78), (1.835, .895)]
-VENT = R([(-.383, .350), (-.327, .594), (-.143, .622), (-.177, .382)], .022)
-VENT_BAR = [sg.Polygon([(-.290, .30), (-.235, .70), (-.198, .70), (-.253, .30)])]                      # one blade across each vent
+VENT = R([(-.443, .350), (-.387, .594), (-.203, .622), (-.237, .382)], .022)
+VENT_BAR = [sg.Polygon([(-.350, .30), (-.295, .70), (-.258, .70), (-.313, .30)])]                      # one blade across each vent
 VENT_RIM = VENT.buffer(.024, 12).difference(VENT)
 FR, RE = (-1.2, -.30), (3.0, 3.7)
 LOU_N, LOU_H = 5, .036                                 # louvred rear screen: slats, step height (0.88 mm)
@@ -200,16 +214,19 @@ def lou_zone(t0, t1, grow=0.):
     return R(e(t0, 1) + e(t1, -1), .012 if grow else .002)
 
 
-CUTS = [("lamp", "yz", B2(ring(LAMP)), (-1.2, -.505), .010), ("lamp_end", "xy", Y2(sg.box(-.530, .6, -.518, .95)), (.545, .650), .010), ("lampdiv", "yz", B2(sg.box(.600, .55, .612, .66)), (-1.2, -.53), .010),
+CUTS = [("lamp", "yz", B2(ring(LAMP)), (-1.2, -.505), .010), ("lamp_end", "xy", Y2(sg.box(-.530, .6, -.518, .95)), (.521, .658), .010), ("lampdiv", "yz", B2(sg.box(.600, .55, .612, .66)), (-1.2, -.53), .010),
         ("grille", "yz", GRILLE, FR, .040), ("intake", "yz", INTAKE, FR, .060), ("cheek", "yz", B2(L([(.385, .478), (.325, .25)], .008)), FR, .011),
         ("ind", "yz", B2(ring(IND)), (-1.2, -.60), .010), ("ind_end", "xy", Y2(sg.box(-.612, .6, -.600, .95)), (.394, .449), .010), ("duct", "yz", B2(DUCT), (-1.2, -.605), .045), ("shelf", "yz", B2(sg.box(.35, .491, .95, .503)), FR, .008),
-        ("tail", "yz", B2(ring(TAIL)), (2.975, 3.7), .010), ("tail_end", "xy", Y2(sg.box(2.969, .6, 2.982, .95)), (.628, .785), .010), ("taildiv", "yz", B2(sg.box(.45, .703, .95, .713)), (2.98, 3.7), .009),
+        ("tail", "yz", B2(ring(TAIL)), (2.975, 3.7), .010), ("tail_end", "xy", Y2(sg.box(2.969, .6, 2.982, .95)), (.644, .811), .010), ("taildiv", "yz", B2(sg.box(.45, .703, .95, .713)), (2.98, 3.7), .009),
         ("diff", "yz", DIFF, RE, .038), ("side_glass", "xz", unary_union([WIN_F, WIN_Q]), None, .010), ("rear_glass", "xy", lou_zone(-.045, 1.045, .024), (.90, 1.36), .004), ("screen", "yz", SCREEN, (.27, 1.35), .010),
         ("door", "xz", L(DOOR), None, .010), ("crease", "xz", sg.box(.53, .514, 2.12, .525), None, .008), ("handle", "xz", ring(R([(1.60, .742), (1.755, .742), (1.755, .780), (1.60, .780)], .015), .005), None, .010),
         ("sill", "xz", sg.box(.40, .286, 2.14, .298), None, .010),
         ("bonnet", "xy", Y2(L([(-.80, .335), (-.62, .400), (-.3, .530), (.10, .640), (.36, .700)])), (.62, 1.0), .010), ("bonnet_f", "xy", L([(-.800 + .108 * y ** 2 + .3 * y ** 4, y) for y in ys if abs(y) < .345]), (.62, 1.0), .010),
         ("boot_s", "xy", Y2(L([(2.99, .515), (3.6, .515)])), (.80, 1.1), .010), ("boot_f", "xy", L([(2.99 - .10 * y ** 2, y) for y in ys if abs(y) < .52]), (.80, 1.0), .010), ("vents", "xy", Y2(VENT.difference(VENT_BAR[0])), (.70, 1.0), .014), ("trim", "xz", unary_union([WIN_F, WIN_Q]).buffer(.017, join_style=1), None, .003)]
 # Owner 2026-12-24: no emphasised lines. The panel-gap, crease and divider grooves are not cut any more; the lamps, windows, openings and emblems stay.
+_low = lambda sh, i: shapely.transform(sh.segmentize(.02), lambda c: np.c_[c[:, 0], down(c[:, 1])])
+CUTS = [(n, pl, _low(sh, 1) if pl in ("yz", "xz") else sh, tuple(map(float, down(np.array(rg)))) if pl == "xy" else rg, d) for n, pl, sh, rg, d in CUTS]
+IND, DUCT, DIFF, INTAKE = (_low(q, 1) for q in (IND, DUCT, DIFF, INTAKE))
 CUTS = [c for c in CUTS if c[0] not in ("lampdiv", "cheek", "shelf", "taildiv", "door", "crease", "handle", "sill", "bonnet", "bonnet_f", "boot_s", "boot_f")]
 OPEN = ("duct", "diff")               # open right through: front and rear LED light, and air for the motor
 BLACK = ("grille", "intake", "duct", "diff", "vents")
@@ -217,7 +234,7 @@ CARBON = ("trim",)          # thin dark trim, colour only
 
 
 # ------------------------------------------------------------------ the Apex V in the nose (owner, 2026-12-24): across grille and intake
-LOGO_W, LOGO_C, MIN_BAR, MIN_GAP = 5.8 / S, (0, .369), .42 / S, .30 / S      # owner 2026-12-24: small, centred in the lower intake (was 13.6 mm across the bumper bar: too big)
+LOGO_W, LOGO_C, MIN_BAR, MIN_GAP = 5.8 / S, (0, .338), .42 / S, .30 / S      # owner 2026-12-24: small, centred in the lower intake (was 13.6 mm across the bumper bar: too big)
 LOGO_X, PLATE_X = NOSE - .942, NOSE - .914       # emblem face just behind the bumper face; it stands 0.7 mm off a dark carrier plate that is one piece with the slats
 
 
@@ -288,7 +305,7 @@ def iso(F, ax):
 
 
 def grid(h):
-    s = h / S; x = np.arange(-1.02, 3.50, s); n = int(np.ceil(.95 / s)); y = (np.arange(-n, n) + .5) * s; z = np.arange(.15, 1.44, s); return x, y, z
+    s = h / S; x = np.arange(-1.02, 3.50, s); n = int(np.ceil(.95 / s)); y = (np.arange(-n, n) + .5) * s; z = np.arange(.10, 1.44, s); return x, y, z
 
 
 def sample(ax, extras=True, floor=True, intake=True):
@@ -300,10 +317,10 @@ def outer(ax):
     body = iso(F, ax)
     arch = []                                                  # wheel openings: round top, straight sides down, open inside
     for cx, ra in ((0, R_FRONT), (WB_REAL, R_ARCH)):
-        s = unary_union([sg.Point(cx, .325).buffer(ra, 64), sg.box(cx - ra, 0, cx + ra, .325)])
+        s = unary_union([sg.Point(cx, AZ_M).buffer(ra, 64), sg.box(cx - ra, -.1, cx + ra, AZ_M)])
         arch += [prism(s, "xz", .50, 1.0), prism(s, "xz", -1.0, -.50)]
     for k in (1, -1):                                          # hidden bevel behind the front arch lip: room for the steered tyre at full bump, the lip itself stays
-        t = trimesh.creation.revolve([(0, .76), (R_FRONT + .0055 + (Y_LIP - .76) * .54, .76), (R_FRONT, Y_LIP), (0, Y_LIP)], sections=128); v = t.vertices.copy(); t.vertices = np.c_[v[:, 0], k * v[:, 2], .325 + v[:, 1]]; t.fix_normals(); arch.append(man(t))
+        t = trimesh.creation.revolve([(0, .76), (R_FRONT + .0055 + (Y_LIP - .76) * .54, .76), (R_FRONT, Y_LIP), (0, Y_LIP)], sections=128); v = t.vertices.copy(); t.vertices = np.c_[v[:, 0], k * v[:, 2], AZ_M + v[:, 1]]; t.fix_normals(); arch.append(man(t))
     body = body - m3.Manifold.batch_boolean(arch, m3.OpType.Add)
     inner, cut = {}, {}
     for n, pl, sh, rg, d in CUTS:
@@ -316,7 +333,7 @@ def outer(ax):
     body = body + si_solids(ax)
     # slats
     sl = []
-    for zc, w, x0 in [(z, .30, NOSE - .838) for z in (.605,)] + [(z, .40, NOSE - .918) for z in (.316, .369, .422)]:
+    for zc, w, x0 in [(z, .30, NOSE - .838) for z in (.605,)] + [(z, .40, NOSE - .918) for z in (.281, .338, .395)]:
         sl.append(prism(sg.Polygon([(x0 + .10 * y * y, y) for y in np.linspace(-w, w, 21)] + [(x0 + .055 + .10 * y * y, y) for y in np.linspace(w, -w, 21)]), "xy", zc - .0208, zc + .0208))
     body = body + (m3.Manifold.batch_boolean(sl, m3.OpType.Add) ^ (prism(GRILLE.buffer(.004), "yz", *FR) + prism(INTAKE.buffer(.004), "yz", *FR)))
     # rear screen louvres: each slat is the skin lifted along its length, so its trailing edge is a crisp 0.9 mm step

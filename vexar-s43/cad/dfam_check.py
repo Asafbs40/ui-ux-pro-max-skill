@@ -29,7 +29,7 @@ out = []
 for name, wp, col, desc in parts:
     p = proc(name, desc)
     if not p: continue
-    if name.startswith("rim"):      # walls are judged on the body behind the face; the 15 spokes are 1.0 high relief on it, not walls
+    if name.startswith("rim"):      # walls are judged on the body behind the face; the blades are 1.0 high relief on it, not walls
         _, pos, s = name.split("_"); wp = RIM_BODY(pos, 1 if s == "L" else -1)
     f = tempfile.mktemp(suffix=".stl")
     m.cq.exporters.export(wp, f, tolerance=0.01, angularTolerance=0.1)

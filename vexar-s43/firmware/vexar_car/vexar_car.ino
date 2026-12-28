@@ -106,7 +106,7 @@ static const SpeedClass CLASSES[] = {
 #define N_CLASSES       (sizeof(CLASSES) / sizeof(CLASSES[0]))
 #define DEFAULT_CLASS   0                 // a new car boots as ROOKIE
 #define RC_PIN          4343              // race-control PIN; change per car / event
-#define CAL_DEFAULT     420               // mm/s of top speed per volt across the motor; measure per car
+#define CAL_DEFAULT     448               // mm/s of top speed per volt across the motor, 16 mm tyres (420 with 15); measure per car
 #define REVERSE_SHARE   0.6f              // reverse cap as a share of the forward cap
 #define VBAT_ASSUME     4.2f              // no divider fitted: assume a full cell (never exceeds the cap)
 #define WB_M            0.0615f           // wheelbase (nominal)

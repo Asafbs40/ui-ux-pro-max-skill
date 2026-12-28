@@ -17,7 +17,13 @@ Section drawing: `out_v2/renders/wheel_sections.png`. Illustrations: `out_v2/ren
 
 The front wheel spins on its own bearings around a fixed stub. The rear wheel is locked to the axle by the hex. The axle turns in the two MR52ZZ bearings in the gearbox pod.
 
-**v4.5 rims (current, 2026-12-27).** SLM aluminium 6061 at JLC3DP, original 15-spoke face, nut and thread M2. Where this block and the tables below differ, this block holds:
+**WR-1 wheels since 2026-12-28 (current).** Tyre Ø16 x 5.5, rim Ø12, owner: "a wheel people know from rallying, printable, white, with the locking nut in brand blue". This block wins over everything below:
+- Face: our own drawing of the classic white rally wheel. A flat centre disc and 12 broad flat blades that fan out to the rim, short 1.0 deep windows between them, no holes through. Blades 0.85 wide at the disc, 1.6 at the rim (the old ones were 0.6 to 0.8), so it prints and lasts better.
+- Rim white, windows black, nut painted signal blue `#0088FF`. Keep paint out of the bearing seat and the hex. JLC lists white spray paint, but its page does not say if it paints SLM aluminium: ask at the quote, otherwise paint by hand.
+- Bores, hex, clamp web, width and the 1.5 wall rule are unchanged. `dfam_check.py`: PASS.
+- The larger tyre: 6.7 % more speed and 6.7 % less pull for the same motor speed; 0.5 more ground clearance. Calibrate the speed on the first car with 16.0.
+
+**v4.5 rims (2026-12-27, replaced).** SLM aluminium 6061 at JLC3DP, original 15-spoke face, nut and thread M2. Where this block and the tables below differ, this block holds:
 - 11.0 x 5.05, 0.83 g front, 0.92 g rear. Solid body, walls 1.5 and up. Windows are 1.0 deep pockets painted black, with no holes through.
 - Front bore 5.0 through, reamed by hand. Rear hex 4.05 AF, 1.5 web under the nut, hub filed to 2.3.
 - Material rule: wall 1.5 at least, 2.0 recommended ([JLC](https://jlc3dp.com/help/article/aluminium6061)). `dfam_check.py` checks the body without the relief.

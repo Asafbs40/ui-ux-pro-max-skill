@@ -43,7 +43,7 @@
 | 24 | Front | Bump O-rings | NBR 1.5 x 0.5 | 2 | 0.05 | 0.10 | SV | [link](https://www.mcmaster.com/o-rings/) |
 | 25 | Front | Tie rods | music wire dia 0.8, Z-bend, bent by hand | 2 | 0.05 | 0.10 | E | [link](https://www.mcmaster.com/music-wire/) |
 | 26 | Fasteners | The screw: M2 x 5 countersunk | DIN 965 / ISO 7046 A2: crash box 2, bridge 2, servo clamp 2, cockpit 4, pod 3, lid 1, cage 2 | 16 | 0.06 | 0.96 | E | [link](https://lcsc.com/product-detail/phillips-recessed-countersunk-machine-screws_AOFENG-GB819-M2-0-4X5-304-A2-70-B_C5138760.html) |
-| 27 | Fasteners | The nut: M2 thin hexagon | DIN 439 / GB 6172 A2, 4.0 across flats x 1.2: wheels 4, bridge feet 2 | 6 | 0.04 | 0.24 | E | [link](https://www.aliexpress.com/item/33012003529.html) |
+| 27 | Fasteners | The nut: M2 thin hexagon | DIN 439 / GB 6172 A2, 4.0 across flats x 1.2: wheels 4 (painted signal blue), bridge feet 2 | 6 | 0.04 | 0.24 | E | [link](https://www.aliexpress.com/item/33012003529.html) |
 | 28 | Fasteners | Magnets | N52 disc dia 3 x 1.5, bonded in the printed posts | 4 | 0.15 | 0.60 | Q | [link](https://www.jc-magnetics.com/Magnet-N52-3mmx1_5mm-Discs) |
 | 29 | Fasteners | Strike discs | mild steel dia 4.4 x 0.5, bonded in the shell (magnet targets) | 4 | 0.10 | 0.40 | E | no source yet |
 | 30 | Fasteners | Adhesives | Loctite 638, CA | 1 | 0.30 | 0.30 | E | [link](https://il.farnell.com/loctite/638/urethane-methacrylate-bottle-grn/dp/4313370) |
@@ -60,8 +60,8 @@
 | 41 | Printed | Harness lid | JLC3DP MJF PA12-HP black | 1 | 1.50 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
 | 42 | Printed | Rack bar | JLC3DP MJF PA12-HP black; pinned to the servo's own arm by two 0.8 wire pins | 1 | 1.00 | 1.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
 | 43 | Printed | Knuckles L/R | JLC3DP MJF PA12-HP black (was titanium) | 2 | 1.00 | 2.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 44 | Printed | Tyres | JLC3DP MJF TPU | 4 | 1.50 | 6.00 | E | [link](https://jlc3dp.com/help/article/tpu) |
-| 45 | Metal print | Rims | JLC3DP SLM aluminium 6061, original 15-spoke face, 11 x 5.05, about 0.9 g, spoke pockets painted black | 4 | 5.00 | 20.00 | E | [link](https://jlc3dp.com/help/article/aluminium6061) |
+| 44 | Printed | Tyres | JLC3DP MJF TPU, 16 x 5.5 on the 12 rim | 4 | 1.50 | 6.00 | E | [link](https://jlc3dp.com/help/article/tpu) |
+| 45 | Metal print | Rims | JLC3DP SLM aluminium 6061, 12-blade rally face, 12 x 5.05, about 1 g, painted white (JLC paint if they accept it on aluminium, else by hand), window pockets black | 4 | 5.00 | 20.00 | E | [link](https://jlc3dp.com/help/article/aluminium6061) |
 | 46 | Metal print | Front bridge | JLC3DP SLM titanium TC4, 1.5 walls, painted signal blue | 1 | 12.00 | 12.00 | E | [link](https://jlc3dp.com/3d-printing/selective-laser-melting) |
 | 47 | Metal print | Motor cage | JLC3DP SLM titanium TC4, 1.5 walls, painted signal blue | 1 | 14.00 | 14.00 | E | [link](https://jlc3dp.com/3d-printing/selective-laser-melting) |
 

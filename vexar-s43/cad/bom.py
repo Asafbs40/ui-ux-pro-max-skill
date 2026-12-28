@@ -74,7 +74,7 @@ B = [
  # --- fasteners: ONE screw, ONE nut
  ("Fasteners","The screw: M2 x 5 countersunk","DIN 965 / ISO 7046 A2: crash box 2, bridge 2, servo clamp 2, cockpit 4, pod 3, lid 1, cage 2",16,0.06,"E","stock",
   "https://lcsc.com/product-detail/phillips-recessed-countersunk-machine-screws_AOFENG-GB819-M2-0-4X5-304-A2-70-B_C5138760.html","one screw for the whole car (was six kinds)"),
- ("Fasteners","The nut: M2 thin hexagon","DIN 439 / GB 6172 A2, 4.0 across flats x 1.2: wheels 4, bridge feet 2",6,0.04,"E","stock",
+ ("Fasteners","The nut: M2 thin hexagon","DIN 439 / GB 6172 A2, 4.0 across flats x 1.2: wheels 4 (painted signal blue), bridge feet 2",6,0.04,"E","stock",
   "https://www.aliexpress.com/item/33012003529.html","one nut for the whole car (was two kinds + studs)"),
  ("Fasteners","Magnets","N52 disc dia 3 x 1.5, bonded in the printed posts",4,0.15,"Q","stock",
   "https://www.jc-magnetics.com/Magnet-N52-3mmx1_5mm-Discs","$15 / 100"),
@@ -102,9 +102,9 @@ B = [
  ("Printed","Harness lid","JLC3DP MJF PA12-HP black",1,1.50,"E","custom","https://jlc3dp.com/3d-printing-quote",""),
  ("Printed","Rack bar","JLC3DP MJF PA12-HP black; pinned to the servo's own arm by two 0.8 wire pins",1,1.00,"E","custom","https://jlc3dp.com/3d-printing-quote",""),
  ("Printed","Knuckles L/R","JLC3DP MJF PA12-HP black (was titanium)",2,1.00,"E","custom","https://jlc3dp.com/3d-printing-quote",""),
-  ("Printed","Tyres","JLC3DP MJF TPU",4,1.50,"E","custom","https://jlc3dp.com/help/article/tpu",""),
+  ("Printed","Tyres","JLC3DP MJF TPU, 16 x 5.5 on the 12 rim",4,1.50,"E","custom","https://jlc3dp.com/help/article/tpu",""),
  # --- metal print
- ("Metal print","Rims","JLC3DP SLM aluminium 6061, original 15-spoke face, 11 x 5.05, about 0.9 g, spoke pockets painted black",4,5.00,"E","custom",
+ ("Metal print","Rims","JLC3DP SLM aluminium 6061, 12-blade rally face, 12 x 5.05, about 1 g, painted white (JLC paint if they accept it on aluminium, else by hand), window pockets black",4,5.00,"E","custom",
   "https://jlc3dp.com/help/article/aluminium6061","body walls 1.5 and up; bearing seat dia 5 reamed by hand; get a real quote"),
  ("Metal print","Front bridge","JLC3DP SLM titanium TC4, 1.5 walls, painted signal blue",1,12.00,"E","custom",
   "https://jlc3dp.com/3d-printing/selective-laser-melting","was CNC; JLC lists TC4 from $8 a part; get a real quote"),

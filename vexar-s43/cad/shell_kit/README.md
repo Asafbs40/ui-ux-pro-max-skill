@@ -28,7 +28,7 @@ The one test that counts: `python ../shell_check.py <your.stl>` must say `verdic
 | Item | Value (chassis frame) |
 |---|---|
 | Wheelbase | 61.5 nominal, adjustable 59–66 (the rear pod slides). Design at 61.5 and check at your setting with `--wb`. |
-| Tyres | Ø15 × 5.5, axle height z 7.5 |
+| Tyres | Ø16 × 5.5 (Ø15 before 2026-12-28), axle at z 7.5, road at z -0.5 |
 | Track (tyre centres) | front 33, rear 37 |
 | Tyre outer faces | front ±19.25, rear ±21.25. Rear hub nuts reach ±22.35. |
 | Front steering | 25° each way at the firmware limit; the tyre sweeps 7.5·cos25 + 2.75·sin25 about a kingpin at y ±13.4 |

@@ -1,8 +1,8 @@
 {
   "overall_mm": {
-    "length": 104.1,
+    "length": 105.2,
     "width": 43.5,
-    "height": 32.7
+    "height": 33.2
   },
   "wheelbase": 61.5,
   "wheelbase_range": [
@@ -24,7 +24,7 @@
     {
       "part": "chassis_plate_al",
       "note": "v3.8 6061-T6 1.6 mm (0.063\" stock) chassis plate, laser cut, hard black anodise, bonded to GND under one cockpit-leg screw; no wiring PCB",
-      "volume_mm3": 2568.38,
+      "volume_mm3": 2568.24,
       "bbox": [
         -12.4,
         71.0,
@@ -50,7 +50,7 @@
     {
       "part": "plate_engrave_lines",
       "note": "decal sheet: lockup swooshes, edge line, pocket outlines",
-      "volume_mm3": 3.09,
+      "volume_mm3": 3.08,
       "bbox": [
         -12.0,
         70.6,
@@ -167,14 +167,14 @@
     {
       "part": "crash_box",
       "note": "MJF PA12 front crash box: lamp board + 2 magnets",
-      "volume_mm3": 565.22,
+      "volume_mm3": 570.25,
       "bbox": [
         -12.4,
         -6.55,
         -12.0,
         12.0,
         5.2,
-        17.0
+        17.2
       ]
     },
     {
@@ -199,8 +199,8 @@
         -7.6,
         -8.1,
         8.1,
-        15.5,
-        17.0
+        15.7,
+        17.2
       ]
     },
     {
@@ -1453,28 +1453,28 @@
     },
     {
       "part": "rim_front_L",
-      "note": "SLM aluminium 6061 rim (JLC3DP), original 15-spoke face, body walls 1.5 and up",
-      "volume_mm3": 307.31,
+      "note": "SLM aluminium 6061 rim (JLC3DP), white 12-blade rally face, body walls 1.5 and up",
+      "volume_mm3": 381.52,
       "bbox": [
-        -5.28,
-        5.72,
+        -5.78,
+        6.22,
         15.98,
         21.03,
-        1.99,
-        12.99
+        1.49,
+        13.49
       ]
     },
     {
       "part": "tyre_front_L",
       "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
-      "volume_mm3": 412.31,
+      "volume_mm3": 446.23,
       "bbox": [
-        -7.28,
-        7.72,
+        -7.78,
+        8.22,
         15.53,
         21.03,
-        -0.01,
-        14.99
+        -0.51,
+        15.49
       ]
     },
     {
@@ -1495,12 +1495,12 @@
       "note": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)",
       "volume_mm3": 0.21,
       "bbox": [
-        -2.54,
-        3.28,
+        -2.58,
+        3.31,
         21.03,
         21.11,
-        0.6,
-        14.39
+        0.1,
+        14.89
       ]
     },
     {
@@ -1508,38 +1508,38 @@
       "note": "black paint in the spoke windows (not a printed part)",
       "volume_mm3": 0.37,
       "bbox": [
-        -4.3,
-        4.73,
+        -4.91,
+        5.34,
         19.43,
         19.45,
-        2.97,
-        12.0
+        2.37,
+        12.62
       ]
     },
     {
       "part": "rim_rear_L",
-      "note": "SLM aluminium 6061 rim (JLC3DP), original 15-spoke face, body walls 1.5 and up",
-      "volume_mm3": 341.67,
+      "note": "SLM aluminium 6061 rim (JLC3DP), white 12-blade rally face, body walls 1.5 and up",
+      "volume_mm3": 415.87,
       "bbox": [
-        56.0,
-        67.0,
+        55.5,
+        67.5,
         16.64,
         21.69,
-        2.0,
-        13.0
+        1.5,
+        13.5
       ]
     },
     {
       "part": "tyre_rear_L",
       "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
-      "volume_mm3": 412.31,
+      "volume_mm3": 446.23,
       "bbox": [
-        54.0,
-        69.0,
+        53.5,
+        69.5,
         16.19,
         21.69,
-        0.0,
-        15.0
+        -0.5,
+        15.5
       ]
     },
     {
@@ -1564,8 +1564,8 @@
         64.1,
         21.69,
         21.77,
-        0.75,
-        14.25
+        0.25,
+        14.75
       ]
     },
     {
@@ -1573,38 +1573,38 @@
       "note": "black paint in the spoke windows (not a printed part)",
       "volume_mm3": 0.37,
       "bbox": [
-        56.98,
-        66.02,
+        56.38,
+        66.62,
         20.09,
         20.11,
-        2.99,
-        12.02
+        2.38,
+        12.62
       ]
     },
     {
       "part": "rim_front_R",
-      "note": "SLM aluminium 6061 rim (JLC3DP), original 15-spoke face, body walls 1.5 and up",
-      "volume_mm3": 307.31,
+      "note": "SLM aluminium 6061 rim (JLC3DP), white 12-blade rally face, body walls 1.5 and up",
+      "volume_mm3": 381.52,
       "bbox": [
-        -5.28,
-        5.72,
+        -5.78,
+        6.22,
         -21.03,
         -15.98,
-        1.99,
-        12.99
+        1.49,
+        13.49
       ]
     },
     {
       "part": "tyre_front_R",
       "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
-      "volume_mm3": 412.31,
+      "volume_mm3": 446.23,
       "bbox": [
-        -7.28,
-        7.72,
+        -7.78,
+        8.22,
         -21.03,
         -15.53,
-        -0.01,
-        14.99
+        -0.51,
+        15.49
       ]
     },
     {
@@ -1625,12 +1625,12 @@
       "note": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)",
       "volume_mm3": 0.21,
       "bbox": [
-        -2.58,
-        3.27,
+        -2.62,
+        3.31,
         -21.11,
         -21.03,
-        0.6,
-        14.4
+        0.1,
+        14.9
       ]
     },
     {
@@ -1638,38 +1638,38 @@
       "note": "black paint in the spoke windows (not a printed part)",
       "volume_mm3": 0.37,
       "bbox": [
-        -4.3,
-        4.73,
+        -4.91,
+        5.34,
         -19.45,
         -19.43,
-        2.97,
-        12.0
+        2.37,
+        12.62
       ]
     },
     {
       "part": "rim_rear_R",
-      "note": "SLM aluminium 6061 rim (JLC3DP), original 15-spoke face, body walls 1.5 and up",
-      "volume_mm3": 341.67,
+      "note": "SLM aluminium 6061 rim (JLC3DP), white 12-blade rally face, body walls 1.5 and up",
+      "volume_mm3": 415.87,
       "bbox": [
-        56.0,
-        67.0,
+        55.5,
+        67.5,
         -21.69,
         -16.64,
-        2.0,
-        13.0
+        1.5,
+        13.5
       ]
     },
     {
       "part": "tyre_rear_R",
       "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
-      "volume_mm3": 412.31,
+      "volume_mm3": 446.23,
       "bbox": [
-        54.0,
-        69.0,
+        53.5,
+        69.5,
         -21.69,
         -16.19,
-        0.0,
-        15.0
+        -0.5,
+        15.5
       ]
     },
     {
@@ -1694,8 +1694,8 @@
         64.1,
         -21.77,
         -21.69,
-        0.75,
-        14.25
+        0.25,
+        14.75
       ]
     },
     {
@@ -1703,38 +1703,38 @@
       "note": "black paint in the spoke windows (not a printed part)",
       "volume_mm3": 0.37,
       "bbox": [
-        56.98,
-        66.02,
+        56.38,
+        66.62,
         -20.11,
         -20.09,
-        2.99,
-        12.02
+        2.38,
+        12.62
       ]
     },
     {
       "part": "body_ref",
       "note": "Shell WR1.stl (WR-1, 1999 WRC coupe type, MJF PA12)",
-      "volume_mm3": 16308.16,
+      "volume_mm3": 16864.13,
       "bbox": [
-        -20.14,
+        -21.23,
         83.95,
-        -21.73,
-        21.73,
-        4.51,
+        -21.71,
+        21.71,
+        3.36,
         32.67
       ]
     },
     {
       "part": "body_strike_pads",
       "note": "4x \u00d84.4 x 0.5 steel strike discs bonded in the shell",
-      "volume_mm3": 86.85,
+      "volume_mm3": 88.16,
       "bbox": [
         -11.65,
         72.55,
         -16.55,
         16.55,
-        17.02,
-        18.65
+        17.38,
+        19.04
       ]
     }
   ]

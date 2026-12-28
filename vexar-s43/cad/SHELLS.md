@@ -2,19 +2,26 @@
 
 ## WR-1: current default (2026-12-24)
 
-![WR-1](../out_v2/renders/wr1_blue_hero.jpg)
+![WR-1](../out_v2/renders/wr1_white_hero.jpg)
 
 Owner: "I want the shell to look exactly like this, only without Subaru's symbols" (photos of the 1999 WRC car). `ref/WR1.stl`, generator `shell_wr1.py`.
 
 | | Value |
 |---|---|
-| Size | 104.1 x 43.5 x 28.2 mm (44.0 over the rear wheel nuts), top at z 32.6 |
+| Size (2026-12-28) | 105.2 x 43.4 x 29.3 mm (44.0 over the rear wheel nuts), top at z 32.7 |
 | Scale | 1:41 (24.4 mm per metre), so the body meets the chassis' wheelbase (61.5) undistorted |
-| Mass | 9.9 g PA12 (calculated) |
+| Mass | 10.3 g PA12 (calculated) |
 | Wall | p5 1.00, median 1.34 mm (v4.5, JLC MJF rule 1.0) |
 | Colour | plain white; no grooves or painted lines on the curves |
 | Emblem | Apex V, 5.8 mm wide in the lower intake; 8.1 x 5.4 mm on the flat face between the tail lamps, 0.6 mm proud, main stroke 0.66 mm, 0.4 at the tips of the outer swoosh (owner, 2026-12-24). The front one still has 0.42 mm bars |
 
+- **Proportion fix (owner, 2026-12-28: "something is not proportional, something in the bonnet", plus a violet line on the side view).** Our side, front and plan pictures were laid over the owner's six-view picture, wheel centres on wheel centres. What was wrong, and the fix:
+  - tyres too small for 1:41 (15.0 where about 16 is right) and arches 0.43 mm above the axle. Now 16 mm tyres, arches centred on the axle. Road at z -0.5; plate, axles and camera did not move;
+  - bonnet fell away to the sides like a mound, so the vents drooped. Now flat across and rolling down only at the edge (`HOOD_FLAT`); vents level;
+  - scoop sat 3 mm too far back against the screen, with a thin slit. Now further forward and taller;
+  - shoulder line (violet line): it was up to 0.7 mm low over the front wheel and only level 0.5 m (12 mm) further back. `SHOULDER` now reaches its height at the front axle and stays level to the tail;
+  - nose 1.1 mm short with corners too round, lamps too low and thin, lower body ending 1 mm too high, side glass too low under the roof, mirrors bulky: all corrected.
+  - Side outline against the picture from the lamp to the front of the scoop: within 0.15 mm at the 8 points checked. The roof stays lower than the picture by the owner's earlier request, and the bonnet's rear edge and screen follow it down.
 - **Measured:** side and front three-quarter, from two photos whose cameras were solved together (1.5 px error). **Not measured:** rear face and plan view, which are not in the photos and are drawn from the car type.
 - **Roof:** 1.4 mm lower than the photo, at the owner's request. The limit is the camera (top z 29.6).
 - **Form (owner's pictures, 2026-12-24).** Curves are shape, not drawn lines. Bonnet, cabin width, rear screen and wing were set by laying our plan, front and rear views next to the owner's six-view picture:
@@ -29,7 +36,7 @@ Owner: "I want the shell to look exactly like this, only without Subaru's symbol
 - **Chassis changes for it:** front track 33 -> 36.56 mm, rear 37 -> 37.88, left shoulder of the cockpit cover leans in, 15-spoke rims, thin M1.6 hexagon wheel nuts. The camera did not move. The wider front track raises the steering scrub from 3.1 to 4.9 mm: the servo works about 57 % harder than at 33 mm and 19 % harder than at 35 (calculated in proportion to scrub, **not tested**). If the steering feels slow on the first car, bring the front track in first.
 - **Colours are pictures only:** metallic blue body, white rims, dark bonnet panel, scoops, wing, mirrors and splitter (`render/studio_wr1.py`, `LOOK=blue|white`). The printed part is one plain colour; the dark parts need paint or film. The earlier team and signature pictures (`wr1_team_hero.jpg`, `wr1_signature_hero.jpg`) show the shell before this redesign.
 - **Legal hold:** this is a real car's design. Removing the badges does not clear it. Not to be sold or published until the attorney clears it or a licence exists.
-- **Gate:** `python shell_check.py ref/WR1.stl`. Result: PASS on 2026-12-27: smallest gap 0.40 mm (crash box), front tyre 0.70 after the front arch opening was widened 0.45 mm all round (`R_FRONT`) — before that, on 2026-12-24: 0.33 mm (camera module), tyres 0.37 in steering and full bump, camera view 43.2% covered (37.3% before the steeper bonnet) (GT-R reference about 42%)
+- **Gate:** `python shell_check.py ref/WR1.stl`. Result: PASS on 2026-12-28: wall p5 1.00, smallest gap 0.37 mm (plate edge), front tyre 0.67 at full lock and full bump, rear tyres 0.53, camera view 45 % covered. Earlier: PASS on 2026-12-27, smallest gap 0.40 mm (crash box), front tyre 0.70 after the front arch opening was widened 0.45 mm all round (`R_FRONT`) — before that, on 2026-12-24: 0.33 mm (camera module), tyres 0.37 in steering and full bump, camera view 43.2% covered (37.3% before the steeper bonnet) (GT-R reference about 42%)
 - Nothing has been printed or driven yet.
 
 

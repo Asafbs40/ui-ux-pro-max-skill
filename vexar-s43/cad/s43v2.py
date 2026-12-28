@@ -99,6 +99,11 @@ YF_STL = 26.25                  # front axle position in the shell STL (its Y)
 AZ = v1.AZ                      # 7.5, tyre Ø15
 TRACK_F, TRACK_R = SHELL_SET["TRACK_F"], SHELL_SET["TRACK_R"]        # front 33: tyre tucks 1 mm inside the arch lip -> full lock + bump clear
 TYRE_W = 5.5
+# WR-1, owner 2026-12-28 ("something is off in the proportions, fix it even if the chassis changes a little"): the body is 1:41, where the real tyre is 650-670 mm,
+# so it needs 16 mm, not 15. The rim grows with it, 11 -> 12. The axles, the plate and the camera stay where they are; the ground is 0.5 mm further down.
+if _SHELL == "WR1": v1.P.update(tyre_d=16.0, rim_d=12.0)
+TYRE_R = v1.P["tyre_d"] / 2
+GROUND_Z = AZ - TYRE_R          # the road, in chassis coordinates (was 0 for every car with 15 mm tyres)
 
 # ---------------------------------------------------------------- PCB chassis
 PCB_Z0, PCB_T = 3.6, 1.6          # v3.8: one 6061-T6 1.6 plate (was a 0.9 plate + film + 0.6 wiring PCB); every interface z is unchanged
@@ -179,7 +184,7 @@ def board_poly():
     from shapely import affinity
     from shapely.ops import unary_union
     o = Polygon(sym(PCB_HALF)).union(Polygon(LEFT_EAR)).buffer(-0.5, join_style=1).buffer(0.5, join_style=1)
-    hx = math.sqrt(AZ ** 2 - (AZ - 0.3 - PCB_Z1) ** 2)                   # tyre half-length at z = PCB top, droop 0.3
+    hx = math.sqrt(TYRE_R ** 2 - (AZ - 0.3 - PCB_Z1) ** 2)                   # tyre half-length at z = PCB top, droop 0.3
     yin = TRACK_F / 2 - TYRE_W / 2
     sweep = []
     for sgn in (1, -1):
@@ -504,7 +509,7 @@ MAG_R_X, MAG_R_Y = WB + 8.5, (14.0, -14.0)                   # v3.7 2 mm forward
                                                              # so the stud can run down past it at any wheelbase
 # v4.5: fixed printed posts, magnet bonded in a pocket on top. No stud, no nut, and no steel under the antenna any more.
 # The height is made for the WR-1 shell; another shell brings its strike plates to these heights (INTERFACES.md).
-MAG_SEAT = {"F": 17.0, "R": 17.9}
+MAG_SEAT = {"F": 17.2, "R": 17.9}
 MAG_F_RANGE, MAG_R_RANGE = ((MAG_SEAT[k] - 0.1, MAG_SEAT[k] + 0.25) for k in "FR")      # the glue line and the 0.15 gap take this much
 MAG_GAP = 0.15                       # magnet top to strike plate, so the shell lifts off cleanly
 STRIKE_T = 0.5                       # 0.5 mm steel disc bonded in the shell
@@ -1578,17 +1583,22 @@ RIM_FACE, RIM_LIP, RIM_POCKET = 2.15, 2.75, 1.0      # from the wheel centre pla
 RIM_BACK, RIM_BACK_IN = -2.30, -1.90                 # outer ring / centre: a 0.4 step keeps the centre clear of the rear bearing housing
 
 
+# Owner 2026-12-28: "a wheel people know from rallying, that can be 3D printed; white, with the locking nut in brand blue". Our own drawing of the classic white
+# rally wheel: a flat disc in the middle and twelve broad flat blades that fan out to the rim, short windows between them. Blades 0.85 at the disc, 1.6 at the rim.
+RIM_N, RIM_WIN = 12, (3.40, 5.15, .92, 1.10)         # blades; window from, to (radius), width at the disc, width at the rim
+
+
 def rim_pockets(x, yc, side, a, b, inset=0.0):
-    ya, yb = sorted((yc + side * a, yc + side * b))
-    return union_all(cq.Workplane("XZ").polyline(v1._sector(x, 3.15 + inset, 4.55 - inset, 90 + i * 24, 5.0 - 2 * inset, 8.2 - 2 * inset)).close()
-                     .extrude(-(yb - ya)).translate((0, ya, 0)) for i in range(15))
+    ya, yb = sorted((yc + side * a, yc + side * b)); r0, r1, w0, w1 = RIM_WIN; r0 += inset; r1 -= inset; w0, w1 = w0 / 2 - inset, w1 / 2 - inset
+    w = (cq.Workplane("XZ").polyline([(-w0, r0), (w0, r0), (w1, r1), (-w1, r1)]).close().extrude(-(yb - ya)).edges("|Y").fillet(.28))
+    return union_all(w.rotate((0, 0, 0), (0, 1, 0), i * 360 / RIM_N).translate((x, ya, AZ)) for i in range(RIM_N))
 
 
 def rim(x, yc, side, front, face=True):
     """One rim. face=False leaves the raised face detail out: the solid that dfam_check.py measures against the 1.5 wall rule."""
     Y = lambda a, b: sorted((yc + side * a, yc + side * b))
     rd = v1.P["rim_d"]
-    r = cyl_y(rd, *Y(RIM_BACK if face else RIM_BACK_IN, RIM_LIP if face else RIM_FACE - RIM_POCKET), x, AZ).cut(cyl_y(9.2, *Y(-4, RIM_BACK_IN), x, AZ))
+    r = cyl_y(rd, *Y(RIM_BACK if face else RIM_BACK_IN, RIM_LIP if face else RIM_FACE - RIM_POCKET), x, AZ).cut(cyl_y(rd - 1.8, *Y(-4, RIM_BACK_IN), x, AZ))
     if face:
         r = r.cut(cyl_y(rd - 1.0, *Y(RIM_FACE, 4), x, AZ)).cut(rim_pockets(x, yc, side, RIM_FACE - RIM_POCKET, RIM_FACE + 0.5))
         r = r.cut(cyl_y(NUT_POCKET, *Y(nut_seat(0, 1, front), 4), x, AZ))
@@ -1894,8 +1904,8 @@ def build(with_body=True, steer=0.0):
         col = "#c08a2d" if name == "camera_flex" else "#141517"
         parts.append((f"wire_{name}", solid, col, "wiring"))
     for name, solid in wheels(steer):
-        col = {"rim": "#d9dce0", "tyre": "#1b1c1e", "cap": "#a4a8ad", "letters": VOLT, "spokepaint": "#101113"}[name.split("_")[0]]
-        parts.append((name, solid, col, {"rim": "SLM aluminium 6061 rim (JLC3DP), original 15-spoke face, body walls 1.5 and up", "tyre": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
+        col = {"rim": "#f1f2f2", "tyre": "#1b1c1e", "cap": SIGNAL_BLUE, "letters": VOLT, "spokepaint": "#101113"}[name.split("_")[0]]
+        parts.append((name, solid, col, {"rim": "SLM aluminium 6061 rim (JLC3DP), white 12-blade rally face, body walls 1.5 and up", "tyre": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
                                   "cap": "M2 thin hexagon nut DIN 439 / GB 6172, A2 (the car's one nut), 4.0 across flats, 1.2 thick",
                                   "spokepaint": "black paint in the spoke windows (not a printed part)", "letters": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)"}[name.split("_")[0]]))
     if with_body:

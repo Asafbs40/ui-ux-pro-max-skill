@@ -12,7 +12,7 @@ const INFO = {      // name, one line, what it does, material. Text checked agai
   crash: ['קופסת ריסוק ופנסים', 'Crash box and lamps', 'סופגת את המכה הראשונה מלפנים ומחזיקה את פנסי ה־LED.', 'Takes the first hit at the front and carries the LED lamps.', 'הדפסת PA12', 'PA12 print'],
   steering: ['היגוי', 'Steering', 'סרוו קווי: מנוע זעיר מסובב בורג, הבורג מזיז זרוע, והזרוע דוחפת את מוט ההיגוי.', 'A linear servo: a tiny motor turns a screw, the screw moves an arm, and the arm pushes the steering bar.', 'AGFRC C1.5CLS PRO, ‏1.5 גרם', 'AGFRC C1.5CLS PRO, 1.5 g'],
   front: ['מתלה קדמי', 'Front suspension', 'גשר אחד מטיטניום, ציר היגוי וקפיץ לכל צד.', 'One titanium bridge, a kingpin and a spring on each side.', 'טיטניום TC4 מודפס, פלדה, פליז', '3D-printed TC4 titanium, steel, brass'],
-  wheels: ['גלגלים', 'Wheels', 'צמיגים רכים על חישוקי 15 חישורים, מיסבים בכל ארבע הפינות.', 'Soft tyres on 15-spoke rims, with bearings at all four corners.', 'אלומיניום 6061 בהדפסת מתכת, צמיג TPU 85A', '3D-printed 6061 aluminium, TPU 85A tyres'],
+  wheels: ['גלגלים', 'Wheels', 'צמיגים רכים על חישוקי ראלי לבנים, מיסבים בכל ארבע הפינות.', 'Soft tyres on white rally rims, with bearings at all four corners.', 'אלומיניום 6061 בהדפסת מתכת, צמיג TPU 85A', '3D-printed 6061 aluminium, TPU 85A tyres'],
   plate: ['פלטת השאסי', 'Chassis plate', 'השלדה שעליה הכול מתברג. מחורצת לצלעות כדי להוריד משקל.', 'The spine everything bolts to. Cut into ribs to save weight.', 'אלומיניום 6061, ‏1.6 מ״מ, אנודייז שחור', '6061 aluminium, 1.6 mm, black anodised'],
   wires: ['חיווט', 'Wiring', 'חוטים שחורים במסלול קבוע, בלי לוח מעגלים מיוחד.', 'Black wires on a fixed route, with no special circuit board.', 'AWG 30 ו־28', '30 and 28 AWG'] }
 const ORDER = ['shell', 'camera', 'brain', 'cockpit', 'battery', 'driver', 'motor', 'pod', 'steering', 'front', 'crash', 'wheels', 'plate', 'wires']
@@ -23,7 +23,7 @@ const key = new T.DirectionalLight('#fff', 2.2); key.position.set(-90, -140, 190
 S.r.localClippingEnabled = true; const plane = new T.Plane(new T.Vector3(0, 1, 0), 100)
 ctl.minDistance = 25; ctl.maxDistance = 700; ctl.autoRotate = !calm; ctl.autoRotateSpeed = .9
 const C = [32, 0, 15], parts = []
-const floor = new T.Mesh(new T.CircleGeometry(330, 64), new T.MeshStandardMaterial({ color: '#0e1115', roughness: 1, metalness: 0, transparent: true })); floor.position.set(C[0], 0, -.15); scene.add(floor)
+const floor = new T.Mesh(new T.CircleGeometry(330, 64), new T.MeshStandardMaterial({ color: '#0e1115', roughness: 1, metalness: 0, transparent: true })); floor.position.set(C[0], 0, -.65); scene.add(floor)
 floor.material.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vq;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvq=position.xy;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vq;').replace('#include <opaque_fragment>', 'float d=length(vq*vec2(1.,1.9));outgoingLight*=mix(.18,1.,smoothstep(18.,70.,d));diffuseColor.a*=1.-smoothstep(150.,325.,length(vq));\n#include <opaque_fragment>') }
 
 const views = { hero: [[-150, -165, 85], C], side: [[32, -260, 18], C], front: [[-240, 0, 34], C], rear: [[300, -40, 60], C], top: [[32, -2, 270], C], under: [[-60, -90, -200], C] }

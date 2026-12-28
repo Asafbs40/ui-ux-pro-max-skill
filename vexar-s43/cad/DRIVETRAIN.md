@@ -15,7 +15,7 @@ Illustrations:
   -> Ø2 silver-steel rear axle (spool, no differential)                  ~2,650 rpm
   -> stock M2x3 brass hex standoffs (4.0 AF), screwed on the axle's thread, Loctite 638
   -> printed aluminium 6061 rims (hex bore, hub filed to 2.3), locked by the M2 thin hexagon nut
-  -> Ø15 tyres                                                           ≈2.1 m/s no-load, firmware cap 1.5 m/s
+  -> Ø16 tyres (Ø15 before 2026-12-28)                                   ≈2.2 m/s no-load, firmware cap 1.5 m/s
 ```
 
 ### Why a worm
