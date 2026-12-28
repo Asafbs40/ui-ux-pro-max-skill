@@ -130,6 +130,18 @@ SET = {
 }
 
 
+_GP = []
+
+
+def gill_panel():
+    """Outline of the rear quarter intake on the unrolled sheet."""
+    if not _GP:
+        c = np.array(W.WIN_Q.buffer(.017, join_style=1).segmentize(.02).exterior.coords); lo, hi = np.full(len(c), .2), np.full(len(c), 1.1)
+        for _ in range(16): m = (lo + hi) / 2; q = W.skin(c[:, 0], m, c[:, 1]) < 0; lo, hi = np.where(q, m, lo), np.where(q, hi, m)
+        _GP.extend(zip(c[:, 0], girth(np.c_[c[:, 0], lo, c[:, 1]])))
+    return _GP
+
+
 def flank(name, f):
     q = SET[name]; c = q["c"]; s = Sheet(X0, X1, G0, G1, q["body"]); vx = q["ink"]; sill = lambda k, h=.225: s.poly([(X0, 0), (X1, 0), (X1, h), (X0, h)], k)
     if name == "02_glance": s.slash(1.56, .40, VO); s.slash(1.43, .05, WH); s.slash(2.06, .10, VO); s.slash(2.28, .035, VO)
@@ -142,6 +154,7 @@ def flank(name, f):
     elif name == "09_tavrok":
         s.poly([(X0, 0), (X1, 0), (X1, .62), (2.6, .55), (1.2, .285), (X0, .255)], BL); vx = WH
         for i, w in enumerate((.17, .125, .085, .05)): x = 1.93 + i * .235; s.poly([(x, .56), (x + w, .56), (x + w + .22, 1.02), (x + w + .12, 1.25), (x + .12, 1.25), (x + .22, 1.02)], BL)
+    s.poly(gill_panel(), q["trim"])      # the gills and the bars between them are one panel in one colour
     s.put(num(q["n"], q["nc"]), (1.02, .675), h=.36, flip=f); s.put(logo(q["sp"], q["ink"], q["mark"], 300), (1.02 if name != "06_kafrelo" else .98, .385), w=.60 if q["sp"] == "LYXO" else .84 if q["sp"] == "KAFRELO" else .90, flip=f)
     s.put(vexar(vx, 1600), (3.12, .46), w=.40, flip=f); return s.out()
 

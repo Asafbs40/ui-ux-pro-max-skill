@@ -480,7 +480,8 @@ def classify(c):
     m = n_ & shapely.contains_xy(art, *uv2.T); g[m] = 5
     m = (np.abs(np.abs(c[:, 1]) - SCY) < .0875) & (c[:, 0] > SCX + .0015) & (c[:, 0] < SCX + .0555) & (c[:, 2] > SM - .0002) & (c[:, 2] < SM + SMH + .0002)
     for y_, x_, z_ in THROATS: m |= (c[:, 1] > y_[0] - .0004) & (c[:, 1] < y_[1] + .0004) & (c[:, 0] > x_[0] - .03) & (c[:, 0] < x_[1] + .0004) & (c[:, 2] > z_[0]) & (c[:, 2] < z_[1] + .0004)
-    g[m] = 3; g[g == 4] = 0      # grooves take the body colour
+    g[m] = 3; m = shapely.contains_xy(GILLS_ALL.buffer(.004), *uv["xz"].T) & (np.abs(c[:, 1]) > .30); m[m] = skin(c[m, 0], np.abs(c[m, 1]), c[m, 2]) < -.003; g[m] = 6      # the ramps of the gills lie under the skin: one colour, no scraps of the livery
+    g[g == 4] = 0      # grooves take the body colour
     return g
 
 
