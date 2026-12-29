@@ -1714,7 +1714,7 @@
     {
       "part": "body_ref",
       "note": "Shell WR1.stl (WR-1, 1999 WRC coupe type, MJF PA12)",
-      "volume_mm3": 17599.07,
+      "volume_mm3": 17550.03,
       "bbox": [
         -21.23,
         83.95,
@@ -1727,13 +1727,13 @@
     {
       "part": "body_strike_pads",
       "note": "4x \u00d84.4 x 0.5 steel strike discs bonded in the shell",
-      "volume_mm3": 75.95,
+      "volume_mm3": 75.65,
       "bbox": [
         -11.65,
         72.55,
         -16.55,
         16.55,
-        17.93,
+        17.95,
         19.3
       ]
     }
