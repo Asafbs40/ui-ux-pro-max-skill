@@ -37,7 +37,7 @@ def _(): put_car(2, 28150, 40, 0, 0, 14); drive(27750, -10); light(28500, 150)
 def _(): put_car(8, 11150, 30, 0, 0, 14); drive(10750, -20); light(11600, 250)
 # for the feed: tall pictures
 @shot("v_fall", res=TALL, amb=.45)
-def _(): put_car(5, 11360, 70, 8, -10, 7); shoot(V((1.17, .585, .13)), V((1.085, 1.06, .15)), 21, 11, rel(11360, 0, 70, 12)); light(11500, 235)
+def _(): put_car(5, 11560, 20, 8, -10, 6); shoot(V((.975, .40, .15)), V((1.065, 1.06, .135)), 27, 16, rel(11560, 0, 20, 12)); light(11560, 235)
 @shot("v_table", res=TALL, amb=.5, hs=.25)
 def _(): lap(*RACE); shoot(V((-1.7, -1.15, 1.95)), V((1.95, 1.18, .12)), 36, 20, V((1.6, 1.1, .1))); hall(); sun(V((1.5, 1.2, .1)), 230, 30, 4, 1, 260, WARM)
 @shot("v_arch", res=TALL, amb=.45)

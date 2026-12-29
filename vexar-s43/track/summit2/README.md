@@ -21,6 +21,8 @@
 **For the driver.** Every floor has its own surroundings: gorge, town, sky. Red posts on the left and blue on the right show where a sand road ends.
 **For viewers.** Places that also work in a tall 9:16 picture: the waterfall with the grandstand on top, the red arch.
 
+![driver](summit2_driver.jpg)
+![tall pictures](summit2_social.jpg)
 
 ## Checks (calculation and simulation)
 Drivers, assumed grip (tarmac 0.9, rally 0.8) and method as in `../summit/README.md`; four runs each, so small differences mean little.
