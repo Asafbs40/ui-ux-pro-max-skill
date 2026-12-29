@@ -79,8 +79,17 @@ DOME_Y = crv((-.80, .355), (-.66, .380), (-.30, .455), (-.12, .520), (.28, .590)
 # Front after the owner's picture (2026-12-28, evening): four louvred vents in the bonnet, two plain intakes behind the inner pair in place of the one wide scoop, and
 # front wings that stand up over the wheels with a crease between wing and bonnet. Vents: (x, y) corners of one side, number of slats. The inner pair starts behind the
 # magnet pads (x -.373, y .27), which need the closed skin.
-HV = [([(-.300, .412), (-.255, .530), (.090, .582), (.055, .455)], 3), ([(-.222, .145), (-.206, .328), (-.014, .354), (-.026, .145)], 2)]
-SCOOP = [(.030, .160), (.030, .332), (.140, .332), (.140, .160)]      # bonnet intakes: plain openings flush with the bonnet, no frame and nothing standing up (owner, 2026-12-29)
+# Sizes measured on the picture against the length and width of the bonnet (2026-12-29): outer vents 34 x 8 %, inner 20 x 11 %, intakes 24 x 10 %.
+HV = [([(-.300, .425), (-.252, .555), (.080, .612), (.040, .478)], 3), ([(-.222, .145), (-.206, .328), (-.019, .354), (-.031, .150)], 2)]
+# Bonnet intakes (owner's picture, 2026-12-29 evening: "they are level with the bonnet, not above it"): a dark slot in front, and behind it a floor in body colour that
+# climbs back to the bonnet. Nothing stands above the bonnet line, so the vents have no raised frame any more either. SCOOP = the open slot; RAMP: x front, x rear, y in, y out, depth.
+SCOOP, RAMP = [(.011, .160), (.025, .332), (.082, .332), (.068, .160)], (.011, .242, .160, .332, .034)
+
+
+def bonnet_ramp(x, y, grow=0.):
+    """depth of the sunk floor behind the slot; grow widens it for the inside of the shell, so the steps keep their wall"""
+    a, b, y0, y1, d = RAMP; u = x - .081 * (y - y0); sides = sst((y - y0 + grow + .004) / .018) * (1 - sst((y - y1 - grow + .014) / .018))
+    q = np.clip((b - u) / (b - a - .03), 0, 1); return d * q * q * (3 - 2 * q) ** .5 / 1.0 * sst((u - a + .004) / .008) * sides
 
 
 wing_x = lambda x: np.exp(-np.abs((x - .00) / .42) ** 2.8)      # how the wing rises and falls along the car
@@ -89,9 +98,7 @@ wing_x = lambda x: np.exp(-np.abs((x - .00) / .42) ** 2.8)      # how the wing r
 def bonnet_form(x, y):
     dome = .003 * sst((x + .90 - NOSE) / .26) * (1 - sst((y - DOME_Y(x) + .075) / .150)) * (1 - sst((x - .11) / .17))
     crown = wing_x(x) * (.086 * sst((y - .622) / .115) - .014 * np.exp(-((y - .615) / .035) ** 2))      # the wing over the wheel: steep on the bonnet side, that edge is the crease
-    rim = 0
-    for P, n in HV: q = poly_sd(x, y, P); rim = rim + .011 * np.where(q > 0, 1 - sst((q - .014) / .012), 1 - sst(-q / .005))      # a slim raised frame round each vent
-    return dome + crown + rim
+    return dome + crown
 
 
 def side_form(x, z):
@@ -155,24 +162,33 @@ _sx = float(si_x(SI_BLADE)); SI_BLADE_XZ = sg.Polygon([(_sx + .004, SI_BLADE + .
 CORNER, CORNER_R = (.080, .22, .24, .22), .11
 
 
-def skin(x, y, z, extras=True, floor=True, intake=True):
+# Front bumper after the owner's picture (2026-12-29): its upper edge dips under the grille, the face sinks softly round the side openings and the lower intake, and the
+# two lower corners step forward a little. All of it fades out before the front arch: lip, wing and bonnet are the ones from before.
+def bumper_form(y, z, grow=0.):
+    q = poly_sd(y, z, [(.500, .300), (.505, .372), (.560, .425), (.95, .425), (.95, .262), (.560, .262)]); hollow_ = .022 * (1 - sst((q - grow * .6 + .012) / .050))
+    i = poly_sd(y, z, [(-1, .263), (.350, .263), (.456, .345), (.449, .390), (-1, .390)]); foot = .016 * sst((y - .40) / .16) * (1 - sst((z - .225) / .055))
+    return np.maximum(hollow_, .012 * (1 - sst(i / .032))) * (1 - .0 * y) - foot
+
+
+def skin(x, y, z, extras=True, floor=True, intake=True, grow=0.):
     za = z; z = undown(z)
     f_up = NOSE - .868 + CORNER[0] * y ** 2 + CORNER[1] * y ** 4 + np.clip(z - .55, 0, None) * .06                        # nose with lamps and grille
     f_bu = NOSE - .950 + CORNER[0] * y ** 2 + CORNER[2] * y ** 4 + np.clip(.40 - z, 0, None) * .12                         # bumper
+    near = 1 - sst((x + .60) / .14); f_bu = f_bu + bumper_form(y, z, grow) * near
     r_up = 3.345 - .16 * y ** 2 - .33 * y ** 4 - np.clip(z - .80, 0, None) * .35
     r_bu = 3.440 - .12 * y ** 2 - .36 * y ** 4 - np.clip(.42 - z, 0, None) * .45
-    side = PLAN(x) + SECT(z) + side_form(x, z); top = HOOD(x) - DROP(x) * (y / .72) ** HOOD_FLAT(x) + np.where(x < .75, bonnet_form(x, y) * 1, 0)
+    side = PLAN(x) + SECT(z) + side_form(x, z); top = HOOD(x) - DROP(x) * (y / .72) ** HOOD_FLAT(x) + np.where(x < .75, bonnet_form(x, y) - bonnet_ramp(x, y, grow), 0)
     zz = (za - AZ_M) * np.where(za > AZ_M, 1, .75); fl = lambda r, w, ra=R_ARCH: np.clip(1 - (r - ra) / w, 0, 1.0) ** 1.6      # blistered arches
     side = side + FLARE * np.maximum(fl(np.hypot(x, zz), .46), fl(np.hypot(x - WB_REAL, zz), .30))
     up = smax(smax(f_up - x, x - r_up, .02), smax(y - side, (z - SHOULDER(x) - .100 * wing_x(x)) * .66 + (y - side) * .75, .055), .10); up = smax(up, (z - top) * .97, .036 + .039 * sst((x + .66) / .20))      # tighter edge over the lamps than along the bonnet
     bs = side + .010
-    bf = smax(smax(f_bu - x, y - bs, CORNER_R), z - (.512 - .012 * np.clip(y / .8, 0, 1)), .018); bf = np.maximum(bf, x - .02)
+    bf = smax(smax(f_bu - x, y - bs, CORNER_R), z - (.512 - .012 * np.clip(y / .8, 0, 1) - .052 * (1 - sst((y - .30) / .15))), .018); bf = np.maximum(bf, x - .02)
     br = smax(smax(x - r_bu, y - bs, .16), z - .598, .018); br = np.maximum(br, 2.5 - x)
     body = np.minimum(np.minimum(up, bf), br)
     if intake and extras: body = side_intake(x, y, z, side, body)      # before the sill, which stays whole
     rise = sst((x - 1.50) / .62); sk = smax(smax(y - (.866 + .020 * rise - np.clip(z - .20, 0, None) * (.28 - .16 * rise)), z - (.285 + .060 * rise), .034), np.maximum(.2 - x, x - 2.35), .01); body = np.minimum(body, sk)      # sill
-    lip = smax(NOSE - .980 + CORNER[0] * y ** 2 + CORNER[3] * y ** 4 - x, y - (side + .018), .07); lip = np.maximum(smax(lip, np.abs(z - .220) - .022, .012), x + .30); body = smin(body, lip, .014)
-    if floor: body = np.maximum(body, np.where(x < 0, .198, np.where(x > WB_REAL, .205 + np.clip(x - 3.05, 0, None) * .10, .185)) - z)
+    lip = smax(NOSE - .980 + CORNER[0] * y ** 2 + CORNER[3] * y ** 4 - x, y - (side + .018), .07); lip = np.maximum(smax(lip, np.abs(z - .220) - .022, .012), x + .30); body = smin(body, lip, .014 + .016 * near)
+    if floor: body = np.maximum(body, np.where(x < 0, .198 + .012 * near * (1 - sst((y - .36) / .08)), np.where(x > WB_REAL, .205 + np.clip(x - 3.05, 0, None) * .10, .185)) - z)
     zp = np.where(z > BELT, BELT + (z - BELT) / ROOF_K, z)                                                # back to the photo's height
     ws = .202 + (zp - .882) * 1.90 + (.46 + np.clip(zp - .89, 0, None) * .5) * y ** 2                      # screen
     gs = .712 - np.clip(zp - .87, -.2, None) * .36 - np.clip(zp - 1.20, 0, None) * .40 - .030 * np.clip((1.0 - x) / .8, 0, 1) ** 2 - .240 * np.clip((x - 1.75) / 1.24, 0, 1.1) ** 2      # owner's red line in the top view, 2026-12-28: the whole upper part closes towards the tail in the curve of the rear screen
@@ -212,9 +228,11 @@ B2 = lambda s: unary_union([s, sscale(s, xfact=-1, origin=(0, 0))])          # b
 Y2 = lambda s: unary_union([s, sscale(s, yfact=-1, origin=(0, 0))])          # both sides, plane (x, y)
 ring = lambda s, w=.0065: s.buffer(w).difference(s.buffer(-w))
 ys = np.linspace(-.85, .85, 41)
-GRILLE = R([(-.262, .536), (.262, .536), (.318, .646), (-.318, .646)])
-INTAKE = R([(-.385, .258), (.385, .258), (.322, .452), (-.322, .452)], .022); IND = R([(.565, .400), (.95, .400), (.95, .440), (.545, .446)])
-DUCT = R([(.580, .382), (.95, .382), (.95, .362), (.83, .325), (.72, .287), (.63, .287)], .018)
+_hex = lambda P, r_: R(P + [(-a, b) for a, b in P[::-1]], r_)
+GRILLE = _hex([(.292, .638), (.345, .545), (.290, .479)], .012)
+INTAKE = _hex([(.449, .390), (.456, .345), (.350, .263)], .014)
+DUCT = R([(.568, .384), (.735, .395), (.742, .321), (.722, .295), (.575, .285)], .016)
+PANEL = R([(.326, .648), (.628, .682), (.722, .678), (.762, .650), (.768, .580), (.762, .536), (.745, .514), (.418, .510)], .016)      # headlamp: one dark panel a side, 0.54 mm deep
 PLATE = R([(-.262, .640), (.262, .640), (.262, .765), (-.262, .765)]); DIFF = R([(-.36, .10), (.36, .10), (.36, .235), (.32, .325), (-.32, .325), (-.36, .235)], .015)
 spl = lambda *p: [tuple(q) for q in np.c_[np.linspace(0, 1, 25), np.linspace(0, 1, 25)] * 0 + np.c_[PchipInterpolator(np.linspace(0, 1, len(p)), np.array(p)[:, 0])(np.linspace(0, 1, 25)), PchipInterpolator(np.linspace(0, 1, len(p)), np.array(p)[:, 1])(np.linspace(0, 1, 25))]]
 WIN_F = R([(1.785, .902), (.735, .902)] + spl((.735, .902), (.93, 1.070), (1.09, 1.195), (1.25, 1.268), (1.45, 1.290), (1.675, 1.291)), .014); WIN_Q = R([(2.475, .902), (1.848, .902), (1.722, 1.291)] + spl((1.722, 1.291), (1.86, 1.281), (2.02, 1.228), (2.18, 1.120), (2.32, 1.015), (2.475, .902)), .014)
@@ -239,8 +257,9 @@ def lou_zone(t0, t1, grow=0.):
 # three plain round openings a side (owner, same day: "three holes instead of two"), front and rear, in the smooth skin. One LED of the chassis stands on the axis of each hole: (y, z) and radius in mm, chassis frame;
 # keep equal to LAMP_F / LAMP_R in s43v2.py (shell_check.py looks along every axis).
 LAMP_HF, LAMP_HR = [(10.4, 14.45, 1.05), (13.5, 14.45, 1.05), (16.6, 14.45, 1.05)], [(11.1, 17.8, .95), (13.9, 17.8, .95), (16.7, 17.8, .95)]
+PANEL_D, CONE = .022, (1.20, .60)      # headlamp panel: depth; each lamp opens forward like a small reflector: radius at the panel face, length of the cone (mm)
 holes = lambda L: unary_union([sg.Point(k * y / S, z / S).buffer(r / S, 48) for y, z, r in L for k in (1, -1)])
-CUTS = [("grille", "yz", GRILLE, FR, .040), ("intake", "yz", INTAKE, FR, .060), ("cheek", "yz", B2(L([(.385, .478), (.325, .25)], .008)), FR, .011),
+CUTS = [("grille", "yz", GRILLE, FR, .040), ("intake", "yz", INTAKE, FR, .060), ("panel", "yz", B2(PANEL), (-1.2, -.50), PANEL_D),
         ("duct", "yz", B2(DUCT), (-1.2, -.605), .045), ("shelf", "yz", B2(sg.box(.35, .491, .95, .503)), FR, .008),
         ("diff", "yz", DIFF, RE, .038), ("side_glass", "xz", WIN_F, None, .010), ("screen", "yz", SCREEN, (.27, 1.35), .010),
         ("door", "xz", L(DOOR), None, .010), ("crease", "xz", sg.box(.53, .514, 2.12, .525), None, .008), ("handle", "xz", ring(R([(1.60, .742), (1.755, .742), (1.755, .780), (1.60, .780)], .015), .005), None, .010),
@@ -250,10 +269,10 @@ CUTS = [("grille", "yz", GRILLE, FR, .040), ("intake", "yz", INTAKE, FR, .060), 
 # Owner 2026-12-24: no emphasised lines. The panel-gap, crease and divider grooves are not cut any more; the windows, openings and emblems stay.
 _low = lambda sh, i: shapely.transform(sh.segmentize(.02), lambda c: np.c_[c[:, 0], down(c[:, 1])])
 CUTS = [(n, pl, _low(sh, 1) if pl in ("yz", "xz") else sh, tuple(map(float, down(np.array(rg)))) if pl == "xy" else rg, d) for n, pl, sh, rg, d in CUTS]
-DUCT, DIFF, INTAKE = (_low(q, 1) for q in (DUCT, DIFF, INTAKE))
+DUCT, DIFF, INTAKE, GRILLE = (_low(q, 1) for q in (DUCT, DIFF, INTAKE, GRILLE))
 CUTS = [c for c in CUTS if c[0] not in ("cheek", "shelf", "door", "crease", "handle", "sill", "bonnet", "bonnet_f", "boot_s", "boot_f")]
 OPEN = ("duct", "diff")               # open right through: air for the motor (the light leaves through the lamp holes since 2026-12-28)
-BLACK = ("grille", "intake", "duct", "diff")
+BLACK = ("grille", "intake", "duct", "diff", "panel")
 CARBON = ("trim",)          # thin dark trim, colour only
 
 
@@ -288,14 +307,27 @@ def logo(W=None, C=None, bar=None, gap=None):
 # Rear emblem (owner 2026-12-24: "it sits badly, and make it a size that is clear in 3D printing"): on the flat face between the tail lamps, no longer over the
 # rounded edge of the boot lid. 8.1 x 5.4 mm, main stroke
 # 0.66 mm (was 0.42), gaps 0.42 mm, 0.6 mm proud. Only the outer swoosh runs down to 0.4 mm at its two tips. Thicker strokes would swallow the V.
-REAR_W, REAR_BAR, REAR_GAP = 7.8 / S, .56 / S, .52 / S
-REAR_H, REAR_C, REAR_UP, REAR_N = .60 / S, np.array([3.320, 0, .731]), np.array([0, 0, 1.]), np.array([1., 0, 0])
+REAR_W, REAR_BAR, REAR_GAP = 6.0 / S, .50 / S, .44 / S      # 2026-12-29, the owner's picture: smaller emblem with the name under it
+REAR_H, REAR_C, REAR_UP, REAR_N = .60 / S, np.array([3.320, 0, .770]), np.array([0, 0, 1.]), np.array([1., 0, 0])
 
 
 def rear_art():
     """(y, up) polygons, mirrored against the front one: seen from behind y runs to the right."""
     from shapely.affinity import affine_transform
-    return affine_transform(unary_union([g.buffer(.05 / S, 12) for g in logo(REAR_W, (0, 0), REAR_BAR, REAR_GAP).values()]), [-1, 0, 0, 1, 0, 0])
+    return unary_union([affine_transform(unary_union([g.buffer(.05 / S, 12) for g in logo(REAR_W, (0, .021), REAR_BAR, REAR_GAP).values()]), [-1, 0, 0, 1, 0, 0]), word_art()])
+
+
+WORD_Z, WORD_H, WORD_LW, WORD_BAR = .653 - .770, 1.62 / S, 1.72 / S, .36 / S      # name plate: centre under the emblem, letter height and width, stroke
+
+
+def word_art():
+    """VEXAR in the slant of the brand wordmark, drawn as even strokes so that every one of them prints."""
+    b = WORD_BAR; h, w = WORD_H - b, WORD_LW - b; T = {"V": [[(0, h), (w * .5, 0), (w, h)]], "E": [[(w, h), (0, h), (0, 0), (w, 0)], [(0, h / 2), (w * .9, h / 2)]], "X": [[(0, 0), (w, h)], [(0, h), (w, 0)]],
+         "A": [[(0, 0), (w * .5, h), (w, 0)]], "R": [[(0, 0), (0, h), (w * .82, h), (w, h * .82), (w, h * .60), (w * .82, h * .42), (0, h * .42)], [(w * .50, h * .42), (w, 0)]]}
+    out = []; step = WORD_LW + .42 / S
+    for i, c in enumerate("VEXAR"):
+        g = unary_union([sg.LineString(q).buffer(b / 2, cap_style=2, join_style=2) for q in T[c]]).intersection(sg.box(-1, -b / 2, 1, h + b / 2)); out.append(shapely.transform(g, lambda q, i=i: np.c_[q[:, 0] + (i - 2) * step - w / 2 + (q[:, 1] - h / 2) * .20, q[:, 1] - h / 2 + WORD_Z]))
+    return unary_union(out)
 
 
 def rear_prism():
@@ -332,8 +364,8 @@ def grid(h):
     s = h / S; x = np.arange(-1.02, 3.50, s); n = int(np.ceil(.95 / s)); y = (np.arange(-n, n) + .5) * s; z = np.arange(.10, 1.44, s); return x, y, z
 
 
-def sample(ax, extras=True, floor=True, intake=True):
-    x, y, z = ax; h = len(y) // 2; F = np.concatenate([skin(x[a:a + 60, None, None], y[None, h:, None], z[None, None, :], extras, floor, intake).astype(np.float32) for a in range(0, len(x), 60)]); return np.concatenate([F[:, ::-1], F], 1)
+def sample(ax, extras=True, floor=True, intake=True, grow=0.):
+    x, y, z = ax; h = len(y) // 2; F = np.concatenate([skin(x[a:a + 60, None, None], y[None, h:, None], z[None, None, :], extras, floor, intake, grow).astype(np.float32) for a in range(0, len(x), 60)]); return np.concatenate([F[:, ::-1], F], 1)
 
 
 def outer(ax):
@@ -353,19 +385,36 @@ def outer(ax):
     for d, cs in cut.items(): body = body - (m3.Manifold.batch_boolean(cs, m3.OpType.Add) - iso(G + d, ax))
     body = body - prism(si_slot(), "xz", .60, 1.0) - prism(si_slot(), "xz", -1.0, -.60)
     body = body + si_solids(ax)
-    body = body + nose_bars()
+    body = body - lamp_cones(G, ax) + nose_mesh(G, ax)
     body = body + (iso(G - REAR_H, ax) ^ rear_prism())
     return body, F, G
 
 
-def nose_bars():
-    """One bar across the grille, two across the lower intake, and the emblem on its carrier plate standing on those two. All 1.0 mm thick with open
-    gaps of 0.8 mm or more. (Until 2026-12-28 there were three bars 0.4 apart in front of a closed wall.)"""
-    sl = []
-    for zc, w, x0 in [(.591, .30, NOSE - .838), (.297, .40, NOSE - .918), (.376, .40, NOSE - .918)]:
-        sl.append(prism(sg.Polygon([(x0 + .10 * y * y, y) for y in np.linspace(-w, w, 21)] + [(x0 + .055 + .10 * y * y, y) for y in np.linspace(w, -w, 21)]), "xy", zc - .0208, zc + .0208))
-    bars = m3.Manifold.batch_boolean(sl, m3.OpType.Add) ^ (prism(GRILLE.buffer(.004), "yz", *FR) + prism(INTAKE.buffer(.004), "yz", *FR))
-    return bars + prism(badge(), "yz", PLATE_X, NOSE - .835) + prism(unary_union(list(logo().values())), "yz", LOGO_X, NOSE - .850)
+# Honeycomb in grille and lower intake (owner's picture, 2026-12-29; the emblem that stood in the intake is gone with it). It lies 0.7 mm behind the skin and follows it.
+CELL, STRUT, MESH_T = 1.50 / S, 1.06 / S, 1.10 / S      # clear width of a cell, plastic between two cells, thickness: JLC's least hole and wall. Two full rows in each opening
+
+
+def mesh_art():
+    """plane (y, z): the honeycomb bars inside both openings"""
+    p = CELL + STRUT; r_ = CELL / 3 ** .5; out = []
+    for O in (GRILLE, INTAKE):
+        b = O.bounds; zc = (b[1] + b[3]) / 2; h = [sg.Polygon([(a + r_ * np.sin(t), zc + (k + .5) * p * 3 ** .5 / 2 + r_ * np.cos(t)) for t in np.arange(6) * np.pi / 3]) for k in range(-3, 3) for i in range(-12, 13) for a in [(i + .5 * (k % 2)) * p]]
+        out.append(O.buffer(.030).difference(unary_union(h)))
+    return unary_union(out)
+
+
+def nose_mesh(Gi, ax): return prism(mesh_art(), "yz", -.95, -.55) ^ (iso(Gi + .028, ax) - iso(Gi + .028 + MESH_T, ax))
+
+
+def lamp_cones(ax_G, ax):
+    """The front lamps open forward: seen from in front each LED sits in a small white bowl."""
+    out = m3.Manifold(); x = ax[0]
+    for y, z, r in LAMP_HF:
+        for k in (1, -1):
+            col = ax_G[:, np.argmin(abs(ax[1] - k * y / S)), np.argmin(abs(ax[2] - z / S))]; xf = float(np.interp(0, -(col[:np.argmax(col < -.03) + 1] + PANEL_D), x[:np.argmax(col < -.03) + 1]))
+            R1, h = CONE[0] / S, CONE[1] / S; c = m3.Manifold.cylinder(h + .001, r / S, R1 + .0002, 64) + m3.Manifold.cylinder(.05, R1, R1, 64).translate([0, 0, h])      # along -x from the bottom of the cone
+            out = out + c.transform([[0, 0, -1, xf + h], [0, 1, 0, k * y / S], [1, 0, 0, z / S]])
+    return out
 
 
 # Every intake is a real opening (owner, 2026-12-28: "I want all the intake holes to be real"). Grille, lower intake and the two bonnet intakes go straight through.
@@ -462,8 +511,9 @@ def classify(c):
     for n, pl, sh, rg, d in CUTS:
         w = c[:, dict(yz=0, xz=1, xy=2)[pl]]; m = shapely.contains_xy(sh.buffer(.0004), *uv[pl].T) & ((w > rg[0] - .001) & (w < rg[1] + .001) if rg else np.abs(w) > .40)
         g[m] = np.where(g[m] == 1, 1, 6) if n in CARBON else 1 if "glass" in n or n == "screen" else 3 if n in BLACK else 4
-    m = shapely.contains_xy(badge().buffer(.0004), *uv["yz"].T) & (c[:, 0] < NOSE - .834) & (c[:, 0] > PLATE_X - .0006); g[m] = 3
-    m = shapely.contains_xy(unary_union(list(logo().values())).buffer(.0003), *uv["yz"].T) & (c[:, 0] < PLATE_X - .0004); g[m] = 5
+    m = np.any([np.hypot(np.abs(c[:, 1]) - y / S, c[:, 2] - z / S) < CONE[0] / S + .0008 for y, z, r in LAMP_HF], 0) & (c[:, 0] < -.50); m[m] = skin(c[m, 0], np.abs(c[m, 1]), c[m, 2]) < -.0232; g[m] = 7      # the bowls of the lamps stay white
+    m = shapely.contains_xy(unary_union([shapely.transform(v, lambda q, k=k: q * (1, k)) for v in VENTS[:2] for k in (1, -1)]).buffer(.002), *uv["xy"].T) & (c[:, 2] > .74) & (c[:, 0] < .2); m[m] = skin(c[m, 0], np.abs(c[m, 1]), c[m, 2]) < -.004; g[m] = 3      # dark slats, level with the bonnet
+    m = shapely.contains_xy(unary_union([shapely.transform(VENTS[2], lambda q, k=k: q * (1, k)) for k in (1, -1)]).buffer(.003), *uv["xy"].T) & (c[:, 2] > .74); m[m] = skin(c[m, 0], np.abs(c[m, 1]), c[m, 2]) < -.003; g[m] = 3      # the slot in front of each ramp
     m = shapely.contains_xy(unary_union([SI_FRAME, SI_BLADE_XZ]).buffer(.0004), *uv["xz"].T) & (np.abs(c[:, 1]) > .70); g[m] = 6
     m = shapely.contains_xy(si_slot().buffer(.0004), *uv["xz"].T) & (np.abs(c[:, 1]) > .55); g[m] = 3
     m = shapely.contains_xy(lou_zone(1 / LOU_N, 1).buffer(.001), *uv["xy"].T) & (c[:, 2] > .88) & (c[:, 0] > 2.1); g[m] = 6      # the first slat runs flush out of the roof and keeps its paint
@@ -528,11 +578,13 @@ def sockets(T, Gi, ax):
 
 def hollow(body, G, ax, files):
     from scipy.spatial import cKDTree
-    Gi = np.maximum(true_dist(sample(ax, floor=False), ax), true_dist(sample(ax, floor=False, intake=False), ax)); w = WALL / S; x, y, z = ax      # the cavity ignores the intake pods: their lips stay solid
+    w = WALL / S; x, y, z = ax; Go = true_dist(sample(ax, floor=False), ax); Gi = np.maximum.reduce([Go, true_dist(sample(ax, floor=False, grow=w), ax), true_dist(sample(ax, floor=False, intake=False), ax)])      # the cavity ignores the intake pods: their lips stay solid
     cav = iso(Gi + w, ax)
-    deep = {.010: [], .014: [], .040: [], .060: []}
+    deep = {.010: [], .014: [], .040: [], .060: [], PANEL_D: []}
     for n, pl, sh, rg, d in CUTS:
-        if n in BLACK and n not in OPEN: deep[d].append(prism(sh.buffer(w), pl, *((rg[0], NOSE - .72) if rg == FR else rg)))      # backs of grille and intake only: further aft it would leave a thin shelf under the bonnet
+        if n == "panel":      # solid behind the lamp panels, clear of the bonnet: no thin shelf under it
+            q = sh.buffer(w).intersection(sg.box(-1, 0, 1, .698)); deep[d] += [prism(q.intersection(sg.box(-.62, 0, .62, 1)), pl, -1.2, NOSE - .73), prism(q.difference(sg.box(-.62, 0, .62, 1)), pl, -1.2, -.545)]
+        elif n in BLACK and n not in OPEN: deep[d].append(prism(sh.buffer(w), pl, *((rg[0], NOSE - .72) if rg == FR else rg)))      # backs of grille and intake only: further aft it would leave a thin shelf under the bonnet
     for d, cs in deep.items():
         if cs: cav = cav - (m3.Manifold.batch_boolean(cs, m3.OpType.Add) - iso(Gi + d + w, ax))
     if files:                                       # pockets where the chassis comes close to the skin
@@ -551,8 +603,8 @@ def hollow(body, G, ax, files):
     cav = cav + ((prism(burr, "xz", .55, .750) + prism(burr, "xz", -.750, -.55)) ^ iso(Gi + 1.03 / S, ax))
     leaf = burr.intersection(sg.box(0, 0, 4, SI_TOP + .006)); cav = cav + prism(leaf, "xz", .55, .750) + prism(leaf, "xz", -.750, -.55)      # behind the slot nothing may hang
     air = sorted(cav.decompose(), key=lambda q: -q.volume()); print("closed voids dropped (trapped powder):", len(air) - 1, [round(q.volume() * S ** 3, 2) for q in air[1:]]); cav = air[0]
-    out = body - cav - prism(holes(LAMP_HF), "yz", -.90, -.45) - prism(holes(LAMP_HR), "yz", 2.95, 3.6) - openings() - screen_cut() - prism(B2(DUCT), "yz", -.90, -.56) - prism(DIFF, "yz", 3.15, 3.6) - prism(si_slot(), "xz", .60, 1.0) - prism(si_slot(), "xz", -1.0, -.60)      # windscreen open for the camera
-    added = nose_bars() + vent_slats(Gi, ax) + fend_ramps(Gi, ax) + louvres(Gi, ax)
+    out = body - cav - prism(holes(LAMP_HF), "yz", -.90, -.45) - prism(holes(LAMP_HR), "yz", 2.95, 3.6) - lamp_cones(Go, ax) - openings() - screen_cut() - prism(B2(DUCT), "yz", -.90, -.56) - prism(DIFF, "yz", 3.15, 3.6) - prism(si_slot(), "xz", .60, 1.0) - prism(si_slot(), "xz", -1.0, -.60)      # windscreen open for the camera
+    added = nose_mesh(Gi, ax) + vent_slats(Gi, ax) + fend_ramps(Gi, ax) + louvres(Gi, ax)
     pads = prism(unary_union([sg.Point(PAD_F[0] / S, k * PAD_F[1] / S).buffer(2.2 / S, 32) for k in (1, -1)]), "xy", PAD_F[2] / S, .95) + prism(unary_union([sg.Point(PAD[0] / S, k * PAD[1] / S).buffer(2.9 / S, 32) for k in (1, -1)]), "xy", PAD[2] / S, .95)     # rear strike pads hang under the boot lid
     added = added + (pads ^ iso(Gi + .3 / S, ax))
     if files: added = added - iso(air_, ax)      # slats, gills and pads keep the same distance from the chassis as the pockets

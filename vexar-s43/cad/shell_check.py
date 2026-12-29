@@ -38,7 +38,7 @@ res, ok = {"stl": os.path.basename(a.stl), "wb": m.WB}, True
 def put(key, value, passed=None, note=""):
     global ok
     res[key] = {"value": value, "result": "INFO" if passed is None else ("PASS" if passed else "FAIL"), "note": note}
-    if passed is False:
+    if passed is not None and not passed:      # numpy booleans too: until 2026-12-29 "is False" let them through
         ok = False
     print("%-10s %-5s %s %s" % (key, res[key]["result"], value, note))
 

@@ -57,7 +57,7 @@ def paint():
 
 
 d = np.load(os.path.join(wd, "shell.npz")); me = bpy.data.meshes.new("shell"); me.from_pydata(d["v"].tolist(), [], d["f"].tolist())
-for q in (paint(), mat("glass", "#0b0d0f", .04, 0, 1), mat("lens", "#3a3e43", .10, .2, 1), mat("dark", "#0d0e10", .55), mat("line", "#222427", .5), mat("emblem", LV["em"] if LIV else "#e6e8ea", .25, 0 if LIV else .6), mat("carbon", LV["trim"] if LIV else "#141618", .28, .1, 1), mat("sig", "#f4f6f8", .3)): me.materials.append(q)
+for q in (paint(), mat("glass", "#0b0d0f", .04, 0, 1), mat("lens", "#3a3e43", .10, .2, 1), mat("dark", "#0d0e10", .55), mat("line", "#222427", .5), mat("emblem", LV["em"] if LIV else "#33373c", .30), mat("carbon", LV["trim"] if LIV else "#141618", .28, .1, 1), mat("sig", "#f4f6f8", .3)): me.materials.append(q)
 me.polygons.foreach_set("material_index", d["g"]); me.polygons.foreach_set("use_smooth", [True] * len(d["f"])); LIV and me.uv_layers.new(name="liv").data.foreach_set("uv", np.load(os.path.join(os.path.dirname(LIV), "uv.npy")).ravel()); me.normals_split_custom_set(d["n"].reshape(-1, 3).tolist()); sc.collection.objects.link(bpy.data.objects.new("shell", me)); mats = {}
 for n, vv, ff, c in pickle.load(open(os.path.join(wd, "chassis.pkl"), "rb")):
     if n.startswith(("mag_", "magnet")): continue
@@ -86,7 +86,7 @@ VIEW = dict(plan=((1.24, 0, 16), (1.24, .0001, 0), 24, (1700, 860)), hero=((-4.7
             front=((-8.5, -.6, 1.2), (0, 0, .62), 14.5, (1200, 800)), top=((-3.6, -.9, 4.4), (.25, 0, .8), 20, (1400, 900)), wheel=((-3.3, -2.9, .95), (.35, -.8, .52), 44, (1500, 900)), wheelr=((5.4, -3.3, 1.05), (2.30, -.8, .54), 44, (1500, 900)), intake=((-.6, -4.6, 1.35), (1.95, -.8, .56), 17, (1200, 900)))
 # eight-view sheet (sheet8.py): same distance and lens for the four elevations; walls and floor that stand between car and camera are hidden
 VIEW.update(s_front=((-9.6, 0, 1.0), (0, 0, .60), 17.5, (1200, 800)), s_rear=((12.1, 0, 1.0), (2.5, 0, .60), 17.5, (1200, 800)), s_left=((1.24, -10.4, 1.0), (1.24, 0, .60), 26, (1200, 800)), s_right=((1.24, 10.4, 1.0), (1.24, 0, .60), 26, (1200, 800)),
-            s_q=((-5.6, -5.9, 2.5), (1.15, 0, .50), 30, (1200, 800)), s_qr=((8.1, 5.9, 2.5), (1.35, 0, .50), 30, (1200, 800)), s_top=((1.24, 0, 12), (1.24, .0001, 0), 23, (1200, 800)), s_fend=((-1.6, -4.4, 2.6), (.25, -.7, .66), 17, (1200, 800)), s_under=((1.24, 0, -12), (1.24, .0001, 0), 23, (1200, 800)))
+            s_q=((-5.6, -5.9, 2.5), (1.15, 0, .50), 30, (1200, 800)), s_qr=((8.1, 5.9, 2.5), (1.35, 0, .50), 30, (1200, 800)), s_top=((1.24, 0, 12), (1.24, .0001, 0), 23, (1200, 800)), s_fend=((-1.6, -4.4, 2.6), (.25, -.7, .66), 17, (1200, 800)), s_nose=((-4.2, -2.6, 2.1), (-.35, 0, .62), 19, (1200, 800)), s_bon=((-2.6, -.5, 3.9), (.0, 0, .86), 17, (1200, 800)), s_under=((1.24, 0, -12), (1.24, .0001, 0), 23, (1200, 800)))
 planes = {o.location.y > 10 and o.location.z == 5 and "yp" or "": o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("Plane")}
 if any(s.startswith("s_") for s in shots.split(",")):
     bpy.ops.mesh.primitive_plane_add(size=30, location=(1, -11, 5), rotation=(math.pi / 2, 0, 0)); yn = bpy.context.object; yn.data.materials.append(wl); flo = next(o for o in bpy.data.objects if o.type == "MESH" and o.data.materials and o.data.materials[0] == fl)
@@ -96,6 +96,6 @@ if any(s.startswith("s_") for s in shots.split(",")):
     if "s_under" in shots:
         for q in under: strip(q, (1.2, 0, 0), 6.0, .8, 130)
 for s in shots.split(","):
-    if s.startswith("s_"): planes["yp"].hide_render = s in ("s_right", "s_qr"); yn.hide_render = s in ("s_left", "s_q", "s_fend"); flo.hide_render = s == "s_under"
+    if s.startswith("s_"): planes["yp"].hide_render = s in ("s_right", "s_qr"); yn.hide_render = s in ("s_left", "s_q", "s_fend", "s_nose"); flo.hide_render = s == "s_under"
     at, to, fv, rs = VIEW[s]; co.location = at; co.rotation_euler = (V(to) - V(at)).to_track_quat("-Z", "Y").to_euler(); cam.angle = math.radians(fv)
     sc.render.resolution_x, sc.render.resolution_y = (int(q * K) for q in rs); sc.render.image_settings.file_format = "PNG"; sc.render.filepath = f"{out}_{s}.png"; bpy.ops.render.render(write_still=True)
