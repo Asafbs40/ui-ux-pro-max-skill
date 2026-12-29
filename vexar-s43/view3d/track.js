@@ -1,4 +1,4 @@
-import { T, META as M, geo, stage, ui, el, t, h2, row, btn, slider, calm } from './core.js'
+import { T, META as M, geo, stage, ui, el, t, h2, row, btn, slider, calm, skins } from './core.js'
 const st = { cut: 700, rail: true, nature: true, city: true, logos: true, pins: innerWidth > 760, sel: null, ride: false, speed: 1 }
 const S = stage({ near: 6, far: 42000, exposure: 1.0, env: .42 }), { scene, cam, ctl } = S
 S.r.localClippingEnabled = true; const plane = new T.Plane(new T.Vector3(0, 0, -1), 700), G = {}, D2 = Math.PI / 180
