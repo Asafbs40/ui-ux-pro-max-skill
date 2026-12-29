@@ -12,16 +12,16 @@ def room(x, y, w, d, rot=0., gap=22., n=7):
     i, j = np.round(py / g).astype(int), np.round(px / g).astype(int); return 0 if dl[i, j].min() < gap else float(cap[i, j].min())
 USED = []
 def taken(x, y, r): return any(abs(x - u[0]) < u[2] + r and abs(y - u[1]) < u[3] + r for u in USED)
-L_, a_, _ = max(best['arch'], key=lambda q: q[0] - 900 * q[2] - 1.5 * abs(q[1] + q[0] / 2 - 15250)); print('@arch', L_, a_); arch(a_, a_ + L_, .235 * L_)(); L_, a_, _ = max(best['susp'], key=lambda q: q[0] - 900 * q[2] - 1.2 * abs(q[1] + q[0] / 2 - 20250)); print('@susp', L_, a_); suspension(a_, a_ + L_, 260, 215, 40)()
+L_, a_, _ = max(best['arch'], key=lambda q: q[0] - 900 * q[2] - 1.5 * abs(q[1] + q[0] / 2 - 24650)); print('@arch', L_, a_); arch(a_, a_ + L_, .21 * L_)(); L_, a_, _ = max(best['susp'], key=lambda q: q[0] - 900 * q[2] - 1.2 * abs(q[1] + q[0] / 2 - 28350)); print('@susp', L_, a_); suspension(a_, a_ + L_, 260, 215, 40)()
 
 
 # ---- water
 mat("water", "#dfeef2", .12, alpha=.55, coat=1.); mat("foam", "#f4f8f8", .7, alpha=.85); mat("pool", "#0f4a50", .03, coat=1.); mat("wet", "#5a2f20", .15)
-ys = np.arange(1440, 1102, -3.); zs = np.array([hz(MX + 9 * math.sin(y / 23), y) for y in ys]); zs = np.minimum.accumulate(zs + 0.); wr = np.random.default_rng(9)
+ys = np.arange(1379, 1041, -3.); zs = np.array([hz(MX + 9 * math.sin(y / 23), y) for y in ys]); zs = np.minimum.accumulate(zs + 0.); wr = np.random.default_rng(9)
 for j in range(26):      # thin sheets, one in front of the other; the streaks are in the material
     o = wr.normal(0, 9); w = wr.uniform(4, 11); lift = wr.uniform(1.2, 6); spread_ = 1 + .8 * ss(280 - zs, 0, 280); xs = MX + 9 * np.sin(ys / 23) + o * spread_ + gf(wr.normal(0, 1, len(ys)), 5) * 5; wid = w * spread_ * (1 + .3 * gf(wr.normal(0, 1, len(ys)), 4)); y0 = ys - lift; z_ = zs + lift * .6; v = np.r_[np.c_[xs - wid / 2, y0, z_], np.c_[xs + wid / 2, y0 - wr.uniform(-1, 1), z_ + .3]]; n = len(ys); mesh("water", v, [(a, a + 1, n + a + 1, n + a) for a in range(n - 1)], B["water" if j % 3 else "foam"], True)
 th = np.linspace(0, 2 * math.pi, 73)[:-1]; pz = 9.; mesh("water_pool", [(POOL[0] + 1.18 * POOL[2] * math.cos(a), POOL[1] + 1.18 * POOL[3] * math.sin(a), pz) for a in th], [tuple(range(72))], B["pool"])
-for _ in range(160): a = wr.uniform(0, math.pi); r = abs(wr.normal(0, 14)); A.tube((MX + r * math.cos(a) * 1.8, 1116 - r * math.sin(a) * .6, pz - 1), (MX + r * math.cos(a) * 1.8, 1116 - r * math.sin(a) * .6, pz + wr.uniform(.4, 3)), wr.uniform(1, 3.5), .6, "foam", 7)
+for _ in range(160): a = wr.uniform(0, math.pi); r = abs(wr.normal(0, 14)); A.tube((MX + r * math.cos(a) * 1.8, 1055 - r * math.sin(a) * .6, pz - 1), (MX + r * math.cos(a) * 1.8, 1055 - r * math.sin(a) * .6, pz + wr.uniform(.4, 3)), wr.uniform(1, 3.5), .6, "foam", 7)
 
 
 # ---- people, stands, pit building
@@ -50,29 +50,29 @@ def flag(x, y, z, h, m, d=0.):
     for j in range(n + 1): u = j / n; o = 5 * u * math.sin(6.5 * u + x); v += [(x + c * w * u - s * o, y + s * w * u + c * o, z + h - 26 - 4 * u), (x + c * w * u - s * o, y + s * w * u + c * o, z + h - 1 - 4 * u)]
     for j in range(n): f.append((2 * j, 2 * j + 2, 2 * j + 3, 2 * j + 1)); uv += [(j / n, 0), ((j + 1) / n, 0), ((j + 1) / n, 1), (j / n, 1)]
     A.add(v, f, m, uv)
-def fit(xr, yr, w, d, gap=16.):      # the free place nearest to the middle of a window
+def fit(xr, yr, w, d, gap=16., hmin=900):      # the free place nearest to the middle of a window
     best_ = None
     for x in np.arange(*xr, 10.):
         for y in np.arange(*yr, 10.):
             h = room(x, y, w, d, 0, gap)
-            if h > 150 and (best_ is None or abs(x - sum(xr) / 2) + 2 * abs(y - sum(yr) / 2) < best_[2]): best_ = (x, y, abs(x - sum(xr) / 2) + 2 * abs(y - sum(yr) / 2))
+            if h > hmin and (best_ is None or abs(x - sum(xr) / 2) + 2 * abs(y - sum(yr) / 2) < best_[2]): best_ = (x, y, abs(x - sum(xr) / 2) + 2 * abs(y - sum(yr) / 2))
     return best_
-g1 = next((q for q in ((L, r, fit((3700, 5000), (1300, 1560), L, r * 17 + 12)) for L, r in ((520, 6), (440, 5), (360, 5), (300, 4), (240, 3))) if q[2]), None); print("@stand paddock", g1)
-if g1: A.box((*g1[2][:2], 48), (g1[0] + 10, g1[1] * 17 + 14, 96), 'conc_dark'); stand(g1[2][0], g1[2][1], 96, -90, g1[0], g1[1])
-g2 = next((q for q in ((L, w, fit((3700, 5000), (980, 1250), L, w)) for L, w in ((430, 90), (360, 80), (300, 70), (240, 60))) if q[2]), None); print("@pit", g2)
+g1 = next((q for q in ((L, r, fit((3560, 5000), (1480, 1700), L, r * 17 + 12)) for L, r in ((520, 6), (440, 5), (360, 5), (300, 4), (240, 3))) if q[2]), None); print("@stand paddock", g1)
+if g1: A.box((*g1[2][:2], 48), (g1[0] + 10, g1[1] * 17 + 14, 96), 'conc_dark'); stand(g1[2][0], g1[2][1], 96, 90, g1[0], g1[1])
+g2 = next((q for q in ((L, w, fit((3700, 5300), (950, 1130), L, w)) for L, w in ((430, 90), (360, 80), (300, 70), (240, 60))) if q[2]), None); print("@pit", g2)
 if g2:
     L, w, (x, y, _) = g2; n = int(L // 54); A.box((x, y, 32), (L, w, 3), "conc_dark"); A.box((x, y + w / 2 - 2, 32), (L, 4, 64), "white_m"); A.box((x, y - 4, 66), (L + 16, w + 22, 5), "white_m"); A.box((x, y + 4, 90), (L, w - 26, 44), "glass_dark"); A.box((x, y, 114), (L + 14, w + 14, 5), "white_m"); A.box((x, y + w / 2 - 6, 34), (L - 6, 2, 50), "room_lit")
     for j in range(n + 1): A.box((x - L / 2 + j * L / n, y, 34), (4, w, 62), "white_m"); A.box((x - L / 2 + j * L / n, y - (w - 26) / 2 + 4, 90), (2.5, 3, 44), "steel")
     for j in range(n):
         cx = x - L / 2 + (j + .5) * L / n; A.box((cx, y, 62), (L / n - 14, 30, 1.5), "lamp_w"); A.box((cx, y + w / 2 - 12, 14), (L / n - 16, 12, 20), "cloth%d" % (j * 3 % 10)); [person((cx + rng.uniform(-16, 16), y + rng.uniform(-w / 2, 8), 3), rng.uniform(-2.5, -.6)) for _ in range(rng.integers(1, 4))]
     board((x, y - w / 2 - 12, 66.5), L * .6, 11, -90, "scr_volt", False); board((x, y, 142), 230, 50, -90, "scr_big"); USED.append((x, y, L / 2 + 12, w / 2 + 14)); [person((x + rng.uniform(-L / 2, L / 2), y - w / 2 + rng.uniform(-4, 6), 116), -math.pi / 2 + rng.uniform(-.5, .5)) for _ in range(16)]
-for L, r in ((480, 4), (400, 4), (320, 3)):
-    q = fit((40, 90), (800, 1500), r * 17 + 14, L, 14)
+for L, r in ((300, 4), (260, 4), (220, 3), (180, 3)):
+    q = fit((60, 330), (60, 330), r * 17 + 14, L, 14)
     if q: stand(q[0], q[1], max(2, hz(q[0], q[1])), 0, L, r, True, .85, "scr_volt"); print("@stand finish", q, L, r); break
-tx, ty = 1800, 1330; w = 11; tz = float(np.percentile(H[int(ty / g) - w:int(ty / g) + w, int(tx / g) - 24:int(tx / g) + 24], 80)); print("@mesa top", tz); A.box((tx, ty, tz - 18), (270, 90, 40), "conc_dark"); stand(tx, ty, tz, -90, 250, 4, True)
-for j, x in enumerate(np.linspace(1400, 1960, 9)): z = hz(x, 1440); z > 150 and flag(x, 1440, z, 105, ("flag_v", "flag_b", "flag_w")[j % 3], .2)
-board((2110, 1380, hz(2110, 1380) + 78), 300, 130, -100, "scr_big"); [A.tube((2110 + s_ * 90, 1384, hz(2110, 1380) - 40), (2110 + s_ * 90, 1384, hz(2110, 1380) + 20), 4, 4, "steel", 10) for s_ in (-1, 1)]
-if g1: [flag(g1[2][0] - g1[0] / 2 + 12 + j * (g1[0] - 24) / 6, g1[2][1] + g1[1] * 8.5, 96 + g1[1] * 10 + 60, 62, ("flag_b", "flag_w", "flag_v")[j % 3], .3) for j in range(7)]
+tx, ty = 1235, 1290; w = 11; tz = float(np.percentile(H[int(ty / g) - w:int(ty / g) + w, int(tx / g) - 24:int(tx / g) + 24], 80)); print("@mesa top", tz); A.box((tx, ty, tz - 18), (240, 90, 40), "conc_dark"); stand(tx, ty, tz, -90, 220, 4, True)
+for j, x in enumerate(np.linspace(900, 1370, 8)): z = hz(x, 1520); z > 150 and flag(x, 1520, z, 105, ("flag_v", "flag_b", "flag_w")[j % 3], .2)
+board((1000, 1450, hz(1000, 1450) + 78), 300, 130, -100, "scr_big"); [A.tube((1000 + s_ * 90, 1454, hz(1000, 1450) - 40), (1000 + s_ * 90, 1454, hz(1000, 1450) + 20), 4, 4, "steel", 10) for s_ in (-1, 1)]
+if g1: [flag(g1[2][0] - g1[0] / 2 + 12 + j * (g1[0] - 24) / 6, g1[2][1] - g1[1] * 8.5, 96 + g1[1] * 10 + 60, 62, ("flag_b", "flag_w", "flag_v")[j % 3], .3) for j in range(7)]
 
 
 # ---- town: shops below, lit rooms above, real piers and sills
@@ -109,7 +109,7 @@ for sz, (w, d) in enumerate(((240, 170), (190, 150), (150, 190), (150, 130), (12
         if desert[i, j] > .02 or (y < 760 and x < 2600) or taken(x, y, max(w, d) / 2 - 10): continue
         h = room(x, y, w, d, 0, 26); fl = int(min((h - 45) // FLH, (3, 4, 4, 3, 3, 2)[sz]))
         if fl >= 1: house(x, y, w, d, fl, ("brick_a", "brick_b", "brick_c", "concrete")[nb % 4]); nb += 1
-        if nb >= (6, 12, 17, 24, 31, 36)[sz]: break
+        if nb >= (8, 16, 24, 34, 44, 54)[sz]: break
 print("@houses", nb)
 
 
@@ -132,14 +132,14 @@ for sg in (-1, 1):      # marker posts: the driver sees where the sand road ends
         A.tube(p - [0, 0, 8], p + [0, 0, 24], 1.5, 1.5, "white_m", 8); A.tube(p + [0, 0, 24], p + [0, 0, 33], 1.6, 1.6, "kerb_red" if sg > 0 else "metal_blue", 8); npole += 1
 for _ in range(400):      # street lamps between the houses
     x, y = rng.uniform((3500, 930), (5250, 1650))
-    if desert[int(y / g), int(x / g)] > .02 or taken(x, y, 2) or room(x, y, 12, 12, 0, 20, 2) < 900: continue
+    if desert[int(y / g), int(x / g)] > .02 or taken(x, y, 2) or room(x, y, 12, 12, 0, 20, 2) < 112: continue
     A.tube((x, y, 0), (x, y, 92), 1.6, 1.1, "dark", 8); A.tube((x, y, 92), (x + 13, y, 95), 1, .8, "dark", 6); A.box((x + 14, y, 93.5), (10, 5, 1.2), "lamp_w"); USED.append((x, y, 90, 90))
 nl = 0
-for s0 in np.arange(13800, 25100, 430.):
+for s0 in np.arange(14300, 34000, 430.):
     i = at(s0)
     for sg in (1, -1):
         p = side(i, sg * (HW[i] + 25), -8); top = p + [0, 0, 118]; arm_ = side(i, sg * (HW[i] - 12), 112)
-        if Z[i] > 20 and not in_car_space(np.array([p + (top - p) * t for t in np.linspace(0, 1, 9)] + [arm_ + (top - arm_) * t for t in np.linspace(0, 1, 5)])).any() and not ral[i]: A.tube(p, top, 1.7, 1.2, "dark", 8); A.tube(top, arm_, 1.1, .9, "dark", 6); A.box(arm_, (16, 6, 2), "dark", math.atan2(*NR[i][::-1])); A.box(arm_ - [0, 0, 1.6], (13, 4.5, 1), "lamp_w", math.atan2(*NR[i][::-1])); nl += 1; break
+        if Z[i] > 20 and not above[i] and not in_car_space(np.array([p + (top - p) * t for t in np.linspace(0, 1, 9)] + [arm_ + (top - arm_) * t for t in np.linspace(0, 1, 5)])).any() and not ral[i]: A.tube(p, top, 1.7, 1.2, "dark", 8); A.tube(top, arm_, 1.1, .9, "dark", 6); A.box(arm_, (16, 6, 2), "dark", math.atan2(*NR[i][::-1])); A.box(arm_ - [0, 0, 1.6], (13, 4.5, 1), "lamp_w", math.atan2(*NR[i][::-1])); nl += 1; break
 nt = 0
 for sg in (-1, 1):
     for i in np.where((sg * bend < -1 / 1500) & (Z < 5) & ~ral)[0][::1]:
@@ -159,7 +159,7 @@ def spread(kind, n, r, hr, where, gap):
         plant(kind, x, y, h); USED.append((x, y, gap, gap)); got += 1; np_ += 1
         if got >= n: return
 wet = lambda x, y, i, j: math.hypot((x - POOL[0]) / 1.6, y - POOL[1]) < 130 and math.hypot((x - POOL[0]) / 1.5, y - POOL[1]) > 56; dry = lambda x, y, i, j: desert[i, j] > .8 and H[i, j] < 230; town = lambda x, y, i, j: desert[i, j] < .05
-USED.append((MX, 1290, 45, 170)); spread("palm", 9, 20, (95, 150), wet, 14); spread("palm", 7, 24, (110, 150), dry, 30); spread("acacia", 26, 26, (55, 95), dry, 26); spread("tuft", 260, 5, (7, 17), dry, 5); spread("tuft", 40, 4, (10, 18), wet, 4); spread("tree", 34, 24, (70, 115), town, 24)
+USED.append((MX, 1229, 45, 170)); spread("palm", 9, 20, (95, 150), wet, 14); spread("palm", 7, 24, (110, 150), dry, 30); spread("acacia", 26, 26, (55, 95), dry, 26); spread("tuft", 260, 5, (7, 17), dry, 5); spread("tuft", 40, 4, (10, 18), wet, 4); spread("tree", 34, 24, (70, 115), town, 24)
 ST_ = []
 for q in range(7):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1); o = bpy.context.object; v = np.empty(len(o.data.vertices) * 3, "f"); o.data.vertices.foreach_get("co", v); v = v.reshape(-1, 3); r_ = np.random.default_rng(q); 
@@ -171,7 +171,7 @@ for _ in range(9000):
     if desert[i, j] < .8 or dl[i, j] < r * 1.3 + 9 or cap[i, j] < H[i, j] + 2 * r or taken(x, y, r) and r > 5: continue
     if dl[i, j] > 90 and rng.random() < .6: continue
     o = bpy.data.objects.new("dr_stone", ST_[rng.integers(7)]); sc.collection.objects.link(o); o.location = (x / 1000, y / 1000, (H[i, j] + r * .25) / 1000); o.scale = (r / 1000,) * 3; o.rotation_euler = rng.uniform(0, 6.28, 3); ns += 1
-for x, y, h, m in ((2570, 1350, 150, 'flag_v'), (2610, 1340, 120, 'flag_b'), (2530, 1365, 120, 'flag_w'), (3180, 1810, 110, 'flag_b')): flag(x, y, hz(x, y), h, m, .3)
+for x, y, h, m in ((2230, 1575, 150, 'flag_v'), (2265, 1565, 120, 'flag_b'), (2195, 1580, 120, 'flag_w'), (3150, 1815, 110, 'flag_b'), (3190, 645, 110, 'flag_v')): flag(x, y, hz(x, y), h, m, .3)
 print("@posts", npole, "lamps", nl, "tyres", nt, "plants", np_, "stones", ns, flush=True)
 board((3000, -10, -58), 1500, 56, -90, "scr_wide", False)
 
@@ -180,7 +180,7 @@ board((3000, -10, -58), 1500, 56, -90, "scr_wide", False)
 bad = {}
 for m_, (Vs, Fs, _) in A.d.items():
     if m_ in ("line_white", "line_black"): continue
-    v = np.concatenate(Vs); e_ = np.array([(q[a], q[(a + 1) % len(q)]) for q in Fs for a in range(len(q))]); a, b = v[e_[:, 0]], v[e_[:, 1]]; lg = np.linalg.norm(a - b, axis=1) > 20; pts = np.unique(np.round(np.concatenate([v] + [a[lg] + (b[lg] - a[lg]) * t for t in np.linspace(.08, .92, 12)])), axis=0); pts = pts[pts[:, 2] < 325]; hit = in_car_space(pts)
+    v = np.concatenate(Vs); e_ = np.array([(q[a], q[(a + 1) % len(q)]) for q in Fs for a in range(len(q))]); a, b = v[e_[:, 0]], v[e_[:, 1]]; lg = np.linalg.norm(a - b, axis=1) > 20; pts = np.unique(np.round(np.concatenate([v] + [a[lg] + (b[lg] - a[lg]) * t for t in np.linspace(.08, .92, 12)])), axis=0); pts = pts[pts[:, 2] < 400]; hit = in_car_space(pts)
     if hit.any(): bad[m_] = (int(hit.sum()), pts[hit][:3].tolist())
 hit = in_car_space(np.c_[P, H.ravel()], 6.); 
 if hit.any(): bad["ground"] = (int(hit.sum()), np.c_[P, H.ravel()][hit][:4].tolist())

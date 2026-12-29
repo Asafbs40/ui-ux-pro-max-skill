@@ -1,4 +1,4 @@
-"""VEXAR Summit 2, proposal (2026-12-29): the world round the new line of track_plan.py. An open red gorge, a waterfall, a red arch bridge, a suspension bridge, kerbs, grandstands, a town with lit rooms. No tunnel, no spiral, two floors that meet only at two bridges.
+"""VEXAR Summit 2, proposal (2026-12-29): the world round the new line of track_plan.py. An open red gorge, a waterfall, a red arch bridge, a suspension bridge, kerbs, grandstands, a town with lit rooms. No tunnel, no spiral, three floors: gorge and desert, upper town, sky road.
     python scene2.py <base .blend with the cars and plants: ../../app_ui/web/photo_build.py> <out.blend>        then ../../app_ui/web/photo.py lights and shoots it
 Nothing in ../summit is changed. Stops if anything stands in the space a car needs."""
 import json, math, os, sys
@@ -78,7 +78,7 @@ def near(m):      # distance to the road edge and the road's height there, for t
 dl, zl = near(low)
 for i in np.where((HW > 161) & low)[0][::4]: d = np.hypot(X - C[i, 0], Y - C[i, 1]) - HW[i]; zl = np.where(d < dl, Z[i], zl); dl = np.minimum(dl, d)      # the wide start: the nearest centre is not the nearest edge
 cap = np.full(X.shape, 1e9)
-for a, b in ((62, 135),): m = (Z > a) & (Z <= b); du, zu = near(m); cap = np.where(du < 34, np.minimum(cap, zu - 16), cap)
+for a, b in ((62, 135), (135, 300)): m = (Z > a) & (Z <= b); du, zu = near(m); cap = np.where(du < 34, np.minimum(cap, zu - 16), cap)
 i_ = np.arange(0, N, 3); hi = i_[Z[i_] > 62]; tr = cKDTree(C[hi])      # exact ceiling: every deck over a cell counts, not only the nearest
 for q, L in enumerate(tr.query_ball_point(P, TW2 + 34)):
     if L: cap.ravel()[q] = min(cap.ravel()[q], Z[hi[L]].min() - 16)
@@ -89,14 +89,14 @@ def mesa(cx, cy, rx, ry, h, rot=0., soft=.10, talus=.38, dome=0.):
     return h * np.maximum((1 - ss(r, 1 - soft, 1 + soft)) * (1 - dome * np.clip(r, 0, 1)) * (.93 + .5 * w2), talus * (1 - ss(r, .9, 1.55)))
 xb = 3330 + 1700 * ss(Y, 1900, 2020); desert = 1 - ss(X + 90 * w1 + 40 * w2, xb - 60, xb + 60); desert *= np.maximum(ss(Y + 20 * w1, 440, 500), ss(560 - X, 0, 120))
 sand = 10 + 26 * np.clip(w1 + .5 + .4 * w2, 0, 1.2) + 26 * np.clip(ridge - .62, 0, 1)
-nat = np.maximum.reduce([sand, mesa(1720, 1385, 640, 235, 292, 0), mesa(2090, 1400, 260, 170, 345, 4), mesa(1330, 1400, 210, 190, 225, 0), mesa(1030, 1330, 130, 170, 130, 0), mesa(3980, 2470, 300, 60, 150, 0), mesa(4560, 2020, 260, 60, 120, 0)])
-mt = np.maximum.reduce([mesa(2570, 1340, 170, 150, 540, 0, .11, .5, .10), mesa(2420, 1260, 150, 130, 400, 0, .12, .5, .12), mesa(2700, 1250, 130, 120, 330, 0, .12, .5, .1), mesa(3130, 770, 210, 170, 300, 0, .13, .5, .12), mesa(3230, 700, 110, 100, 380, 0, .12, .5, .1), mesa(3080, 1850, 230, 160, 330, 0, .13, .5, .12), mesa(3180, 1800, 120, 110, 420, 0, .12, .5, .1), mesa(3540, 1330, 110, 130, 170, 0, .13, .5, .12)]) + 40 * (ridge - .55) * (np.hypot((X - 2950) / 900, (Y - 1300) / 800) < 1)
+nat = np.maximum.reduce([sand, mesa(1130, 1350, 300, 262, 292, 0), mesa(1000, 1460, 170, 140, 360, 0), mesa(1330, 1240, 120, 130, 225, 0), mesa(1540, 1150, 130, 100, 170, 0), mesa(1780, 575, 130, 55, 80, 0), mesa(5000, 2010, 120, 60, 120, 0)])
+mt = np.maximum.reduce([mesa(2120, 1575, 210, 95, 330, 0, .12, .5, .1), mesa(2230, 1570, 105, 85, 455, 0, .12, .5, .1), mesa(2620, 1590, 80, 70, 230, 0, .13, .5, .12), mesa(3110, 690, 190, 150, 300, 0, .13, .5, .12), mesa(3190, 640, 105, 95, 420, 0, .12, .5, .1), mesa(2850, 590, 130, 80, 190, 0, .13, .5, .12), mesa(3110, 1850, 170, 135, 400, 0, .13, .5, .12), mesa(3150, 1810, 100, 90, 520, 0, .12, .5, .1)]) + 40 * (ridge - .55) * (np.hypot((X - 2850) / 900, (Y - 1300) / 800) < 1)
 hu, hz_ = near(RU := T.RALLY & (Z > 25) & (S > 18000)); mt = np.maximum(mt, (hz_ - 14 + 8 * w3) * (1 - ss(hu + 26 * w2, 26, 74)))      # the upper rally road lies on a cliff, not on posts
 dr_, _z = near(low & T.RALLY); desert = np.maximum.reduce([desert, 1 - ss(dr_ + 60 * w1, 90, 150), ss(gf(mt, 6), 25, 60)])      # rock and the edge of a sand road are never paving
-MX, MY = 1560, 1160; ch = np.exp(-((X - MX - 9 * np.sin(Y / 23)) / 26) ** 2) * ss(Y, MY - 60, MY + 20) * (1 - ss(Y, 1430, 1520)); nat = nat * (1 - .10 * ch) - 10 * ch      # the bed of the stream that feeds the waterfall
+MX, MY = 1050, 1099; ch = np.exp(-((X - MX - 9 * np.sin(Y / 23)) / 26) ** 2) * ss(Y, MY - 60, MY + 20) * (1 - ss(Y, 1369, 1459)); nat = nat * (1 - .10 * ch) - 10 * ch      # the bed of the stream that feeds the waterfall
 nat = np.maximum(nat, mt); hb = nat + 18 * w1 + 9 * w2; beds = np.r_[0, np.cumsum(np.random.default_rng(5).uniform(9, 30, 60))]; q = np.clip(np.searchsorted(beds, hb) - 1, 0, 58); lo, hi_ = beds[q], beds[q + 1]; t = np.clip((hb - lo) / (hi_ - lo), 0, 1); st = lo + np.where(t < .62, t / .62 * .20, .20 + (t - .62) / .38 * .80) * (hi_ - lo) - 18 * w1 - 9 * w2; nat = np.where(nat > 34, .25 * nat + .75 * st, nat) + 5 * w3 * np.clip(nat / 40, 0, 1)
-POOL = (MX, 1098, 84, 40); inp = np.hypot((X - POOL[0]) / POOL[2], (Y - POOL[1]) / POOL[3]) * (1 + .3 * w2); H = zl + (nat - zl) * ss(dl + 14 * w2, 10, 62); H = np.where(H < 0, 0, H); H = H * desert + 2.2 * (1 - desert); H = np.where(inp < 1.25, np.minimum(H, 5 + 26 * np.clip(inp - .8, 0, 1)), H)
-front = Y < 1092; H = np.where(front & (inp < 3.2), np.minimum(H, 13 + 34 * np.clip(inp - 1.7, 0, None)), H); step = (np.abs(X - MX) < 48 + 16 * w1) & (Y > 1116) & (Y < 1190 + 40 * w2); H = np.where(step, np.minimum(H, 128 + 14 * w2), H)      # the bank is open to the road; the water falls in two steps
+POOL = (MX, 1037, 84, 40); inp = np.hypot((X - POOL[0]) / POOL[2], (Y - POOL[1]) / POOL[3]) * (1 + .3 * w2); H = zl + (nat - zl) * ss(dl + 14 * w2, 10, 62); H = np.where(H < 0, 0, H); H = H * desert + 2.2 * (1 - desert); H = np.where(inp < 1.25, np.minimum(H, 5 + 26 * np.clip(inp - .8, 0, 1)), H)
+front = Y < 1031; H = np.where(front & (inp < 3.2), np.minimum(H, 13 + 34 * np.clip(inp - 1.7, 0, None)), H); step = (np.abs(X - MX) < 48 + 16 * w1) & (Y > 1055) & (Y < 1129 + 40 * w2); H = np.where(step, np.minimum(H, 128 + 14 * w2), H)      # the bank is open to the road; the water falls in two steps
 H = np.minimum(H, np.maximum(cap, 0)); H = gf(H, .6); H = np.where(dl < 9, np.minimum(H, zl - .8), H); H = np.where((dl >= 9) & (dl < 40), np.minimum(H, zl + (dl - 9) * 2.6), H);
 ny, nx = X.shape; k = (np.arange(ny - 1)[:, None] * nx + np.arange(nx - 1)[None]).ravel(); F = np.c_[k, k + 1, k + nx + 1, k + nx]; isd = desert.ravel()[k] > .5; V = np.c_[P, H.ravel()]
 def part(name, f, m): u, inv = np.unique(f, return_inverse=True); return mesh(name, V[u], inv.reshape(-1, 4), m, True)
@@ -126,9 +126,10 @@ bend = gf(K, 25, mode="wrap")
 for sg in (-1, 1):      # painted kerbs, flush: red and white on the inside of a bend and on its way out
     m = np.maximum(gf((sg * bend > 1 / 1900).astype(float), 20, mode="wrap") > .3, gf((-sg * np.roll(bend, 110) > 1 / 1300).astype(float), 20, mode="wrap") > .5) & tar; blk = (S // 34).astype(int) % 2
     for c_, nme in ((0, "kerb_red"), (1, "line_white")): ribbon("kerb", m & (blk == c_), [(sg, -sg * 9, 1.4), (sg, -sg * 9 + sg * 25, 1.9)], B[nme])
-dk = Z > 11; dk = dk & ~ral
-ribbon("deck", dk, [(-1, -24, .4), (1, 24, .4), (1, 24, -9), (1, 4, -13), (-1, -4, -13), (-1, -24, -9)], B["concrete"])
-ribbon("led", up & ~ral, [(1, 24.4, -7.5), (1, 24.4, -4.5)], B["under_led"]); ribbon("led", up & ~ral, [(-1, -24.4, -4.5), (-1, -24.4, -7.5)], B["under_led"])
+_t = cKDTree(C[::3]); _q = _t.query_ball_point(C, 420); over = np.array([any(Z[q_ * 3] < Z[i] - 60 for q_ in q) for i, q in enumerate(_q)]); above = np.array([any(Z[q_ * 3] > Z[i] + 60 for q_ in q) for i, q in enumerate(_q)])
+dk = (Z > 11) & (~ral | over & (Z > 62))
+for q_, t_ in ((dk & ~ral, .4), (dk & ral, -4.)): ribbon("deck", q_, [(-1, -24, t_), (1, 24, t_), (1, 24, -9), (1, 4, -13), (-1, -4, -13), (-1, -24, -9)], B["concrete"])
+ribbon("led", up & (~ral | over), [(1, 24.4, -7.5), (1, 24.4, -4.5)], B["under_led"]); ribbon("led", up & (~ral | over), [(-1, -24.4, -4.5), (-1, -24.4, -7.5)], B["under_led"])
 edge = np.minimum(C, [T.BX, T.BY] - C).min(1) - HW < 230
 hi_ral = ral & (Z > 30) & (S > 18000)
 for sg, mk in ((1, up | hi_ral), (-1, up | edge | hi_ral)):
@@ -138,9 +139,11 @@ for sg, mk in ((1, up | hi_ral), (-1, up | edge | hi_ral)):
         for i in r[::9]: A.tube(side(i, sg * (HW[i] + 21), -3), side(i, sg * (HW[i] + 21), 40), 1.5, 1.3, "steel", 6)
 U = D.supports()
 for u in U:
-    a, b, z = np.array(u["a"]), np.array(u["b"]), u["z"] - 13; A.box((*(a + b) / 2, z - 13), (np.linalg.norm(b - a) + 22, 22, 26), "concrete", math.atan2(*(b - a)[::-1]))
-    for q in (a, b): A.tube((*q, max(0, hz(*q) - 5)), (*q, z - 20), 9.5, 8, "concrete", 20)
-# start: line, eight boxes, gantry
+    a, b, z = np.array(u["a"]), np.array(u["b"]), u["z"] - 13; A.box((*(a + b) / 2, z - 13), (np.linalg.norm(b - a) + 22, 22, 26), "conc_dark", math.atan2(*(b - a)[::-1]))
+    for q in (a, b): A.tube((*q, max(0, hz(*q) - 5)), (*q, z - 20), 9.5, 8, "conc_dark", 20)
+for q in check2.girders()[0]:      # the long span over the gorge: two steel tubes carry it
+    for sg in (-1, 1): ribbon("tie", (S >= q["s0"]) & (S <= q["s1"]), [(sg, sg * 2, -13), (sg, sg * 22, -13), (sg, sg * 22, -33), (sg, sg * 2, -33)], B["red_steel"])
+# start: line, six boxes, gantry
 nw = 20; w_ = 2 * T.ROW_HALF / nw
 for j in range(nw): [A.box((T.LINE_X + (q - .5) * 26, T.START_Y - T.ROW_HALF + (j + .5) * w_, 1.3), (26, w_, .5), "line_white" if (j + q) % 2 else "line_black") for q in range(2)]
 for j, y in enumerate(T.ROW):
@@ -201,11 +204,11 @@ def suspension(ta, tb, back, h=235, sag=46):
     return draw
 best = {}
 bend_ = lambda a, L: float(abs(K[at(a):at(a + L)].sum()) * T.LAP / N)
-for a0 in range(14400, 15900, 50):      # the red arch carries the climbing road across the gorge
-    for L in (1300, 1200, 1100, 1000, 900, 800, 700, 600):
+for a0 in range(23600, 25000, 50):      # the red arch carries the sky road across the gorge
+    for L in (1700, 1600, 1500, 1400, 1300, 1200, 1100, 1000, 900):
         if Z[at(a0)] < 62 or bend_(a0, L) > .8: continue
-        if arch(a0, a0 + L, .235 * L): best.setdefault("arch", []).append((L, a0, round(bend_(a0, L), 2))); break
-for a0 in range(18600, 20900, 50):      # the suspension bridge, back over the gorge to the desert
+        if arch(a0, a0 + L, .21 * L): best.setdefault("arch", []).append((L, a0, round(bend_(a0, L), 2))); break
+for a0 in range(27300, 29300, 50):      # the suspension bridge, back over the gorge to the cliff
     for L in (1500, 1400, 1300, 1200, 1100, 1000, 900):
         if bend_(a0, L) > .75: continue
         if suspension(a0, a0 + L, 260, 215, 40): best.setdefault("susp", []).append((L, a0, round(bend_(a0, L), 2))); break
