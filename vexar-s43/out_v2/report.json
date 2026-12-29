@@ -2,7 +2,7 @@
   "overall_mm": {
     "length": 105.2,
     "width": 43.5,
-    "height": 33.2
+    "height": 32.3
   },
   "wheelbase": 61.5,
   "wheelbase_range": [
@@ -167,27 +167,27 @@
     {
       "part": "crash_box",
       "note": "MJF PA12 front crash box: lamp board + 2 magnets",
-      "volume_mm3": 580.3,
+      "volume_mm3": 761.35,
       "bbox": [
         -12.4,
         -6.55,
-        -12.0,
-        12.0,
+        -17.7,
+        17.7,
         5.2,
         17.6
       ]
     },
     {
       "part": "leds_front",
-      "note": "2x pre-wired 0603 white LEDs on micro litz wire (stock), bonded to the carrier",
-      "volume_mm3": 1.92,
+      "note": "6x pre-wired 0603 white LEDs on micro litz wire (stock), bonded to the carrier",
+      "volume_mm3": 5.76,
       "bbox": [
         -12.8,
         -12.2,
-        -11.8,
-        11.8,
-        10.2,
-        11.2
+        -17.4,
+        17.4,
+        13.95,
+        14.95
       ]
     },
     {
@@ -856,14 +856,14 @@
     {
       "part": "pod_housing",
       "note": "MJF PA12 rear pod gearbox, isolated",
-      "volume_mm3": 1853.68,
+      "volume_mm3": 2028.78,
       "bbox": [
         32.8,
         77.0,
-        -17.6,
-        16.55,
+        -17.8,
+        17.8,
         3.0,
-        17.9
+        19.5
       ]
     },
     {
@@ -1037,15 +1037,15 @@
     },
     {
       "part": "leds_rear",
-      "note": "2x pre-wired 0603 red LEDs on micro litz wire (stock): tail + brake",
-      "volume_mm3": 1.92,
+      "note": "6x pre-wired 0603 red LEDs on micro litz wire (stock): tail + brake",
+      "volume_mm3": 5.76,
       "bbox": [
-        77.0,
+        73.8,
         77.6,
-        -12.4,
-        12.4,
-        11.1,
-        12.1
+        -17.5,
+        17.5,
+        17.3,
+        18.3
       ]
     },
     {
@@ -1376,27 +1376,27 @@
     {
       "part": "wire_front_led_L",
       "note": "wiring",
-      "volume_mm3": 4.22,
+      "volume_mm3": 6.1,
       "bbox": [
-        -11.23,
+        -11.31,
         -0.68,
         -5.85,
-        10.72,
+        16.64,
         6.67,
-        9.85
+        14.7
       ]
     },
     {
       "part": "wire_front_led_R",
       "note": "wiring",
-      "volume_mm3": 2.88,
+      "volume_mm3": 4.8,
       "bbox": [
-        -11.27,
+        -11.32,
         1.68,
-        -10.72,
+        -16.64,
         -5.36,
         6.55,
-        9.82
+        14.7
       ]
     },
     {
@@ -1428,27 +1428,27 @@
     {
       "part": "wire_rear_led_L",
       "note": "wiring",
-      "volume_mm3": 11.94,
+      "volume_mm3": 14.18,
       "bbox": [
         32.82,
-        75.5,
+        75.83,
         -15.82,
-        11.85,
+        17.14,
         5.83,
-        14.9
+        17.84
       ]
     },
     {
       "part": "wire_rear_led_R",
       "note": "wiring",
-      "volume_mm3": 9.17,
+      "volume_mm3": 11.41,
       "bbox": [
         32.81,
-        75.5,
-        -15.82,
-        -11.35,
+        75.83,
+        -17.14,
+        -11.36,
         9.32,
-        16.14
+        17.84
       ]
     },
     {
@@ -1714,26 +1714,26 @@
     {
       "part": "body_ref",
       "note": "Shell WR1.stl (WR-1, 1999 WRC coupe type, MJF PA12)",
-      "volume_mm3": 17010.27,
+      "volume_mm3": 17599.07,
       "bbox": [
         -21.23,
         83.95,
         -21.75,
         21.75,
         3.36,
-        32.67
+        31.82
       ]
     },
     {
       "part": "body_strike_pads",
       "note": "4x \u00d84.4 x 0.5 steel strike discs bonded in the shell",
-      "volume_mm3": 80.79,
+      "volume_mm3": 75.95,
       "bbox": [
         -11.65,
         72.55,
         -16.55,
         16.55,
-        17.82,
+        17.93,
         19.3
       ]
     }

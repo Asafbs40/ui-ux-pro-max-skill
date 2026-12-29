@@ -1,4 +1,4 @@
-import { T, META, geo, stage, ui, el, t, h2, row, btn, slider, calm } from './core.js'
+import { T, META, geo, stage, ui, el, t, h2, row, btn, slider, calm, skins } from './core.js'
 const sz = b => b[1].map((x, i) => (x - b[0][i]).toFixed(1))
 const INFO = {      // name, one line, what it does, material. Text checked against cad/BOM.csv and cad/CHASSIS_V41.md
   shell: ['חופה WR‑1', 'WR‑1 shell', 'הגוף שרואים במירוץ. יורד ועולה ביד: ארבעה מגנטים מחזיקים אותו.', 'The body people see in the race. It comes off by hand: four magnets hold it.', 'הדפסת PA12, כ־10 גרם (חישוב)', 'PA12 print, about 10 g (calculated)'],
@@ -12,13 +12,13 @@ const INFO = {      // name, one line, what it does, material. Text checked agai
   crash: ['קופסת ריסוק ופנסים', 'Crash box and lamps', 'סופגת את המכה הראשונה מלפנים ומחזיקה את פנסי ה־LED.', 'Takes the first hit at the front and carries the LED lamps.', 'הדפסת PA12', 'PA12 print'],
   steering: ['היגוי', 'Steering', 'סרוו קווי: מנוע זעיר מסובב בורג, הבורג מזיז זרוע, והזרוע דוחפת את מוט ההיגוי.', 'A linear servo: a tiny motor turns a screw, the screw moves an arm, and the arm pushes the steering bar.', 'AGFRC C1.5CLS PRO, ‏1.5 גרם', 'AGFRC C1.5CLS PRO, 1.5 g'],
   front: ['מתלה קדמי', 'Front suspension', 'גשר אחד מטיטניום, ציר היגוי וקפיץ לכל צד.', 'One titanium bridge, a kingpin and a spring on each side.', 'טיטניום TC4 מודפס, פלדה, פליז', '3D-printed TC4 titanium, steel, brass'],
-  wheels: ['גלגלים', 'Wheels', 'צמיגים רכים על חישוקי ראלי לבנים, מיסבים בכל ארבע הפינות.', 'Soft tyres on white rally rims, with bearings at all four corners.', 'אלומיניום 6061 בהדפסת מתכת, צמיג TPU 85A', '3D-printed 6061 aluminium, TPU 85A tyres'],
+  wheels: ['גלגלים', 'Wheels', 'צמיגים רכים על חישוקי ראלי, בצבע של כל עיצוב, מיסבים בכל ארבע הפינות.', 'Soft tyres on rally rims in each design\u2019s colour, with bearings at all four corners.', 'אלומיניום 6061 בהדפסת מתכת, צמיג TPU 85A', '3D-printed 6061 aluminium, TPU 85A tyres'],
   plate: ['פלטת השאסי', 'Chassis plate', 'השלדה שעליה הכול מתברג. מחורצת לצלעות כדי להוריד משקל.', 'The spine everything bolts to. Cut into ribs to save weight.', 'אלומיניום 6061, ‏1.6 מ״מ, אנודייז שחור', '6061 aluminium, 1.6 mm, black anodised'],
   wires: ['חיווט', 'Wiring', 'חוטים שחורים במסלול קבוע, בלי לוח מעגלים מיוחד.', 'Black wires on a fixed route, with no special circuit board.', 'AWG 30 ו־28', '30 and 28 AWG'] }
 const ORDER = ['shell', 'camera', 'brain', 'cockpit', 'battery', 'driver', 'motor', 'pod', 'steering', 'front', 'crash', 'wheels', 'plate', 'wires']
-const PAINT = { blue: ['#0b5fd0', .30, .6, 'כחול מטאלי', 'Metallic blue'], black: ['#0b0c0e', .20, .25, 'שחור מבריק', 'Gloss black'], white: ['#dddedd', .34, .1, 'לבן', 'White'] }
-const st = { shell: 'on', ex: 0, cut: 0, sel: null, paint: 'blue', view: 'hero' }
-const S = stage({ near: 2, far: 2000, exposure: 1.05, env: .75 }), { scene, cam, ctl } = S
+const LIV = META.liv, SKIN = skins(), WHITE = { k: 'white', c: '#eceeef', rim: '#eceeef', nut: '#0088FF', r: .34, m: 0 }, look = () => LIV.find(l => l.k === st.paint) || WHITE
+const st = { shell: 'on', ex: 0, cut: 0, sel: null, paint: LIV[0].k, view: 'hero' }
+const S = stage({ near: 2, far: 2000, exposure: .86, env: .5 }), { scene, cam, ctl } = S
 const key = new T.DirectionalLight('#fff', 2.2); key.position.set(-90, -140, 190); const rim = new T.DirectionalLight('#8fc4ff', 1.4); rim.position.set(120, 150, 60); scene.add(key, rim)
 S.r.localClippingEnabled = true; const plane = new T.Plane(new T.Vector3(0, 1, 0), 100)
 ctl.minDistance = 25; ctl.maxDistance = 700; ctl.autoRotate = !calm; ctl.autoRotateSpeed = .9
@@ -29,10 +29,10 @@ floor.material.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace(
 const views = { hero: [[-150, -165, 85], C], side: [[32, -260, 18], C], front: [[-240, 0, 34], C], rear: [[300, -40, 60], C], top: [[32, -2, 270], C], under: [[-60, -90, -200], C] }
 const see = (k, ms) => { st.view = k; const [p, q] = views[k], d = new T.Vector3(...p).sub(new T.Vector3(...q)).normalize().multiplyScalar(S.fit(k === 'front' ? 42 : 62) * (1 + st.ex * .75)); S.go([q[0] + d.x, q[1] + d.y, q[2] + d.z + st.ex * 6], [q[0], q[1], q[2] + st.ex * 6], ms) }
 function apply() {
-  const P = PAINT[st.paint]
+  const P = look(), map = SKIN[LIV.indexOf(P)] || null
   for (const o of parts) {
     const { g, k, e } = o.userData, m = o.material, sh = g === 'shell', x = sh ? [0, 0, 78] : e; o.position.set(x[0] * st.ex, x[1] * st.ex, x[2] * st.ex)
-    if (sh && k === 'paint') { m.color.set(P[0]); m.roughness = P[1]; m.metalness = P[2] }
+    if (k === 'body') { m.map = map; m.color.set(map ? '#fff' : P.c); m.roughness = P.r; m.metalness = P.m } if (k.startsWith('rim')) m.color.set(P.rim); if (k.startsWith('cap')) m.color.set(P.nut)
     let a = 1; if (sh) a = st.shell === 'glass' ? .16 : 1; if (st.sel && st.sel !== g) a = Math.min(a, sh ? .05 : .13)
     o.visible = !(sh && st.shell === 'off' && st.sel !== 'shell') && !(g === 'wires' && st.ex > .04 && st.sel !== 'wires'); m.transparent = a < 1; m.opacity = a; m.depthWrite = a > .5; m.needsUpdate = true; o.renderOrder = a < 1 ? 2 : 0
   }
@@ -49,17 +49,17 @@ function card() {
 }
 const U = ui(S, () => [
   h2(t('חופה', 'Shell')), row(...[['on', 'שלמה', 'Solid'], ['glass', 'שקופה', 'See-through'], ['off', 'בלי', 'Off']].map(([k, h, e]) => btn('s' + k, t(h, e), st.shell === k, () => { st.shell = k; apply(); U.draw() }))),
-  el('div', { class: 'row', style: 'margin-top:8px' }, ...Object.entries(PAINT).map(([k, p]) => el('button', { class: 'sw', style: `background:${p[0]}`, 'data-k': 'p' + k, 'aria-label': t(p[3], p[4]), title: t(p[3], p[4]), 'aria-pressed': String(st.paint === k), onclick: () => { st.paint = k; apply(); U.draw() } }))),
+  el('div', { class: 'row', style: 'margin-top:8px' }, ...[...LIV, WHITE].map(l => { const n = l.sp ? t(`רכב ${l.n}, ${l.sp}`, `Car ${l.n}, ${l.sp}`) : t('לבן, כמו שהחופה מודפסת', 'White, as the shell is printed'); return el('button', { class: 'sw', style: `background:${l.c};color:${/^#(E|D|F)/i.test(l.c) && l.c !== '#D0142C' ? '#0C0E11' : '#fff'}`, 'data-k': 'p' + l.k, 'aria-label': n, title: n, 'aria-pressed': String(st.paint === l.k), onclick: () => { st.paint = l.k; apply(); U.draw() } }, el('b', {}, l.n || '')) })), el('p', { class: 'note' }, t('שמונת העיצובים של 2026. שמות הספונסרים הם דוגמאות.', 'The eight designs of 2026. The sponsor names are examples.')),
   h2(t('פירוק לחלקים', 'Take it apart')), slider('ex', t('פירוק לחלקים', 'Take it apart'), st.ex * 100, v => { const a = st.ex; st.ex = v / 100; if (v > 2 && st.shell === 'on' && a < .02) ctl.autoRotate = false; apply(); if (!st.sel) { const d = cam.position.clone().sub(ctl.target).normalize().multiplyScalar(S.fit(62) * (1 + st.ex * .75)); ctl.target.set(C[0], 0, C[2] + st.ex * 26); cam.position.copy(ctl.target).add(d) } }),
   h2(t('חתך לאורך הרכב', 'Slice along the car')), slider('cut', t('חתך לאורך הרכב', 'Slice along the car'), st.cut, v => { st.cut = v; apply() }),
   h2(t('מבט', 'View')), row(...[['hero', 'שלושת רבעי', 'Three-quarter'], ['side', 'צד', 'Side'], ['front', 'חזית', 'Front'], ['rear', 'אחור', 'Rear'], ['top', 'מלמעלה', 'Top'], ['under', 'מלמטה', 'Under']].map(([k, h, e]) => btn('v' + k, t(h, e), null, () => { ctl.autoRotate = false; st.sel = null; card(); apply(); see(k); U.draw() }))),
   h2(t('חלקים (לחיצה מבליטה)', 'Parts (tap to single out)')), ...ORDER.map((k, i) => el('button', { class: 'li', 'data-k': 'l' + k, 'aria-pressed': String(st.sel === k), onclick: () => select(k) }, el('i', {}, i + 1), el('span', {}, t(INFO[k][0], INFO[k][1]), el('small', {}, t(INFO[k][4], INFO[k][5]))))),
-  el('p', { class: 'note' }, t('מודל תכנון (CAD), שאסי v4.5 וחופה WR‑1. עוד לא נבנה ולא נוסע.', 'Design model (CAD), chassis v4.5 and WR-1 shell. Not built or driven yet.'))
+  el('p', { class: 'note' }, t('מודל תכנון (CAD), שאסי v4.6 וחופה WR‑1. עוד לא נבנה ולא נוסע.', 'Design model (CAD), chassis v4.6 and WR-1 shell. Not built or driven yet.'))
 ], () => { const s = sz(META.shell); return { doc: 'VEXAR S-43 · 3D', title: el('h1', {}, el('bdi', {}, 'VEXAR S‑43')), sub: t(`רכב מירוץ ‎1:43. החופה: ${s[0]} × ${s[1]} מ״מ, מרחק סרנים ${META.wb} מ״מ. גוררים לסיבוב, צובטים לזום.`, `1:43 race car. Shell ${s[0]} × ${s[1]} mm, wheelbase ${META.wb} mm. Drag to turn, pinch to zoom.`) } })
 U.relang = card
 geo().then(L => {
-  for (const [m, g] of L) { const o = new T.Mesh(g, new (m.k === 'paint' || m.k === 'glass' ? T.MeshPhysicalMaterial : T.MeshStandardMaterial)({ color: m.c, roughness: m.r, metalness: m.m, side: T.DoubleSide, clippingPlanes: [plane] })); if (m.k === 'paint' || m.k === 'glass') { o.material.clearcoat = 1; o.material.clearcoatRoughness = .06 } if (m.k === 'head' || m.k === 'leds_front') { o.material.emissive.set('#dfe9ff'); o.material.emissiveIntensity = .7 } if (m.k === 'tail' || m.k === 'leds_rear') { o.material.emissive.set('#ff0600'); o.material.emissiveIntensity = .5 } o.userData = { g: m.g, k: m.k, e: m.e || [0, 0, 0] }; parts.push(o); scene.add(o) }
+  for (const [m, g] of L) { const o = new T.Mesh(g, new (m.k === 'body' || m.k === 'glass' ? T.MeshPhysicalMaterial : T.MeshStandardMaterial)({ color: m.c, roughness: m.r, metalness: m.m, side: T.DoubleSide, clippingPlanes: [plane] })); if (m.k === 'body' || m.k === 'glass') { o.material.clearcoat = 1; o.material.clearcoatRoughness = .06 } if (m.k === 'head' || m.k === 'leds_front') { o.material.emissive.set('#dfe9ff'); o.material.emissiveIntensity = .7 } if (m.k === 'tail' || m.k === 'leds_rear') { o.material.emissive.set('#ff0600'); o.material.emissiveIntensity = .5 } o.userData = { g: m.g, k: m.k, e: m.e || [0, 0, 0] }; parts.push(o); scene.add(o) }
   // tap a part in the picture to select it
   const ray = new T.Raycaster(); let dn; S.r.domElement.addEventListener('pointerdown', e => dn = [e.clientX, e.clientY]); S.r.domElement.addEventListener('pointerup', e => { if (!dn || Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 6) return; const rc = new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(rc, cam); const h = ray.intersectObjects(parts.filter(o => o.visible && o.material.opacity > .5)).find(h => plane.distanceToPoint(h.point) >= 0); if (h) select(h.object.userData.g); else if (st.sel) select(st.sel) })
-  U.draw(); apply(); S.start(); see('hero', 1); window.V = { S, st, apply, select, see, U, parts }
+  SKIN.forEach(x => x.ready.then(S.wake)); U.draw(); apply(); S.start(); see('hero', 1); window.V = { S, st, apply, select, see, U, parts }
 })

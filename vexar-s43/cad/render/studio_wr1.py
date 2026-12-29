@@ -20,11 +20,12 @@ LIV = os.environ.get("LIVERY")      # <livery_set.py out dir>/<name>: artwork in
 if LIV: import json; LV = json.load(open(LIV + ".json")); os.environ["LOOK"] = "black"
 # body colour, roughness, metallic, rim: picked with  LOOK=blue|white|black  (pictures only: the printed part is plain)
 LOOK = dict(allwhite=("#f1f2f2", .30, 0, ("#f1f2f2", .32, 0)), white=("#dddedd", .34, .30, ("#7b8087", .28, .9)), blue=("#0b5fd0", .30, .82, ("#f1f2f2", .32, 0)), black=("#0b0c0e", .20, .25, ("#f1f2f2", .32, 0)))[os.environ.get("LOOK", "blue")]
+UNIT = 1      # scene units per shell unit (deck_kit/scene_black_summit.py reuses paint() on its small cars)
 
 
 def paint():
     """pearl white; wing and mirrors dark, masked by position so the edge is clean"""
-    q = mat("paint", *LOOK[:3], 1); n, l = q.node_tree.nodes, q.node_tree.links; p = n.new("ShaderNodeSeparateXYZ"); tc = n.new("ShaderNodeTexCoord"); l.new(tc.outputs["Object"], p.inputs[0])
+    q = mat("paint", *LOOK[:3], 1); n, l = q.node_tree.nodes, q.node_tree.links; p = n.new("ShaderNodeSeparateXYZ"); tc = n.new("ShaderNodeTexCoord"); sk = n.new("ShaderNodeVectorMath"); sk.operation = "SCALE"; sk.inputs["Scale"].default_value = 1 / UNIT; l.new(tc.outputs["Object"], sk.inputs[0]); l.new(sk.outputs[0], p.inputs[0])
     def m(op, a, b=0.0):
         k = n.new("ShaderNodeMath"); k.operation = op
         for i, v in enumerate((a, b)):
@@ -46,7 +47,7 @@ def paint():
             return q_.outputs["Result"]
         u = n.new("ShaderNodeUVMap"); u.uv_map = "liv"; cur = tex("_S.png", u.outputs[0], "EXTEND").outputs["Color"]
         for k_, c in ((wing, LV["wing"]), (mir, LV["mir"]), (lip, LV["lip"])): cur = mix(k_, cur, c)
-        g_ = n.new("ShaderNodeNewGeometry"); e = n.new("ShaderNodeSeparateXYZ"); l.new(g_.outputs["True Normal"], e.inputs[0]); nx, _, nz = e.outputs
+        g_ = n.new("ShaderNodeNewGeometry"); e = n.new("ShaderNodeSeparateXYZ"); wo = n.new("ShaderNodeVectorTransform"); wo.vector_type, wo.convert_from, wo.convert_to = "NORMAL", "WORLD", "OBJECT"; l.new(g_.outputs["True Normal"], wo.inputs[0]); l.new(wo.outputs[0], e.inputs[0]); nx, _, nz = e.outputs
         for f_, a_, a0, aw, b_, b0, bw, k_ in (("_T.png", x, -1.1, 4.6, y, -1.0, 2.0, m("MULTIPLY", m("GREATER_THAN", z, .62), m("GREATER_THAN", nz, .3))), ("_F.png", y, -1.0, 2.0, z, 0.0, 1.4, m("MULTIPLY", m("LESS_THAN", x, -.6), m("LESS_THAN", nx, -.5))), ("_B.png", y, -1.0, 2.0, z, 0.0, 1.4, m("MULTIPLY", m("GREATER_THAN", x, 3.1), m("GREATER_THAN", nx, .5)))):
             c_ = n.new("ShaderNodeCombineXYZ"); l.new(m("DIVIDE", m("SUBTRACT", a_, a0), aw), c_.inputs[0]); l.new(m("DIVIDE", m("SUBTRACT", b_, b0), bw), c_.inputs[1]); t = tex(f_, c_.outputs[0], "CLIP"); cur = mix(m("MULTIPLY", t.outputs["Alpha"], k_), cur, t.outputs["Color"])
         l.new(cur, n["Principled BSDF"].inputs["Base Color"]); return q

@@ -25,9 +25,9 @@
 | 6 | Electronics | Battery 1S LiPo | 702030 ~300 mAh 25C WITH protection board, up to 31.7 x 19.9 x 7.6 over all | 1 | 4.05 | 4.05 | SV | [link](https://www.aliexpress.us/item/3256802488998084.html) |
 | 7 | Electronics | Driver bulk cap | 220 uF 6.3 V tantalum, case B 3528, soldered on the driver's VCC/GND | 1 | 0.20 | 0.20 | E | [link](https://www.aliexpress.us/item/2251832779546992.html) |
 | 8 | Electronics | In-line plugs MX1.25 | pre-crimped male + female with wire: 2p battery, 3p front lamp, 4p rear pod | 3 | 0.30 | 0.90 | E | [link](https://www.aliexpress.us/item/2255800578916075.html) |
-| 9 | Electronics | Front LEDs | 0603 white on micro litz, 3 V | 2 | 0.22 | 0.44 | Q | [link](https://www.aliexpress.us/item/3256806434588593.html) |
-| 10 | Electronics | Rear LEDs | 0603 red on micro litz, 3 V: tail + brake | 2 | 0.22 | 0.44 | Q | [link](https://www.aliexpress.us/item/3256806434588593.html) |
-| 11 | Electronics | Harness resistors | axial 1/8 W: 2x 220 ohm (LEDs, as the firmware wants) + 2x 100k (cell divider) | 4 | 0.02 | 0.08 | E | [link](https://www.aliexpress.com/w/wholesale-1-8w-resistor-kit.html) |
+| 9 | Electronics | Front LEDs | 0603 white on micro litz, 3 V: one behind each lamp hole | 6 | 0.22 | 1.32 | Q | [link](https://www.aliexpress.us/item/3256806434588593.html) |
+| 10 | Electronics | Rear LEDs | 0603 red on micro litz, 3 V: tail + brake, one behind each lamp hole | 6 | 0.22 | 1.32 | Q | [link](https://www.aliexpress.us/item/3256806434588593.html) |
+| 11 | Electronics | Harness resistors | axial 1/8 W: 1x 47 ohm (front LEDs) + 1x 100 ohm (rear LEDs) + 2x 100k (cell divider) | 4 | 0.02 | 0.08 | E | [link](https://www.aliexpress.com/w/wholesale-1-8w-resistor-kit.html) |
 | 12 | Electronics | Harness wire | black: 30 AWG OD 0.50 (signals) + 28 AWG OD 0.66 (power), routed by harness_route.py | 1 | 0.40 | 0.40 | E | [link](https://www.aliexpress.us/item/3256804720067942.html) |
 | 13 | Electronics | Harness sundries | 1 mm heat-shrink, black tape round the plugs, 0.6 double-sided foam tape (driver), kapton | 1 | 0.15 | 0.15 | E | [link](https://www.aliexpress.com/w/wholesale-heat-shrink-tube-1mm-black.html) |
 | 14 | Drive | Worm | m0.3 single-start brass, dia 4 x 4, bore 1.5 (pressed over the sleeve) | 1 | 3.30 | 3.30 | SV | [link](https://pojezdy.eu/en/96-m03-worm-gears) |
@@ -65,7 +65,7 @@
 | 46 | Metal print | Front bridge | JLC3DP SLM titanium TC4, 1.5 walls, painted signal blue | 1 | 12.00 | 12.00 | E | [link](https://jlc3dp.com/3d-printing/selective-laser-melting) |
 | 47 | Metal print | Motor cage | JLC3DP SLM titanium TC4, 1.5 walls, painted signal blue | 1 | 14.00 | 14.00 | E | [link](https://jlc3dp.com/3d-printing/selective-laser-melting) |
 
-**Per car: $136.56** (stock $54.41, custom $82.15; of which $95.97 is estimate or unverified SKU). **100 cars: $13,656.**
+**Per car: $138.32** (stock $56.17, custom $82.15; of which $95.97 is estimate or unverified SKU). **100 cars: $13,832.**
 <!-- BOM:END -->
 
 ## דגלים פתוחים

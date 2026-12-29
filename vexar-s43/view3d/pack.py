@@ -28,14 +28,25 @@ def weld(V, N, F):
     return np.asarray(V)[F[i]], np.asarray(N).reshape(-1, 3)[i], inv.reshape(-1, 3)
 
 
+def liveries(wd, ld, size, budget=None, outer=False):
+    """The car of the livery set for three.js: meshes and, for every livery, its picture and its loose colours."""
+    import io, sys; from glob import glob
+    sys.path.insert(0, os.path.join(HERE, "..", "cad", "render")); from livery_atlas import atlas
+    M, P = atlas(wd, ld, simplify, size, budget, outer); L = []
+    for js in sorted(glob(os.path.join(ld, "0*.json"))):
+        k = os.path.basename(js)[:-5]; q = json.load(open(js)); b = io.BytesIO(); P[k].save(b, "WEBP", quality=88); L.append(dict(k=k[3:], n=q["n"], sp=q["sp"], c=q["body"], rim=q["rim"], nut=q["nut"], r=q["fin"][0], m=q["fin"][1], img="data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()))
+    return M, L
+
+
 class Pack:
     def __init__(self): self.buf, self.meta, self.tris = [], [], 0
     def _put(self, a):
         off = sum(map(len, self.buf)); b = a.tobytes(); b += b"\0" * (-len(b) % 4); self.buf.append(b); return off
-    def add(self, V, N, F, **meta):
+    def add(self, V, N, F, uv=None, **meta):
         """Positions 16 bit in the part's own box, normals 16 bit, indices 16 or 32 bit. Delta-coded so that gzip works."""
         lo, hi = V.min(0), V.max(0); sp = np.maximum(hi - lo, 1e-6); q = np.round((V - lo) / sp * 65535).astype(np.int64)
-        d = lambda a: np.diff(a, axis=0, prepend=np.zeros((1, 3), a.dtype))
+        d = lambda a: np.diff(a, axis=0, prepend=np.zeros((1, a.shape[1]), a.dtype))
+        if uv is not None: meta["uv"] = self._put(d(np.round(np.clip(uv, 0, 1) * 65535).astype(np.int64)[:, [0, 1]]).T.astype(np.uint16)) if len(uv) else 0
         I = F.reshape(-1).astype(np.int64); di = np.diff(I, prepend=0)
         self.meta.append(dict(meta, n=len(V), t=len(F), lo=[round(float(x), 4) for x in lo], sp=[round(float(x), 5) for x in sp], p=self._put(d(q).T.astype(np.uint16)), nn=self._put(np.round(N * 32767).astype(np.int16).T >> 4 << 4), i=self._put(di.astype(np.int32)))); self.tris += len(F)
     def html(self, js, css, title, data, out):

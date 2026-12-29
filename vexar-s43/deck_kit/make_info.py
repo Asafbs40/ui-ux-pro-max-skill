@@ -61,7 +61,7 @@ para("שם המותג: VEXAR Micro Motorsport. השם AEQUITAS הוא עקרון
 head("2. הרכב והשאסי: VEXAR S-43", "The car and its chassis")
 table([["נתון", "ערך", "איך יודעים"],
        ["קנה מידה", "1:43 לשאסי", "תכנון"],
-       ["מידות הרכב עם החופה", "104 × 44 × 33 מ\"מ", "מודל"],
+       ["מידות הרכב עם החופה", "105 × 44 × 32 מ\"מ", "מודל"],
        ["בסיס גלגלים", "61.5 מ\"מ", "מודל"],
        ["מצלמה ומחשב", "OV5640 על XIAO ESP32S3 Sense, Wi-Fi", "נבחר"],
        ["השהיית וידאו", "111 אלפיות שנייה בחציון. 95% מהמדידות היו עד 161", "נמדד 13.12, בקר ומצלמה מול iPhone"],
@@ -136,12 +136,12 @@ for t in ("מה מבקשים: השקעה, שותפות תפעולית, חסות 
 
 head("10. התמונות", "Image list")
 table([["תיקייה", "מה יש בה", "מותר לשלוח?"],
-       ["01_chassis", "השאסי העדכני, v4.3", "כן"],
-       ["02_car", "הרכב עם החופה WR-1, שחור", "אושר למצגת על ידי הבעלים; בדיקת עורך דין עדיין פתוחה"],
+       ["01_chassis", "השאסי העדכני, v4.6", "כן"],
+       ["02_car", "הרכב עם החופה WR-1, ושמונת העיצובים של 2026", "כן, למצגת ולאפליקציה. שמות הספונסרים הם דוגמאות"],
        ["03_track", "המסלול הנעול, מבט הנהג ותוכנית", "כן"],
        ["04_sponsors", "מקומות הפרסום, מכסה המנוע והמצלמות", "כן"],
        ["05_brand", "לוגו, סמל וצבעים", "כן"]], (5.2, 7.3, 4.5))
-para("החופה משחזרת מרכב של רכב אמיתי. הבעלים אישר אותה למצגת (25.12.2026). לפני מכירה או פרסום פומבי עדיין דרושים אישור עורך דין או רישיון.")
-para("Car body images are on legal hold: the body reproduces a real car's design. Use the chassis and track images until an attorney clears it.", he=False, col=GREY)
+para("החופה משחזרת מרכב של רכב אמיתי. ב-26.12.2026 נמסר שיש אישור עורך דין, והוא ניתן לגבי האפליקציה. לפני מכירה של חופות מודפסות צריך לוודא שחוות הדעת הכתובה מכסה גם מכירה.")
+para("The car body reproduces a real car's design. Attorney clearance was reported on December 26, 2026, for the app. Before selling printed shells, check that the written opinion covers sales. Sponsor names on the cars are examples, not signed partners.", he=False, col=GREY)
 para("צבעים: ‎#0C0E11 שחור, ‎#E4FF00 צהוב, ‎#0088FF כחול, ‎#D1D5DB כסף. לא להשתמש בטורקיז ובראש הבז הישנים.")
 D.save(os.path.join(HERE, "VEXAR_deck_info.docx"))

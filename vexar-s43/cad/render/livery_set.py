@@ -1,5 +1,6 @@
 """Livery set 2026 for WR-1: eight sponsor cars, no black anywhere in the paint (owner, 2026-12-28: "הצבע השחור לא מחמיא לרכב").
     python livery_set.py <work dir of studio_prep.py> <out dir>       then  LIVERY=<out dir>/<name> python studio_wr1.py ...
+    NEUTRAL=1: the same eight cars with the VEXAR word in place of every sponsor (the app shows no sponsor names: app_ui/web/KNOWLEDGE.md)
 Artwork is drawn on one unrolled sheet per flank: u = x, v = girth from the sill over the shoulder to the centre line, so a band runs on from door to bonnet and roof.
 Pictures only: the printed shell stays plain. Colours: brand palette plus the sponsor's own colour. All sponsor names are examples, no deal exists.
 GLANCE, LYXO and THE BRIDGE come from broadcast/ads.json; the other five names are invented (web search 2026-12-28 found no company; not a trademark check)."""
@@ -55,11 +56,13 @@ def sign(kind, col, h, bg=None):
     m = m.resize((int(h), int(h)), Image.LANCZOS); im = Image.new("RGBA", m.size, col); im.putalpha(m); return im
 
 
+NEUTRAL = os.environ.get("NEUTRAL") == "1"
 BRAND = {"GLANCE": ("Outfit-Bold", 0, .10, "eye"), "LYXO": ("Tektur-Medium", 0, .10, "x"), "THE BRIDGE": ("InstrumentSans-Bold", 0, .10, "arch"), "NORVAKT": ("BigShoulders-Bold", .10, .06, "hex"), "KAFRELO": ("BricolageGrotesque-Bold", 0, .03, "bean"),
          "ENERVIQ": ("WorkSans-BoldItalic", 0, .03, "bolt"), "OMBRIXEL": ("Outfit-Bold", 0, .04, "wave"), "TAVROK": ("WorkSans-BoldItalic", 0, .02, "tread")}
 
 
 def logo(name, ink, mark, h):
+    if NEUTRAL: return vexar(ink, h * 8)
     fo, sl, tr, k = BRAND[name]; t, s = text(name, fo, ink, h, sl, tr), sign(k, mark, h * 1.12); im = Image.new("RGBA", (s.width + int(h * .38) + t.width, max(s.height, t.height))); im.alpha_composite(s, (0, (im.height - s.height) // 2)); im.alpha_composite(t, (s.width + int(h * .38), (im.height - t.height) // 2)); return im
 
 
@@ -156,7 +159,8 @@ def flank(name, f):
         for i, w in enumerate((.17, .125, .085, .05)): x = 1.93 + i * .235; s.poly([(x, .56), (x + w, .56), (x + w + .22, 1.02), (x + w + .12, 1.25), (x + .12, 1.25), (x + .22, 1.02)], BL)
     s.poly(gill_panel(), q["trim"])      # the gills and the bars between them are one panel in one colour
     s.put(num(q["n"], q["nc"]), (1.02, .675), h=.36, flip=f); s.put(logo(q["sp"], q["ink"], q["mark"], 300), (1.02 if name != "06_kafrelo" else .98, .385), w=.60 if q["sp"] == "LYXO" else .84 if q["sp"] == "KAFRELO" else .90, flip=f)
-    s.put(vexar(vx, 1600), (3.12, .46), w=.40, flip=f); return s.out()
+    if not NEUTRAL: s.put(vexar(vx, 1600), (3.12, .46), w=.40, flip=f)
+    return s.out()
 
 
 # colours of the sponsor line on: bonnet, roof, wing, rear bumper (None: the car's ink and mark)

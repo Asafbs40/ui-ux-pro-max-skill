@@ -1,9 +1,9 @@
-"""The car in 3D: chassis v4.5 and the WR-1 shell, as one HTML file.
-    WR1=<work dir of cad/render/studio_prep.py> python build_car.py out.html
+"""The car in 3D: chassis v4.6 and the WR-1 shell in the eight cars of the livery set, as one HTML file.
+    WR1=<work dir of cad/render/studio_prep.py> LIVERIES=<out dir of livery_set.py> python build_car.py out.html
 Send the result by hand; do not publish or commit it (../CLAUDE.md)."""
 import os, pickle, sys
 import numpy as np
-from pack import Pack, simplify, weld
+from pack import Pack, liveries, simplify
 W = os.environ["WR1"]; K = 61.5 / 2.52
 G = {  # id: names (prefix), explode vector (mm)
     "wires": (("wire_", "connectors"), (0, 0, 9)),
@@ -40,10 +40,9 @@ def look(n, c):      # roughness, metalness
     return .62, 0
 
 
-pk = Pack(); d = np.load(W + "/shell.npz"); f, g, n = d["f"], d["g"].copy(), d["n"]; g[(g == 2) & (d["v"][f].mean(1)[:, 0] > 1)] = 4
-SH = {0: ("paint", "#0b5fd0", .30, .6), 1: ("glass", "#050607", .05, 0), 2: ("head", "#e9eef5", .15, 0), 3: ("dark", "#0d0e10", .55, 0), 4: ("tail", "#c40a0a", .2, 0), 5: ("emblem", "#e6e8ea", .25, .6), 6: ("carbon", "#141618", .28, .1), 7: ("sig", "#f4f6f8", .3, 0)}
-for q in np.unique(g):
-    m = g == q; V, N, F = weld(d["v"] * K, n[m], f[m]); name, c, r, me = SH[int(q)]; pk.add(V, N, F, g="shell", k=name, c=c, r=r, m=me)
+pk = Pack(); M_, LIV = liveries(W, os.environ["LIVERIES"], 2048)
+for name, V, N, F, uv in M_: pk.add(V * K, N, F, uv=uv, g="shell", k=name, c={"body": "#ffffff", "glass": "#0b0d0f", "dark": "#0d0e10"}[name], r={"glass": .05, "dark": .55}.get(name, .28), m=0)
+d = np.load(W + "/shell.npz")
 box = {}; tot = 0
 for name, v, ff, c in pickle.load(open(W + "/chassis.pkl", "rb")):
     v = np.asarray(v, float) * K; ff = np.asarray(ff); gr = group(name); c = c if isinstance(c, str) else "#444444"
@@ -56,5 +55,5 @@ for name, v, ff, c in pickle.load(open(W + "/chassis.pkl", "rb")):
     pk.add(V, N, F, g=gr, k=name, c=c, r=r, m=me, e=ex)
     lo, hi = box.get(gr, (v.min(0), v.max(0))); box[gr] = np.minimum(lo, v.min(0)), np.maximum(hi, v.max(0))
 gb = {k: [[round(float(x), 1) for x in a] for a in b] for k, b in box.items()}
-sv = d["v"] * K; data = dict(boxes=gb, shell=[sv.min(0).round(2).tolist(), sv.max(0).round(2).tolist()], wb=61.5); print({k: b for k, b in gb.items()}, data["shell"])
+sv = d["v"] * K; data = dict(boxes=gb, shell=[sv.min(0).round(2).tolist(), sv.max(0).round(2).tolist()], wb=61.5, liv=LIV); print({k: b for k, b in gb.items()}, data["shell"])
 pk.html("car.js", "style.css", "VEXAR S-43 · 3D", data, sys.argv[1])

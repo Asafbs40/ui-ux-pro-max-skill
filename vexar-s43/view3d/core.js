@@ -15,12 +15,16 @@ export async function geo() {
   const buf = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
   return META.meshes.map(m => {
     const g = new T.BufferGeometry(), P = new Uint16Array(buf, m.p, m.n * 3), N = new Int16Array(buf, m.nn, m.n * 3), I = new Int32Array(buf, m.i, m.t * 3)
+    if (m.uv != null) { const Q = new Uint16Array(buf, m.uv, m.n * 2), w = new Float32Array(m.n * 2); for (let a = 0; a < 2; a++) for (let q = 0, acc = 0; q < m.n; q++) { acc = acc + Q[a * m.n + q] & 65535; w[q * 2 + a] = acc / 65535 } g.setAttribute('uv', new T.BufferAttribute(w, 2)) }
     const p = new Float32Array(m.n * 3), n = new Float32Array(m.n * 3), i = new Uint32Array(m.t * 3)
     for (let a = 0; a < 3; a++) for (let q = 0, acc = 0; q < m.n; q++) { acc = acc + P[a * m.n + q] & 65535; p[q * 3 + a] = m.lo[a] + acc / 65535 * m.sp[a]; n[q * 3 + a] = N[a * m.n + q] / 32767 }
     for (let q = 0, acc = 0; q < i.length; q++) i[q] = acc += I[q]
     g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3)); g.setIndex(new T.BufferAttribute(i, 1)); return [m, g]
   })
 }
+
+// the eight cars of the livery set: one picture each
+export const skins = () => META.liv.map(l => { const i = new Image(), x = new T.Texture(i); x.colorSpace = T.SRGBColorSpace; x.anisotropy = 8; x.ready = new Promise(ok => { i.onload = () => { x.needsUpdate = true; ok() } }); i.src = l.img; return x })
 
 export function stage({ near, far, exposure = 1, env = .6 }) {
   const r = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); r.domElement.className = 'gl'; r.domElement.tabIndex = 0; r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = exposure; app.append(r.domElement)

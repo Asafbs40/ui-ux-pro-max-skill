@@ -1,4 +1,5 @@
-"""The asset pack of the web app: the locked Summit track with the WR-1 car (cleared, see CLAUDE.md) and without sponsor names.
+"""The asset pack of the web app: the locked Summit track with the WR-1 car (cleared, see CLAUDE.md) in the eight neutral liveries, without sponsor names.
+    Build the track page with LIVERIES=<out dir of NEUTRAL=1 livery_set.py>; the app serves track3d.* as public/sim/summit.*
     TRACK=<built view3d track page> [CAR=<neutral_car.py result> PICS=<scene_web.py renders: low, fly, rally .png>: the neutral car instead] python export_assets.py <out dir>      (needs numpy, pillow)
 Writes track3d.bin (gzip: meshes), track3d.json (their list, boards, cameras, backdrops), lap.json (line and start row, for the race), low/live/win.jpg, logo.webp"""
 import base64, gzip, io, json, os, pickle, re, sys
@@ -22,8 +23,11 @@ def board(w, h):      # our own mark, repeated on the long skirts
     if min(w, h) > 60: ImageDraw.Draw(im).rectangle((0, Q - max(3, Q // 28), W, Q), fill="#E4FF00")
     o = io.BytesIO(); im.save(o, "JPEG", quality=86); return "data:image/jpeg;base64," + base64.b64encode(o.getvalue()).decode()
 ads = [dict(c=a["c"], size=a["size"], yaw=a["yaw"], box=a["box"], img=board(*a["size"])) for a in M["ads"]]
+liv = []      # the eight cars: one picture each, neutral (no sponsor names), beside the pack
+for l in M.get("liv", []):
+    open(os.path.join(OUT, f"car-{l['n']}.webp"), "wb").write(base64.b64decode(l["img"].split(",")[1])); liv.append({**{k: l[k] for k in ("n", "c", "rim", "nut", "r", "m")}, "img": f"/sim/car-{l['n']}.webp"}); print("@", f"car-{l['n']}.webp")
 z = lambda n, o: (open(os.path.join(OUT, n), "w").write(json.dumps(o, separators=(",", ":"))), print("@", n, os.path.getsize(os.path.join(OUT, n))))
-z("track3d.json", dict(meshes=keep, ads=ads, facades=M["facades"], bd=M["bd"], cams=[dict(id=c["id"], p=c["p"], t=c["t"]) for c in M["cams"]])); z("lap.json", {k: M[k] for k in ("lap", "L", "row", "lineX")})
+z("track3d.json", dict(meshes=keep, ads=ads, liv=liv, facades=M["facades"], bd=M["bd"], cams=[dict(id=c["id"], p=c["p"], t=c["t"]) for c in M["cams"]])); z("lap.json", {k: M[k] for k in ("lap", "L", "row", "lineX")})
 open(os.path.join(OUT, "track3d.bin"), "wb").write(gzip.compress(bytes(b), 9, mtime=0)); print("@ track3d.bin", os.path.getsize(os.path.join(OUT, "track3d.bin")))
 PICS = os.environ["PICS"] if NEUTRAL else os.path.join(V, "deck_kit/images/app"); SRC = ("low.png", "fly.png", "rally.png") if NEUTRAL else ("low.jpg", "live.jpg", "win.jpg")
 def crop(p, w, h):

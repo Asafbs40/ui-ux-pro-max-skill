@@ -1,6 +1,7 @@
-"""VEXAR Summit with the WR-1 shell in gloss black on every car and the sponsors' logos on the boards. track/summit/scene.py is read, never changed.
+"""VEXAR Summit with the livery set 2026 on the cars, a different car at every place, and the sponsors' logos on the boards. track/summit/scene.py is read, never changed.
     WR1=<work dir of cad/render/studio_prep.py> python scene_black_summit.py -- <outdir> <shots> <samples>
     ADS=1 what viewers see (logos)   ADS=0 the real boards, plain matt grey      RES, EXP as in the scene      CAMRES=1920x1080 size of the C shots
+    LIVERIES=<out dir of cad/render/livery_set.py>      the eight cars; without it every car is plain gloss black
     HEAT=start six cars on the start row (shots wide, gridlow, gate)   HEAT=race (default) cars out on the lap
 Shot measure writes visibility.json: what share of each camera's frame each board fills (ray casting in the model, not a real broadcast)."""
 import os, sys
@@ -14,6 +15,38 @@ def swap(a, b):
 i = src.index("DRESS = r'''") + len("DRESS = r'''"); dress = src[i:src.index("\ndef place('''", i)]
 import re
 W = re.search(r"^WB_REAL, WB = ([\d.]+), ([\d.]+)$", open(os.path.join(V_, "cad", "shell_wr1.py")).read(), re.M)
+# ---- the livery set: paint() of the studio, one collection per car, given out in turn
+if os.environ.get("LIVERIES"):
+    st = open(os.path.join(V_, "cad", "render", "studio_wr1.py")).read(); cutst = lambda a, b: st[st.index(a):st.index(b, st.index(a))]
+    dress = "\nimport json\n_STUDIO = " + repr(cutst("lin = lambda h", "\n\ndef mat(") + "\n" + cutst("def mat(", "\n\nLIV = ") + "\n" + cutst("def paint():", "\n\nd = np.load(")) + r'''
+def liveries():
+    """[(collection, race number)] of the eight cars."""
+    import pickle; from glob import glob
+    wd, ld = os.environ["WR1"], os.environ["LIVERIES"]; K = SHELL_MM / 1000; d = np.load(os.path.join(wd, "shell.npz")); f = d["f"]; uv = np.load(os.path.join(ld, "uv.npy")).ravel(); parts = [q for q in pickle.load(open(os.path.join(wd, "chassis.pkl"), "rb")) if not q[0].startswith(("mag_", "magnet"))]; out = []
+    P = {}; shared = {}; em = lambda n, c, s: mat("wr_" + n, srgb(c), 0, .4, emit=srgb(c), estr=s)
+    lamp = dict(leds_front=em("led_f", "#ffffff", 9), leds_rear=em("led_r", "#ff1a22", 7)); dark, glass, sig = mat("wr_dark", srgb("#0d0e10"), 0, .55), mat("wr_glass", srgb("#0b0d0f"), 0, .04, coat=1), mat("wr_sig", srgb("#f4f6f8"), 0, .3)
+    for n, vv, ff, c in parts: m = bpy.data.meshes.new(n); m.from_pydata((vv * K).tolist(), [], ff.tolist()); P[n] = m
+    for js in sorted(glob(os.path.join(ld, "0*.json"))):
+        nm = os.path.basename(js)[:-5]; LV = json.load(open(js)); ns = dict(bpy=bpy, os=os, math=math, np=np, LIV=js[:-5], LV=LV, LOOK=("#ffffff", .3, 0), UNIT=K); exec(_STUDIO, ns); c0 = bpy.data.collections.new("car_" + nm); pre = nm + "_"
+        me = bpy.data.meshes.new("shell"); me.from_pydata((d["v"] * K).tolist(), [], f.tolist()); trim, emb, rim, nut = (mat(pre + k, srgb(LV[q]), 0, r) for k, q, r in (("trim", "trim", .28), ("em", "em", .25), ("rim", "rim", .30), ("nut", "nut", .3)))
+        for m in (ns["paint"](), glass, dark, dark, dark, emb, trim, sig): me.materials.append(m)
+        me.polygons.foreach_set("material_index", d["g"]); me.polygons.foreach_set("use_smooth", [True] * len(f)); me.uv_layers.new(name="liv").data.foreach_set("uv", uv); me.normals_split_custom_set(d["n"].reshape(-1, 3).tolist()); c0.objects.link(bpy.data.objects.new("shell", me))
+        for n, vv, ff, c in parts:
+            own = rim if n.startswith("rim") else nut if n.startswith("cap_") else None; k = "tyre" if n.startswith("tyre") else "letters" if n.startswith("letters") else c if isinstance(c, str) and c[0] == "#" else "#444444"
+            if own is None and n not in lamp and k not in shared: q, r = dict(tyre=("#0f1012", .72), letters=("#54575b", .7)).get(k, (k, .5)); shared[k] = mat("wr_" + k, srgb(q), 0, r)
+            m = P[n].copy() if own else P[n]
+            if own or not m.materials: m.materials.append(own or lamp.get(n) or shared[k])
+            c0.objects.link(bpy.data.objects.new(n, m))
+        out.append((c0, LV["n"]))
+    return out
+FLEET = liveries(); NEXT = [int(os.environ.get("FIRST", "0"))]
+for _o in list(car.objects): car.objects.unlink(_o)
+for _o in FLEET[int(os.environ.get("HERO", "0"))][0].objects: car.objects.link(_o)      # pictures of one car by itself
+_place, _one = place, car
+def place(*a, **k):
+    global car
+    car = FLEET[NEXT[0] % len(FLEET)][0]; NEXT[0] += 1; _place(*a, **k); car = _one
+'''
 a = "import dressing as DR, street as ST\n"; swap(a, a + "import json\n" + dress.replace("SHELL_MM", str(float(W[2]) / float(W[1]))) + "\n")
 # ---- boards: the sponsor's logo in the video, plain matt grey in the hangar
 swap("""dr.text((W_ / 2, H_ / 2), ad["id"][:2] + " " + ad["id"][2:], font=ST.font(fs), fill=(228, 255, 0), anchor="mm"); SIGN[ad["id"]] = ST.tex(globals(), "ad_" + ad["id"], im, im, .55)""", "SIGN[ad['id']] = sponsor(ad, w, h)")
@@ -32,7 +65,9 @@ def by(s, a, e, z, a2, e2, z2, f, fs=None):      # camera beside the lap: a mm a
     return lambda: look(rel(s, a, e, z), rel(s, a2, e2, z2), f=f, fstop=fs)
 def pov(s): return lambda: (look(rel(s - 26, 0, 0, 24.8), rel(s - 26, 1000, 0, 24.8 - 105), f=17), setattr(cd, "shift_y", .125))
 EXTRA = dict(car=(37520, 10), low=(9550, -20), rally=(35200, 25), fly=(32000, -30), pa=(16700, None), pb=(24500, None), pc=(9700, None), pd=(36250, None))
+LEAD = dict(car=0, fly=7, low=6, rally=1, pa=3, pb=0, pc=5, pd=2)      # the livery of the car in front of the camera
 for s_ in SHOTS:
+    if 'FLEET' in globals(): NEXT[0] = LEAD.get(s_, 0)
     if s_ in EXTRA and EXTRA[s_][1] is not None: place(at_s(EXTRA[s_][0]), EXTRA[s_][1])
     if s_ in ("pa", "pb", "pc", "pd"):
         for d_, e_ in ((300, -44), (560, 38)): place(at_s(EXTRA[s_][0] + d_), e_)
