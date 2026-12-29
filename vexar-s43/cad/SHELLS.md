@@ -10,9 +10,10 @@ Owner: "I want the shell to look exactly like this, only without Subaru's symbol
 |---|---|
 | Size (2026-12-28) | 105.2 x 43.5 x 29.3 mm (44.0 over the rear wheel nuts), top at z 32.7 |
 | Scale | 1:41 (24.4 mm per metre), so the body meets the chassis' wheelbase (61.5) undistorted |
-| Mass | 10.4 g PA12 (calculated) |
+| Mass | 10.1 g PA12 (calculated) |
 | Wall | p5 1.00, median 1.34 mm (v4.5, JLC MJF rule 1.0) |
-| Colour | plain white; no grooves or painted lines on the curves |
+| Colour | plain white; no grooves or painted lines on the curves. Multi-colour prints in ASA: `PRINT_COLOUR.md` |
+| Curves (owner, 2026-12-29) | bonnet step, shoulder over the wheels, tuck and wing crease 0.2 to 0.4 mm sharper, as shape only, so a one-colour shell reads well (`FORM` in `shell_wr1.py`, `FORM=0` = before). Arch lips and width did not move |
 | Emblem | Apex V 6.0 mm wide with VEXAR under it (10.3 mm wide, letters 1.6 mm high, strokes 0.36) on the flat face between the tail lamps, 0.6 mm proud, one relief (owner, 2026-12-29). None in front any more |
 
 - **Proportion fix (owner, 2026-12-28: "something is not proportional, something in the bonnet", plus a violet line on the side view).** Our side, front and plan pictures were laid over the owner's six-view picture, wheel centres on wheel centres. What was wrong, and the fix:

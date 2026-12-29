@@ -9,7 +9,7 @@
 - The driver's holes run along its 16 mm edges, not the 18.5 ones. VCC and GND sit in the input row.
 - The harness lid comes off forward 2, then straight up (the servo arm is in the way further forward).
 
-**2026-12-28, wheels (owner).** 16 mm tyres on 12 mm rims, new white 12-blade rally face, wheel nuts signal blue, front magnet post 0.6 higher (17.6, for the fuller bonnet). See `WHEELS_TYRES.md`. The paragraph below describes the rims before that.
+**2026-12-28, wheels (owner).** 16 mm tyres on 12 mm rims (13.2 since 2026-12-29, same tyre outside), new white 12-blade rally face, wheel nuts signal blue, front magnet post 0.6 higher (17.6, for the fuller bonnet). See `WHEELS_TYRES.md`. The paragraph below describes the rims before that.
 
 **Rims.** JLC asks 1.5 walls in aluminium, and the old spokes were 0.5 to 0.7. So the body is solid and the 15-spoke face stands on it as 1.0 high relief; the "windows" are pockets painted black, not holes. `dfam_check.py` judges the solid body. The relief spokes are 0.6 to 0.8 wide: JLC may flag them at upload.
 
