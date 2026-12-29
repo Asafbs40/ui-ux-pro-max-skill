@@ -263,7 +263,7 @@ def lou_zone(t0, t1, grow=0.):
 # Lamps (owner, 2026-12-28: "the lamps cannot be printed clear, replace them with holes", then "no trace of the lamps round the holes, simply holes in the shell"):
 # three plain round openings a side (owner, same day: "three holes instead of two"), front and rear, in the smooth skin. One LED of the chassis stands on the axis of each hole: (y, z) and radius in mm, chassis frame;
 # keep equal to LAMP_F / LAMP_R in s43v2.py (shell_check.py looks along every axis).
-LAMP_HF, LAMP_HR = [(10.4, 14.45, 1.05), (13.5, 14.45, 1.05), (16.6, 14.45, 1.05)], [(11.1, 17.8, .95), (13.9, 17.8, .95), (16.7, 17.8, .95)]
+LAMP_HF, LAMP_HR = [(10.4, 14.45, 1.05), (13.5, 14.45, 1.05), (16.6, 14.45, 1.05)], [(11.1, 17.0, .95), (13.9, 17.0, .95), (16.7, 17.0, .95)]      # rear: middle of the panel between the tail line and the bumper edge (owner, 2026-12-29; was 0.8 higher)
 PANEL_D, CONE = .022, (1.20, .60)      # headlamp panel: depth; each lamp opens forward like a small reflector: radius at the panel face, length of the cone (mm)
 holes = lambda L: unary_union([sg.Point(k * y / S, z / S).buffer(r / S, 48) for y, z, r in L for k in (1, -1)])
 CUTS = [("grille", "yz", GRILLE, FR, .040), ("intake", "yz", INTAKE, FR, .060), ("panel", "yz", B2(PANEL), (-1.2, -.50), PANEL_D),

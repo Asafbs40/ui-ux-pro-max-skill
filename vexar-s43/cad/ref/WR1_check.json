@@ -17,7 +17,7 @@
   "note": "proposal <= 12 g for the GT-R class"
  },
  "wall": {
-  "value": "p5 1.02 / p50 1.34 / p95 3.26 mm, 3.4 % under 0.95",
+  "value": "p5 1.00 / p50 1.34 / p95 3.27 mm, 3.9 % under 0.95",
   "result": "PASS",
   "note": ""
  },
@@ -43,12 +43,6 @@
  },
  "tightest": [
   {
-   "part": "pod_housing",
-   "gap": 0.3,
-   "steer": 0,
-   "bump": 0.0
-  },
-  {
    "part": "cockpit_cover_fill",
    "gap": 0.39,
    "steer": 0,
@@ -73,6 +67,12 @@
    "bump": 0.0
   },
   {
+   "part": "pod_housing",
+   "gap": 0.41,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
    "part": "crash_box",
    "gap": 0.41,
    "steer": 0,
@@ -92,7 +92,7 @@
   }
  ],
  "clearance": {
-  "value": "min 0.30 (pod_housing)",
+  "value": "min 0.39 (cockpit_cover_fill)",
   "result": "PASS",
   "note": ""
  },

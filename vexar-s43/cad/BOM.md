@@ -60,10 +60,10 @@
 | 41 | Printed | Harness lid | JLC3DP MJF PA12-HP black | 1 | 1.50 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
 | 42 | Printed | Rack bar | JLC3DP MJF PA12-HP black; pinned to the servo's own arm by two 0.8 wire pins | 1 | 1.00 | 1.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
 | 43 | Printed | Knuckles L/R | JLC3DP MJF PA12-HP black (was titanium) | 2 | 1.00 | 2.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 44 | Printed | Tyres | JLC3DP MJF TPU, 16 x 5.5 on the 13.2 rim | 4 | 1.50 | 6.00 | E | [link](https://jlc3dp.com/help/article/tpu) |
+| 44 | Printed | Tyres | JLC3DP MJF TPU, 16 x 5.5 on the 13.2 rim, round shoulders, V tread, no lettering | 4 | 1.50 | 6.00 | E | [link](https://jlc3dp.com/help/article/tpu) |
 | 45 | Metal print | Rims | JLC3DP SLM aluminium 6061, 12-blade rally face, 13.2 x 5.05, about 1.3 g, painted white (JLC paint if they accept it on aluminium, else by hand), window pockets black | 4 | 5.00 | 20.00 | E | [link](https://jlc3dp.com/help/article/aluminium6061) |
 | 46 | Metal print | Front bridge | JLC3DP SLM titanium TC4, 1.5 walls, painted signal blue | 1 | 12.00 | 12.00 | E | [link](https://jlc3dp.com/3d-printing/selective-laser-melting) |
-| 47 | Metal print | Motor cage | JLC3DP SLM titanium TC4, 1.5 walls, painted signal blue | 1 | 14.00 | 14.00 | E | [link](https://jlc3dp.com/3d-printing/selective-laser-melting) |
+| 47 | Metal print | Motor cage | JLC3DP SLM titanium TC4, 1.5 walls, plain top without fins, painted signal blue | 1 | 14.00 | 14.00 | E | [link](https://jlc3dp.com/3d-printing/selective-laser-melting) |
 
 **Per car: $138.32** (stock $56.17, custom $82.15; of which $95.97 is estimate or unverified SKU). **100 cars: $13,832.**
 <!-- BOM:END -->

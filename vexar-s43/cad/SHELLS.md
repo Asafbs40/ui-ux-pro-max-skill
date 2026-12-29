@@ -10,6 +10,7 @@ Owner: "I want the shell to look exactly like this, only without Subaru's symbol
 |---|---|
 | Size (2026-12-28) | 105.2 x 43.5 x 29.3 mm (44.0 over the rear wheel nuts), top at z 32.7 |
 | Scale | 1:41 (24.4 mm per metre), so the body meets the chassis' wheelbase (61.5) undistorted |
+| Rear lamp holes (owner, 2026-12-29) | 0.8 mm lower, in the middle of the panel between the tail line and the bumper edge; the lamp carrier and its LEDs went with them |
 | Mass | 10.1 g PA12 (calculated) |
 | Wall | p5 1.00, median 1.34 mm (v4.5, JLC MJF rule 1.0) |
 | Colour | plain white; no grooves or painted lines on the curves. Multi-colour prints in ASA: `PRINT_COLOUR.md` |

@@ -57,7 +57,7 @@ PARTS = {
         "kerb": lambda P: [(cyl(P, 0, m.KP_Y, 1.3), (10, 0, 0))], "cornering": lambda P: [(cyl(P, 0, s * m.KP_Y, 1.3), (0, 3, 0)) for s in (1, -1)], "bump": lambda P: [(cyl(P, 0, s * m.KP_Y, 1.3), (0, 0, 3)) for s in (1, -1)]},
         lambda P: any_(*[cyl(P, 0, s * m.KP_Y, 1.45) for s in (1, -1)], *[cyl(P, x, y, 1.6) for x, y in m.BRIDGE_XY], low(P, .9), near(P, (-6.1, -1.9), (-3.4, 3.4), (m.KP_TOP - .8, 99)))),
     "motor_cage": (.2, E_TI, 4.43, lambda P: any_(*[cyl(P, x, y, 1.6, (m.CAGE_Z - .1, m.CAGE_Z + .3)) for x, y in m.CAGE_XY]), {
-        "pad pushes up": lambda P: [(cylx(P, MY, MZ, m.PAD_R + .25, (m.MOTOR_X0, m.MOTOR_X1)), (0, 0, 5))], "motor sideways": lambda P: [(cylx(P, MY, MZ, m.PAD_R + .25, (m.MOTOR_X0, m.MOTOR_X1)), (0, 3, 0))], "pressed on the fins": lambda P: [(near(P, None, None, (m.CAGE_Z + 3, 99)), (0, 0, -10))]},
+        "pad pushes up": lambda P: [(cylx(P, MY, MZ, m.PAD_R + .25, (m.MOTOR_X0, m.MOTOR_X1)), (0, 0, 5))], "motor sideways": lambda P: [(cylx(P, MY, MZ, m.PAD_R + .25, (m.MOTOR_X0, m.MOTOR_X1)), (0, 3, 0))], "pressed on top": lambda P: [(P[:, 2] > P[:, 2].max() - .3, (0, 0, -10))]},
         lambda P: any_(*[cyl(P, x, y, 1.6) for x, y in m.CAGE_XY], P[:, 2] < m.CAGE_Z - .05, near(P, (m.MOTOR_X1 - .3, 99), (MY - 3.4, MY + 3.1)))),
     "servo_clamp": (.2, R.E_PA, 1.01, lambda P: low(P, .5), {
         "servo lifts": lambda P: [(near(P, (14.8, 17.6), (-8, 8)), (0, 0, 5))], "steering force": lambda P: [(near(P, (14.8, 17.6), None, (Z0 + m.SERVO["h"], 99)), (0, 4, 0))], "front hit": lambda P: [(near(P, (14.8, 17.6), None, (Z0 + m.SERVO["h"], 99)), (4, 0, 0))]},

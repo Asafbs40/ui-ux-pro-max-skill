@@ -36,7 +36,7 @@ Full spec in `WHEELS_TYRES.md`.
 | Ride height | `BODY_DZ` 0.5 above the shell's ground plane |
 | Camera | lens x 26.3, z 24.8, 55° h / 43° v, tilt 6° down: the hood must stay under a plane ~9° below the lens; check with the camera script |
 | Antenna | no conductive paint, chrome or metal parts within 15 mm of the antenna spine (x 56–72, z 14–24) |
-| Lamps | WR-1 shell (v4.6): three LEDs a side at each end. Front y 10.4 / 13.5 / 16.6, z 14.45 mm; rear y 11.1 / 13.9 / 16.7, z 17.8 mm. The shell has a plain round hole on the axis of each (2.1 mm front, 1.9 mm rear) |
+| Lamps | WR-1 shell (v4.6): three LEDs a side at each end. Front y 10.4 / 13.5 / 16.6, z 14.45 mm; rear y 11.1 / 13.9 / 16.7, z 17.0 mm (17.8 until 2026-12-29). The shell has a plain round hole on the axis of each (2.1 mm front, 1.9 mm rear) |
 | Wall | ≥ 1.0 (MJF PA12) or polycarbonate 0.5–0.75 (vacuum formed) |
 | Mass | proposal: ≤ 12 g for the race class (not measured on a printed shell). Display shells may be heavier (SB03: 19.1 g) |
 

@@ -2,7 +2,7 @@
   "overall_mm": {
     "length": 105.2,
     "width": 43.5,
-    "height": 32.3
+    "height": 32.4
   },
   "wheelbase": 61.5,
   "wheelbase_range": [
@@ -856,27 +856,27 @@
     {
       "part": "pod_housing",
       "note": "MJF PA12 rear pod gearbox, isolated",
-      "volume_mm3": 2028.78,
+      "volume_mm3": 2024.73,
       "bbox": [
         32.8,
         77.0,
         -17.8,
         17.8,
         3.0,
-        19.5
+        18.7
       ]
     },
     {
       "part": "motor_cage",
-      "note": "SLM TC4 (JLC3DP), one piece, 1.5 walls, painted signal blue: worm cover + motor clamp + fins",
-      "volume_mm3": 431.62,
+      "note": "SLM TC4 (JLC3DP), one piece, 1.5 walls, painted signal blue: worm cover + motor clamp, plain top (no fins)",
+      "volume_mm3": 363.22,
       "bbox": [
         39.0,
         69.5,
         -18.3,
         -6.3,
         16.5,
-        20.5
+        18.6
       ]
     },
     {
@@ -1044,8 +1044,8 @@
         77.6,
         -17.5,
         17.5,
-        17.3,
-        18.3
+        16.5,
+        17.5
       ]
     },
     {
@@ -1428,27 +1428,27 @@
     {
       "part": "wire_rear_led_L",
       "note": "wiring",
-      "volume_mm3": 14.18,
+      "volume_mm3": 14.12,
       "bbox": [
         32.82,
         75.83,
         -15.82,
         17.14,
         5.83,
-        17.84
+        17.04
       ]
     },
     {
       "part": "wire_rear_led_R",
       "note": "wiring",
-      "volume_mm3": 11.41,
+      "volume_mm3": 11.35,
       "bbox": [
         32.81,
         75.83,
         -17.14,
         -11.36,
         9.32,
-        17.84
+        17.04
       ]
     },
     {
@@ -1467,7 +1467,7 @@
     {
       "part": "tyre_front_L",
       "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
-      "volume_mm3": 327.04,
+      "volume_mm3": 316.12,
       "bbox": [
         -7.78,
         8.22,
@@ -1488,19 +1488,6 @@
         21.08,
         5.42,
         9.57
-      ]
-    },
-    {
-      "part": "letters_front_L",
-      "note": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)",
-      "volume_mm3": 0.21,
-      "bbox": [
-        -2.58,
-        3.32,
-        21.03,
-        21.11,
-        0.05,
-        14.94
       ]
     },
     {
@@ -1532,7 +1519,7 @@
     {
       "part": "tyre_rear_L",
       "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
-      "volume_mm3": 327.04,
+      "volume_mm3": 316.12,
       "bbox": [
         53.5,
         69.5,
@@ -1553,19 +1540,6 @@
         21.6,
         5.5,
         9.5
-      ]
-    },
-    {
-      "part": "letters_rear_L",
-      "note": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)",
-      "volume_mm3": 0.21,
-      "bbox": [
-        58.9,
-        64.1,
-        21.69,
-        21.77,
-        0.2,
-        14.8
       ]
     },
     {
@@ -1597,7 +1571,7 @@
     {
       "part": "tyre_front_R",
       "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
-      "volume_mm3": 327.04,
+      "volume_mm3": 316.12,
       "bbox": [
         -7.78,
         8.22,
@@ -1618,19 +1592,6 @@
         -19.88,
         5.42,
         9.57
-      ]
-    },
-    {
-      "part": "letters_front_R",
-      "note": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)",
-      "volume_mm3": 0.21,
-      "bbox": [
-        -2.62,
-        3.31,
-        -21.11,
-        -21.03,
-        0.05,
-        14.95
       ]
     },
     {
@@ -1662,7 +1623,7 @@
     {
       "part": "tyre_rear_R",
       "note": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
-      "volume_mm3": 327.04,
+      "volume_mm3": 316.12,
       "bbox": [
         53.5,
         69.5,
@@ -1686,19 +1647,6 @@
       ]
     },
     {
-      "part": "letters_rear_R",
-      "note": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)",
-      "volume_mm3": 0.21,
-      "bbox": [
-        58.9,
-        64.1,
-        -21.77,
-        -21.69,
-        0.2,
-        14.8
-      ]
-    },
-    {
       "part": "spokepaint_rear_R",
       "note": "black paint in the spoke windows (not a printed part)",
       "volume_mm3": 0.45,
@@ -1714,7 +1662,7 @@
     {
       "part": "body_ref",
       "note": "Shell WR1.stl (WR-1, 1999 WRC coupe type, MJF PA12)",
-      "volume_mm3": 17680.38,
+      "volume_mm3": 17679.09,
       "bbox": [
         -21.23,
         83.95,
@@ -1727,7 +1675,7 @@
     {
       "part": "body_strike_pads",
       "note": "4x \u00d84.4 x 0.5 steel strike discs bonded in the shell",
-      "volume_mm3": 91.59,
+      "volume_mm3": 91.58,
       "bbox": [
         -11.65,
         72.55,

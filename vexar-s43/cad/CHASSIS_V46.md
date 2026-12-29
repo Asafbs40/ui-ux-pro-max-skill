@@ -6,7 +6,7 @@ Owner's requests of 2026-12-28: lamps as plain holes with the LEDs behind them, 
 
 ## Lamps
 - The shell has three plain round holes a side, front (2.1 mm) and rear (1.9 mm). No lens, no ring, no recess.
-- One LED sits on the axis of each hole: 12 LEDs, was 4. Front y 10.4 / 13.5 / 16.6, z 14.45 mm; rear y 11.1 / 13.9 / 16.7, z 17.8 mm (`LAMP_F`, `LAMP_R` in `s43v2.py`, `LAMP_HF`, `LAMP_HR` in `shell_wr1.py`: change them together).
+- One LED sits on the axis of each hole: 12 LEDs, was 4. Front y 10.4 / 13.5 / 16.6, z 14.45 mm; rear y 11.1 / 13.9 / 16.7, z 17.0 mm (17.8 until 2026-12-29) (`LAMP_F`, `LAMP_R` in `s43v2.py`, `LAMP_HF`, `LAMP_HR` in `shell_wr1.py`: change them together).
 - One resistor per pin: 47 ohm for the six white, 100 ohm for the six red. The six share the current of one pin (12 to 15 mA, calculated, not measured), so each is dimmer than a single LED would be.
 
 ## Shell in a crash

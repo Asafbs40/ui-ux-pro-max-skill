@@ -1285,7 +1285,7 @@ def wiring():
             if r["name"].startswith("front_led") and len(LAMP_F) > 1:            # v4.6: down the back of the carrier from both lamps to the old start
                 s = 1 if pts[0][1] > 0 else -1; pts = [(LED_X + 1.35, s * LAMP_F[-1][0], LAMP_F[-1][1]), (LED_X + 1.35, s * LAMP_F[0][0], LAMP_F[0][1] - 1.0)] + pts
             if r["name"].startswith("rear_led") and len(LAMP_R) > 1:
-                s = 1 if pts[0][1] > 0 else -1; pts = [(REAR_LED_X - 3.65, s * LAMP_R[-1][0], LAMP_R[-1][1]), (REAR_LED_X - 3.65, s * 17.0, 15.7), (REAR_LED_X - 2.6, s * 12.8, 15.7), (REAR_LED_X - 0.4, s * 11.8, 15.0)] + pts
+                s = 1 if pts[0][1] > 0 else -1; pts = [(REAR_LED_X - 3.65, s * LAMP_R[-1][0], LAMP_R[-1][1]), (REAR_LED_X - 3.65, s * 17.0, LAMP_R[0][1] - 2.1), (REAR_LED_X - 2.6, s * 12.8, LAMP_R[0][1] - 2.1), (REAR_LED_X - 0.4, s * 11.8, 15.0)] + pts
             w[r["name"]] = _path(pts, r["d"])
     return w
 
@@ -1308,7 +1308,7 @@ MOTOR_X0 = MOTOR_X1 - 20.0       # 8520
 BRG_Y = (14.0, 16.5)             # MR52 seats, inside the wheels (track 37)
 REAR_LED_X = WB + REAR_OH
 REAR_LED_Z = TAIL_Z + 5.6        # v3.5: 11.6 (was 16.7), near the front LEDs' 10.7
-LAMP_R = [(11.1, 17.8, 1.0), (13.9, 17.8, -1.2), (16.7, 17.8, -2.2)] if _SHELL == "WR1" else [(11.6, REAR_LED_Z, 1.0)]      # v4.6: y, z, back of the LED behind REAR_LED_X (the shell curves forward at the corner)
+LAMP_R = [(11.1, 17.0, 1.0), (13.9, 17.0, -1.2), (16.7, 17.0, -2.2)] if _SHELL == "WR1" else [(11.6, REAR_LED_Z, 1.0)]      # v4.6: y, z, back of the LED behind REAR_LED_X (the shell curves forward at the corner)
 
 
 def motor_endbell():
@@ -1482,12 +1482,12 @@ PAD_R = 4.65                                     # bore over the can (r 4.25): 0
 
 
 def motor_cage():
-    """v4.5: ONE metal print (JLC3DP SLM TC4, signal blue): worm cover + motor hold-down + finned heat sink, 1.5 everywhere.
-    Titanium conducts 20x less than aluminium, but the path is short: fin efficiency stays ~0.99 at free-air cooling (CHASSIS_V45.md).
+    """v4.5: ONE metal print (JLC3DP SLM TC4, signal blue): worm cover + motor hold-down, 1.5 everywhere.
+    Owner 2026-12-29: no cooling fins on the motor. The top is one plain plate with a round edge, 2.1 high (JLC's least size is 2.0) and 1.9 lower than the fins were.
     The part floats electrically (painted, on PA12). It keeps >= 15 mm from the antenna element."""
     z, t = CAGE_Z, 1.5
     xa, xb = MOTOR_X0 + 2.1, MOTOR_X1 - 0.1
-    b = box(xa, xb, MOTOR_Y - 3.3, MOTOR_Y + 3.3, z, z + 1.9).edges("|Z and <X").fillet(1.0)
+    b = box(xa, xb, MOTOR_Y - 3.3, MOTOR_Y + 3.3, z, z + 2.1).edges("|Z and <X").fillet(1.0).faces(">Z").edges().fillet(.4)
     b = b.cut(cyl_x(2 * PAD_R, xa - 1, xb + 1, MOTOR_Y, MOTOR_Z))
     b = b.union(box(xb - 0.1, WB + 1.9, MOTOR_Y - 3.5, MOTOR_Y + 3.3, z, z + t))                   # worm cover
     b = b.union(box(WB + 1.8, CAGE_XY[1][0], MOTOR_Y - 2.6, MOTOR_Y + 2.6, z, z + t))
@@ -1495,14 +1495,6 @@ def motor_cage():
         b = b.union(cyl_z(5.2, z, z + t, x, y))
     x, y = CAGE_XY[0]
     b = b.union(poly_plate([(x - 2.6, y), (x + 2.6, y), (x + 4.0, MOTOR_Y - 3.0), (x - 2.2, MOTOR_Y - 3.0)], z, z + t))    # ear web
-    for dy in (-2.55, 0.0, 2.55):                                                                 # 3 fins 1.5, gaps 1.05
-        b = b.union(box(xa + 0.6, xb - 0.5, MOTOR_Y + dy - 0.75, MOTOR_Y + dy + 0.75, z + 1.8, z + (4.0 if dy == 0 else 3.4)))
-    ramp = cq.Workplane("XZ").polyline([(xa - 0.1, z + 1.9), (xa - 0.1, z + 5), (xa + 3.4, z + 5), (xa + 0.9, z + 1.9)]).close().extrude(40, both=True)
-    ramp2 = cq.Workplane("XZ").polyline([(xb - 0.6, z + 1.9), (xb - 2.4, z + 5), (xb + 0.1, z + 5), (xb + 0.1, z + 1.9)]).close().extrude(40, both=True)
-    b = b.cut(ramp).cut(ramp2)
-    for k in range(1, 4):                                                                        # cross cuts
-        xc = xa + 0.6 + k * (xb - xa - 0.8) / 4
-        b = b.cut(box(xc - 0.55, xc + 0.55, MOTOR_Y - 5, MOTOR_Y + 5, z + 1.9, z + 6))
     for (x, y) in CAGE_XY:                                                                       # 90 deg seat; the head stands 0.4 proud, the rim round it keeps 1.1
         b = b.cut(cyl_z(SCR["clear"], z - 1, z + 3, x, y)).cut(cq.Workplane("XY").add(cq.Solid.makeCone(1.1, 1.5, 0.4, cq.Vector(x, y, z + t - 0.4), cq.Vector(0, 0, 1))))
     return b
@@ -1537,12 +1529,12 @@ def pod_screws():
 def lamp_board_rear():
     b = box(REAR_LED_X, REAR_LED_X + 1.0, -12.4, 12.4, TAIL_Z + 4.5, TAIL_Z + 6.9)   # v3.5: 2.4 tall on the lower plate
     if len(LAMP_R) > 1:                                                                # v4.6: a post a side up to the inner lamp, a step forward to the outer one
-        x = REAR_LED_X
+        x = REAR_LED_X; lo, hi = LAMP_R[0][1] - 1.6, LAMP_R[0][1] + 1.7      # the carrier goes with the lamps
         for s in (1, -1):
-            b = b.union(poly_yz([(s * q, z) for q, z in ((9.4, TAIL_Z + 4.5), (9.7, 16.2), (9.7, 19.0), (10.2, 19.5), (13.2, 19.5), (13.2, 16.2), (12.4, TAIL_Z + 4.5))], x, x + 1.0))
-            b = b.union(box(x - 2.2, x + 1.0, *sorted((s * 12.2, s * 13.2)), 16.2, 19.5)).union(box(x - 2.2, x - 1.2, *sorted((s * 12.2, s * 16.0)), 16.2, 19.5))      # three steps that follow the corner of the shell
-            b = b.union(box(x - 3.2, x - 1.2, *sorted((s * 15.0, s * 16.0)), 16.2, 19.5)).union(poly_yz([(s * q, z) for q, z in ((15.0, 16.2), (15.0, 19.5), (16.4, 19.5), (17.8, 18.5), (17.8, 17.0), (17.2, 16.2))], x - 3.2, x - 2.2))
-            b = b.union(box(x - 4.0, x - 2.2, *sorted((s * 15.0, s * 16.0)), 16.2, 17.5))      # tied to the magnet post, no slit left between them
+            b = b.union(poly_yz([(s * q, z) for q, z in ((9.4, TAIL_Z + 4.5), (9.7, lo), (9.7, hi - .5), (10.2, hi), (13.2, hi), (13.2, lo), (12.4, TAIL_Z + 4.5))], x, x + 1.0))
+            b = b.union(box(x - 2.2, x + 1.0, *sorted((s * 12.2, s * 13.2)), lo, hi)).union(box(x - 2.2, x - 1.2, *sorted((s * 12.2, s * 16.0)), lo, hi))      # three steps that follow the corner of the shell
+            b = b.union(box(x - 3.2, x - 1.2, *sorted((s * 15.0, s * 16.0)), lo, hi)).union(poly_yz([(s * q, z) for q, z in ((15.0, lo), (15.0, hi), (16.4, hi), (17.8, hi - 1.0), (17.8, lo + .8), (17.2, lo))], x - 3.2, x - 2.2))
+            b = b.union(box(x - 4.0, x - 2.2, *sorted((s * 15.0, s * 16.0)), lo, 17.5))      # tied to the magnet post, no slit left between them
             for y, z, dx in LAMP_R: b = b.cut(cyl_x(0.6, x + dx - 2, x + dx + 0.5, s * y, z))
     return b
 
@@ -1560,21 +1552,6 @@ def magnets_rear():
 
 
 # ---------------------------------------------------------------- wheels
-def brand_cap_letters(x, yc, side):
-    """Same envelopes as v1: Ø2.8 cap (signal-blue anodised, the V cut to bare metal) and raised sidewall wordmarks."""
-    w, d = TYRE_W, v1.P["tyre_d"]
-    y0, y1 = yc - w / 2, yc + w / 2
-    cy = sorted((y1 - 0.6, y1 + 0.4)) if side > 0 else sorted((y0 - 0.4, y0 + 0.6))
-    cap = cyl_y(2.8, *cy, x, AZ).cut(cyl_y(1.0, y0 - 2, y1 + 2, x, AZ))
-    yf = y1 + 0.4 if side > 0 else y0 - 0.4
-    cap = cap.cut(brand_solid("emblem_v", (x, yf, AZ + 0.55), (-side, 0, 0), (0, side, 0), 2.3, 0.3))   # v2.9: 0.3 deep (SLA minimum), paint-filled
-    yt = y1 if side > 0 else y0
-    r_txt = max(d / 2 - 1.05, v1.P["rim_d"] / 2 + .40)
-    letters = brand_solid("wordmark", (x, yt, AZ + r_txt), (-side, 0, 0), (0, side, 0), 5.2, -0.08).union(
-        text_solid("PERFORMANCE", (x, yt, AZ - r_txt), (side, 0, 0), (0, side, 0), 0.62, -0.08))
-    return cap, letters
-
-
 # ---------------------------------------------------------------- v3: centre-lock wheel interface (retail swap)
 # Owner 2026-12-24: a plain thin hexagon nut in place of the big two-pin cap nut. v4.4: M1.6 thin nut, ISO 4035 / DIN 439-B (3.2 across flats, 1.0 thick,
 # chamfered both sides), the same part on all four wheels. The Ø2 axle is turned down to M1.6x0.35 at the end; the step stops 0.1 short of the clamping face, so the
@@ -1640,23 +1617,41 @@ def rim(x, yc, side, front, face=True):
     return r.cut(hx).cut(cyl_y(2.1, *Y(-4, 4), x, AZ))
 
 
+# Owner 2026-12-29: "the tyres are too square" and no VEXAR on them. Round shoulders (a quarter ellipse from the tread into the sidewall), a plain sidewall, and a V tread
+# in place of the square blocks: the rib in the middle is unbroken, so the tyre is a true circle seen from the side. Outer size, seat on the rim and tread depth as before.
+SHOULDER_Y, SHOULDER_R, TREAD_N, TREAD_A, TREAD_RIB, TREAD_G = 1.30, 0.85, 20, 32, 0.45, 0.50      # shoulder along the axle, shoulder in radius, V grooves a side, their angle, half rib, groove width
+
+
+def tyre(x, yc):
+    R, ri, h = v1.P["tyre_d"] / 2, v1.P["rim_d"] / 2, TYRE_W / 2
+    n = 8; arc = [(h - SHOULDER_Y * (1 - math.cos(a)), R - SHOULDER_R * (1 - math.sin(a))) for a in (math.pi / 2 * i / n for i in range(n + 1))]      # sidewall -> tread
+    p = cq.Workplane("XY").moveTo(ri, -h).lineTo(ri, h).lineTo(arc[0][1], arc[0][0]).spline([(b, a) for a, b in arc[1:]], includeCurrent=True)
+    p = p.lineTo(R, -arc[-1][0]).spline([(b, -a) for a, b in arc[-2::-1]], includeCurrent=True).close()
+    t = p.revolve(360, (0, 0, 0), (0, 1, 0))
+    cut = []
+    for s in (1, -1):
+        g = box(-TREAD_G / 2, TREAD_G / 2, 0, 4.5, R - v1.P["sipe"], R + 1).rotate((0, 0, 0), (0, 0, 1), TREAD_A).intersect(box(-6, 6, TREAD_RIB, h + .2, 0, 20))
+        g = g if s > 0 else g.mirror("XZ")
+        cut += [g.rotate((0, 0, 0), (0, 1, 0), (k + (0 if s > 0 else .5)) * 360 / TREAD_N) for k in range(TREAD_N)]
+    return t.cut(union_all(cut)).translate((x, yc, AZ))
+
+
 def wheels(steer=0.0):
     """Reuse the v1 rally wheel; front rims get Ø5 MR52 seats (bearing in the wheel)."""
     out = []
     for side, s in ((1, "L"), (-1, "R")):
         for pos, x, tr in (("front", 0.0, TRACK_F), ("rear", WB, TRACK_R)):
-            _, t, c, l = v1.wheel(TYRE_W, x, side * tr / 2, side)
-            _, l = brand_cap_letters(x, side * tr / 2, side)
             yc = side * tr / 2
+            t = tyre(x, yc)
             c = wheel_nut(x, yc, side, pos == "front")
             r = rim(x, yc, side, pos == "front")
             k = rim_pockets(x, yc, side, RIM_FACE - RIM_POCKET, RIM_FACE - RIM_POCKET + 0.02, 0.03)
             if pos == "front":
                 if steer:
                     piv = ((0, side * KP_Y, 0), (0, side * KP_Y, 1))
-                    r, t, c, l, k = (q.rotate(*piv, steer) for q in (r, t, c, l, k))
-                r, t, c, l, k = (caster(q, side) for q in (r, t, c, l, k))
-            out += [(f"rim_{pos}_{s}", r), (f"tyre_{pos}_{s}", t), (f"cap_{pos}_{s}", c), (f"letters_{pos}_{s}", l), (f"spokepaint_{pos}_{s}", k)]
+                    r, t, c, k = (q.rotate(*piv, steer) for q in (r, t, c, k))
+                r, t, c, k = (caster(q, side) for q in (r, t, c, k))
+            out += [(f"rim_{pos}_{s}", r), (f"tyre_{pos}_{s}", t), (f"cap_{pos}_{s}", c), (f"spokepaint_{pos}_{s}", k)]
     return out
 
 
@@ -1903,7 +1898,7 @@ def build(with_body=True, steer=0.0):
         ("pod_screws", pod_screws(), TITAN, "3x M2x5 countersunk A2 (the car's one screw), flush in countersunk slots: loosen, slide the pod, tighten"),
         ("bridge_nuts", bridge_nuts(), TITAN, "2x M2 thin hexagon nut (the car's one nut)"),
         ("pod_housing", pod_housing(), PA12, "MJF PA12 rear pod gearbox, isolated"),
-        ("motor_cage", motor_cage(), SIGNAL_BLUE, "SLM TC4 (JLC3DP), one piece, 1.5 walls, painted signal blue: worm cover + motor clamp + fins"),
+        ("motor_cage", motor_cage(), SIGNAL_BLUE, "SLM TC4 (JLC3DP), one piece, 1.5 walls, painted signal blue: worm cover + motor clamp, plain top (no fins)"),
         ("motor_cage_mark", _cage_text(0.02, -LASER_D + 0.02), SILVER, "decal"),
         ("thermal_pad", thermal_pad(), "#8d9196", "0.5 silicone thermal pad (stock sheet), 20 % squeeze between can and cage"),
         ("cage_screws", cage_screws(), TITAN, "2x M2x5 countersunk A2 (the car's one screw)"),
@@ -1933,10 +1928,10 @@ def build(with_body=True, steer=0.0):
         col = "#c08a2d" if name == "camera_flex" else "#141517"
         parts.append((f"wire_{name}", solid, col, "wiring"))
     for name, solid in wheels(steer):
-        col = {"rim": "#f1f2f2", "tyre": "#1b1c1e", "cap": SIGNAL_BLUE, "letters": VOLT, "spokepaint": "#101113"}[name.split("_")[0]]
+        col = {"rim": "#f1f2f2", "tyre": "#1b1c1e", "cap": SIGNAL_BLUE, "spokepaint": "#101113"}[name.split("_")[0]]
         parts.append((name, solid, col, {"rim": "SLM aluminium 6061 rim (JLC3DP), white 12-blade rally face, body walls 1.5 and up", "tyre": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
                                   "cap": "M2 thin hexagon nut DIN 439 / GB 6172, A2 (the car's one nut), 4.0 across flats, 1.2 thick",
-                                  "spokepaint": "black paint in the spoke windows (not a printed part)", "letters": "pad-printed sidewall wordmark, volt-yellow ink (v2.9: not a printed part)"}[name.split("_")[0]]))
+                                  "spokepaint": "black paint in the spoke windows (not a printed part)"}[name.split("_")[0]]))
     if with_body:
         parts += body_parts()
     return parts

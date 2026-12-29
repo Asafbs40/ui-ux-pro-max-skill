@@ -58,5 +58,6 @@ Same outside (pictures compared). Walls 1.20 -> 1.34, slats and blades to 1.0 an
 - Measure first: servo arm and board against the drawing, driver board size and pad order, standoff 4.0 across flats, battery with its protection board, UHMW tape thickness.
 - Knuckles in PA12 were not load-tested by calculation. Print spares.
 - Bridge and cage print as titanium: worse heat conductor than aluminium. Measure motor temperature on car no. 1.
+- **No cooling fins on the motor (owner, 2026-12-29).** The cage stays, because it clamps the motor and covers the worm; its top is one plain plate, 2.1 high (JLC's least size is 2.0). 1.61 g (was 1.84), as stiff or stiffer in all three loads (`topo_parts.py cmp`: 102 to 116 %). The area it shows to the air falls from 537 to 365 mm2 (-32 %, calculated), so the motor will run warmer; how much is not known until car no. 1 is measured.
 - The worm and wheel come from Pojezdy.EU: no match was found on AliExpress.
 - The antenna is still 3 to 4 mm from a rear magnet, under the 15 mm rule. Measure range.

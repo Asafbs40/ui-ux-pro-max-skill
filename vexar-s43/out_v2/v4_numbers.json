@@ -1,7 +1,7 @@
 {
  "mass_g": {
   "front_bridge": 1.48,
-  "motor_cage": 1.91,
+  "motor_cage": 1.61,
   "thermal_pad": 0.05,
   "cage_screws": 0.21,
   "servo_clamp": 0.31,
@@ -13,7 +13,7 @@
   "bridge_plate": 0.26,
   "worm_cover": 0.12
  },
- "mass_change_g": 3.92,
+ "mass_change_g": 3.62,
  "bridge_arm": {
   "section_mm2": 6.01,
   "I_mm4": 0.606,
@@ -21,7 +21,7 @@
   "stiffer_x": 1.0
  },
  "cooling": {
-  "cage_air_side_mm2": 462,
+  "cage_air_side_mm2": 222,
   "can_slot_area_v39_mm2": 74,
   "note": "area only; the temperature drop is NOT known until it is measured on a motor"
  },

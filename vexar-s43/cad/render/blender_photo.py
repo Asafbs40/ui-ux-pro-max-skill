@@ -51,7 +51,7 @@ M = dict(
     mask=mat("solder_mask", srgb("#0d0e10"), 0.0, 0.35, coat=0.6),
     mask_blue=mat("xiao_pcb", srgb("#1c2a52"), 0.0, 0.35, coat=0.6),
     rubber=mat("tyre_rubber", srgb("#111112"), 0.0, 0.78),
-    rim=mat("rim_alloy", srgb("#c8cbd0"), 1.0, 0.24),            # v4.5: SLM aluminium 6061, bare metal
+    rim=mat("rim_white", srgb("#f1f2f2"), 0.0, 0.35, coat=0.4),            # owner 2026-12-28: white rally rims (painted aluminium)
     nylon=mat("servo_nylon", srgb("#e9eae8"), 0.0, 0.45),
     servo_pcb=mat("servo_pcb", srgb("#2d2c5e"), 0.0, 0.35, coat=0.6),
     pvc=mat("pvc_shrink", srgb("#141416"), 0.0, 0.48, coat=0.2),
@@ -94,7 +94,7 @@ def pick(n):
     if n.startswith("tyre"): return M["rubber"]
     if n.startswith("letters"): return M["letters"]
     if n.startswith("rim"): return M["rim"]
-    if n.startswith("cap_"): return M["ti"]      # plain steel hexagon nut
+    if n.startswith("cap_"): return M["blue_enamel"]      # owner 2026-12-28: signal blue wheel nuts
     if n == "cockpit_cover": return M["pa12_satin"]
     if n == "cockpit_cover_fill": return M["volt"]
     if n == "cockpit_cover_fill_blue": return M["blue_enamel"]

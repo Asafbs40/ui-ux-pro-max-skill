@@ -63,14 +63,14 @@ def sub(v, f): u, i = np.unique(f, return_inverse=True); return v[u], i.reshape(
 def atlas(wd, ld, simplify=None, size=2048, budget=None, outer=False):
     """simplify(v, f, target) -> vertices, corner-split normals, faces (view3d/pack.py) with budget {class: triangles}; without a budget the full mesh with its own normals. outer: leave out the inside of the shell."""
     d = np.load(os.path.join(wd, "shell.npz")); v, f, c, N = d["v"].astype(float), d["f"], d["g"], d["n"]; fn = lambda v, f: (lambda q: q / (np.linalg.norm(q, axis=1)[:, None] + 1e-12))(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])); C = v[f].mean(1); r = region(C, fn(v, f), c)
-    sk = W.skin(C[:, 0], np.abs(C[:, 1]), C[:, 2]); out_ = sk > -.03; pics = bake(v, f[out_], c[out_], r[out_], ld, size); meshes = []; keep = out_ | np.isin(c, (3, 5, 6)) if outer else np.ones(len(f), bool)
+    sk = W.skin(C[:, 0], np.abs(C[:, 1]), C[:, 2]); out_ = sk > -.03; pics = bake(v, f[out_], c[out_], r[out_], ld, size); meshes = []; keep = out_ | np.isin(c, (3, 5, 6, 7)) if outer else np.ones(len(f), bool)
     if not outer: c = np.where((c == 0) & ~out_, 3, c)      # the inside is dark, no lettering seen through the screen
     for q in np.unique(c):
         m = keep & (c == q)
-        if budget: V, NN, F = simplify(*sub(v, f[m]), budget[int(q)])
+        if budget: V, NN, F = simplify(*sub(v, f[m]), budget.get(int(q), 600))
         else:
             import importlib; V, NN, F = importlib.import_module("pack").weld(v, N[m], f[m])
-        if q in (1, 3): meshes.append(({1: "glass", 3: "dark"}[int(q)], V, NN, F, None)); continue
+        if q in (1, 3, 7): meshes.append(({1: "glass", 3: "dark", 7: "dark"}[int(q)], V, NN, F, None)); continue
         if q in (5, 6): meshes.append(("body", V, NN, F, np.tile(swatch(SW.index("em" if q == 5 else "trim")), (len(V), 1)))); continue
         rr = region(V[F].mean(1), fn(V, F), None); g = L.girth(V)
         for i in range(6):
