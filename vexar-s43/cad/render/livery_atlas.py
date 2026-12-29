@@ -16,7 +16,7 @@ HT = 2 * GMAX + 2 * TY + 1.4; SW = ("mir", "trim", "em", "rim", "nut")
 
 def region(c, n, cls):
     """0 R flank, 1 L flank, 2 top, 3 front, 4 rear, 5 mirror (swatch)."""
-    x, y, z = c.T; r = (y > 0).astype(int); r[(z > .62) & (n[:, 2] > .3)] = 2; r[(x < -.6) & (n[:, 0] < -.5)] = 3; r[(x > 3.1) & (n[:, 0] > .5)] = 4; ay = np.abs(y); rr = np.clip((x - .53) / .275, .02, 1) ** .60; y_ = ay - .66
+    x, y, z = c.T; r = (y > 0).astype(int); r[(z > .62) & (n[:, 2] > .3)] = 2; r[(x < -.6) & (n[:, 0] < -.5) & (r != 2)] = 3; r[(x > 3.1) & (n[:, 0] > .5) & (r != 2)] = 4; ay = np.abs(y); rr = np.clip((x - .53) / .275, .02, 1) ** .60; y_ = ay - .66
     q = np.abs(y_ / (rr * .215)) ** 2.4 + np.abs((z - .945 - y_ * .06) / (rr * .083)) ** 2.4; r[(q < 1.16) & (x > .55) & (x < .812)] = 5; return r
 
 
@@ -64,6 +64,7 @@ def atlas(wd, ld, simplify=None, size=2048, budget=None, outer=False):
     """simplify(v, f, target) -> vertices, corner-split normals, faces (view3d/pack.py) with budget {class: triangles}; without a budget the full mesh with its own normals. outer: leave out the inside of the shell."""
     d = np.load(os.path.join(wd, "shell.npz")); v, f, c, N = d["v"].astype(float), d["f"], d["g"], d["n"]; fn = lambda v, f: (lambda q: q / (np.linalg.norm(q, axis=1)[:, None] + 1e-12))(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])); C = v[f].mean(1); r = region(C, fn(v, f), c)
     sk = W.skin(C[:, 0], np.abs(C[:, 1]), C[:, 2]); out_ = sk > -.03; pics = bake(v, f[out_], c[out_], r[out_], ld, size); meshes = []; keep = out_ | np.isin(c, (3, 5, 6)) if outer else np.ones(len(f), bool)
+    if not outer: c = np.where((c == 0) & ~out_, 3, c)      # the inside is dark, no lettering seen through the screen
     for q in np.unique(c):
         m = keep & (c == q)
         if budget: V, NN, F = simplify(*sub(v, f[m]), budget[int(q)])
