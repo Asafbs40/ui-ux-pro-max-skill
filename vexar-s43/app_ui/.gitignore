@@ -1,0 +1,2 @@
+web/src/race-app/*
+!web/src/race-app/app.d.ts

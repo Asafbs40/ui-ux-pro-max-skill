@@ -1,0 +1,95 @@
+{
+ "stl": "RX1.stl",
+ "wb": 61.5,
+ "size": {
+  "value": "L 103.7 W 41.9 top 34.2, width over rear arches 41.8",
+  "result": "INFO",
+  "note": "scale rule >= 44.5; the clearance check below is the real test"
+ },
+ "watertight": {
+  "value": true,
+  "result": "PASS",
+  "note": ""
+ },
+ "mass": {
+  "value": "8.9 g PA12",
+  "result": "INFO",
+  "note": "proposal <= 12 g for the GT-R class"
+ },
+ "wall": {
+  "value": "p5 1.00 / p50 1.19 / p95 2.89 mm",
+  "result": "PASS",
+  "note": ""
+ },
+ "magnet_F": {
+  "value": "needs top z 18.0, stud range 14.7-20.7",
+  "result": "PASS",
+  "note": ""
+ },
+ "magnet_R": {
+  "value": "needs top z 16.7, stud range 13.6-19.6",
+  "result": "PASS",
+  "note": ""
+ },
+ "tightest": [
+  {
+   "part": "tyre_front_L",
+   "gap": 0.49,
+   "steer": 25,
+   "bump": 0.75
+  },
+  {
+   "part": "tyre_front_R",
+   "gap": 0.49,
+   "steer": -25,
+   "bump": 0.75
+  },
+  {
+   "part": "cockpit_module",
+   "gap": 0.6,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "magnets_front",
+   "gap": 0.68,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "power_switch",
+   "gap": 0.7,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "antenna",
+   "gap": 0.7,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "cockpit_cover",
+   "gap": 0.71,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "screws_ti",
+   "gap": 0.75,
+   "steer": 0,
+   "bump": 0.0
+  }
+ ],
+ "clearance": {
+  "value": "min 0.49 (tyre_front_L)",
+  "result": "PASS",
+  "note": ""
+ },
+ "camera": {
+  "value": "41.3 % of the view covered",
+  "result": "INFO",
+  "note": "GT-R V2 reference ~42 %"
+ },
+ "verdict": "PASS"
+}

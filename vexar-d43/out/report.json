@@ -1,0 +1,630 @@
+{
+  "scale": "1:43",
+  "overall_mm": {
+    "length": 79.9,
+    "width": 43.8,
+    "height": 21.0
+  },
+  "gear_ratio": 9.1,
+  "idler": [
+    55.969491347236676,
+    11.53050865276332
+  ],
+  "motor": [
+    52.36324676318529,
+    15.136753236814712
+  ],
+  "params": {
+    "wheelbase": 60.0,
+    "front_track": 35.0,
+    "rear_track": 36.0,
+    "tyre_d": 15.0,
+    "front_tyre_w": 6.5,
+    "rear_tyre_w": 7.0,
+    "rim_d": 11.0,
+    "rim_wall": 0.7,
+    "axle_z": 7.5,
+    "plate_z": 2.5,
+    "plate_t": 1.5,
+    "deck_z": 11.2,
+    "deck_t": 1.2,
+    "kingpin_y": 15.5,
+    "lower_ball_z": 4.9,
+    "upper_ball_z": 10.7,
+    "steer_max": 32.0,
+    "motor_d": 8.5,
+    "motor_l": 20.0,
+    "module": 0.3,
+    "z_pinion": 8,
+    "z_idler_big": 26,
+    "z_idler_small": 10,
+    "z_spur": 28
+  },
+  "parts": [
+    {
+      "part": "lower_plate",
+      "note": "CNC 7075-T6 1.5 mm, gunmetal hard anodise",
+      "volume_mm3": 1990.9,
+      "bbox": [
+        -9.5,
+        67.5,
+        -11.61,
+        11.61,
+        2.5,
+        4.01
+      ]
+    },
+    {
+      "part": "upper_deck",
+      "note": "CNC 3K carbon 1.2 mm, laser-engraved",
+      "volume_mm3": 823.0,
+      "bbox": [
+        16.4,
+        47.0,
+        -11.4,
+        11.4,
+        11.2,
+        12.42
+      ]
+    },
+    {
+      "part": "standoffs",
+      "note": "CNC 7075 hex 2.6, blue anodise",
+      "volume_mm3": 103.8,
+      "bbox": [
+        16.7,
+        47.3,
+        -11.43,
+        11.43,
+        4.0,
+        11.2
+      ]
+    },
+    {
+      "part": "front_bulkhead",
+      "note": "CNC 7075-T6, blue anodise",
+      "volume_mm3": 544.9,
+      "bbox": [
+        -5.0,
+        5.4,
+        -7.2,
+        7.2,
+        4.0,
+        12.5
+      ]
+    },
+    {
+      "part": "shock_tower",
+      "note": "CNC 3K carbon 1.2 mm",
+      "volume_mm3": 221.6,
+      "bbox": [
+        -6.2,
+        -5.0,
+        -8.6,
+        8.6,
+        4.0,
+        16.6
+      ]
+    },
+    {
+      "part": "lower_arm_L",
+      "note": "CNC 7075-T6",
+      "volume_mm3": 46.1,
+      "bbox": [
+        -4.3,
+        4.0,
+        5.2,
+        15.6,
+        4.4,
+        6.2
+      ]
+    },
+    {
+      "part": "lower_arm_R",
+      "note": "CNC 7075-T6",
+      "volume_mm3": 46.1,
+      "bbox": [
+        -4.3,
+        4.0,
+        -15.6,
+        -5.2,
+        4.4,
+        6.2
+      ]
+    },
+    {
+      "part": "upper_arm_L",
+      "note": "CNC 7075-T6",
+      "volume_mm3": 24.6,
+      "bbox": [
+        -2.0,
+        2.0,
+        5.2,
+        15.6,
+        10.2,
+        11.2
+      ]
+    },
+    {
+      "part": "upper_arm_R",
+      "note": "CNC 7075-T6",
+      "volume_mm3": 24.6,
+      "bbox": [
+        -2.0,
+        2.0,
+        -15.6,
+        -5.2,
+        10.2,
+        11.2
+      ]
+    },
+    {
+      "part": "knuckle_L",
+      "note": "CNC 7075-T6, blue anodise",
+      "volume_mm3": 33.8,
+      "bbox": [
+        -1.3,
+        6.9,
+        11.9,
+        20.05,
+        5.5,
+        10.1
+      ]
+    },
+    {
+      "part": "knuckle_R",
+      "note": "CNC 7075-T6, blue anodise",
+      "volume_mm3": 33.8,
+      "bbox": [
+        -1.3,
+        6.9,
+        -20.05,
+        -11.9,
+        5.5,
+        10.1
+      ]
+    },
+    {
+      "part": "kingpins",
+      "note": "\u00d81.0 titanium pin",
+      "volume_mm3": 10.7,
+      "bbox": [
+        -0.5,
+        0.5,
+        -16.0,
+        16.0,
+        4.4,
+        11.2
+      ]
+    },
+    {
+      "part": "hinge_pins",
+      "note": "\u00d81.0 titanium pin",
+      "volume_mm3": 36.4,
+      "bbox": [
+        -6.2,
+        5.4,
+        -6.4,
+        6.4,
+        4.4,
+        11.2
+      ]
+    },
+    {
+      "part": "shock_bodies",
+      "note": "CNC 7075 coilover bodies + caps",
+      "volume_mm3": 33.0,
+      "bbox": [
+        -5.0,
+        -2.1,
+        -10.96,
+        10.96,
+        6.1,
+        15.5
+      ]
+    },
+    {
+      "part": "shock_springs",
+      "note": "0.3 mm spring steel, \u00d82.4",
+      "volume_mm3": 28.4,
+      "bbox": [
+        -4.4,
+        -2.0,
+        -11.13,
+        11.13,
+        6.85,
+        13.58
+      ]
+    },
+    {
+      "part": "steering_rack",
+      "note": "CNC 7075, black",
+      "volume_mm3": 14.6,
+      "bbox": [
+        5.9,
+        7.4,
+        -8.6,
+        8.6,
+        6.3,
+        7.1
+      ]
+    },
+    {
+      "part": "tie_rods",
+      "note": "\u00d80.9 titanium + ball ends",
+      "volume_mm3": 12.3,
+      "bbox": [
+        5.6,
+        7.2,
+        -13.2,
+        13.2,
+        7.1,
+        8.7
+      ]
+    },
+    {
+      "part": "front_bumper",
+      "note": "POM / CNC delrin",
+      "volume_mm3": 215.0,
+      "bbox": [
+        -11.5,
+        -7.0,
+        -8.5,
+        8.5,
+        3.0,
+        6.6
+      ]
+    },
+    {
+      "part": "led_front_pcb",
+      "note": "LED PCB 0.6 mm",
+      "volume_mm3": 15.8,
+      "bbox": [
+        -12.1,
+        -11.5,
+        -6.0,
+        6.0,
+        4.2,
+        6.4
+      ]
+    },
+    {
+      "part": "led_front",
+      "note": "2x 0603 white LED",
+      "volume_mm3": 1.0,
+      "bbox": [
+        -12.4,
+        -12.1,
+        -5.0,
+        5.0,
+        4.8,
+        5.8
+      ]
+    },
+    {
+      "part": "gear_case",
+      "note": "CNC 7075, black anodise",
+      "volume_mm3": 206.0,
+      "bbox": [
+        50.0,
+        66.0,
+        6.4,
+        10.2,
+        2.6,
+        18.4
+      ]
+    },
+    {
+      "part": "side_plates",
+      "note": "CNC 7075-T6 1.2 mm",
+      "volume_mm3": 575.0,
+      "bbox": [
+        47.5,
+        66.0,
+        -11.4,
+        11.4,
+        4.0,
+        21.0
+      ]
+    },
+    {
+      "part": "rear_bridge",
+      "note": "CNC 3K carbon 1.2 mm",
+      "volume_mm3": 166.7,
+      "bbox": [
+        58.0,
+        66.0,
+        -10.2,
+        10.2,
+        18.6,
+        19.8
+      ]
+    },
+    {
+      "part": "led_rear_pcb",
+      "note": "LED PCB 0.6 mm",
+      "volume_mm3": 28.8,
+      "bbox": [
+        66.0,
+        66.6,
+        -8.0,
+        8.0,
+        15.4,
+        18.4
+      ]
+    },
+    {
+      "part": "led_rear",
+      "note": "2x 0603 red LED",
+      "volume_mm3": 1.9,
+      "bbox": [
+        66.6,
+        66.9,
+        -7.4,
+        7.4,
+        16.4,
+        17.4
+      ]
+    },
+    {
+      "part": "rear_axle",
+      "note": "\u00d82 hardened steel, locked spool",
+      "volume_mm3": 130.7,
+      "bbox": [
+        59.0,
+        61.0,
+        -20.8,
+        20.8,
+        6.5,
+        8.5
+      ]
+    },
+    {
+      "part": "bearings",
+      "note": "2x MR52ZZ + 1x MR41X",
+      "volume_mm3": 95.3,
+      "bbox": [
+        53.97,
+        62.5,
+        -12.05,
+        12.05,
+        5.0,
+        13.53
+      ]
+    },
+    {
+      "part": "gears",
+      "note": "m0.3 26T/10T compound + 28T, POM",
+      "volume_mm3": 153.8,
+      "bbox": [
+        51.77,
+        64.5,
+        6.9,
+        11.4,
+        3.0,
+        15.73
+      ]
+    },
+    {
+      "part": "pinion_8T",
+      "note": "m0.3 8T brass",
+      "volume_mm3": 7.9,
+      "bbox": [
+        50.86,
+        53.86,
+        8.3,
+        9.5,
+        13.64,
+        16.64
+      ]
+    },
+    {
+      "part": "motor_8520",
+      "note": "8520 coreless 3.7 V",
+      "volume_mm3": 1140.8,
+      "bbox": [
+        48.11,
+        56.61,
+        -14.2,
+        9.7,
+        10.89,
+        19.39
+      ]
+    },
+    {
+      "part": "rear_hubs",
+      "note": "CNC 7075 4 mm hex, blue anodise",
+      "volume_mm3": 39.9,
+      "bbox": [
+        58.0,
+        62.0,
+        -14.9,
+        14.9,
+        5.77,
+        9.23
+      ]
+    },
+    {
+      "part": "screw_heads",
+      "note": "M1.4 titanium button head",
+      "volume_mm3": 15.4,
+      "bbox": [
+        -9.15,
+        47.15,
+        -11.45,
+        11.45,
+        6.6,
+        13.1
+      ]
+    },
+    {
+      "part": "mainboard_pcb",
+      "note": "VEXAR MB-1: ESP32-S3-MINI-1 + DRV8838 + LSM6DSO + charger",
+      "volume_mm3": 504.0,
+      "bbox": [
+        17.0,
+        45.0,
+        -9.0,
+        9.0,
+        13.0,
+        14.0
+      ]
+    },
+    {
+      "part": "mainboard_chips",
+      "note": "ESP32-S3-MINI-1 shield + chips",
+      "volume_mm3": 549.3,
+      "bbox": [
+        19.0,
+        43.0,
+        -8.5,
+        7.5,
+        14.0,
+        16.2
+      ]
+    },
+    {
+      "part": "usb_c",
+      "note": "USB-C receptacle",
+      "volume_mm3": 210.2,
+      "bbox": [
+        36.0,
+        45.0,
+        1.7,
+        9.0,
+        14.0,
+        17.2
+      ]
+    },
+    {
+      "part": "rim_front_L",
+      "note": "CNC 6061 6-spoke rim, polished",
+      "volume_mm3": 219.4,
+      "bbox": [
+        -5.5,
+        5.5,
+        14.45,
+        21.15,
+        2.0,
+        13.0
+      ]
+    },
+    {
+      "part": "tyre_front_L",
+      "note": "POM drift tyre",
+      "volume_mm3": 530.9,
+      "bbox": [
+        -7.5,
+        7.5,
+        14.25,
+        20.75,
+        -0.0,
+        15.0
+      ]
+    },
+    {
+      "part": "rim_rear_L",
+      "note": "CNC 6061 6-spoke rim, polished",
+      "volume_mm3": 230.7,
+      "bbox": [
+        54.5,
+        65.5,
+        14.7,
+        21.9,
+        2.0,
+        13.0
+      ]
+    },
+    {
+      "part": "tyre_rear_L",
+      "note": "POM drift tyre",
+      "volume_mm3": 571.8,
+      "bbox": [
+        52.5,
+        67.5,
+        14.5,
+        21.5,
+        -0.0,
+        15.0
+      ]
+    },
+    {
+      "part": "rim_front_R",
+      "note": "CNC 6061 6-spoke rim, polished",
+      "volume_mm3": 219.4,
+      "bbox": [
+        -5.5,
+        5.5,
+        -21.15,
+        -14.45,
+        2.0,
+        13.0
+      ]
+    },
+    {
+      "part": "tyre_front_R",
+      "note": "POM drift tyre",
+      "volume_mm3": 530.9,
+      "bbox": [
+        -7.5,
+        7.5,
+        -20.75,
+        -14.25,
+        -0.0,
+        15.0
+      ]
+    },
+    {
+      "part": "rim_rear_R",
+      "note": "CNC 6061 6-spoke rim, polished",
+      "volume_mm3": 230.7,
+      "bbox": [
+        54.5,
+        65.5,
+        -21.9,
+        -14.7,
+        2.0,
+        13.0
+      ]
+    },
+    {
+      "part": "tyre_rear_R",
+      "note": "POM drift tyre",
+      "volume_mm3": 571.8,
+      "bbox": [
+        52.5,
+        67.5,
+        -21.5,
+        -14.5,
+        -0.0,
+        15.0
+      ]
+    },
+    {
+      "part": "servo",
+      "note": "Micro linear servo 1.7-2 g, 1S (18x14x7 envelope)",
+      "volume_mm3": 1764.0,
+      "bbox": [
+        7.4,
+        21.4,
+        -9.0,
+        9.0,
+        4.0,
+        11.0
+      ]
+    },
+    {
+      "part": "battery",
+      "note": "LiPo 1S ~200 mAh (26x17x6 envelope)",
+      "volume_mm3": 2652.0,
+      "bbox": [
+        22.0,
+        48.0,
+        -8.5,
+        8.5,
+        4.0,
+        10.0
+      ]
+    }
+  ]
+}

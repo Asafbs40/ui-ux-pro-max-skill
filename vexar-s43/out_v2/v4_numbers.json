@@ -1,0 +1,34 @@
+{
+ "mass_g": {
+  "front_bridge": 1.48,
+  "motor_cage": 1.91,
+  "thermal_pad": 0.05,
+  "cage_screws": 0.21,
+  "servo_clamp": 0.31,
+  "harness_lid": 0.33,
+  "side_boxes": 0.43
+ },
+ "replaced_g": {
+  "front_bulkhead": 0.42,
+  "bridge_plate": 0.26,
+  "worm_cover": 0.12
+ },
+ "mass_change_g": 3.92,
+ "bridge_arm": {
+  "section_mm2": 6.01,
+  "I_mm4": 0.606,
+  "I_same_arm_without_rib_mm4": 0.606,
+  "stiffer_x": 1.0
+ },
+ "cooling": {
+  "cage_air_side_mm2": 462,
+  "can_slot_area_v39_mm2": 74,
+  "note": "area only; the temperature drop is NOT known until it is measured on a motor"
+ },
+ "antenna_distance_mm": {
+  "motor_cage": 16.0,
+  "cage_screws": 16.8,
+  "front_bridge": 53.7,
+  "motor_can": 17.2
+ }
+}

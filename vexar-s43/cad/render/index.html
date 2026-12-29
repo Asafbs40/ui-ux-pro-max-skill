@@ -1,0 +1,221 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#0b0d10;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body>
+<script src="model.js"></script>
+<script src="paint.js" onerror="0"></script>
+<script src="livery.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {Reflector} from 'three/addons/objects/Reflector.js';
+const W=innerWidth,H=innerHeight;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setPixelRatio(devicePixelRatio);r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;
+r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.0;
+r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(r.domElement);
+const scene=new THREE.Scene();
+const BG=new THREE.Color(0x0e1013);
+// background: soft radial gradient
+const cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d');
+const gr=g.createRadialGradient(256,200,10,256,256,380);gr.addColorStop(0,'#2a2e35');gr.addColorStop(.55,'#15181c');gr.addColorStop(1,'#08090b');
+g.fillStyle=gr;g.fillRect(0,0,512,512);const bgt=new THREE.CanvasTexture(cv);bgt.colorSpace=THREE.SRGBColorSpace;scene.background=bgt;
+const pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),0.02).texture;scene.environmentIntensity=0.45;
+// lights: softbox key, cool rim, warm kicker
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(-70,150,80);key.castShadow=true;key.shadow.mapSize.set(4096,4096);key.shadow.radius=4;key.shadow.bias=-0.0004;key.shadow.normalBias=0.25;
+Object.assign(key.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:20,far:420});scene.add(key);
+const rim=new THREE.DirectionalLight(0xa9c6ff,2.0);rim.position.set(110,60,-110);scene.add(rim);
+const kick=new THREE.DirectionalLight(0xffffff,0.0);kick.position.set(120,20,90);scene.add(kick);
+const top=new THREE.RectAreaLight?null:null;
+// floor: mirror + dimming plane with radial alpha
+const mirror=new Reflector(new THREE.PlaneGeometry(1200,1200),{textureWidth:W*devicePixelRatio,textureHeight:H*devicePixelRatio,color:0x6a6f78});
+mirror.rotation.x=-Math.PI/2;scene.add(mirror);
+const ac=document.createElement('canvas');ac.width=ac.height=512;const a=ac.getContext('2d');
+const ag=a.createRadialGradient(256,256,0,256,256,256);ag.addColorStop(0,'rgba(255,255,255,0.80)');ag.addColorStop(.35,'rgba(255,255,255,0.88)');ag.addColorStop(1,'rgba(255,255,255,1)');
+a.fillStyle=ag;a.fillRect(0,0,512,512);
+const dim=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({color:0x1a1d22,roughness:.9,metalness:0,transparent:true,alphaMap:new THREE.CanvasTexture(ac)}));
+dim.rotation.x=-Math.PI/2;dim.position.y=0.03;dim.receiveShadow=true;scene.add(dim);
+const fogD=new THREE.Fog(0x0b0c0f,260,620);scene.fog=fogD;
+const sh=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.ShadowMaterial({opacity:.7}));sh.rotation.x=-Math.PI/2;sh.position.y=0.06;sh.receiveShadow=true;scene.add(sh);
+const cc=document.createElement('canvas');cc.width=cc.height=256;const c2=cc.getContext('2d');const cg=c2.createRadialGradient(128,128,0,128,128,128);cg.addColorStop(0,'rgba(0,0,0,.85)');cg.addColorStop(1,'rgba(0,0,0,0)');c2.fillStyle=cg;c2.fillRect(0,0,256,256);
+const ao=new THREE.Mesh(new THREE.PlaneGeometry(120,60),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cc),transparent:true,depthWrite:false}));ao.rotation.x=-Math.PI/2;ao.position.set(0,0.08,0);scene.add(ao);window.ao=ao;
+const cam=new THREE.PerspectiveCamera(24,W/H,1,3000);
+const grp=new THREE.Group();scene.add(grp);
+const OFF=-31;const parts={};window.parts=parts;
+window.ground=g=>new Promise(res=>new THREE.TextureLoader().load(g.url,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=r.capabilities.getMaxAnisotropy();
+ if(window.gnd){scene.remove(window.gnd)}const m=new THREE.Mesh(new THREE.PlaneGeometry(g.x1-g.x0,g.y1-g.y0),new THREE.MeshStandardMaterial({map:t,roughness:.85,metalness:0}));
+ m.rotation.x=-Math.PI/2;m.position.set((g.x0+g.x1)/2+(g.raw?0:OFF),0.01,-(g.y0+g.y1)/2);m.receiveShadow=true;scene.add(m);window.gnd=m;res(true)}));
+function mat(n,c){
+  const m=new THREE.MeshPhysicalMaterial({color:c.clone(),side:THREE.DoubleSide,roughness:.5,metalness:0});
+  const set=(hex,rough,metal,extra={})=>{m.color.setHex(hex);m.roughness=rough;m.metalness=metal;Object.assign(m,extra)};
+  if(/lamp_carrier/.test(n)) set(0x111214,.62,0,{clearcoat:.25,clearcoatRoughness:.55});           // v3.8 PA12 lamp carriers, dyed black
+  else if(n==='chassis_plate_al') set(0x18191c,.34,.9,{clearcoat:.2,clearcoatRoughness:.4});                          // v3.4 6061 hard black anodise (satin metal)
+  else if(n==='motor_driver') set(0x1f4fa0,.45,0,{clearcoat:.4});                                                  // v3.8 Pololu MP6550 carrier
+  else if(/plate_engrave/.test(n)) set(0xdfe3e8,.18,1);                                                               // v3.4 laser-engraved bright aluminium
+  else if(n==='tail_badge') set(0x0e0f11,.1,0,{clearcoat:1,clearcoatRoughness:.05});            // v3.3 polished black zirconia
+  else if(n==='tail_badge_mark') set(0xa3a7ad,.6,0);
+  else if(/bridge_plate|deck_badge|worm_cover/.test(n)) set(0x6f747b,.48,.85,{anisotropy:.8});   // brushed 6061 from stock sheet
+  else if(/kingpin_bushes/.test(n)) set(0xc9a24a,.22,1);
+  else if(/rear_hubs/.test(n)) set(0xc9ccd1,.22,1);                                                                    // v3.3 nickel-plated brass
+  else if(n==='cockpit_cover') set(0x1d1e22,.42,0,{clearcoat:.45,clearcoatRoughness:.3});                              // v3.3 PA12 vapour-smoothed satin
+  else if(n==='cockpit_cover_fill') set(0xe4ff00,.22,0,{clearcoat:1,clearcoatRoughness:.08});                          // brand v2: volt enamel fill
+  else if(n==='cockpit_cover_fill_blue') set(0x0088ff,.22,0,{clearcoat:1,clearcoatRoughness:.08});                    // signal-blue enamel
+  else if(n==='cockpit_cover_fill_v') set(0xd1d5db,.25,.6,{clearcoat:1,clearcoatRoughness:.08});                     // brushed-silver enamel
+  else if(/knuckle|front_bulkhead/.test(n)) set(0x8e8b85,.38,1);                                                       // v3.1 SLM Ti-6Al-4V, bead-blast satin (warm)                                                    // stock brass
+  else if(/pcb_gold|battery_pads|motor_tabs/.test(n)) set(0xd4d4d8,.16,1);                             // immersion silver / bright metal
+  else if(n==='pcb_brand_stripes') set(0xd8dde2,.22,1);                           // exposed silver (volt / blue = optional pad print)
+  else if(n==='worm') set(0xc9a24a,.2,1);                                                                             // stock brass worm
+  else if(/mag_nuts/.test(n)) set(0x26272a,.4,1);                                                                  // v3.3 black zinc nuts
+  else if(/mag_studs/.test(n)) set(0x26272a,.4,1);                                                                   // black-oxide set screws
+  else if(/screws_ti/.test(n)) set(0xd6d8db,.14,1);                                                                  // polished A2 socket caps
+  else if(n==='xiao_pads') set(0xd4a94e,.2,1);
+  else if(n==='xiao_parts'||n==='motor_endbell') set(0x121315,.5,0);
+  else if(n==='battery_pcm') set(0x141517,.35,0,{clearcoat:.8,clearcoatRoughness:.2});                  // v3.3 black kapton
+  else if(n==='driver_cap') set(0x8a7b62,.45,0);
+  else if(/tyre/.test(n)) set(0x121212,.88,0,{sheen:.4,sheenRoughness:.8,sheenColor:new THREE.Color(0x333333)});
+  else if(/letters/.test(n)) set(0xe4ff00,.45,0,{emissive:new THREE.Color(0x9fb300),emissiveIntensity:.2});
+  else if(/^rim_/.test(n)) set(0xd9dce0,.2,1,{clearcoat:.3,clearcoatRoughness:.15});                                // v2.8: metal-printed Ti rims, polished silver
+  else if(/^cap_/.test(n)) set(0x0a63c2,.22,.85,{clearcoat:1,clearcoatRoughness:.1});                                 // Ti anodised signal blue
+  else if(/bearings/.test(n)) set(0xdfe2e6,.1,1);
+  else if(/kingpins|axle|tie_rods|thrust_ball|springs/.test(n)) set(0xc4c8ce,.2,1);
+  else if(/magnets/.test(n)) set(0xaeb4bb,.22,1);
+  else if(/motor/.test(n)) set(0xb4b9c0,.28,1);
+  else if(n==='battery') set(0x1b1c1f,.55,0);  // v3.3 matte black shrink wrap                                                                     // aluminium pouch                                                                       // aluminium pouch
+  else if(n==='battery_label') set(0xb9bdc3,.3,.9);   // v3.3 silver foil
+  else if(n==='worm_wheel') set(0x2a2a2d,.45,0); else if(n==='battery_connector') set(0x16171a,.5,0);                                            // POM / nylon
+  else if(/cockpit|pod_housing|crash|bulkhead|knuckle|rack_bar|servo_slider|bump_collars/.test(n)) set(0x232428,.5,0,{clearcoat:.25,clearcoatRoughness:.45}); // MJF PA12 dyed black, vapour-smoothed satin
+  else if(n==='xiao_stack') set(0x1c2333,.4,0,{clearcoat:.6,clearcoatRoughness:.3});
+  else if(n==='servo'||/drv|buckboost/.test(n)) set(0x101114,.45,0);
+  else if(/xiao_shield|xiao_usb|power_switch/.test(n)) set(0xc7cbd0,.25,1);
+  else if(n==='pcb_caps') set(0x1a1b1e,.5,0);
+  else if(n==='camera') set(0x0c0c0e,.5,0);
+  else if(n==='camera_lens') set(0x0a1430,.05,0,{clearcoat:1,clearcoatRoughness:0,iridescence:.6});
+  else if(n==='antenna'||n==='wire_camera_flex') set(0x2a2a2d,.35,0,{clearcoat:.8});                                  // kapton
+  else if(n==='wire_antenna_coax') set(0x1c1c1f,.4,0);
+  else if(/^wire_h_/.test(n)) set(c.getHex(),.42,0,{clearcoat:.5});                                                   // v3.3 harness: 8 coloured 30 AWG silicone wires
+  else if(/^cu_top_/.test(n)) set(0x1b1e20,.5,0,{clearcoat:.35,clearcoatRoughness:.4});                               // v3.3 traces under the black mask (a faint raised line)
+  else if(/^cu_/.test(n)) set(0xb87333,.3,1);                                                                          // inner copper / vias (hidden inside the core)
+  else if(/^wire_/.test(n)) set(0x1c1c1f,.4,0,{clearcoat:.5});                                                         // black silicone leads
+  else if(/leds_front/.test(n)) set(0xffffff,.2,0,{emissive:new THREE.Color(0xfff4e0),emissiveIntensity:2.5});
+  else if(/leds_rear/.test(n)) set(0xff2a3a,.2,0,{emissive:new THREE.Color(0xff1a2a),emissiveIntensity:1.6});
+  else if(/skid/.test(n)) set(0x151618,.45,0);
+  else if(/pod_grommets/.test(n)) set(0x141414,.7,0);
+  else if(/pod_screws/.test(n)) set(0xc4c8ce,.25,1);
+  return m}
+new GLTFLoader().parse((s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})(window.VEXAR_GLB),'',gl=>{
+  const root=gl.scene;root.position.set(OFF,0,0);grp.add(root);
+  for(const c of root.children[0].children)parts[c.name]=c;
+  root.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&!(p.name in parts))p=p.parent;const n=p?p.name:'';
+    if(/^body_/.test(n)){o.geometry.deleteAttribute('normal');o.geometry=mergeVertices(o.geometry,0.02);o.geometry.computeVertexNormals();o.userData.body=1;o.visible=false;o.castShadow=true;o.material=new THREE.MeshPhysicalMaterial({color:0x111214,roughness:.5,metalness:.1,clearcoat:.6,clearcoatRoughness:.35,side:THREE.DoubleSide});window.bodies=(window.bodies||[]).concat(o);return}
+    o.castShadow=o.receiveShadow=true;o.material=mat(n,o.material.color)});
+  window.makeLivery().then(cv=>{const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+    root.updateWorldMatrix(true,true);const BB=new THREE.Box3();(window.bodies||[]).forEach(o=>{let p=o;while(p&&!/^body_/.test(p.name))p=p.parent;o.userData.bn=p?p.name:'';if(/^body_ref/.test(o.userData.bn))BB.expandByObject(o)});
+    (window.bodies||[]).forEach(o=>{o.userData.blackMat=o.material;if(!/^body_ref/.test(o.userData.bn)){o.userData.livMat=o.material;return}o.geometry=window.liveryUV(o,THREE,BB);
+      o.userData.livMat=new THREE.MeshPhysicalMaterial({map:tex,roughness:.28,metalness:.05,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide})});
+    if(!window.VEXAR_PAINT){window.ready=true;return}
+    // painted shell (vertex colours, chassis frame) replaces body_ref: used for shells with their own livery (RX-1)
+    new GLTFLoader().parse((s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})(window.VEXAR_PAINT),'',pg=>{
+      const ref=(window.bodies||[]).filter(o=>/^body_ref/.test(o.userData.bn));const par=ref.length?ref[0].parent:root;
+      ref.forEach(o=>{o.visible=false;o.userData.paintHidden=1;o.material=new THREE.MeshBasicMaterial({visible:false})});   // the painted shell replaces it: never draw both (z-fighting)window.bodies=(window.bodies||[]).filter(o=>!/^body_ref/.test(o.userData.bn));
+      pg.scene.traverse(o=>{if(!o.isMesh)return;if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
+        const pm=new THREE.MeshPhysicalMaterial(window.VEXAR_CLAY?{vertexColors:true,roughness:.5,metalness:0,clearcoat:.35,clearcoatRoughness:.3,side:THREE.DoubleSide}:{vertexColors:true,roughness:.28,metalness:.05,clearcoat:1,clearcoatRoughness:.08,side:THREE.DoubleSide});   // VEXAR_CLAY: satin white study shell (paint_clay.py)
+        const mm=new THREE.Mesh(o.geometry,pm);mm.castShadow=true;mm.userData.body=1;mm.userData.bn='body_paint';mm.userData.livMat=pm;mm.userData.blackMat=pm;mm.visible=false;
+        let q=ref.length?ref[0]:null;if(q){q.updateWorldMatrix(true,false);}par.add(mm);window.bodies.push(mm)});
+      window.ready=true})})});
+// ---------- studio set (brand look): grey base plate, signal-blue light lines (brand v2), carbon mat, phone with the real HUD
+const studio=new THREE.Group();studio.visible=false;scene.add(studio);
+{const plate=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.MeshStandardMaterial({color:0x16191d,roughness:.85,metalness:.1,envMapIntensity:.15}));
+ plate.rotation.x=-Math.PI/2;plate.position.y=0.02;plate.receiveShadow=true;studio.add(plate);
+ const cc=document.createElement('canvas');cc.width=cc.height=256;const c=cc.getContext('2d');
+ for(let i=0;i<16;i++)for(let j=0;j<16;j++){const odd=((i>>1)+(j>>1))%2;const gr=c.createLinearGradient(i*16,j*16,i*16+(odd?16:0),j*16+(odd?0:16));
+   gr.addColorStop(0,'#08090a');gr.addColorStop(.5,odd?'#2c3036':'#1c1f23');gr.addColorStop(1,'#08090a');c.fillStyle=gr;c.fillRect(i*16,j*16,16,16)}
+ const ct=new THREE.CanvasTexture(cc);ct.wrapS=ct.wrapT=THREE.RepeatWrapping;ct.repeat.set(3.2,1.9);ct.colorSpace=THREE.SRGBColorSpace;
+ const sh2=new THREE.Shape();const W2=78,D2=46,C2=12;sh2.moveTo(-W2+C2,-D2);sh2.lineTo(W2-C2,-D2);sh2.lineTo(W2,-D2+C2);sh2.lineTo(W2,D2-C2);sh2.lineTo(W2-C2,D2);sh2.lineTo(-W2+C2,D2);sh2.lineTo(-W2,D2-C2);sh2.lineTo(-W2,-D2+C2);sh2.closePath();
+ const mat2=new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:0.6,bevelEnabled:false}),new THREE.MeshPhysicalMaterial({map:ct,roughness:.55,metalness:0,clearcoat:.35,clearcoatRoughness:.35,envMapIntensity:.12}));
+ mat2.rotation.x=-Math.PI/2;mat2.receiveShadow=true;studio.add(mat2);
+ const glow=new THREE.MeshStandardMaterial({color:0x002a52,emissive:new THREE.Color(0x0088ff),emissiveIntensity:1.15,roughness:.4});
+ const strip=(pts)=>{for(let i=0;i<pts.length-1;i++){const [x0,z0]=pts[i],[x1,z1]=pts[i+1];const L=Math.hypot(x1-x0,z1-z0);
+   const m=new THREE.Mesh(new THREE.BoxGeometry(L,0.5,1.1),glow);m.position.set((x0+x1)/2,0.3,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);studio.add(m)}};
+ const o=6;strip([[-W2+C2-o,-D2-o],[W2-C2+o,-D2-o],[W2+o,-D2+C2-o],[W2+o,D2-C2+o],[W2-C2+o,D2+o],[-W2+C2-o,D2+o],[-W2-o,D2-C2+o],[-W2-o,-D2+C2-o],[-W2+C2-o,-D2-o]]);
+ strip([[-150,-D2-30],[-60,-D2-30],[-48,-D2-18]]);strip([[150,D2+40],[70,D2+40],[58,D2+28]]);strip([[-170,D2+25],[-110,D2+25]]);
+ // phone, 1:1 (the car is 1:43): the real HUD screenshot on its screen
+ const ph=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(150,71,8),new THREE.MeshPhysicalMaterial({color:0x1b1d21,roughness:.3,metalness:.7,clearcoat:1}));
+ body.castShadow=true;ph.add(body);
+ const tex=new THREE.TextureLoader().load('hud.png',t=>{window.hudReady=true});tex.colorSpace=THREE.SRGBColorSpace;
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(144,66.6),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));scr.position.z=4.05;ph.add(scr);
+ const glass=new THREE.Mesh(new THREE.PlaneGeometry(146,68.5),new THREE.MeshPhysicalMaterial({color:0x000000,roughness:.02,metalness:0,transparent:true,opacity:.18,clearcoat:1}));glass.position.z=4.12;ph.add(glass);
+ ph.position.set(70,44,-165);ph.rotation.set(-0.2,-0.12,0);studio.add(ph);window.phone=ph}
+const POD=/^(pod_|worm|motor|thrust_ball|rear_axle|bearings_rear|rear_hubs|lamp_board_rear|leds_rear|magnets_rear|mag_studs_rear|mag_nuts_rear|tail_badge|rim_rear|tyre_rear|cap_rear|letters_rear|wire_rear_lamp|wire_motor)/;
+
+// exploded view: offsets in CAD mm (x rearward, y left, z up): parts live in the CAD frame under the GLB root
+function EXPL(n){const s=/_L$/.test(n)?1:/_R$/.test(n)?-1:0,R=24,F=-16;
+  if(/^body_/.test(n))return[0,0,80];
+  if(/^(antenna|wire_antenna)/.test(n))return[0,0,50];
+  if(/^camera|wire_camera/.test(n))return[0,0,46];
+  if(/^xiao/.test(n))return[0,0,38];
+  if(/wire_h_/.test(n))return[0,0,33];
+  if(/deck_badge/.test(n))return[0,0,31];
+  if(/cockpit_module/.test(n))return[0,0,26];
+  if(/^battery|wire_battery/.test(n))return[0,0,15];
+  if(/^servo|rack_bar|tie_rods|wire_servo/.test(n))return[0,0,9];
+  if(/bridge_plate/.test(n))return[0,0,19];
+  if(/kingpins/.test(n))return[0,0,15];
+  if(/springs_front|bump_collars/.test(n))return[0,0,11];
+  if(/kingpin_bushes/.test(n))return[0,0,7];
+  if(/front_bulkhead/.test(n))return[0,0,4];
+  if(/^knuckle/.test(n))return[0,9*s,4];
+  if(/stub_axle/.test(n))return[0,15*s,4];
+  if(/bearings_front/.test(n))return[0,19*s,4];
+  if(/(rim|tyre|cap|letters)_front/.test(n))return[0,26*s,4];
+  if(/magnets_front/.test(n))return[F,0,16];
+  if(/mag_nuts_front/.test(n))return[F,0,12];
+  if(/mag_studs_front/.test(n))return[F,0,8];
+  if(/crash_box/.test(n))return[F,0,2];
+  if(/lamp_board_front|leds_front|wire_front_lamp/.test(n))return[F-8,0,2];
+  if(/skid_buttons/.test(n))return[0,0,-7];
+  if(/worm_cover/.test(n))return[R,0,20];
+  if(/pod_screws/.test(n))return[R,0,26];
+  if(/^motor|^worm$|wire_motor/.test(n))return[R+12,0,12];
+  if(/pod_housing|pod_grommets|worm_wheel|thrust_ball|rear_axle|rear_hubs/.test(n))return[R,0,5];
+  if(/bearings_rear/.test(n))return[R,0,5];
+  if(/(rim|tyre|cap|letters)_rear/.test(n))return[R,26*s,5];
+  if(/magnets_rear/.test(n))return[R,0,34];
+  if(/mag_nuts_rear/.test(n))return[R,0,31];
+  if(/mag_studs_rear/.test(n))return[R,0,28];
+  if(/tail_badge/.test(n))return[R+10,0,14];
+  if(/lamp_board_rear|leds_rear|wire_rear_lamp/.test(n))return[R+14,0,5];
+  return[0,0,0]}
+window.proj=(pts)=>{const P=Object.values(parts)[0].parent;P.updateMatrixWorld(true);cam.updateMatrixWorld(true);
+  return pts.map(p=>{const q=P.localToWorld(new THREE.Vector3(...p)).project(cam);return[(q.x+1)/2,(1-q.y)/2]})};  // CAD mm -> 0..1 screen
+window.shot=(v)=>{
+  for(const [n,o] of Object.entries(parts)){if(o.userData.p0===undefined)o.userData.p0=o.position.clone();const e=v.ex?EXPL(n):[0,0,0],k=v.ex||0;
+    o.position.set(o.userData.p0.x+(POD.test(n)?(v.dwb||0):0)+e[0]*k,o.userData.p0.y+e[1]*k,o.userData.p0.z+e[2]*k);
+    o.visible=!(v.hide&&new RegExp(v.hide).test(n));                                     // hide: regex of part names
+}
+  (window.bodies||[]).forEach(o=>{if(o.userData.paintHidden){o.visible=false;return}o.visible=!!v.body;o.material=v.livery?o.userData.livMat:o.userData.blackMat;const g=v.ghost||0;o.material.transparent=g>0;o.material.opacity=g?g:1;o.material.depthWrite=!g;o.castShadow=!g;o.material.needsUpdate=true});
+  {const B=new Set((window.bodies||[]).filter(o=>!o.userData.paintHidden));window.CLAY=window.CLAY||new THREE.MeshStandardMaterial({color:0x9a9a9a,roughness:.75,metalness:0,side:THREE.DoubleSide});grp.traverse(o=>{if(!o.isMesh)return;if(!B.has(o)){if(!o.userData.m0)o.userData.m0=o.material;o.material=v.clay?window.CLAY:o.userData.m0}else if(v.clay)o.material=window.CLAY})}
+  if(v.wiring){ // v3.3 wiring view: copper and wires in net colours, glowing; the rest through v.xray
+    const NC={D0:0xf2f2f2,D1:0xf5b400,D2:0x2a6fd6,D3:0x7a3fd0,D4:0xe86a1a,D5:0x2fa84f,motor:0x19c6cf,gnd:0x4a4f57,vsys:0xd22b2b,bat:0xff5a36,gnd_plane:0x4a4f57};
+    for(const [n,o] of Object.entries(parts)){const k=(n.match(/^cu_(?:top|in1|in2|vias)_(.+)$/)||[])[1];const w=/^wire_/.test(n);if(!k&&!w)continue;
+      o.traverse(m=>{if(!m.isMesh)return;if(!m.userData.wm){const col=k?(NC[k]??0xb87333):m.userData.m0?m.userData.m0.color.getHex():m.material.color.getHex();
+        m.userData.wm=new THREE.MeshStandardMaterial({color:col,emissive:new THREE.Color(col),emissiveIntensity:k==='gnd_plane'?.08:.55,roughness:.4,metalness:0,side:THREE.DoubleSide,transparent:k==='gnd_plane',opacity:k==='gnd_plane'?.35:1})}
+        m.material=m.userData.wm;m.renderOrder=2})}}
+  if(v.xray){const X=new RegExp(v.xray);for(const [n,o] of Object.entries(parts)){if(!X.test(n))continue;   // xray: regex of parts drawn see-through
+    o.traverse(m=>{if(!m.isMesh)return;if(!m.userData.xm){m.userData.xm=m.material.clone();m.userData.xm.transparent=true;m.userData.xm.opacity=.2;m.userData.xm.depthWrite=false}m.material=m.userData.xm})}}
+  grp.rotation.set(0,0,0);grp.position.set(0,0,0);
+  grp.visible=!v.nocar;if(v.pose){grp.rotation.set(0,v.pose[2],0);grp.position.set(v.pose[0],0,v.pose[1])} // pose: three x, z, yaw (world track mode)
+  ao.visible=!v.noao;studio.visible=!!v.studio;rim.intensity=v.studio?0.5:2.0;mirror.visible=dim.visible=!v.studio;if(window.gnd)window.gnd.visible=!!v.ground;if(v.ground){mirror.visible=dim.visible=sh.visible=false;scene.fog=null}else{sh.visible=true;scene.fog=fogD}if(v.phone)Object.assign(window.phone.position,{x:v.phone[0],y:v.phone[1],z:v.phone[2]}),window.phone.rotation.set(v.phone[3],v.phone[4],0);if(v.flip){grp.rotation.x=Math.PI;grp.rotation.y=v.ry||0;grp.position.y=25.6}
+  cam.fov=v.fov||24;cam.near=v.near||1;if(v.mark){if(!window.mk){window.mk=new THREE.Mesh(new THREE.SphereGeometry(0.8),new THREE.MeshBasicMaterial({color:0xff2200}));scene.add(window.mk)}window.mk.visible=true;window.mk.position.set(...v.mark)}else if(window.mk)window.mk.visible=false;cam.up.set(...(v.up||[0,1,0]));cam.position.set(...v.p);cam.lookAt(...v.t);cam.updateProjectionMatrix();
+  if(v.uv){ // UV pass for decals: body pixels -> R,G = 16-bit u (v.uv 1) or v (v.uv 2), B = 1; everything else black
+    const ch=v.uv===1?'vU.x':v.uv===2?'vU.y':v.uv===3?'(vW.x+100.)/300.':'vW.y/60.',U=new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:'varying vec2 vU;varying vec3 vW;void main(){vU=uv;vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}',
+      fragmentShader:'varying vec2 vU;varying vec3 vW;void main(){float q=floor(clamp('+ch+',0.,1.)*65535.+.5);gl_FragColor=vec4(floor(q/256.)/255.,mod(q,256.)/255.,gl_FrontFacing?1.:.5,1.);}'}); // 3: world x, 4: height; B 1 front face, .5 back face
+    const K=new THREE.MeshBasicMaterial({color:0}),B=new Set(window.bodies||[]),keep=[],bg=scene.background,tm=r.toneMapping;
+    scene.traverse(o=>{if(o.isMesh||o.isLight||o.isSprite)keep.push([o,o.visible,o.material])});
+    scene.traverse(o=>{if(o.isMesh){if(B.has(o))o.material=U;else if(grp.getObjectById(o.id))o.material=K;else o.visible=false}});
+    scene.background=new THREE.Color(0);r.toneMapping=THREE.NoToneMapping;r.render(scene,cam);const d=r.domElement.toDataURL('image/png');
+    keep.forEach(([o,vis,m])=>{o.visible=vis;if(o.isMesh)o.material=m});scene.background=bg;r.toneMapping=tm;return d}
+  if(v.carcam){grp.updateMatrixWorld(true);const P=grp.localToWorld(new THREE.Vector3(...v.p)),T=grp.localToWorld(new THREE.Vector3(...v.t));cam.up.set(0,1,0);cam.position.copy(P);cam.lookAt(T);cam.updateProjectionMatrix()} // camera fixed to the car
+  if(!window.hl){window.hl=new THREE.DirectionalLight(0xffffff,0);scene.add(window.hl);scene.add(window.hl.target)}   // v.headlight: a light at the camera (flat views of a white shell)
+  window.hl.intensity=v.headlight||0;window.hl.position.copy(cam.position);{const d=new THREE.Vector3();cam.getWorldDirection(d);window.hl.target.position.copy(cam.position).add(d.multiplyScalar(100))}
+  r.render(scene,cam);return r.domElement.toDataURL('image/png')};
+</script></body></html>

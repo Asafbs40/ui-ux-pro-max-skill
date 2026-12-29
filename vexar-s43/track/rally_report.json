@@ -1,0 +1,309 @@
+{
+ "check": {
+  "length_m": 14.01,
+  "share_of_lap": 0.466,
+  "roller_radius_mm": 3040,
+  "crest_unload_pct_at_1500": 7.5,
+  "worst_gap_mm": {
+   "chassis": {
+    "0.0": 1.79,
+    "0.75": 0.9
+   },
+   "with shell": {
+    "0.0": 1.79,
+    "0.75": 0.9
+   }
+  },
+  "chassis_pass": true
+ },
+ "sim": [
+  {
+   "cls": "ROOKIE",
+   "driver": "rookie",
+   "tarmac": {
+    "lap_s": 46.9,
+    "offs": 3.56,
+    "offs_on_stage": 1.44,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.8": {
+    "lap_s": 47.0,
+    "offs": 3.44,
+    "offs_on_stage": 1.44,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.7": {
+    "lap_s": 47.0,
+    "offs": 3.44,
+    "offs_on_stage": 1.44,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.6": {
+    "lap_s": 47.0,
+    "offs": 3.44,
+    "offs_on_stage": 1.44,
+    "slide_pct": 0.0,
+    "spins": 0
+   }
+  },
+  {
+   "cls": "ROOKIE",
+   "driver": "average",
+   "tarmac": {
+    "lap_s": 45.1,
+    "offs": 0.0,
+    "offs_on_stage": 0.0,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.8": {
+    "lap_s": 45.1,
+    "offs": 0.0,
+    "offs_on_stage": 0.0,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.7": {
+    "lap_s": 45.1,
+    "offs": 0.0,
+    "offs_on_stage": 0.0,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.6": {
+    "lap_s": 45.1,
+    "offs": 0.0,
+    "offs_on_stage": 0.0,
+    "slide_pct": 0.0,
+    "spins": 0
+   }
+  },
+  {
+   "cls": "ROOKIE",
+   "driver": "pro",
+   "tarmac": {
+    "lap_s": 44.7,
+    "offs": 0.0,
+    "offs_on_stage": 0.0,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.8": {
+    "lap_s": 44.8,
+    "offs": 0.0,
+    "offs_on_stage": 0.0,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.7": {
+    "lap_s": 44.8,
+    "offs": 0.0,
+    "offs_on_stage": 0.0,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.6": {
+    "lap_s": 44.8,
+    "offs": 0.0,
+    "offs_on_stage": 0.0,
+    "slide_pct": 0.0,
+    "spins": 0
+   }
+  },
+  {
+   "cls": "PRO",
+   "driver": "rookie",
+   "tarmac": {
+    "lap_s": 32.4,
+    "offs": 17.56,
+    "offs_on_stage": 7.89,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.8": {
+    "lap_s": 32.4,
+    "offs": 17.33,
+    "offs_on_stage": 7.89,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.7": {
+    "lap_s": 32.4,
+    "offs": 17.33,
+    "offs_on_stage": 7.89,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.6": {
+    "lap_s": 32.2,
+    "offs": 16.67,
+    "offs_on_stage": 7.22,
+    "slide_pct": 0.0,
+    "spins": 0
+   }
+  },
+  {
+   "cls": "PRO",
+   "driver": "average",
+   "tarmac": {
+    "lap_s": 26.8,
+    "offs": 0.33,
+    "offs_on_stage": 0.11,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.8": {
+    "lap_s": 26.8,
+    "offs": 0.33,
+    "offs_on_stage": 0.11,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.7": {
+    "lap_s": 26.8,
+    "offs": 0.33,
+    "offs_on_stage": 0.11,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.6": {
+    "lap_s": 26.8,
+    "offs": 0.33,
+    "offs_on_stage": 0.11,
+    "slide_pct": 0.0,
+    "spins": 0
+   }
+  },
+  {
+   "cls": "PRO",
+   "driver": "pro",
+   "tarmac": {
+    "lap_s": 26.9,
+    "offs": 1.11,
+    "offs_on_stage": 0.78,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.8": {
+    "lap_s": 27.0,
+    "offs": 1.22,
+    "offs_on_stage": 0.67,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.7": {
+    "lap_s": 27.0,
+    "offs": 1.22,
+    "offs_on_stage": 0.67,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.6": {
+    "lap_s": 26.9,
+    "offs": 1.22,
+    "offs_on_stage": 0.67,
+    "slide_pct": 0.0,
+    "spins": 1
+   }
+  },
+  {
+   "cls": "RACE",
+   "driver": "rookie",
+   "tarmac": {
+    "lap_s": 29.4,
+    "offs": 24.22,
+    "offs_on_stage": 11.56,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.8": {
+    "lap_s": 29.5,
+    "offs": 24.22,
+    "offs_on_stage": 11.11,
+    "slide_pct": 0.0,
+    "spins": 1
+   },
+   "0.7": {
+    "lap_s": 29.4,
+    "offs": 23.89,
+    "offs_on_stage": 10.78,
+    "slide_pct": 0.1,
+    "spins": 1
+   },
+   "0.6": {
+    "lap_s": 29.6,
+    "offs": 23.56,
+    "offs_on_stage": 10.89,
+    "slide_pct": 0.0,
+    "spins": 3
+   }
+  },
+  {
+   "cls": "RACE",
+   "driver": "average",
+   "tarmac": {
+    "lap_s": 23.0,
+    "offs": 1.89,
+    "offs_on_stage": 0.78,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.8": {
+    "lap_s": 22.8,
+    "offs": 1.44,
+    "offs_on_stage": 0.67,
+    "slide_pct": 0.0,
+    "spins": 1
+   },
+   "0.7": {
+    "lap_s": 22.8,
+    "offs": 1.44,
+    "offs_on_stage": 0.67,
+    "slide_pct": 0.0,
+    "spins": 1
+   },
+   "0.6": {
+    "lap_s": 22.9,
+    "offs": 2.0,
+    "offs_on_stage": 1.22,
+    "slide_pct": 0.0,
+    "spins": 6
+   }
+  },
+  {
+   "cls": "RACE",
+   "driver": "pro",
+   "tarmac": {
+    "lap_s": 24.3,
+    "offs": 5.78,
+    "offs_on_stage": 3.11,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.8": {
+    "lap_s": 23.7,
+    "offs": 4.11,
+    "offs_on_stage": 2.11,
+    "slide_pct": 0.0,
+    "spins": 0
+   },
+   "0.7": {
+    "lap_s": 24.5,
+    "offs": 6.67,
+    "offs_on_stage": 3.0,
+    "slide_pct": 0.2,
+    "spins": 4
+   },
+   "0.6": {
+    "lap_s": 24.4,
+    "offs": 6.44,
+    "offs_on_stage": 3.78,
+    "slide_pct": 1.1,
+    "spins": 11
+   }
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "stl": "WR1.stl",
+ "wb": 61.5,
+ "size": {
+  "value": "L 105.2 W 43.5 top 31.8, width over rear arches 43.5",
+  "result": "INFO",
+  "note": "scale rule >= 44.5; the clearance check below is the real test"
+ },
+ "watertight": {
+  "value": true,
+  "result": "PASS",
+  "note": ""
+ },
+ "mass": {
+  "value": "10.0 g PA12",
+  "result": "INFO",
+  "note": "proposal <= 12 g for the GT-R class"
+ },
+ "wall": {
+  "value": "p5 1.01 / p50 1.34 / p95 3.25 mm, 3.9 % under 0.95",
+  "result": "PASS",
+  "note": ""
+ },
+ "magnet_F": {
+  "value": "needs top z 17.8, stud range 17.5-17.9",
+  "result": "PASS",
+  "note": ""
+ },
+ "magnet_R": {
+  "value": "needs top z 17.9, stud range 17.8-18.1",
+  "result": "PASS",
+  "note": ""
+ },
+ "lamps": {
+  "value": "front: LED free to 11 deg, rear: LED free to 11 deg",
+  "result": "PASS",
+  "note": "clear cone round the axis of each LED, smallest of four"
+ },
+ "openings": {
+  "value": "grille 60 %, lower intake 50 %, bumper ducts 100 %, rear screen gaps 30 %, front wing slots 42 %, rear quarters 62 %, side intakes 100 %, bonnet vents outer 42 %, bonnet vents inner 27 %, bonnet intakes 100 %",
+  "result": "PASS",
+  "note": "free area of each intake, bars and emblem counted as closed"
+ },
+ "tightest": [
+  {
+   "part": "pod_housing",
+   "gap": 0.3,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "cockpit_cover_fill",
+   "gap": 0.39,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "antenna",
+   "gap": 0.4,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "cockpit_cover",
+   "gap": 0.4,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "leds_rear",
+   "gap": 0.41,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "crash_box",
+   "gap": 0.41,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "cockpit_module",
+   "gap": 0.41,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "chassis_plate_al",
+   "gap": 0.41,
+   "steer": 0,
+   "bump": 0.0
+  }
+ ],
+ "clearance": {
+  "value": "min 0.30 (pod_housing)",
+  "result": "PASS",
+  "note": ""
+ },
+ "camera": {
+  "value": "40.7 % of the view covered",
+  "result": "INFO",
+  "note": "GT-R V2 reference ~42 %"
+ },
+ "verdict": "PASS"
+}

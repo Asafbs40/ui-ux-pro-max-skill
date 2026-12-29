@@ -1,0 +1,4 @@
+aiortc>=1.18
+aiohttp>=3.9
+websockets>=12
+pillow>=10

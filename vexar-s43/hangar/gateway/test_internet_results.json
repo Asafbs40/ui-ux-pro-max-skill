@@ -1,0 +1,134 @@
+[
+ {
+  "rtt": 10.0,
+  "loss": 0.0,
+  "window": 0,
+  "added_p50": 12.6,
+  "added_p95": 13.3,
+  "fps": 29.4,
+  "gap_p95": 35.7,
+  "gap_max": 45.4,
+  "rebuilt": 0
+ },
+ {
+  "rtt": 20.0,
+  "loss": 0.0,
+  "window": 0,
+  "added_p50": 12.9,
+  "added_p95": 24.0,
+  "fps": 29.4,
+  "gap_p95": 48.4,
+  "gap_max": 55.8,
+  "rebuilt": 0
+ },
+ {
+  "rtt": 20.0,
+  "loss": 0.01,
+  "window": 0,
+  "added_p50": 22.4,
+  "added_p95": 23.9,
+  "fps": 27.4,
+  "gap_p95": 67.0,
+  "gap_max": 113.9,
+  "rebuilt": 0
+ },
+ {
+  "rtt": 60.0,
+  "loss": 0.0,
+  "window": 0,
+  "added_p50": 15.9,
+  "added_p95": 29.2,
+  "fps": 29.5,
+  "gap_p95": 55.4,
+  "gap_max": 61.6,
+  "rebuilt": 0
+ },
+ {
+  "rtt": 60.0,
+  "loss": 0.01,
+  "window": 0,
+  "added_p50": 29.1,
+  "added_p95": 90.2,
+  "fps": 24.6,
+  "gap_p95": 62.3,
+  "gap_max": 203.4,
+  "rebuilt": 0
+ },
+ {
+  "rtt": 60.0,
+  "loss": 0.03,
+  "window": 0,
+  "added_p50": 59.1,
+  "added_p95": 148.2,
+  "fps": 17.0,
+  "gap_p95": 148.9,
+  "gap_max": 246.6,
+  "rebuilt": 0
+ },
+ {
+  "rtt": 10.0,
+  "loss": 0.0,
+  "window": 24576,
+  "added_p50": 1.5,
+  "added_p95": 1.9,
+  "fps": 29.4,
+  "gap_p95": 34.8,
+  "gap_max": 36.2,
+  "rebuilt": 0
+ },
+ {
+  "rtt": 20.0,
+  "loss": 0.0,
+  "window": 24576,
+  "added_p50": 1.8,
+  "added_p95": 2.2,
+  "fps": 29.4,
+  "gap_p95": 35.1,
+  "gap_max": 36.3,
+  "rebuilt": 0
+ },
+ {
+  "rtt": 20.0,
+  "loss": 0.01,
+  "window": 24576,
+  "added_p50": 1.8,
+  "added_p95": 2.2,
+  "fps": 29.4,
+  "gap_p95": 35.2,
+  "gap_max": 36.2,
+  "rebuilt": 13
+ },
+ {
+  "rtt": 60.0,
+  "loss": 0.0,
+  "window": 24576,
+  "added_p50": 1.6,
+  "added_p95": 2.0,
+  "fps": 29.4,
+  "gap_p95": 35.1,
+  "gap_max": 36.8,
+  "rebuilt": 0
+ },
+ {
+  "rtt": 60.0,
+  "loss": 0.01,
+  "window": 24576,
+  "added_p50": 1.6,
+  "added_p95": 2.0,
+  "fps": 29.2,
+  "gap_p95": 35.2,
+  "gap_max": 68.2,
+  "rebuilt": 13
+ },
+ {
+  "rtt": 60.0,
+  "loss": 0.03,
+  "window": 24576,
+  "added_p50": 1.5,
+  "added_p95": 2.1,
+  "fps": 28.8,
+  "gap_p95": 35.4,
+  "gap_max": 68.9,
+  "rebuilt": 37
+ }
+]

@@ -1,0 +1,320 @@
+{
+ "frame": "chassis numbers: x rearward from the front axle, y + left, z up from the ground",
+ "keepout_bbox_chassis": {
+  "x": [
+   -12.8,
+   77.4
+  ],
+  "y": [
+   -22.35,
+   22.35
+  ],
+  "z": [
+   -0.18,
+   29.64
+  ]
+ },
+ "magnets": {
+  "front": {
+   "x": -9.1,
+   "y": [
+    6.6,
+    -6.6
+   ],
+   "top_range": [
+    14.7,
+    20.700000000000003
+   ]
+  },
+  "rear": {
+   "x": 72.0,
+   "y": [
+    14.0,
+    -14.0
+   ],
+   "top_range": [
+    13.6,
+    19.6
+   ]
+  },
+  "magnet": "N52 dia 3.0 x 1.5, gap 0.15 to a dia 4.4 x 0.5 steel disc"
+ },
+ "sections": [
+  {
+   "x": -13.0,
+   "top_z": 11.8,
+   "top_z_centre_16mm": 3.6,
+   "half_width": 12.0
+  },
+  {
+   "x": -11.0,
+   "top_z": 14.7,
+   "top_z_centre_16mm": 14.7,
+   "half_width": 12.0
+  },
+  {
+   "x": -9.0,
+   "top_z": 14.7,
+   "top_z_centre_16mm": 14.7,
+   "half_width": 16.03
+  },
+  {
+   "x": -7.0,
+   "top_z": 14.7,
+   "top_z_centre_16mm": 14.7,
+   "half_width": 19.25
+  },
+  {
+   "x": -5.0,
+   "top_z": 15.53,
+   "top_z_centre_16mm": 13.3,
+   "half_width": 21.87
+  },
+  {
+   "x": -3.0,
+   "top_z": 15.91,
+   "top_z_centre_16mm": 13.3,
+   "half_width": 21.85
+  },
+  {
+   "x": -1.0,
+   "top_z": 15.91,
+   "top_z_centre_16mm": null,
+   "half_width": 21.03
+  },
+  {
+   "x": 1.0,
+   "top_z": 15.75,
+   "top_z_centre_16mm": null,
+   "half_width": 20.85
+  },
+  {
+   "x": 3.0,
+   "top_z": 15.62,
+   "top_z_centre_16mm": 3.6,
+   "half_width": 21.64
+  },
+  {
+   "x": 5.0,
+   "top_z": 15.43,
+   "top_z_centre_16mm": 15.0,
+   "half_width": 21.87
+  },
+  {
+   "x": 7.0,
+   "top_z": 14.5,
+   "top_z_centre_16mm": 14.2,
+   "half_width": 19.25
+  },
+  {
+   "x": 9.0,
+   "top_z": 13.4,
+   "top_z_centre_16mm": 13.4,
+   "half_width": 16.37
+  },
+  {
+   "x": 11.0,
+   "top_z": 6.2,
+   "top_z_centre_16mm": null,
+   "half_width": 12.6
+  },
+  {
+   "x": 13.0,
+   "top_z": 15.0,
+   "top_z_centre_16mm": 15.0,
+   "half_width": 15.3
+  },
+  {
+   "x": 15.0,
+   "top_z": 13.4,
+   "top_z_centre_16mm": 13.4,
+   "half_width": 12.4
+  },
+  {
+   "x": 17.0,
+   "top_z": 14.0,
+   "top_z_centre_16mm": 5.24,
+   "half_width": 14.3
+  },
+  {
+   "x": 19.0,
+   "top_z": 13.17,
+   "top_z_centre_16mm": null,
+   "half_width": 13.4
+  },
+  {
+   "x": 21.0,
+   "top_z": 15.9,
+   "top_z_centre_16mm": 13.4,
+   "half_width": 16.6
+  },
+  {
+   "x": 23.0,
+   "top_z": 15.9,
+   "top_z_centre_16mm": 15.9,
+   "half_width": 16.6
+  },
+  {
+   "x": 25.0,
+   "top_z": 15.9,
+   "top_z_centre_16mm": 15.9,
+   "half_width": 15.4
+  },
+  {
+   "x": 27.0,
+   "top_z": 28.1,
+   "top_z_centre_16mm": 28.1,
+   "half_width": 14.4
+  },
+  {
+   "x": 29.0,
+   "top_z": 29.27,
+   "top_z_centre_16mm": 29.27,
+   "half_width": 14.85
+  },
+  {
+   "x": 31.0,
+   "top_z": 29.64,
+   "top_z_centre_16mm": 29.64,
+   "half_width": 16.6
+  },
+  {
+   "x": 33.0,
+   "top_z": 28.44,
+   "top_z_centre_16mm": 28.44,
+   "half_width": 16.3
+  },
+  {
+   "x": 35.0,
+   "top_z": 23.8,
+   "top_z_centre_16mm": 23.8,
+   "half_width": 16.85
+  },
+  {
+   "x": 37.0,
+   "top_z": 23.8,
+   "top_z_centre_16mm": 23.8,
+   "half_width": 16.83
+  },
+  {
+   "x": 39.0,
+   "top_z": 23.8,
+   "top_z_centre_16mm": 23.8,
+   "half_width": 16.85
+  },
+  {
+   "x": 41.0,
+   "top_z": 23.8,
+   "top_z_centre_16mm": 23.8,
+   "half_width": 16.3
+  },
+  {
+   "x": 43.0,
+   "top_z": 18.9,
+   "top_z_centre_16mm": 18.9,
+   "half_width": 16.3
+  },
+  {
+   "x": 45.0,
+   "top_z": 23.8,
+   "top_z_centre_16mm": 23.8,
+   "half_width": 16.85
+  },
+  {
+   "x": 47.0,
+   "top_z": 23.8,
+   "top_z_centre_16mm": 23.8,
+   "half_width": 16.84
+  },
+  {
+   "x": 49.0,
+   "top_z": 23.8,
+   "top_z_centre_16mm": 23.8,
+   "half_width": 16.3
+  },
+  {
+   "x": 51.0,
+   "top_z": 23.8,
+   "top_z_centre_16mm": 23.8,
+   "half_width": 16.0
+  },
+  {
+   "x": 53.0,
+   "top_z": 23.8,
+   "top_z_centre_16mm": 23.8,
+   "half_width": 16.0
+  },
+  {
+   "x": 55.0,
+   "top_z": 23.68,
+   "top_z_centre_16mm": 23.68,
+   "half_width": 21.25
+  },
+  {
+   "x": 57.0,
+   "top_z": 23.0,
+   "top_z_centre_16mm": 17.1,
+   "half_width": 21.25
+  },
+  {
+   "x": 59.0,
+   "top_z": 23.2,
+   "top_z_centre_16mm": 16.3,
+   "half_width": 22.35
+  },
+  {
+   "x": 61.0,
+   "top_z": 17.1,
+   "top_z_centre_16mm": 12.7,
+   "half_width": 22.35
+  },
+  {
+   "x": 63.0,
+   "top_z": 17.1,
+   "top_z_centre_16mm": 17.1,
+   "half_width": 22.35
+  },
+  {
+   "x": 65.0,
+   "top_z": 17.15,
+   "top_z_centre_16mm": 17.15,
+   "half_width": 21.33
+  },
+  {
+   "x": 67.0,
+   "top_z": 16.76,
+   "top_z_centre_16mm": 16.76,
+   "half_width": 21.25
+  },
+  {
+   "x": 69.0,
+   "top_z": 12.1,
+   "top_z_centre_16mm": 11.0,
+   "half_width": 21.25
+  },
+  {
+   "x": 71.0,
+   "top_z": 21.7,
+   "top_z_centre_16mm": 5.2,
+   "half_width": 16.19
+  },
+  {
+   "x": 73.0,
+   "top_z": 13.6,
+   "top_z_centre_16mm": 11.0,
+   "half_width": 16.19
+  },
+  {
+   "x": 75.0,
+   "top_z": 12.1,
+   "top_z_centre_16mm": 12.05,
+   "half_width": 14.65
+  },
+  {
+   "x": 77.0,
+   "top_z": 12.9,
+   "top_z_centre_16mm": null,
+   "half_width": 13.0
+  }
+ ]
+}

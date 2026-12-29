@@ -1,0 +1,95 @@
+{
+ "stl": "SB04W.stl",
+ "wb": 59.0,
+ "size": {
+  "value": "L 103.6 W 46.4 top 35.2, width over rear arches 42.2",
+  "result": "INFO",
+  "note": "scale rule >= 44.5; the clearance check below is the real test"
+ },
+ "watertight": {
+  "value": true,
+  "result": "PASS",
+  "note": ""
+ },
+ "mass": {
+  "value": "14.5 g PA12",
+  "result": "INFO",
+  "note": "proposal <= 12 g for the GT-R class"
+ },
+ "wall": {
+  "value": "p5 0.86 / p50 1.03 / p95 2.45 mm",
+  "result": "PASS",
+  "note": ""
+ },
+ "magnet_F": {
+  "value": "needs top z 15.5, stud range 14.7-20.7",
+  "result": "PASS",
+  "note": ""
+ },
+ "magnet_R": {
+  "value": "needs top z 4.5, stud range 18.7-26.7",
+  "result": "FAIL",
+  "note": ""
+ },
+ "tightest": [
+  {
+   "part": "cockpit_cover",
+   "gap": 0.0,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "tyre_rear_L",
+   "gap": 0.0,
+   "steer": 0,
+   "bump": 0.75
+  },
+  {
+   "part": "tyre_front_R",
+   "gap": 0.0,
+   "steer": 0,
+   "bump": 0.75
+  },
+  {
+   "part": "xiao_usb",
+   "gap": 0.0,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "wire_antenna_coax",
+   "gap": 0.0,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "wire_h_GND",
+   "gap": 0.0,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "wire_h_BAT",
+   "gap": 0.0,
+   "steer": 0,
+   "bump": 0.0
+  },
+  {
+   "part": "tyre_rear_R",
+   "gap": 0.0,
+   "steer": 0,
+   "bump": 0.75
+  }
+ ],
+ "clearance": {
+  "value": "min 0.00 (cockpit_cover)",
+  "result": "FAIL",
+  "note": ""
+ },
+ "camera": {
+  "value": "53.0 % of the view covered",
+  "result": "INFO",
+  "note": "GT-R V2 reference ~42 %"
+ },
+ "verdict": "FAIL"
+}

@@ -1,0 +1,578 @@
+{
+ "v0.4": [
+  {
+   "cls": "ROOKIE",
+   "driver": "rookie",
+   "lap_s": 21.26,
+   "best_s": 19.86,
+   "offs_per_lap": 10.33,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.27,
+   "assist_pct": 0.0,
+   "top_mms": 836,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "ROOKIE",
+   "driver": "average",
+   "lap_s": 18.14,
+   "best_s": 17.46,
+   "offs_per_lap": 1.37,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.23,
+   "assist_pct": 0.0,
+   "top_mms": 836,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "ROOKIE",
+   "driver": "pro",
+   "lap_s": 17.56,
+   "best_s": 17.31,
+   "offs_per_lap": 0.0,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.18,
+   "assist_pct": 0.0,
+   "top_mms": 836,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "PRO",
+   "driver": "rookie",
+   "lap_s": 16.7,
+   "best_s": 15.07,
+   "offs_per_lap": 12.5,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.43,
+   "assist_pct": 0.0,
+   "top_mms": 1161,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "PRO",
+   "driver": "average",
+   "lap_s": 15.09,
+   "best_s": 13.85,
+   "offs_per_lap": 7.07,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.32,
+   "assist_pct": 0.0,
+   "top_mms": 1161,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "PRO",
+   "driver": "pro",
+   "lap_s": 14.28,
+   "best_s": 13.58,
+   "offs_per_lap": 4.23,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.33,
+   "assist_pct": 0.0,
+   "top_mms": 1161,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "RACE",
+   "driver": "rookie",
+   "lap_s": 14.84,
+   "best_s": 13.97,
+   "offs_per_lap": 13.47,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.45,
+   "assist_pct": 0.0,
+   "top_mms": 1393,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.13
+  },
+  {
+   "cls": "RACE",
+   "driver": "average",
+   "lap_s": 13.57,
+   "best_s": 13.0,
+   "offs_per_lap": 9.13,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.33,
+   "assist_pct": 0.0,
+   "top_mms": 1393,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.01
+  },
+  {
+   "cls": "RACE",
+   "driver": "pro",
+   "lap_s": 13.18,
+   "best_s": 12.59,
+   "offs_per_lap": 7.73,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.32,
+   "assist_pct": 0.0,
+   "top_mms": 1393,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "OPEN",
+   "driver": "rookie",
+   "lap_s": 13.88,
+   "best_s": 12.76,
+   "offs_per_lap": 14.9,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.89,
+   "assist_pct": 0.0,
+   "top_mms": 1637,
+   "spins_per_lap": 0.53,
+   "rear_lock_pct": 0.3
+  },
+  {
+   "cls": "OPEN",
+   "driver": "average",
+   "lap_s": 11.7,
+   "best_s": 10.54,
+   "offs_per_lap": 8.13,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.69,
+   "assist_pct": 0.0,
+   "top_mms": 1638,
+   "spins_per_lap": 0.2,
+   "rear_lock_pct": 0.39
+  },
+  {
+   "cls": "OPEN",
+   "driver": "pro",
+   "lap_s": 10.39,
+   "best_s": 9.6,
+   "offs_per_lap": 4.23,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.66,
+   "assist_pct": 0.0,
+   "top_mms": 1638,
+   "spins_per_lap": 0.17,
+   "rear_lock_pct": 0.12
+  }
+ ],
+ "v0.5": [
+  {
+   "cls": "ROOKIE",
+   "driver": "rookie",
+   "lap_s": 21.85,
+   "best_s": 20.94,
+   "offs_per_lap": 1.33,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.23,
+   "assist_pct": 0.0,
+   "top_mms": 696,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "ROOKIE",
+   "driver": "average",
+   "lap_s": 21.19,
+   "best_s": 20.96,
+   "offs_per_lap": 0.0,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.13,
+   "assist_pct": 0.0,
+   "top_mms": 696,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "ROOKIE",
+   "driver": "pro",
+   "lap_s": 21.1,
+   "best_s": 20.92,
+   "offs_per_lap": 0.0,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.11,
+   "assist_pct": 0.0,
+   "top_mms": 696,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "PRO",
+   "driver": "rookie",
+   "lap_s": 15.51,
+   "best_s": 14.21,
+   "offs_per_lap": 8.5,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.57,
+   "assist_pct": 0.0,
+   "top_mms": 1161,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "PRO",
+   "driver": "average",
+   "lap_s": 13.4,
+   "best_s": 12.81,
+   "offs_per_lap": 2.17,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.34,
+   "assist_pct": 0.0,
+   "top_mms": 1161,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "PRO",
+   "driver": "pro",
+   "lap_s": 12.71,
+   "best_s": 12.39,
+   "offs_per_lap": 0.23,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.4,
+   "assist_pct": 0.0,
+   "top_mms": 1161,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "RACE",
+   "driver": "rookie",
+   "lap_s": 13.83,
+   "best_s": 12.57,
+   "offs_per_lap": 9.8,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.69,
+   "assist_pct": 0.0,
+   "top_mms": 1393,
+   "spins_per_lap": 0.07,
+   "rear_lock_pct": 0.28
+  },
+  {
+   "cls": "RACE",
+   "driver": "average",
+   "lap_s": 11.84,
+   "best_s": 11.19,
+   "offs_per_lap": 3.73,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.45,
+   "assist_pct": 0.0,
+   "top_mms": 1393,
+   "spins_per_lap": 0.1,
+   "rear_lock_pct": 0.01
+  },
+  {
+   "cls": "RACE",
+   "driver": "pro",
+   "lap_s": 10.99,
+   "best_s": 10.34,
+   "offs_per_lap": 1.3,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.57,
+   "assist_pct": 0.0,
+   "top_mms": 1393,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "OPEN",
+   "driver": "rookie",
+   "lap_s": 13.88,
+   "best_s": 12.76,
+   "offs_per_lap": 14.9,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.89,
+   "assist_pct": 0.0,
+   "top_mms": 1637,
+   "spins_per_lap": 0.53,
+   "rear_lock_pct": 0.3
+  },
+  {
+   "cls": "OPEN",
+   "driver": "average",
+   "lap_s": 11.7,
+   "best_s": 10.54,
+   "offs_per_lap": 8.13,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.69,
+   "assist_pct": 0.0,
+   "top_mms": 1638,
+   "spins_per_lap": 0.2,
+   "rear_lock_pct": 0.39
+  },
+  {
+   "cls": "OPEN",
+   "driver": "pro",
+   "lap_s": 10.39,
+   "best_s": 9.6,
+   "offs_per_lap": 4.23,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.66,
+   "assist_pct": 0.0,
+   "top_mms": 1638,
+   "spins_per_lap": 0.17,
+   "rear_lock_pct": 0.12
+  }
+ ],
+ "v0.7": [
+  {
+   "cls": "ROOKIE",
+   "driver": "rookie",
+   "lap_s": 21.85,
+   "best_s": 20.94,
+   "offs_per_lap": 1.33,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.23,
+   "assist_pct": 0.0,
+   "top_mms": 696,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "ROOKIE",
+   "driver": "average",
+   "lap_s": 21.19,
+   "best_s": 20.96,
+   "offs_per_lap": 0.0,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.13,
+   "assist_pct": 0.0,
+   "top_mms": 696,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "ROOKIE",
+   "driver": "pro",
+   "lap_s": 21.1,
+   "best_s": 20.92,
+   "offs_per_lap": 0.0,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.11,
+   "assist_pct": 0.0,
+   "top_mms": 696,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "PRO",
+   "driver": "rookie",
+   "lap_s": 15.51,
+   "best_s": 14.21,
+   "offs_per_lap": 8.5,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.57,
+   "assist_pct": 0.0,
+   "top_mms": 1161,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "PRO",
+   "driver": "average",
+   "lap_s": 13.4,
+   "best_s": 12.81,
+   "offs_per_lap": 2.17,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.34,
+   "assist_pct": 0.0,
+   "top_mms": 1161,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "PRO",
+   "driver": "pro",
+   "lap_s": 12.71,
+   "best_s": 12.39,
+   "offs_per_lap": 0.23,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.4,
+   "assist_pct": 0.0,
+   "top_mms": 1161,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "RACE",
+   "driver": "rookie",
+   "lap_s": 13.78,
+   "best_s": 12.49,
+   "offs_per_lap": 9.67,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.61,
+   "assist_pct": 0.0,
+   "top_mms": 1393,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "RACE",
+   "driver": "average",
+   "lap_s": 11.81,
+   "best_s": 11.1,
+   "offs_per_lap": 3.63,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.45,
+   "assist_pct": 0.0,
+   "top_mms": 1393,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "RACE",
+   "driver": "pro",
+   "lap_s": 10.99,
+   "best_s": 10.34,
+   "offs_per_lap": 1.3,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.57,
+   "assist_pct": 0.0,
+   "top_mms": 1393,
+   "spins_per_lap": 0.0,
+   "rear_lock_pct": 0.0
+  },
+  {
+   "cls": "OPEN",
+   "driver": "rookie",
+   "lap_s": 13.88,
+   "best_s": 12.76,
+   "offs_per_lap": 14.9,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.89,
+   "assist_pct": 0.0,
+   "top_mms": 1637,
+   "spins_per_lap": 0.53,
+   "rear_lock_pct": 0.3
+  },
+  {
+   "cls": "OPEN",
+   "driver": "average",
+   "lap_s": 11.7,
+   "best_s": 10.54,
+   "offs_per_lap": 8.13,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.69,
+   "assist_pct": 0.0,
+   "top_mms": 1638,
+   "spins_per_lap": 0.2,
+   "rear_lock_pct": 0.39
+  },
+  {
+   "cls": "OPEN",
+   "driver": "pro",
+   "lap_s": 10.39,
+   "best_s": 9.6,
+   "offs_per_lap": 4.23,
+   "slide_pct": 0.0,
+   "max_alat_g": 0.66,
+   "assist_pct": 0.0,
+   "top_mms": 1638,
+   "spins_per_lap": 0.17,
+   "rear_lock_pct": 0.12
+  }
+ ],
+ "mu1.4": [
+  {
+   "cls": "ROOKIE",
+   "max_alat_g": 0.1,
+   "rollovers": 0
+  },
+  {
+   "cls": "PRO",
+   "max_alat_g": 0.4,
+   "rollovers": 0
+  },
+  {
+   "cls": "RACE",
+   "max_alat_g": 0.57,
+   "rollovers": 0
+  },
+  {
+   "cls": "OPEN",
+   "max_alat_g": 0.67,
+   "rollovers": 0
+  }
+ ],
+ "panic": [
+  {
+   "cls": "ROOKIE",
+   "mu": 1.4,
+   "peak_alat_g": 0.43
+  },
+  {
+   "cls": "ROOKIE",
+   "mu": 0.9,
+   "peak_alat_g": 0.43
+  },
+  {
+   "cls": "PRO",
+   "mu": 1.4,
+   "peak_alat_g": 0.85
+  },
+  {
+   "cls": "PRO",
+   "mu": 0.9,
+   "peak_alat_g": 0.85
+  },
+  {
+   "cls": "RACE",
+   "mu": 1.4,
+   "peak_alat_g": 0.95
+  },
+  {
+   "cls": "RACE",
+   "mu": 0.9,
+   "peak_alat_g": 0.9
+  },
+  {
+   "cls": "OPEN",
+   "mu": 1.4,
+   "peak_alat_g": 1.4
+  },
+  {
+   "cls": "OPEN",
+   "mu": 0.9,
+   "peak_alat_g": 0.9
+  }
+ ],
+ "battery": [
+  {
+   "vbat": 4.2,
+   "cls": "PRO",
+   "no_divider_mms": 1250,
+   "divider_mms": 1250
+  },
+  {
+   "vbat": 4.2,
+   "cls": "RACE",
+   "no_divider_mms": 1500,
+   "divider_mms": 1500
+  },
+  {
+   "vbat": 3.9,
+   "cls": "PRO",
+   "no_divider_mms": 1161,
+   "divider_mms": 1250
+  },
+  {
+   "vbat": 3.9,
+   "cls": "RACE",
+   "no_divider_mms": 1393,
+   "divider_mms": 1500
+  },
+  {
+   "vbat": 3.7,
+   "cls": "PRO",
+   "no_divider_mms": 1101,
+   "divider_mms": 1250
+  },
+  {
+   "vbat": 3.7,
+   "cls": "RACE",
+   "no_divider_mms": 1321,
+   "divider_mms": 1500
+  }
+ ]
+}
