@@ -53,6 +53,9 @@ Design at 390px first, and use the full width on desktop. Tap targets at least 4
 ## Data honesty
 No fabricated drivers, lap times, counts, leaderboards, testimonials or "live" numbers. Empty data = empty state with a real action. Simulated content is labelled SIMULATOR on screen.
 
+## Legal and accessibility
+See `vexar-s43/app_ui/LEGAL.md`. Legal text lives in src/lib/legal-content.ts, operator details only in src/lib/operator.ts (the owner fills them in; never guess). Raise LEGAL_VERSION on a real change: every driver is asked again. Accounts from 14, guardian under 18. WCAG 2.1 AA on every page. No outside fonts or trackers.
+
 ## Security
 - Roles live in a separate user_roles table with a security-definer has_role() function; never on profiles. No automatic admin: the owner grants it.
 - RLS on every table. Clients may never write lap_times, results, penalties, race control messages or prizes unless marshal/admin.
