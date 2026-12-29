@@ -34,8 +34,8 @@ def smin(a, b, k): return -smax(-a, -b, k)
 # ------------------------------------------------------------------ 1. skin, metres; x aft of the front axle, z from the ground
 # Bonnet line and nose, owner 2026-12-24 ("make sure the slope is exactly as in the picture"): the top line of the side picture, measured with both wheel
 # centres laid on ours (209 px per metre in the 923 px wide picture) and lowered evenly by .040 so that it meets our lamps and belt line. NOSE: the face is that
-# much further back than in the first WR-1; the chassis ends at x -.524, behind it. SC: the scoop sits that much further back too.
-NOSE, SC, SM, SMH = .110, .020, .874, .034                                                     # SM, SMH: lower edge and height of the scoop mouth
+# much further back than in the first WR-1; the chassis ends at x -.524, behind it.
+NOSE = .110
 HOOD = crv((-.895, .50), (-.805, .570), (-.760, .628), (-.735, .682), (-.706, .713), (-.620, .766), (-.495, .806), (-.355, .832), (-.216, .853), (-.056, .872), (.10, .889), (.296, .912), (.42, .920), (.62, .914), (.9, .912), (2.7, .932), (2.937, .939), (3.195, .936), (3.383, .905), (3.5, .87))
 DROP = crv((-.745, .000), (-.50, .012), (-.22, .022), (.2, .026), (.55, .026), (2.4, .035), (2.8, .045), (3.4, .035))
 ROOF = crv((.9, 1.30), (1.045, 1.328), (1.26, 1.350), (1.588, 1.361), (1.932, 1.356), (2.20, 1.340), (2.42, 1.283), (2.70, 1.118), (2.90, .996), (3.037, .938), (3.3, .77))      # from 2.2 aft moved 0.1 m (2.4 mm) towards the ducktail (owner, 2026-12-28)
@@ -76,11 +76,11 @@ sst = lambda t: (lambda q: q * q * (3 - 2 * q))(np.clip(t, 0, 1))
 DOME_Y = crv((-.80, .355), (-.66, .380), (-.30, .455), (-.12, .520), (.28, .590), (.45, .605))
 
 
-# Front after the owner's picture (2026-12-28, evening): four louvred vents in the bonnet, two small scoops behind the inner pair in place of the one wide scoop, and
+# Front after the owner's picture (2026-12-28, evening): four louvred vents in the bonnet, two plain intakes behind the inner pair in place of the one wide scoop, and
 # front wings that stand up over the wheels with a crease between wing and bonnet. Vents: (x, y) corners of one side, number of slats. The inner pair starts behind the
 # magnet pads (x -.373, y .27), which need the closed skin.
 HV = [([(-.300, .412), (-.255, .530), (.090, .582), (.055, .455)], 3), ([(-.222, .145), (-.206, .328), (-.014, .354), (-.026, .145)], 2)]
-SCX, SCY, SCW = .014, .246, .118      # scoops: front edge, middle, half width
+SCOOP = [(.030, .160), (.030, .332), (.140, .332), (.140, .160)]      # bonnet intakes: plain openings flush with the bonnet, no frame and nothing standing up (owner, 2026-12-29)
 
 
 wing_x = lambda x: np.exp(-np.abs((x - .00) / .42) ** 2.8)      # how the wing rises and falls along the car
@@ -179,9 +179,6 @@ def skin(x, y, z, extras=True, floor=True, intake=True):
     zr = ROOF(x + .22 * y ** 2 * np.clip((x - 2.0) / .5, 0, 1)) - .028 * (y / .5) ** 2.4
     gh = smax(smax((ws - x) * .46, y - gs, .036), (zp - zr) * ROOF_K * np.where(x > 2.3, .80, .98), .055); gh = np.maximum(gh, .80 - z); body = smin(body, gh, .028)
     if not extras: return body
-    # two bonnet scoops (the wide one in the middle and the roof vent were cancelled by the owner, 2026-12-28): volumes that grow out of the surface and fade out to the rear, mouths cut in step 2
-    sx = np.clip((x - SCX) / .25, 0, 1); u = np.abs(y - SCY); hw = SCW - .010 * sx
-    sc = smax(z - (HOOD(x) + .003 + .076 * (1 - sx ** 2.0) - .5 * u ** 2), (u - hw) * .85, .030); sc = np.maximum(smax(sc, SCX + .22 * u ** 2 - x, .010), x - SCX - .265); body = smin(body, np.maximum(sc, .70 - z), .016)
     return smin(smin(body, tail(x, y, z, side), .014), mirror(x, y, z), .030)
 
 
@@ -354,8 +351,6 @@ def outer(ax):
         c = prism(sh, pl, *rg) if rg else prism(sh, pl, .40, 1.0) + prism(sh, pl, -1.0, -.40)
         cut.setdefault(d, []).append(c)
     for d, cs in cut.items(): body = body - (m3.Manifold.batch_boolean(cs, m3.OpType.Add) - iso(G + d, ax))
-    # mouth of the scoop
-    body = body - prism(MOUTHS, "yz", SCX - .10, SCX + .054)
     body = body - prism(si_slot(), "xz", .60, 1.0) - prism(si_slot(), "xz", -1.0, -.60)
     body = body + si_solids(ax)
     body = body + nose_bars()
@@ -373,11 +368,8 @@ def nose_bars():
     return bars + prism(badge(), "yz", PLATE_X, NOSE - .835) + prism(unary_union(list(logo().values())), "yz", LOGO_X, NOSE - .850)
 
 
-# Every intake is a real opening (owner, 2026-12-28: "I want all the intake holes to be real"). Grille and lower intake go straight through; the
-# two bonnet scoops take the air in at the mouth and drop it through a throat behind it.
-MOUTHS = unary_union([R([(k * SCY - .086, SM), (k * SCY + .086, SM), (k * SCY + .078, SM + SMH), (k * SCY - .078, SM + SMH)], .008) for k in (1, -1)])
-THROATS = [((k * SCY - .078, k * SCY + .078), (SCX + .049, SCX + .125), (.78, SM + SMH)) for k in (1, -1)]      # y, x, z
-VENTS = [R(P, .010) for P, n in HV]; VENTS_ALL = unary_union([shapely.transform(v, lambda q, k=k: q * (1, k)) for v in VENTS for k in (1, -1)])
+# Every intake is a real opening (owner, 2026-12-28: "I want all the intake holes to be real"). Grille, lower intake and the two bonnet intakes go straight through.
+VENTS = [R(P, .010) for P, n in HV] + [R(SCOOP, .014)]; VENTS_ALL = unary_union([shapely.transform(v, lambda q, k=k: q * (1, k)) for v in VENTS for k in (1, -1)])
 
 
 def vent_slats(Gi, ax):
@@ -460,7 +452,6 @@ def louvres(Gi, ax):
 
 def openings():
     out = prism(GRILLE, "yz", -1.2, -.55) + prism(INTAKE, "yz", -1.2, -.55) + prism(lou_zone(0, LOU_END), "xy", .80, 1.42) + prism(unary_union([SLOT, GILLS_ALL]), "xz", .45, 1.0) + prism(unary_union([SLOT, GILLS_ALL]), "xz", -1.0, -.45)
-    for y, x, z in THROATS: out = out + prism(sg.box(y[0], z[0], y[1], z[1]), "yz", *x)
     return out + prism(VENTS_ALL, "xy", .70, 1.05)
 
 
@@ -478,9 +469,7 @@ def classify(c):
     m = shapely.contains_xy(lou_zone(1 / LOU_N, 1).buffer(.001), *uv["xy"].T) & (c[:, 2] > .88) & (c[:, 0] > 2.1); g[m] = 6      # the first slat runs flush out of the roof and keeps its paint
     d = c - REAR_C; uv2 = np.c_[c[:, 1], d @ REAR_UP]; n_ = np.abs(d @ REAR_N) < .08; art = rear_art()
     m = n_ & shapely.contains_xy(art, *uv2.T); g[m] = 5
-    m = (np.abs(np.abs(c[:, 1]) - SCY) < .0875) & (c[:, 0] > SCX + .0015) & (c[:, 0] < SCX + .0555) & (c[:, 2] > SM - .0002) & (c[:, 2] < SM + SMH + .0002)
-    for y_, x_, z_ in THROATS: m |= (c[:, 1] > y_[0] - .0004) & (c[:, 1] < y_[1] + .0004) & (c[:, 0] > x_[0] - .03) & (c[:, 0] < x_[1] + .0004) & (c[:, 2] > z_[0]) & (c[:, 2] < z_[1] + .0004)
-    g[m] = 3; m = shapely.contains_xy(GILLS_ALL.buffer(.004), *uv["xz"].T) & (np.abs(c[:, 1]) > .30); m[m] = skin(c[m, 0], np.abs(c[m, 1]), c[m, 2]) < -.003; g[m] = 6      # the ramps of the gills lie under the skin: one colour, no scraps of the livery
+    m = shapely.contains_xy(GILLS_ALL.buffer(.004), *uv["xz"].T) & (np.abs(c[:, 1]) > .30); m[m] = skin(c[m, 0], np.abs(c[m, 1]), c[m, 2]) < -.003; g[m] = 6      # the ramps of the gills lie under the skin: one colour, no scraps of the livery
     g[g == 4] = 0      # grooves take the body colour
     return g
 
@@ -546,7 +535,6 @@ def hollow(body, G, ax, files):
         if n in BLACK and n not in OPEN: deep[d].append(prism(sh.buffer(w), pl, *((rg[0], NOSE - .72) if rg == FR else rg)))      # backs of grille and intake only: further aft it would leave a thin shelf under the bonnet
     for d, cs in deep.items():
         if cs: cav = cav - (m3.Manifold.batch_boolean(cs, m3.OpType.Add) - iso(Gi + d + w, ax))
-    cav = cav - prism(MOUTHS.buffer(w), "yz", SCX - .12, SCX + .054 + w)
     if files:                                       # pockets where the chassis comes close to the skin
         T = cKDTree(chassis_points(files)); band = np.argwhere((Gi < 0) & (Gi > -4.8 / S)); D = np.full(Gi.shape, .05, np.float32)
         q = np.c_[x[band[:, 0]], y[band[:, 1]], z[band[:, 2]]]; D[tuple(band.T)] = np.clip(T.query(q, distance_upper_bound=2 / S, workers=4)[0], 0, .1) - NEAR / S

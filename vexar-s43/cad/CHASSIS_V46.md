@@ -23,15 +23,15 @@ Owner's requests of 2026-12-28: lamps as plain holes with the LEDs behind them, 
 (The first mass is that of v4.5, so it also holds the higher lamp carriers.)
 
 ## Shell outside
-- Front (owner's picture, evening of 2026-12-28): four louvred vents in the bonnet, two small scoops behind the inner pair instead of the one wide scoop, front wings that rise about 1 mm over the bonnet above the wheels, with a crease between them. The arch lip and the wheels did not move. The inner vents start behind the front magnet pads, which need closed skin; the front collars are 1.1 mm thick at the back to clear them.
+- Front (owner's picture, evening of 2026-12-28): four louvred vents in the bonnet, two plain openings behind the inner pair instead of the one wide scoop (flush with the bonnet since 2026-12-29, owner: they were raised scoops by mistake; `SCOOP`), front wings that rise about 1 mm over the bonnet above the wheels, with a crease between them. The arch lip and the wheels did not move. The inner vents start behind the front magnet pads, which need closed skin; the front collars are 1.1 mm thick at the back to clear them.
 - Mirrors: a teardrop that grows out of the door, no stalk.
 - Behind each front wheel: one tall curved slot with a slim rib (`SLOT`, `RIB`), on the owner's line.
 - Rear side window: replaced by an intake of four gills in body colour. Its upper edge runs back to the owner's line (`WIN_Q`, `GILL_X`).
 - Upper part of the car: closes towards the tail in a curve, seen from above, in the same shape as the rear screen (owner's line; `gs` in `skin()`).
 - Rear screen: five slats with real gaps, 2.4 mm further back than before, narrower towards the tail with a round end (`lou_x`, `lou_w`, `louvres()`).
 - Tail: a ducktail that grows out of the boot, instead of the separate wing (`tail()`).
-- Every intake is open: grille, lower intake, bumper ducts, bonnet vents and scoops, wing slots, rear quarters, side intakes, rear screen. `shell_check.py` has a gate for it ("openings").
-- Cancelled by the owner, not to come back: scoops above the front wheel, the one wide bonnet scoop, roof vent, separate wing.
+- Every intake is open: grille, lower intake, bumper ducts, bonnet vents and bonnet intakes, wing slots, rear quarters, side intakes, rear screen. `shell_check.py` has a gate for it ("openings").
+- Cancelled by the owner, not to come back: scoops above the front wheel, the one wide bonnet scoop, roof vent, separate wing, any raised scoop on the bonnet.
 
 ## Open
 - Nothing here has been printed. Stray LED light inside the white shell towards the camera, LED brightness and the snugness of the collars need the first print.

@@ -83,7 +83,7 @@ if len(m.LAMP_F) > 1:
         rows.append((name, min(open_deg)))
     put("lamps", ", ".join("%s: LED free to %d deg" % q for q in rows), min(q[1] for q in rows) >= 5, "clear cone round the axis of each LED, smallest of four")
 
-# openings: every intake of WR-1 must be a real hole. Straight ones: free share of rays through the opening, 6 mm deep; mouths with a throat: rays must get in at the mouth and up the throat
+# openings: every intake of WR-1 must be a real hole. Straight ones: free share of rays through the opening, 6 mm deep
 if m._SHELL == "WR1":
     import shell_wr1 as W, shapely
     def free(P, D, depth):
@@ -91,11 +91,9 @@ if m._SHELL == "WR1":
         return 100 * (1 - hit.mean())
     def pts(shape, n=400):
         a, b, c_, d_ = shape.bounds; q = np.random.default_rng(0).uniform((a, b), (c_, d_), (4 * n, 2)); return q[shapely.contains_xy(shape, *q.T)][:n]
-    yz = lambda s, x: [(x, *q) for q in pts(s)]; T = W.THROATS
+    yz = lambda s, x: [(x, *q) for q in pts(s)]
     share = {"grille": free(yz(W.GRILLE, -1.0), (1, 0, 0), 10), "lower intake": free(yz(W.INTAKE, -1.0), (1, 0, 0), 10), "bumper ducts": free(yz(W.B2(W.DUCT), -1.0), (1, 0, 0), 8), "rear screen gaps": max(free([(2.60 + (1.235 - z) * 1.82, y, z) for y in np.linspace(-.28, .28, 24) for z in np.linspace(1.02, 1.20, 60)], (-1, 0, -q), 13) for q in (0., .15, .3)), "front wing slots": free([(q[0], .95, q[1]) for q in pts(W.FEND_S)], (0, -1, 0), 6), "rear quarters": free([(q[0], .95, q[1]) for q in pts(W.GILLS_ALL)], (0, -1, 0), 12), "side intakes": free([(q[0], .95, q[1]) for q in pts(W.si_slot())], (0, -1, 0), 6), **{"bonnet vents " + n_: free([(q[0] + .042, q[1], .955) for q in pts(v_)], (-.5, 0, -1), 4) for n_, v_ in zip(("outer", "inner"), W.VENTS)}}
-    for k, (y, x, z), z1 in (("bonnet scoops", T[0], W.SM),):
-        import shapely.geometry as sg
-        share[k] = min(free(yz(sg.box(y[0] + .01, z1 + .004, y[1] - .01, z[1] - .004), x[0] - .10), (1, 0, 0), .10 * W.S + .6), free([(*q, z[0] - .01) for q in pts(sg.box(x[0] + .01, y[0] + .01, x[1] - .01, y[1] - .01))], (0, 0, 1), (z1 - z[0]) * W.S))
+    share["bonnet intakes"] = free([(*q, .955) for q in pts(W.VENTS[2])], (0, 0, -1), 4)
     put("openings", ", ".join("%s %.0f %%" % q for q in share.items()), min(share.values()) > 25, "free area of each intake, bars and emblem counted as closed")
 
 # clearance
