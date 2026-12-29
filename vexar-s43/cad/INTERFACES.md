@@ -19,7 +19,7 @@ Full spec in `WHEELS_TYRES.md`.
 
 ## 2. Tyre
 
-- OD 16.0 ±0.1 (WR-1, since 2026-12-28; 15.0 on the older shells), width ≤ 5.5, ID moulded 11.7 for the 12.0 rim (10.7 for 11.0).
+- OD 16.0 ±0.1 (WR-1, since 2026-12-28; 15.0 on the older shells), width ≤ 5.5, ID moulded 12.9 for the 13.2 rim of WR-1 (10.7 for 11.0).
 - **Swap:** roll off and roll on. Race: a drop of CA on the bead.
 
 ## 3. Shell (body)

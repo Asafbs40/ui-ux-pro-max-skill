@@ -17,7 +17,13 @@ Section drawing: `out_v2/renders/wheel_sections.png`. Illustrations: `out_v2/ren
 
 The front wheel spins on its own bearings around a fixed stub. The rear wheel is locked to the axle by the hex. The axle turns in the two MR52ZZ bearings in the gearbox pod.
 
-**WR-1 wheels since 2026-12-28 (current).** Tyre Ø16 x 5.5, rim Ø12, owner: "a wheel people know from rallying, printable, white, with the locking nut in brand blue". This block wins over everything below:
+**2026-12-29, rim 10 % larger in the same tyre (owner; current).** Rim Ø13.2 (was 12.0), tyre outside unchanged at Ø16 x 5.5, so road height, speed, track and shell clearance did not move. The face grew with the rim.
+- The rubber is 1.4 mm thick (was 2.0), so the tread is 0.4 deep (was 0.6): 1.0 mm stays under the tread, JLC's limit for MJF TPU. Do not cut it deeper.
+- Rim 1.28 g front, 1.37 g rear (+0.25); tyre 0.39 g (-0.15): about +0.1 g a wheel, 0.4 g a car. Less rubber also means a harder ride and less tread to wear: check grip and tyre life on the first car.
+- `dfam_check.py`, `assembly_check.py` and `shell_check.py`: PASS.
+- `topo_parts.py cmp` against the 12.0 rim: 7 to 21 % stiffer against the ground, 11 to 12 % softer sideways and in torque (larger lever), peak stress 0.48 MPa or less.
+
+**WR-1 wheels since 2026-12-28.** Tyre Ø16 x 5.5, rim Ø12, owner: "a wheel people know from rallying, printable, white, with the locking nut in brand blue". This block wins over everything below:
 - Face: our own drawing of the classic white rally wheel. A flat centre disc and 12 broad flat blades that fan out to the rim, short 1.0 deep windows between them, no holes through. Blades 0.85 wide at the disc, 1.6 at the rim (the old ones were 0.6 to 0.8), so it prints and lasts better.
 - Rim white, windows black, nut painted signal blue `#0088FF`. Keep paint out of the bearing seat and the hex. JLC lists white spray paint, but its page does not say if it paints SLM aluminium: ask at the quote, otherwise paint by hand.
 - Bores, hex, clamp web, width and the 1.5 wall rule are unchanged. `dfam_check.py`: PASS.

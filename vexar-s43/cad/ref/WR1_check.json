@@ -17,7 +17,7 @@
   "note": "proposal <= 12 g for the GT-R class"
  },
  "wall": {
-  "value": "p5 1.01 / p50 1.34 / p95 3.30 mm, 3.7 % under 0.95",
+  "value": "p5 1.02 / p50 1.34 / p95 3.26 mm, 3.4 % under 0.95",
   "result": "PASS",
   "note": ""
  },
@@ -37,7 +37,7 @@
   "note": "clear cone round the axis of each LED, smallest of four"
  },
  "openings": {
-  "value": "grille 33 %, lower intake 40 %, bumper ducts 100 %, rear screen gaps 30 %, front wing slots 42 %, rear quarters 62 %, side intakes 100 %, bonnet vents outer 39 %, bonnet vents inner 28 %, bonnet intakes 100 %",
+  "value": "grille 33 %, lower intake 40 %, bumper ducts 100 %, rear screen gaps 30 %, front wing slots 42 %, rear quarters 62 %, side intakes 100 %, bonnet vents outer 39 %, bonnet vents inner 26 %, bonnet intakes 100 %",
   "result": "PASS",
   "note": "free area of each intake, bars and emblem counted as closed"
  },
@@ -97,7 +97,7 @@
   "note": ""
  },
  "camera": {
-  "value": "39.6 % of the view covered",
+  "value": "41.0 % of the view covered",
   "result": "INFO",
   "note": "GT-R V2 reference ~42 %"
  },

@@ -46,7 +46,8 @@ WB_NOMINAL = 58.0          # rally body (WRC-class sedan) is drawn for 58
 P = dict(
     front_track=35.0, rear_track=36.0,
     tyre_d=15.0, front_tyre_w=5.5, rear_tyre_w=5.5,   # narrow gravel rally tyres
-    rim_d=11.0, rim_wall=0.8,
+    rim_d=11.0, rim_wall=0.8, sipe=0.6, groove=0.5,      # tread depth: blocks, centre groove
+   
     axle_z=7.5,
     plate_z=2.5, plate_t=1.5,       # 7075-T6 main plate and pod plate
     deck_z=12.6, deck_t=1.2,        # carbon upper deck (raised for a taller battery)
@@ -594,10 +595,10 @@ def wheel(w, x, yc, side):
     d, rd, wall = P["tyre_d"], P["rim_d"], P["rim_wall"]
     y0, y1 = yc - w / 2, yc + w / 2
     tyre = cyl_y(d, y0, y1, x, AZ).cut(cyl_y(rd, y0 - 1, y1 + 1, x, AZ))
-    cutters = [cyl_y(d + 1, yc - 0.2, yc + 0.2, x, AZ).cut(cyl_y(d - 1.0, yc - 1, yc + 1, x, AZ))]
+    cutters = [cyl_y(d + 1, yc - 0.2, yc + 0.2, x, AZ).cut(cyl_y(d - 2 * P["groove"], yc - 1, yc + 1, x, AZ))]
     for half, (ya, yb), off in ((0, (y0 - 0.1, yc), 0.0), (1, (yc, y1 + 0.1), 10.0)):
         for k in range(18):                                    # staggered lateral sipes -> blocks
-            g = box(x - 0.25, x + 0.25, ya, yb, AZ + d / 2 - 0.6, AZ + d / 2 + 0.5)
+            g = box(x - 0.25, x + 0.25, ya, yb, AZ + d / 2 - P["sipe"], AZ + d / 2 + 0.5)
             cutters.append(g.rotate((x, 0, AZ), (x, 1, AZ), k * 20.0 + off))
     tyre = tyre.cut(union_all(cutters))
     rim = cyl_y(rd, y0 + 0.2, y1 - 0.2, x, AZ)

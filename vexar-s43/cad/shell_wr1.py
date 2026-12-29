@@ -95,16 +95,23 @@ def bonnet_ramp(x, y, grow=0.):
 wing_x = lambda x: np.exp(-np.abs((x - .00) / .42) ** 2.8)      # how the wing rises and falls along the car
 
 
+# Stronger curves (owner, 2026-12-29: "yes" to sharper body curves, for shells printed in one colour). Shape only, 0.2 to 0.4 mm: no groove, no line, no paint. The light draws them.
+# FORM = 0 gives the calmer shell back. The arch lips, the widest point and the roof height do not move.
+FORM = float(os.environ.get("FORM", 1))
+CREASE_Y = crv((-.70, .290), (-.26, .365), (-.02, .405), (.20, .450))      # bonnet: the middle stands a step above the sides, edge between inner and outer vents
+
+
 def bonnet_form(x, y):
+    step = FORM * .016 * sst((x + .70) / .40) * (1 - sst((y - CREASE_Y(x) + .025) / .050)) * (1 - sst((x - .10) / .16))
     dome = .003 * sst((x + .90 - NOSE) / .26) * (1 - sst((y - DOME_Y(x) + .075) / .150)) * (1 - sst((x - .11) / .17))
-    crown = wing_x(x) * (.086 * sst((y - .622) / .115) - .014 * np.exp(-((y - .615) / .035) ** 2))      # the wing over the wheel: steep on the bonnet side, that edge is the crease
-    return dome + crown
+    crown = wing_x(x) * (.086 * sst((y - .622) / .115) - (.014 + .008 * FORM) * np.exp(-((y - .615) / .035) ** 2))      # the wing over the wheel: steep on the bonnet side, that edge is the crease
+    return dome + crown + step
 
 
 def side_form(x, z):
     zr = .520 + .022 * (x - 1.2); w = sst((x - .42) / .30) * (1 - sst((x - 1.62) / .30))
-    q = np.sqrt((z - zr) ** 2 + .014 ** 2) - .014; crease = .021 * w * np.where(z > zr, np.clip(1 - q / .20, 0, 1) ** 1.7, np.clip(1 - q / .085, 0, 1) ** 1.4)
-    tuck = -.006 * w * np.exp(-((z - .385) / .055) ** 2)
+    q = np.sqrt((z - zr) ** 2 + .014 ** 2) - .014; crease = (.021 + .014 * FORM) * w * np.where(z > zr, np.clip(1 - q / .20, 0, 1) ** (1.7 + .5 * FORM), np.clip(1 - q / .085, 0, 1) ** (1.4 + .3 * FORM))
+    tuck = -(.006 + .006 * FORM) * w * np.exp(-((z - .385) / .055) ** 2)
     hip = .024 * np.exp(-((x - 2.47) / .36) ** 2 - ((z - .795) / .085) ** 2) + .0093 * np.exp(-((x + .02) / .36) ** 2 - ((z - .67) / .10) ** 2)      # the second one keeps the front arch lip where the wheels were set to it
     return crease + tuck + hip
 
@@ -180,7 +187,7 @@ def skin(x, y, z, extras=True, floor=True, intake=True, grow=0.):
     side = PLAN(x) + SECT(z) + side_form(x, z); top = HOOD(x) - DROP(x) * (y / .72) ** HOOD_FLAT(x) + np.where(x < .75, bonnet_form(x, y) - bonnet_ramp(x, y, grow), 0)
     zz = (za - AZ_M) * np.where(za > AZ_M, 1, .75); fl = lambda r, w, ra=R_ARCH: np.clip(1 - (r - ra) / w, 0, 1.0) ** 1.6      # blistered arches
     side = side + FLARE * np.maximum(fl(np.hypot(x, zz), .46), fl(np.hypot(x - WB_REAL, zz), .30))
-    up = smax(smax(f_up - x, x - r_up, .02), smax(y - side, (z - SHOULDER(x) - .100 * wing_x(x)) * .66 + (y - side) * .75, .055), .10); up = smax(up, (z - top) * .97, .036 + .039 * sst((x + .66) / .20))      # tighter edge over the lamps than along the bonnet
+    up = smax(smax(f_up - x, x - r_up, .02), smax(y - side, (z - SHOULDER(x) - .100 * wing_x(x)) * .66 + (y - side) * .75, .055 - .025 * FORM), .10); up = smax(up, (z - top) * .97, .036 + .039 * sst((x + .66) / .20))      # tighter edge over the lamps than along the bonnet
     bs = side + .010
     bf = smax(smax(f_bu - x, y - bs, CORNER_R), z - (.512 - .012 * np.clip(y / .8, 0, 1) - .052 * (1 - sst((y - .30) / .15))), .018); bf = np.maximum(bf, x - .02)
     br = smax(smax(x - r_bu, y - bs, .16), z - .598, .018); br = np.maximum(br, 2.5 - x)
@@ -193,7 +200,7 @@ def skin(x, y, z, extras=True, floor=True, intake=True, grow=0.):
     ws = .202 + (zp - .882) * 1.90 + (.46 + np.clip(zp - .89, 0, None) * .5) * y ** 2                      # screen
     gs = .712 - np.clip(zp - .87, -.2, None) * .36 - np.clip(zp - 1.20, 0, None) * .40 - .030 * np.clip((1.0 - x) / .8, 0, 1) ** 2 - .240 * np.clip((x - 1.75) / 1.24, 0, 1.1) ** 2      # owner's red line in the top view, 2026-12-28: the whole upper part closes towards the tail in the curve of the rear screen
     zr = ROOF(x + .22 * y ** 2 * np.clip((x - 2.0) / .5, 0, 1)) - .028 * (y / .5) ** 2.4
-    gh = smax(smax((ws - x) * .46, y - gs, .036), (zp - zr) * ROOF_K * np.where(x > 2.3, .80, .98), .055); gh = np.maximum(gh, .80 - z); body = smin(body, gh, .028)
+    gh = smax(smax((ws - x) * .46, y - gs, .036 - .014 * FORM), (zp - zr) * ROOF_K * np.where(x > 2.3, .80, .98), .055); gh = np.maximum(gh, .80 - z); body = smin(body, gh, .028)
     if not extras: return body
     return smin(smin(body, tail(x, y, z, side), .014), mirror(x, y, z), .030)
 

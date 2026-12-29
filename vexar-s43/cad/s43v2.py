@@ -101,7 +101,7 @@ TRACK_F, TRACK_R = SHELL_SET["TRACK_F"], SHELL_SET["TRACK_R"]        # front 33:
 TYRE_W = 5.5
 # WR-1, owner 2026-12-28 ("something is off in the proportions, fix it even if the chassis changes a little"): the body is 1:41, where the real tyre is 650-670 mm,
 # so it needs 16 mm, not 15. The rim grows with it, 11 -> 12. The axles, the plate and the camera stay where they are; the ground is 0.5 mm further down.
-if _SHELL == "WR1": v1.P.update(tyre_d=16.0, rim_d=12.0)
+if _SHELL == "WR1": v1.P.update(tyre_d=16.0, rim_d=13.2, sipe=0.4, groove=0.4)      # rim 10 % larger in the same tyre (owner, 2026-12-29): the outside of the wheel did not move
 TYRE_R = v1.P["tyre_d"] / 2
 GROUND_Z = AZ - TYRE_R          # the road, in chassis coordinates (was 0 for every car with 15 mm tyres)
 
@@ -1569,7 +1569,7 @@ def brand_cap_letters(x, yc, side):
     yf = y1 + 0.4 if side > 0 else y0 - 0.4
     cap = cap.cut(brand_solid("emblem_v", (x, yf, AZ + 0.55), (-side, 0, 0), (0, side, 0), 2.3, 0.3))   # v2.9: 0.3 deep (SLA minimum), paint-filled
     yt = y1 if side > 0 else y0
-    r_txt = d / 2 - 1.05
+    r_txt = max(d / 2 - 1.05, v1.P["rim_d"] / 2 + .40)
     letters = brand_solid("wordmark", (x, yt, AZ + r_txt), (-side, 0, 0), (0, side, 0), 5.2, -0.08).union(
         text_solid("PERFORMANCE", (x, yt, AZ - r_txt), (side, 0, 0), (0, side, 0), 0.62, -0.08))
     return cap, letters
@@ -1613,7 +1613,8 @@ RIM_BACK, RIM_BACK_IN = -2.30, -1.90                 # outer ring / centre: a 0.
 
 # Owner 2026-12-28: "a wheel people know from rallying, that can be 3D printed; white, with the locking nut in brand blue". Our own drawing of the classic white
 # rally wheel: a flat disc in the middle and twelve broad flat blades that fan out to the rim, short windows between them. Blades 0.85 at the disc, 1.6 at the rim.
-RIM_N, RIM_WIN = 12, (3.40, 5.15, .92, 1.10)         # blades; window from, to (radius), width at the disc, width at the rim
+RIM_K = v1.P["rim_d"] / 12      # the face grows with the rim
+RIM_N, RIM_WIN = 12, tuple(q * RIM_K for q in (3.40, 5.15, .92, 1.10))         # blades; window from, to (radius), width at the disc, width at the rim
 
 
 def rim_pockets(x, yc, side, a, b, inset=0.0):
