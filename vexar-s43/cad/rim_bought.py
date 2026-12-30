@@ -21,7 +21,7 @@ def rim(front):
     w = cq.Workplane("XZ").polyline([(-w0 / 2, r0), (w0 / 2, r0), (w1 / 2, r1), (-w1 / 2, r1)]).close().extrude(-9).edges("|Y").fillet(.28).translate((0, face - WIN, 0))
     for i in range(m.RIM_N): r = r.cut(w.rotate((0, 0, 0), (0, 1, 0), i * 360 / m.RIM_N))
     r = r.cut(cyl(m.NUT_POCKET, m.nut_seat(0, 1, front), 9))
-    if front: return r.cut(cyl(5.0, -9, 9))
+    if front: return r.cut(cyl(5.0, -1.4, 9)).cut(cyl(4.4, -9, 9)).cut(cyl(5.0, -9, -1.8))      # both 682 go in from outside, against a 0.4 step that holds their outer races: the wheel cannot walk off the bearings. Step 4.4, knuckle boss 4.0 (a cone from there on)
     hx = cq.Workplane("XZ").polygon(6, 4.05 / math.cos(math.pi / 6)).extrude(-(m.HUB_END + 9)).translate((0, -9, 0))
     return r.cut(hx).cut(cyl(2.1, -9, 9))
 
