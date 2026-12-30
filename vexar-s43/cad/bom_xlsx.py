@@ -23,7 +23,7 @@ b.cell(n + 1, 3, "TOTAL").font = Font(bold=True); c = b.cell(n + 1, 7, f"=SUM(G2
 for k, w in zip("ABCDEFGHIJK", (5, 12, 26, 52, 6, 9, 9, 8, 9, 38, 52)): b.column_dimensions[k].width = w
 b.freeze_panes = "D2"; b.auto_filter.ref = f"A1:K{n}"
 s.sheet_view.rightToLeft = d.sheet_view.rightToLeft = True
-s["A1"] = "עלות חלקי שאסי לרכב, הזמנה של 100 רכבים (S-43 v4.5)"; s["A1"].font = Font(bold=True, size=14)
+s["A1"] = "עלות חלקי שאסי לרכב, הזמנה של 100 רכבים (S-43 v4.6)"; s["A1"].font = Font(bold=True, size=14)
 head(s, 3, ["קבוצה", "דולר לרכב", "חלק מהסכום"])
 for i, (g, he) in enumerate(G.items(), 4):
     s.cell(i, 1, he); s.cell(i, 2, f'=SUMIF(BOM!B$2:B${n},"{g}",BOM!G$2:G${n})').number_format = "0.00"; s.cell(i, 3, f"=B{i}/B$11").number_format = "0%"

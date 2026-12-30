@@ -1,5 +1,7 @@
 # VEXAR drive / race screen (concept)
 
+> The live app is the league system at [vexar-racing.com](https://vexar-racing.com); see `web/README.md` and `LEGAL.md`. The pages below are the earlier design concepts.
+
 `drive.html` is the landscape HUD served by the car at 192.168.4.1. It opens straight from the file, needs no network and loads nothing external.
 
 - `?lang=en|he` sets the language. `?state=start` shows red start lights, `?state=go` shows green lights and GO. `?demo=1` gives the joysticks a sample position for screenshots.

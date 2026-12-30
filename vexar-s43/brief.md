@@ -1,9 +1,9 @@
 # VEXAR S-43 — Design Brief
 
-*Canonical project document, kept in the format of the `product-designer` skill (`.claude/skills/product-designer`). Update it after every decision. Details live in `cad/README_v2.md`, `firmware/SPEED.md` and `track/README.md`; this file is the index of what is decided.*
+*Canonical project document, kept in the format of the `product-designer` skill (`.claude/skills/product-designer`). Update it after every decision. Details live in `cad/CHASSIS_V46.md`, `cad/SHELLS.md`, `firmware/SPEED.md` and `track/summit/README.md`; this file is the index of what is decided.*
 
-**Last updated**: 2026-12-19
-**Current phase**: 8 Hero (form, layout, mechanism and CMF locked); next is a physical prototype
+**Last updated**: 2026-12-30
+**Current phase**: 8 Hero (form, layout, mechanism and CMF locked); next is ordering, building and measuring the first car
 
 ---
 
@@ -21,10 +21,10 @@ A 1:43 car drives VEXAR Summit (three floors: 38.2 m lap on the 6.0 x 2.5 m tabl
 
 ## Non-negotiable constraints
 
-- **Size envelope**: 1:43, wheelbase 59–66 mm (nominal 61.5), the original RX-1 "Negev" rally shell `cad/ref/RX1.stl` (v3.2; GT-R V2 is reference only)
+- **Size envelope**: 1:43, wheelbase 59–66 mm (nominal 61.5), shell WR-1 `cad/ref/WR1.stl`, 105.2 x 43.5 x 28.5 mm, 10.2 g (calculated)
 - **Latency**: control on the car (5 ms); video p50 ~113 ms, p95 ≤ ~160 ms (`LATENCY_LOG.md`)
 - **Fairness**: speed classes with a battery-compensated cap, set by race control only (AEQUITAS)
-- **Manufacturing context**: chassis is a 1.6 mm FR4 PCB; printed parts in MJF PA12 (walls 0.5–1.5, text 0.5, holes 1.5); off-the-shelf fasteners, servo SPMSA2005, XIAO ESP32S3 Sense
+- **Manufacturing context**: chassis v4.6: metal plate and printed parts from JLC, no lathe work, one screw (M2x5 csk) and one nut (M2 thin); electronics from AliExpress; XIAO ESP32S3 Sense with OV5640. Parts in `cad/BOM.md`
 - **Camera**: lens x 26.3, z 24.8, tilt 6° — fixed by the owner, do not move
 - **Presentation**: "the glass and the juice" (`PRESENTATION.md`): keep the juice (latency, fairness), then design the glass on purpose; the visible design must be ours
 - **Commercial**: paymentsLive=false, no emails, publish nothing; possible future exit (legal structure to be reviewed by an attorney)
@@ -39,17 +39,17 @@ A 1:43 car drives VEXAR Summit (three floors: 38.2 m lap on the 6.0 x 2.5 m tabl
 
 ## Style notes
 
-- Brand v2 (2026-12-22): VEXAR Micro Motorsport. Obsidian `#0C0E11`, volt `#E4FF00`, signal blue `#0088FF`, silver `#D1D5DB`, Apex V emblem (`brand/BRAND.md`); RX-1 livery in `cad/render/paint_rx1.py`
-- MJF parts left natural sand-blasted grey; signal-blue anodised wheel nuts with the V
+- Brand v2 (2026-12-22): VEXAR Micro Motorsport. Obsidian `#0C0E11`, volt `#E4FF00`, signal blue `#0088FF`, silver `#D1D5DB`, Apex V emblem (`brand/BRAND.md`); eight liveries for 2026, numbers 2 to 9 (1 = champion only)
+- White rims, signal-blue wheel nuts; no emphasised lines on the shell; only the name VEXAR on the tail
 
 ---
 
 ## References
 
-- `cad/ref/RX1.stl` — RX-1 "Negev", the original VEXAR rally shell (the chosen body, v3.2)
-- `cad/ref/V2.stl` — the GT-R reference shell (a copy of a real car: reference only, not for sale)
+- `cad/ref/WR1.stl` — WR-1, the chosen body
+- `cad/ref/RX1.stl`, `cad/ref/V2.stl` — earlier shells, parked
 - `cad/ref/RALLY_PROTO_01.png` — rally illustration, kept as a reference only
-- `out_v2/renders/gtr_hero.png` — the image the owner approved ("stay with this car")
+- `out_v2/renders/gtr_hero.png` — an earlier approved image, history
 
 ---
 
@@ -67,30 +67,35 @@ A 1:43 car drives VEXAR Summit (three floors: 38.2 m lap on the 6.0 x 2.5 m tabl
 | 2026-12-18 | 5 | Bridge ramp breaks R ≥ 1200 mm | `cad/ramp_check.py`: a sharp break scrapes the nose |
 | 2026-12-19 | 3 | Body: original RX-1 "Negev" rally shell replaces the GT-R | Owner: no copyright infringement, invent our own from real rally ideas; brand marks on the shell; every shell edge ≥ 3.0 mm off the ground |
 | 2026-12-19 | 0 | Presentation principle "the glass and the juice" (`PRESENTATION.md`) for every decision | Owner rule; latency, fairness and safety are never traded for looks |
+| 2026-12-22 | 7 | Brand v2: VEXAR Micro Motorsport | Owner's choice; falcon and teal retired |
+| 2026-12-24 | 3 | Body: WR-1 replaces RX-1 | Owner's choice |
+| 2026-12-25 | 5 | Track VEXAR Summit locked, 38.2 m on three floors | Owner; Summit 2 is a proposal, not approved |
+| 2026-12-27 | 5 | Chassis v4.5: no lathe, one screw, one nut, AliExpress electronics | Owner |
+| 2026-12-29 | 7 | Eight liveries, round tyres without lettering, wheels 0.5 mm proud, VEXAR alone on the tail | Owner |
+| 2026-12-29 | 8 | League app live at vexar-racing.com with the legal pages | Owner |
 
 ---
 
 ## Currently locked
 
-- **Form**: RX-1 "Negev" original rally shell on S-43 v2 (clay approval by the owner pending)
-- **Cavity / functional layout**: resolved in CAD (cockpit module: cell, XIAO, camera, antenna; min shell clearance 0.49 mm)
-- **Mechanism**: feasibility-checked on paper and in CAD (steering ±25°, suspension +0.75/−0.3, worm drive, ramps); not yet on a bench
-- **Grayscale clay approved**: yes (owner approved the form)
-- **CMF direction**: VEXAR livery on the GT-R shell, natural grey MJF, turquoise caps
+- **Form**: WR-1 on chassis v4.6 (`cad/SHELLS.md`, `cad/CHASSIS_V46.md`)
+- **Cavity / functional layout**: resolved in CAD; smallest shell clearance 0.30 mm
+- **Mechanism**: checked in CAD and on paper; not yet on a bench
+- **Track**: VEXAR Summit (`track/LOCK.json`)
+- **CMF**: plain white PA12 for racing, ASA for colour prints; white rims, signal-blue nuts
 
 ---
 
 ## Open questions
 
 - [ ] Image orientation (`set_vflip` / `set_hmirror`) on the first real car
-- [ ] Make the D5 battery divider mandatory on the PCB (fairness)
 - [x] Hood share: the app crop now gives 30% of the screen, used for a digital hood ad (v0.6)
 - [ ] Calibrate the broadcast cameras (C1–C10) on the real track so virtual ads land in place
 - [ ] Build the C1 overhead tracker (car pose for ground ads in onboard video)
 - [ ] Calibrate the body edge (`EDGE`/`HOOD` in `web.h`) on the first real car
 - [ ] Weigh the built car (CG 11.6 mm is from CAD)
 - [ ] Measure tyre μ, acceleration, braking and servo speed (the simulation assumes them)
-- [ ] OV2640 is discontinued: check the OV3660 FOV against the 55° used here
+- [ ] Check the OV5640's real field of view against the 55° used here
 - [ ] Bench test: thread-forming screws in PA12, laser marking contrast on grey PA12
 
 ---
@@ -98,4 +103,4 @@ A 1:43 car drives VEXAR Summit (three floors: 38.2 m lap on the 6.0 x 2.5 m tabl
 ## Dropped directions
 
 - RALLY01 shell — withdrawn by the owner (git `85aea2a`)
-- SB01 Subaru shell — withdrawn by the owner (git `bb590be`)
+- SB01 shell — withdrawn by the owner (git `bb590be`)

@@ -48,7 +48,7 @@ def table(rows, widths, he=True, header=True):
 
 D.add_picture(os.path.join(HERE, "images", "03_track", "01_track_overview.jpg"), width=Cm(17))
 para("VEXAR: המידע למצגת לשותפים ולמפרסמים", size=20, bold=True, after=0)
-para("Facts for the partner and advertiser deck. As of 25 December 2026.", he=False, col=GREY, after=6)
+para("Facts for the partner and advertiser deck. As of 30 December 2026.", he=False, col=GREY, after=6)
 para("המסמך הזה הוא בשבילך. הוא כולל מידע פנימי, ולכן לא שולחים אותו לשותפים.", size=9.5, col=GREY, after=4)
 para("כל התמונות הן הדמיות ממודל התלת־ממד. רכב שלם ומסלול עוד לא נבנו. את זה חייבים לכתוב במצגת, והנוסח מוכן בסעיף 7.", bold=True, after=2)
 para("All images are renders of the 3D model. No complete car and no track have been built yet.", he=False, col=GREY)
@@ -107,7 +107,7 @@ table([["דרגה", "מחיר מתוכנן לחודש", "עיקר ההצעה"],
        ["חובבן / Amateur", "$19", "ליגת החובבנים, 10 שעות סימולטור"],
        ["מקצוען / Pro", "$34", "ליגת המקצוענים, ניתוח הקפות, שעת מסלול"],
        ["עלית / Elite", "$219", "ליגת העלית, 8 שעות מסלול, מאמן אישי"]], (4.5, 4.5, 8))
-para("גם שעת אימון בודדת ב-$9.90 מתוכננת. התשלומים עוד לא פעילים, והסימולטור לנהגים עוד לא קיים. לכתוב \"מתוכנן\".")
+para("גם שעת אימון בודדת ב-$9.90 מתוכננת. התשלומים עוד לא פעילים, והסימולטור פתוח לכולם באתר vexar-racing.com. ליד כל מחיר לכתוב \"מתוכנן\".")
 
 head("6. איפה הפרויקט עומד", "Where the project stands")
 table([["מוכן", "עוד לא"],
@@ -115,12 +115,13 @@ table([["מוכן", "עוד לא"],
        ["וידאו ושליטה מהטלפון נמדדו על בקר ומצלמה", "מדידה עם הקושחה החדשה ועם רכב שלם"],
        ["תכנון המסלול, הנוף והמצלמות ננעל", "בניית המסלול, עלות, תאורה ו-Wi-Fi מתחת לקומה העליונה"],
        ["שער הנהיגה מרחוק עבר בדיקה עם רכבים מדומים", "נהיגה מהבית ברכב אמיתי, דרך האינטרנט"],
+       ["האפליקציה באוויר ב-vexar-racing.com: ניהול ליגה, סימולטור ועמודי חוק ונגישות", "סבב ראשון, האנגר ראשון ונהגים רשומים"],
        ["מקומות הפרסום מוגדרים", "ספונסר חתום, מחירים ונתוני צפייה"]], (8.5, 8.5))
 
 head("7. נוסחים שחייבים להופיע", "Lines the deck must carry")
 for he, en in (("התמונות הן הדמיות מחשב. המוצר בשלב פיתוח, והמפרט עשוי להשתנות.", "Images are computer renders. The product is in development and specifications may change."),
                ("נתוני הנראות והביצועים חושבו או נבדקו בסימולציה, אלא אם כתוב שנמדדו.", "Visibility and performance figures are calculated or simulated unless marked as measured."),
-               ("המחירים מתוכננים. ההרשמה והתשלומים עוד לא פתוחים.", "Prices are planned. Registration and payments are not open yet.")):
+               ("המחירים מתוכננים. ההרשמה למירוצים והתשלומים עוד לא פתוחים.", "Prices are planned. Race entry and payments are not open yet.")):
     para(he, bold=True, after=0); para(en, he=False, col=GREY)
 
 head("8. מה לא לכתוב", "Leave out")
@@ -128,7 +129,7 @@ for t in ("פרסים כספיים. הם כבויים עד חוות דעת של 
           "Subaru, ‏Impreza, ‏WRC או כל שם של יצרן.",
           "שמות של ספונסרים. אין ספונסר חתום. GLANCE, ‏LYXO ו-THE BRIDGE היו שמות לדוגמה בלבד.",
           "\"הרכב נוסע\", \"נבדק במסלול\" או השהיה של 55–65 אלפיות שנייה כעובדה.",
-          "עלות החלקים (כ-$137 לשאסי ב-100 יחידות). רובה הערכה, והיא מידע פנימי. לתת רק לשותף שמבקש, עם ההסתייגות.",
+          "עלות החלקים (כ-$138 לשאסי ב-100 יחידות). רובה הערכה, והיא מידע פנימי. לתת רק לשותף שמבקש, עם ההסתייגות.",
           "מספרי צופים או חשיפות. אין עדיין נתונים."): para("• " + t, after=2)
 
 head("9. מה חסר, ורק אתה יכול להשלים", "Missing: only you can fill these in")
