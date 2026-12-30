@@ -585,6 +585,22 @@ def sockets(T, Gi, ax):
     return out ^ iso(Gi + .3 / S, ax)
 
 
+# Print check for the JLC order (2026-12-30): two thin fins hung on the inside, under the rear edge of the roof and behind the bonnet slots (0.3-0.6 mm thick, up to 1.7 long).
+# They carried nothing and would break off. Inside these boxes (file frame, mm: |x|, y, z) nothing stays deeper than FIN_D under the skin.
+FIN_D, FINS = 1.40, [((0, 14.7), (81.9, 82.75), (26.5, 29.2)), ((2.2, 9.8), (26.2, 30.2), (18.2, 20.3))]
+
+
+def fins(ax):
+    """The depth is taken straight down from the top of the skin: the distance field itself has the crease that made the fins."""
+    x, y, z = ax; h = z[1] - z[0]; out = m3.Manifold()
+    for (a, b), (c, d), (e, f) in FINS:
+        i = slice(*np.searchsorted(x, ((c - YF_STL) / S - .02, (d - YF_STL) / S + .02))); j = slice(*np.searchsorted(y, (-b / S - .02, b / S + .02))); g = sample([x[i], y[j], z], floor=False, intake=False); up = z > .6
+        n = np.where((g < 0) & up, np.arange(len(z)), -1).max(2); g0, g1 = (np.take_along_axis(g, (n + k)[..., None], 2)[..., 0] for k in (0, 1)); top = z[n] + h * g0 / (g0 - g1); gx, gy = np.gradient(top, h)
+        F = z - (top - FIN_D / S * np.sqrt(1 + gx ** 2 + gy ** 2))[..., None]; q = unary_union([sg.box((c - YF_STL) / S, min(k * a, k * b) / S, (d - YF_STL) / S, max(k * a, k * b) / S) for k in (1, -1)])
+        out = out + (prism(q, "xy", (e + BODY_DZ) / S, (f + BODY_DZ) / S) ^ iso(F.astype(np.float32), [x[i], y[j], z]))
+    return out
+
+
 def hollow(body, G, ax, files):
     from scipy.spatial import cKDTree
     w = WALL / S; x, y, z = ax; Go = true_dist(sample(ax, floor=False), ax); Gi = np.maximum.reduce([Go, true_dist(sample(ax, floor=False, grow=w), ax), true_dist(sample(ax, floor=False, intake=False), ax)])      # the cavity ignores the intake pods: their lips stay solid
@@ -619,6 +635,7 @@ def hollow(body, G, ax, files):
     if files: added = added - iso(air_, ax)      # slats, gills and pads keep the same distance from the chassis as the pockets
     out = out + added
     if files: out = out - iso(np.maximum(air_, Gi + (KEEP - .09) / S), ax)      # last: whatever still stands closer than NEAR to the chassis goes, down to a wall of 0.94
+    out = out - fins(ax)
     return out + sockets(T, Gi, ax) if files else out
 
 

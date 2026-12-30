@@ -100,6 +100,19 @@ The front wheel spins on its own bearings around a fixed stub. The rear wheel is
 - **Sidewall:** raised lettering up to 0.1 high (current "VEXAR / RALLY" at 0.08), or pad print in colour.
 - **Colour:** black, or a colour band on the sidewall (two-shot cast or pad print).
 
+### Bought tyre (owner, 2026-12-30: tyres to buy on AliExpress)
+
+JLC prints TPU by FDM only, in 95A and from 30 x 30 x 15 mm up (jlc3dp.com/help/article/TPU), so our printed tyre cannot be made there. The bought tyre:
+
+| Tyre | Size | Source of the size | Tread | Verdict |
+|---|---|---|---|---|
+| **Turbo Racing C90, 430008 (60A) / 430007 (40A)**, AliExpress 3256813593186329, $13.65 for 8 wheels | 16 x 5.3, opening about 11.2 (measured on the photo, +-0.4) | hobbyrc.co.uk, C90 page | rally blocks, round shoulders | first choice: same outside as ours |
+| 1:43 slot tyre "17MM AGM", 3256813595683973, from $10.53 | 17 x 6, inside 12, 2 mm inner rib | drawing in the listing | slick | too big for the arch |
+| "40pcs 12/14/16 mm", 3256811678586677, $4.05 | 16, width and inside not given | title | road | scenery part, rubber grade unknown |
+
+- The rim seat (`rim_d` 13.2) has to follow the measured tyre. Do not order rims before that.
+- Start with 60A. A grippier tyre brings the rollover limit closer: measure mu, set `MU_EST`, rerun `drive_sim.py`, and only then try 40A.
+
 ### Process and material rules
 
 | | MJF / SLS TPU 88A (e.g. Ultrasint) | Cast PU / silicone 30–40A in an SLA mould | FDM TPU 95A |

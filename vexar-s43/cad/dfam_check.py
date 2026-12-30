@@ -8,7 +8,7 @@ parts = m.build(with_body=False)
 #   MJF PA12-HP  wall 1.0, hole 1.5, least part 5x5x5 or 10x2x2     jlc3dp.com/capabilities/3d-printing-service/multi-jet-fusion
 #   SLM Al6061   wall 1.5 (2.0 recommended), least part 5x5x5          jlc3dp.com/help/article/aluminium6061
 #   SLM TC4      wall 1.5, hole 1.5, least part 5x5x5               jlc3dp.com/events/titanium-tc4
-#   MJF TPU      wall 1.0, hole 1.5                                 jlc3dp.com/help/article/tpu
+#   MJF TPU      wall 1.0, hole 1.5    not at JLC (read 2026-12-30: TPU is FDM only, 30x30x15 and up): the tyre is a bought part, WHEELS_TYRES.md
 RULE = {"SLM TC4": (1.5, 1.5, 5), "MJF PA12": (1.0, 1.5, 5), "MJF TPU": (1.0, 1.5, 5), "SLM Al6061": (1.5, 1.5, 5)}      # wall, hole, least part
 PROC = {"front_bridge": "SLM TC4", "motor_cage": "SLM TC4", **{k: "MJF PA12" for k in ("crash_box", "servo_clamp", "knuckle_L", "knuckle_R", "rack_bar", "cockpit_module", "cockpit_cover", "harness_lid", "pod_housing")}}
 

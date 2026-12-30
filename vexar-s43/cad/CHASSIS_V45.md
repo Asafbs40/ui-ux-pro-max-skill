@@ -36,7 +36,7 @@ Owner's request: no turned parts (metal 3D print or stock), all electronics from
 | MJF PA12-HP | 1.0 | 1.5 | 5x5x5, or 10x2x2 |
 | SLM Al 6061 | 1.5 (2.0 recommended) | 1.5 | 5x5x5 |
 | SLM TC4 | 1.5 | 1.5 | 5x5x5, or 10x2x2 (assumed) |
-| MJF TPU | 1.0 | 1.5 | same |
+| MJF TPU | 1.0 | 1.5 | not offered by JLC (FDM only, from 30 mm); tyres are bought, see WHEELS_TYRES.md |
 
 The numbers are from search extracts of JLC's pages; the pages could not be opened from here. JLC's own check at upload is the final word.
 

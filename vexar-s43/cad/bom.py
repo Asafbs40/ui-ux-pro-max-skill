@@ -102,7 +102,7 @@ B = [
  ("Printed","Harness lid","JLC3DP MJF PA12-HP black",1,1.50,"E","custom","https://jlc3dp.com/3d-printing-quote",""),
  ("Printed","Rack bar","JLC3DP MJF PA12-HP black; pinned to the servo's own arm by two 0.8 wire pins",1,1.00,"E","custom","https://jlc3dp.com/3d-printing-quote",""),
  ("Printed","Knuckles L/R","JLC3DP MJF PA12-HP black (was titanium)",2,1.00,"E","custom","https://jlc3dp.com/3d-printing-quote",""),
-  ("Printed","Tyres","JLC3DP MJF TPU, 16 x 5.5 on the 13.2 rim, round shoulders, V tread, no lettering",4,1.50,"E","custom","https://jlc3dp.com/help/article/tpu",""),
+  ("Bought","Tyres","Turbo Racing C90 rubber tyre, 16 x 5.3, no. 430008 (60A), taken off its own rim; rim seat follows the measured tyre",4,1.71,"E","3256813593186329","https://www.aliexpress.com/item/3256813593186329.html","8 wheels for $13.65; JLC prints TPU by FDM only, from 30 x 30 x 15 mm"),
  # --- metal print
  ("Metal print","Rims","JLC3DP SLM aluminium 6061, 12-blade rally face, 13.2 x 5.05, about 1.3 g, painted white (JLC paint if they accept it on aluminium, else by hand), window pockets black",4,5.00,"E","custom",
   "https://jlc3dp.com/help/article/aluminium6061","body walls 1.5 and up; bearing seat dia 5 reamed by hand; get a real quote"),
