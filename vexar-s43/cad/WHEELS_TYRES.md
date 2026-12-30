@@ -110,6 +110,11 @@ JLC prints TPU by FDM only, in 95A and from 30 x 30 x 15 mm up (jlc3dp.com/help/
 | 1:43 slot tyre "17MM AGM", 3256813595683973, from $10.53 | 17 x 6, inside 12, 2 mm inner rib | drawing in the listing | slick | too big for the arch |
 | "40pcs 12/14/16 mm", 3256811678586677, $4.05 | 16, width and inside not given | title | road | scenery part, rubber grade unknown |
 
+**Update 2026-12-30:** the 16 mm variant of 3256811678586677 states 16 outside, 6.3 wide, edge 2.32 (so about 11.36 inside). It suits our own rim with 2 x 682 per front wheel, so no chassis part changes:
+- 0.8 wider than ours. Centred it leaves 0.04 to the shell (25 deg, full bump) and 0.10 to the pod. With the front 0.4 further in and the rear 0.4 further out, both offsets in the RIM, the gaps are today's: 0.33 and 0.45 (the rear then stands 0.4 prouder).
+- Rim lip r 5.0 comes to 0.25 of the front bridge at 25 deg: keep the inner lip shallower there when the rim is drawn.
+- Rubber hardness and grip are not stated (sold for display models): measure mu first. Draw the rim (seat about 11.4, width about 5.9) only from a measured tyre.
+
 - The rim seat (`rim_d` 13.2) has to follow the measured tyre. Do not order rims before that.
 - Start with 60A. A grippier tyre brings the rollover limit closer: measure mu, set `MU_EST`, rerun `drive_sim.py`, and only then try 40A.
 
