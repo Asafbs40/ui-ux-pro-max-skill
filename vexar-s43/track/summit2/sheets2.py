@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import track_plan as T
 FN = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"; F = lambda z, b=1: ImageFont.truetype(FN % ("-Bold" if b else ""), int(z)); BLUE, VOLT, INK, W_, SIL = (0, 136, 255), (228, 255, 0), (12, 14, 17), (240, 242, 245), (180, 186, 194)
-short = lambda c: c[6].split(",")[0]
+short = lambda c: c[6].split(",")[0].split(" and ")[0]
 
 
 def pill(dr, x, y, t, c, k, z): w = dr.textlength(t, font=F(z)) / 2 + z * .5; dr.rounded_rectangle([x - w, y - z * .78, x + w, y + z * .78], z * .78, fill=c, outline=INK, width=3); dr.text((x, y), t, font=F(z), fill=k, anchor="mm")
@@ -47,7 +47,7 @@ def plan(out):
 def photos(D):
     W, H = 1920, 800; im = Image.open(os.path.join(D, "C1.png")).convert("RGB").resize((W, 1080), Image.LANCZOS).crop((0, 140, W, 140 + H)); out = Image.new("RGB", (W, H + 333), INK); out.paste(im, (0, 0)); dr = ImageDraw.Draw(out); c1 = T.CAMS[0]; f = W / 2 / math.tan(math.radians(c1[5] / 2))
     px = lambda x, y, z: (W / 2 + f * (x - c1[1]) / (c1[3] - z), H / 2 - f * (y - c1[2]) / (c1[3] - z))
-    OFF = dict(AD1=(40, -70), AD4=(-70, 46), C10=(56, -40), AD6=(-20, 44), C3=(40, 30), C4=(-10, 34), AD8=(-50, 34), AD3=(50, 34), C5=(0, 24), C7=(30, 40), AD2=(-60, -20), C8=(40, -10), C9=(20, -14))
+    OFF = dict(AD1=(40, -70), AD4=(-70, 46), C10=(56, -40), AD10=(-30, 0), AD6=(-20, 44), C3=(40, 30), C4=(-10, 34), AD8=(40, 40), AD3=(50, 34), C5=(0, 24), C7=(-50, 40), AD2=(-60, -20), C8=(40, -10), C9=(70, 40))
     for grp, c, k in (([(a["id"], *a["c"]) for a in T.ADS], VOLT, INK), ([q[:4] for q in T.CAMS], BLUE, (255, 255, 255))):
         for n, x, y, z in grp:
             if n == "C1": pill(dr, W / 2, 26, "C1  2.4 m above the centre", c, k, 18); continue

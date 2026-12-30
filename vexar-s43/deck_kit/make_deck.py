@@ -173,7 +173,7 @@ def build(lang):
     d.text(("Just want to drive? A full track hour for $9.90, split any way you like. It never expires.", "רק רוצים לנהוג? שעת מסלול ב-$9.90, מתחלקת איך שרוצים. בלי תאריך תפוגה."), .7, 6.4, 11.9, .4, size=16, bold=True); d.foot(("Planned prices. Sign-ups are not open yet.", "מחירים מתוכננים. ההרשמה עוד לא פתוחה."))
     # 11 broadcast
     d.slide(("Ten cameras around the track plus one in the drivers' room. Every car streams too. Planned coverage, tested in the 3D model.", "עשר מצלמות סביב המסלול ואחת בחדר הנהגים. גם כל רכב משדר. הכיסוי מתוכנן ונבדק במודל."))
-    d.pic("03_track/08_broadcast_camera_ramps.jpg", *full, ("View from the broadcast camera at the gorge", "מבט ממצלמת השידור שמול הקניון"), shade=(("top", .98, 62), ("bottom", .95, 80)), mirror=False); d.title(("Built for *the screen* from day one", "נבנה בשביל *המסך* מהיום הראשון"))
+    d.pic("03_track/08_broadcast_camera_ramps.jpg", *full, ("View from the broadcast camera at the gorge", "מבט ממצלמת השידור שמול הקניון"), shade=(("top", 1.6, 100), ("bottom", 2.2, 105)), mirror=False); d.title(("Built for *the screen* from day one", "נבנה בשביל *המסך* מהיום הראשון"))
     for i, (a, b) in enumerate((("10", ("cameras around the track", "מצלמות סביב המסלול")), (("Every car", "כל רכב"), ("is an onboard camera", "הוא גם מצלמה")), (("5 min", "5 דקות"), ("per heat: made for short video", "למקצה. נולד לסרטונים קצרים")))): d.stat(a, b, .7 + i * 4.05, 5.4, 3.7, size=40)
     d.foot(("Planned coverage.", "כיסוי מתוכנן."))
     # 12 sponsors
@@ -202,7 +202,7 @@ def build(lang):
     # 15 revenue
     d.slide(("The planned revenue lines. No revenue yet.", "מקורות ההכנסה המתוכננים. אין עדיין הכנסות."))
     d.title(("One race. *Five ways to earn*", "מירוץ אחד. *חמישה מקורות הכנסה*"))
-    for i, (n, a, b, z) in enumerate((("03_track/07_rally_road.jpg", ("Memberships", "מנויים"), ("Monthly plans in three tiers", "מנוי חודשי בשלוש דרגות"), 1.1), ("04_sponsors/07_gate_with_logo.jpg", ("Sponsorship", "חסויות"), ("1 title partner and 7 partners", "ספונסר ראשי אחד ו-7 משניים"), 1.5), ("03_track/10_driver_view_city.jpg", ("Track time", "זמן מסלול"), ("Pay-per-hour driving and events", "נהיגה לפי שעה ואירועים"), 1.7), ("03_track/15_red_arch.jpg", ("Track partners", "זכיינים"), ("Entry fee, royalties and technology", "דמי כניסה, תמלוגים וטכנולוגיה"), 1.0), (CAR + "01_car_hero.jpg", ("Home car", "רכב ביתי"), ("Own one. Practice. Then come race", "קונים, מתאמנים ובאים להתחרות"), 1.15))):
+    for i, (n, a, b, z) in enumerate((("03_track/07_rally_road.jpg", ("Memberships", "מנויים"), ("Monthly plans in three tiers", "מנוי חודשי בשלוש דרגות"), 1.1), ("04_sponsors/07_gate_with_logo.jpg", ("Sponsorship", "חסויות"), ("1 title partner and 7 partners", "ספונסר ראשי אחד ו-7 משניים"), 1.5), ("03_track/16_suspension_bridge.jpg", ("Track time", "זמן מסלול"), ("Pay-per-hour driving and events", "נהיגה לפי שעה ואירועים"), 1.3), ("03_track/15_red_arch.jpg", ("Track partners", "זכיינים"), ("Entry fee, royalties and technology", "דמי כניסה, תמלוגים וטכנולוגיה"), 1.0), (CAR + "01_car_hero.jpg", ("Home car", "רכב ביתי"), ("Own one. Practice. Then come race", "קונים, מתאמנים ובאים להתחרות"), 1.15))):
         x = .7 + i * 2.42; d.pic(n, x, 1.8, 2.24, 2.9, a, focus=(.66, .62) if "driver_view" in n else (.5, .5), zoom=z); d.text(a, x, 4.9, 2.24, .4, size=19, col=VOLT, bold=True); d.text(b, x, 5.35, 2.2, .95, size=15)
     d.foot(("Planned model. No revenue yet.", "מודל מתוכנן. אין עדיין הכנסות."))
     # 16 status

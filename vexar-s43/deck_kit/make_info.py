@@ -46,7 +46,7 @@ def table(rows, widths, he=True, header=True):
     D.add_paragraph().paragraph_format.space_after = Pt(2)
 
 
-D.add_picture(os.path.join(HERE, "images", "03_track", "01_track_overview.jpg"), width=Cm(17))
+D.add_picture(os.path.join(HERE, "images", "03_track", "17_track_whole.jpg"), width=Cm(17))
 para("VEXAR: המידע למצגת לשותפים ולמפרסמים", size=20, bold=True, after=0)
 para("Facts for the partner and advertiser deck. As of 30 December 2026.", he=False, col=GREY, after=6)
 para("המסמך הזה הוא בשבילך. הוא כולל מידע פנימי, ולכן לא שולחים אותו לשותפים.", size=9.5, col=GREY, after=4)
@@ -74,9 +74,9 @@ head("3. המסלול: VEXAR Summit", "The track")
 table([["נתון", "ערך", "איך יודעים"],
        ["אורך הקפה", "34.2 מטר", "מודל נעול"],
        ["שטח", "שולחן של 6.0 × 2.5 מטר, שלוש קומות (0, 13 ו-26 ס\"מ)", "מודל נעול"],
-       ["רוחב הנתיב", "320 מ\"מ, כ-7 רוחבי רכב. בקו הזינוק 640 מ\"מ, 8 מקומות בשורה, 6 רכבים במקצה", "מודל נעול"],
+       ["רוחב הנתיב", "320 מ\"מ, כ-7 רוחבי רכב. בקו הזינוק 500 מ\"מ, 6 רכבים בשורה אחת", "מודל נעול"],
        ["נוף", "מדבר אדום עם קניון ומפל, עיר קטנה בלילה, גשר קשת אדום וגשר תלוי. 44% מההקפה על דרך ראלי, בשלושה קטעים. בלי מנהרות", "מודל נעול"],
-       ["זמן הקפה", "כ-34 שניות בקטגוריה הראשית, נהג ממוצע", "סימולציה"],
+       ["זמן הקפה", "כ-31 שניות בקטגוריה הראשית, נהג ממוצע", "סימולציה"],
        ["שידור", "10 מצלמות סביב המסלול, מצלמה בחדר הנהגים ומצלמה בכל רכב", "תכנון"]], (5, 7.5, 4.5))
 para("A 34.2 m lap on three floors, on a 6.0 x 2.5 m table: a red desert with a gorge and a waterfall, a small night town, a red arch and a suspension bridge. 44 % of the lap is rally road, in three stages. Planned coverage: 10 fixed cameras, one in the drivers' room and one in every car.", he=False, col=GREY)
 

@@ -164,7 +164,7 @@ class Cam:
         """Broadcast camera C1-C10 of VEXAR Summit. The plan gives horizontal fields of view."""
         c = next(q for q in summit().CAMS if q[0] == cid); v = math.degrees(2 * math.atan(math.tan(math.radians(c[5] / 2)) * H / W))
         t = (c[4][0], c[4][1] + .01, c[4][2]) if cid == "C1" else c[4]
-        return cls(c[1:4], t, v, W, H)
+        q = cls(c[1:4], t, v, W, H); q.cid = cid; return q
 
     def px(self, P):
         """World points (mm) -> pixel x, y and depth."""
@@ -249,13 +249,26 @@ def _homography(P, Q):
     return np.linalg.svd(np.array(A))[2][-1].reshape(3, 3)
 
 
+MIN_READ = 30                      # visible height in lines of a 1080 picture; under that a logo cannot be read
+_VIS = {}
+
+
+def readable(cam, sid):
+    """False when the set hides so much of a board from this fixed camera that no logo can be read on it (visibility.json, from the model):
+    then nothing is painted there. A beam or post of the same grey as the board could otherwise be painted over."""
+    cid = getattr(cam, "cid", None)
+    if cid is None: return True
+    if not _VIS: _VIS.update(json.load(open(os.path.join(HERE, "visibility.json"))))
+    return _VIS.get(cid, {}).get(sid, {"px_high_1080": 0})["px_high_1080"] >= MIN_READ
+
+
 def boards(frame, cam, cfg, clean=None, key=20.0, ss=3, min_px=6):
     """Logos on the standing boards of one frame (uint8 HxWx3). clean: the same fixed camera with an empty track, taken before the
     race. With it, whatever differs from it by more than `key` stands in front of the board and stays; without it the test is against
     the panel's own grey, which also works but is less sure under coloured light. Returns the frame and the slots that were drawn."""
     out = frame.astype(float); ref = out if clean is None else clean.astype(float); done = {}
     for sl in cfg["slots"]:
-        if sl["kind"] != "board": continue
+        if sl["kind"] != "board" or not readable(cam, sl["id"]): continue
         w, h = sl["size"]; art = panel(cfg["sponsors"][sl["sponsor"]], w, h).astype(float)
         for n, K in faces(sl):
             if (cam.p - K.mean(0)) @ n <= 0: continue
