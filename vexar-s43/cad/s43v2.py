@@ -122,7 +122,7 @@ WB_Z0 = AL_Z1 + ISO_T              # 4.6: wiring board bottom
 WB_T = PCB_Z1 - WB_Z0              # 0.6
 KP_Y = 13.4                     # fixed since v3.9 (was TRACK_F / 2 - 3.1 at 33.0): steering and PCB stay the same part for every shell
 #        # 13.4: kingpin inside the wheel, scrub radius 3.1
-_KP_TAB_ARC = [(-0.85 * math.cos(math.radians(a)), 13.4 + 0.85 * math.sin(math.radians(a))) for a in range(0, 181, 15)]   # v2.7: R0.85 (Ø1.15 hole for the 4 deg caster pin)
+_KP_TAB_ARC = [(-1.7 * math.cos(math.radians(a)), 13.4 + 1.7 * math.sin(math.radians(a))) for a in range(0, 181, 15)]   # R1.7 round the Ø1.12 kingpin hole: 1.1 of metal (was R0.85: 0.28, under any shop's least wall). Rim 1.5 away at 28 deg and full bump
 # v4.5 (owner 2026-12-26: "no lathe, metal print or off the shelf, fewer screw types", "every printed part must pass JLC"):
 # ONE screw for the whole car, M2 x 5 countersunk (DIN 965 A2), and ONE nut, M2 thin hexagon (DIN 439 / GB 6172).
 SCR = dict(d=2.0, L=5.0, head=3.8, k=1.2, clear=2.2, pilot=1.6, boss=3.8)      # pilot 1.6: thread-forming in PA12, and above JLC's 1.5 minimum hole

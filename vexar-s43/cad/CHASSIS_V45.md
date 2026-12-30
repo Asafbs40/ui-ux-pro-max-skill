@@ -48,7 +48,9 @@ Same outside (pictures compared). Walls 1.20 -> 1.34, slats and blades to 1.0 an
 - `shell_check.py ref/WR1.stl`: pass at steer 0 / 20 / full lock and full bump. Smallest gap 0.40 mm (crash box). Front tyre at least 0.70 at every steering angle since the front arch was widened 0.45 all round (owner, 2026-12-27); it was 0.31 at 10 degrees of steer, an angle the check did not use to test and now does. Wall p5 1.00; 3.9 % of the surface is under 0.95 (edges, grille). The clearance test now samples whole faces: corners alone had missed a 0.04 mm gap at the cockpit, now fixed.
 - `assembly_check.py`: every step fits when the pod goes in before the cockpit.
 - `ramp_check.py`: 2.27 mm left on the worst ramp, 1.36 with a 0.75 bump.
-- `topo_plate.py compare`: 6.52 g, 101 to 149 % of v4.1's stiffness.
+- `topo_plate.py compare`: 6.55 g, 101 to 149 % of v4.1's stiffness.
+- Kingpin tabs R1.7 (2026-12-30, were R0.85): 1.1 of metal round the Ø1.12 hole instead of 0.28. Rim 1.5 away at 28 deg and full bump.
+- The plate may be printed in PA12 for a fit check only: the modulus is about 40 times lower than 6061. Racing plate: CNC 6061-T6.
 - `topo_parts.py cmp`: highest stress 25 MPa in the bridge, 15 in PA12, under 1 in the rims, under the estimated loads of that script.
 - `export_car1.py`: all files are one closed body.
 
