@@ -171,13 +171,16 @@ def put_car(liv, s, e, yaw=0., steer=0., v=0., bare=False):
     hub = {}
     for ax, x, w in (("front", 0., .76), ("rear", 2.52, .785)):
         for sd, sg in (("L", 1), ("R", -1)):
-            k = new("knuckle", root); k.location = V((x, sg * w, .307)) * K; k.rotation_euler = (0, 0, math.radians(steer) if ax == "front" else 0); h = new("hub", k); hub[ax + "_" + sd] = (h, k.location.copy())
-            a0 = rng.uniform(0, 6.28); turn = v / (.327 * K * 1000)
+            k = new("knuckle", root); t = next((o for o in CARS[liv].objects if o.name.startswith("tyre_%s_%s" % (ax, sd))), None); k.location = sum((V(c) for c in t.bound_box), V()) / 8 if t else V((x, sg * w, .307)) * K; k.rotation_euler = (0, 0, math.radians(steer) if ax == "front" else 0); h = new("hub", k); hub[ax + "_" + sd] = (h, k.location.copy())
+            a0 = rng.uniform(0, 6.28); turn = v / 8.
             key(h, Matrix.Rotation(a0, 4, "Y"), Matrix.Rotation(a0 - turn, 4, "Y")) if v else setattr(h, "rotation_euler", (0, a0, 0))
     for o in CARS[liv].objects:
         if bare and o.name.split(".")[0] in ("shell", "leds_x"): continue
         q = bpy.data.objects.new(o.name, o.data); sc.collection.objects.link(q); LIVE.append(q); w = next((k for k in hub if o.name.split(".")[0].endswith(k) and o.name.startswith(("rim", "tyre", "cap", "letters", "spokepaint"))), None)
-        if w: q.parent = hub[w][0]; q.location = -hub[w][1]
+        if w:      # the wheel mesh is centred on its axle: Cycles blurs the origin in a straight line, so an origin at the front axle smears the rear wheels
+            c = hub[w][1]; mk = o.data.name + "@axle"; me = bpy.data.meshes.get(mk)
+            if me is None: me = o.data.copy(); me.name = mk; me.transform(Matrix.Translation(-c))
+            q.data = me; q.parent = hub[w][0]
         else: q.parent = root
     return root
 

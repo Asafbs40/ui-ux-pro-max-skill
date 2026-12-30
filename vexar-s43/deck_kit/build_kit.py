@@ -13,7 +13,7 @@ if os.path.isdir(os.path.join(R, "ch")):
 if os.path.isdir(os.path.join(R, "wr")):
     for i, s in enumerate(("hero", "rear", "side", "front"), 1): put(op(f"wr/wr1_{s}.png"), f"02_car/{i:02d}_car_{s}.jpg")
     put(op("wr/liveries.jpg"), "02_car/05_livery_set.jpg")
-a = op("a/wide.png"); w, h = a.size; put(a.crop((0, int(h * .10), w, int(h * .66))), "03_track/01_track_overview.jpg"); put(a, "03_track/02_track_overview_16x9_space_for_title.jpg")
+a = op("a/wide.png"); w, h = a.size; put(a.crop((0, int(h * .22), w, int(h * .94))), "03_track/01_track_overview.jpg"); put(a, "03_track/02_track_overview_16x9_space_for_title.jpg")
 for p, n in (("grid", "03_start_grid"), ("descent", "04_desert_loop"), ("town", "05_city_flyover"), ("side", "06_car_on_track"), ("rally", "07_rally_road"), ("C5", "08_broadcast_camera_ramps"), ("p_city", "10_driver_view_city"), ("p_sand", "11_driver_view_desert"), ("low", "12_car_low"), ("street", "13_boulevard"), ("falls", "14_waterfall"), ("arch", "15_red_arch"), ("bridge", "16_suspension_bridge")): put(op(f"a/{p}.png"), f"03_track/{n}.jpg")
 cp("track/summit2/summit_plan.jpg", "03_track/09_track_plan.jpg")
 for p, n in (("p_sand", "fpva"), ("p_city", "fpve"), ("low", "low"), ("street", "live"), ("falls", "win")): put(op(f"a/{p}.png"), f"app/{n}.jpg")
