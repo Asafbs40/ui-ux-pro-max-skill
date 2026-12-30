@@ -130,7 +130,7 @@ def build(lang):
     d.slide(("Let the picture work. Then give the four numbers.", "לתת לתמונה לעבוד. ואז ארבעת המספרים."))
     d.pic(CAR + "01_car_hero.jpg", 4.0, 1.45, 9.333, 5.25, ("The VEXAR S-43 with its rally body in VEXAR blue", "ה-VEXAR S-43 עם חופת הראלי בכחול של VEXAR"), shade=(("text", .85),))
     d.title(("It looks fast *standing still*", "נראה מהיר גם *כשהוא עומד*"))
-    for i, (a, b) in enumerate(((("4.1 in", "10.5 ס\"מ"), ("long, fits in your palm", "אורך. נכנס לכף היד")), (("1:43", "1:43"), ("the classic collector scale", "קנה המידה הקלאסי של האספנים")), (("0.36 oz", "10.1 גרם"), ("body weight, calculated", "משקל החופה, מחושב")), (("121 mph", "194 קמ\"ש"), ("to scale: planned main-class limit", "לפי קנה המידה: התקרה המתוכננת בקטגוריה הראשית")))): d.stat(a, b, .7, 1.5 + i * 1.33, 3.2, size=32)
+    for i, (a, b) in enumerate(((("4.1 in", "10.5 ס\"מ"), ("long, fits in your palm", "אורך. נכנס לכף היד")), (("1:43", "1:43"), ("the classic collector scale", "קנה המידה הקלאסי של האספנים")), (("0.36 oz", "10.2 גרם"), ("body weight, calculated", "משקל החופה, מחושב")), (("121 mph", "194 קמ\"ש"), ("to scale: planned main-class limit", "לפי קנה המידה: התקרה המתוכננת בקטגוריה הראשית")))): d.stat(a, b, .7, 1.5 + i * 1.33, 3.2, size=32)
     d.foot()
     # 5 chassis
     d.slide(("Current chassis, version 4.6. Everything here is our own design.", "השאסי הנוכחי, גרסה 4.6. הכול כאן תכנון שלנו."))
