@@ -113,7 +113,7 @@ JLC prints TPU by FDM only, in 95A and from 30 x 30 x 15 mm up (jlc3dp.com/help/
 **Update 2026-12-30:** the 16 mm variant of 3256811678586677 states 16 outside, 6.3 wide, edge 2.32 (so about 11.36 inside). It suits our own rim with 2 x 682 per front wheel, so no chassis part changes:
 - 0.8 wider than ours. Centred it leaves 0.04 to the shell (25 deg, full bump) and 0.10 to the pod. With the front 0.4 further in and the rear 0.4 further out, both offsets in the RIM, the gaps are today's: 0.33 and 0.45 (the rear then stands 0.4 prouder).
 - Rim lip r 5.0 comes to 0.25 of the front bridge at 25 deg: keep the inner lip shallower there when the rim is drawn.
-- Rubber hardness and grip are not stated (sold for display models): measure mu first. Draw the rim (seat about 11.4, width about 5.9) only from a measured tyre.
+- Rubber hardness and grip are not stated (sold for display models): measure mu first. `rim_bought.py <out> <inside> <width>` draws the rims for it (front and rear, left = right) and measures them against the chassis (least gap 0.5). The first files are for 11.36 inside: seat 11.6. Trial set in MJF PA12; run it again with the measured tyre before metal.
 
 - The rim seat (`rim_d` 13.2) has to follow the measured tyre. Do not order rims before that.
 - Start with 60A. A grippier tyre brings the rollover limit closer: measure mu, set `MU_EST`, rerun `drive_sim.py`, and only then try 40A.
