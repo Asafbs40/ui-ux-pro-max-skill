@@ -1,10 +1,11 @@
 // The heat: car model, rivals, contacts, timing. No screen and no sound in here, so it runs in Node (test_race.mjs).
 // Units: mm, seconds. Every car lives on the lap: s along the line, e to the left of it, rel = heading against the road.
-// Speed class PRO of the car's firmware: 1250 mm/s. Rules 0.4: 6 cars, start places 2 to 7, the heat ends when the leader finishes the lap after time.
+// Speed class PRO of the car's firmware: 1250 mm/s. Rules 0.6: 6 cars on the 6 start places, the heat ends when the leader finishes the lap after time.
 export const CAP = 1250, WB = 61.5, LEN = 98, WID = 44, G = 9810, STEP = 1 / 120
-export const LEVEL = { am: [35.2, 35.9, 36.7, 37.4, 38.3], pro: [33.6, 33.9, 34.3, 34.8, 35.2], el: [32.6, 32.8, 33.1, 33.4, 33.8] }      // rivals' target laps, seconds
+export const LEVEL = { am: [31.9, 32.5, 33.2, 33.9, 34.7], pro: [30.4, 30.7, 31.1, 31.5, 31.9], el: [29.5, 29.7, 30.0, 30.3, 30.6] }      // rivals' target laps, seconds
 export const DRIVERS = [{ num: '12', he: 'נועה', en: 'NOA', col: '#ff3b3b' }, { num: '27', he: 'מאיה', en: 'MAYA', col: '#27e07a' }, { num: '31', he: 'איתן', en: 'ETHAN', col: '#b06bff' }, { num: '18', he: 'ליאו', en: 'LEO', col: '#D1D5DB' }, { num: '44', he: 'סם', en: 'SAM', col: '#ffa24b' }]
-const LANE = [4, 3, 2, 5, 1, 6]      // grid position 1..6 -> index in the start row (places 5,4,3,6,2,7)
+const LANE = [3, 2, 1, 4, 0, 5]      // grid position 1..6 -> index in the start row (places 4,3,2,5,1,6)
+const RALLY = [[7087, 14447], [20849, 24067], [28997, 33379]]      // the three rally stages, mm along the lap (track_plan.py)
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x
 export class Track {
   constructor(lap, L, row, lineX) {
@@ -14,7 +15,7 @@ export class Track {
     this.g = lap.map((_, i) => (lap[w(i + 2)][2] - lap[w(i - 2)][2]) / (4 * this.d)); this.row = row.map(y => y - lap[0][1]); this.start = -89; this.dif = dif
   }
   at(s, e = 0) { const u = ((s / this.d) % this.N + this.N) % this.N, i = u | 0, f = u - i, j = (i + 1) % this.N, a = this.p[i], b = this.p[j], h = this.h[i] + this.dif(this.h[j], this.h[i]) * f, l = (x, y) => x + (y - x) * f; return { x: l(a[0], b[0]) - Math.sin(h) * e, y: l(a[1], b[1]) + Math.cos(h) * e, z: l(a[2], b[2]) + 3, h, g: l(this.g[i], this.g[j]), k: l(this.k[i], this.k[j]), w: l(a[3], b[3]) } }
-  rally(s) { return s > 2500 && s < 36540 && this.p[s / this.d | 0]?.[0] < 2450 }      // same area as RALLY in track_plan.py: grip .8 there, .9 on tarmac
+  rally(s) { return RALLY.some(([a, b]) => s > a && s < b) }      // grip .8 there, .9 on tarmac
   near(s) { const i = ((s / this.d | 0) % this.N + this.N) % this.N; return { k: this.k[i], w: this.p[i][3], g: this.g[i] } }
 }
 const scrub = k => 1 - .15 * Math.min(1, Math.abs(k) * 520)      // a tight line costs speed: that is where the lap time is
@@ -23,7 +24,7 @@ export class Heat {
   constructor(track, { mode = 'race', secs = 120, level = 'am', grid = 3, me = {}, seed = 1, auto = false, ghost = null, laps = 0, help = 0 } = {}) {
     Object.assign(this, { track, mode, secs, auto, ghost, laps, help, t: 0, go: false, over: false, yellow: null, ev: [], rec: [] }); let q = seed * 7919 % 2147483647 || 1; this.rnd = () => (q = q * 48271 % 2147483647) / 2147483647
     const mk = (o, pos) => ({ gp: pos, v: 0, rel: 0, kap: 0, steer: 0, dist: track.start, e: track.row[LANE[pos - 1]], lapAt: 0, n: 0, best: Infinity, last: 0, times: [], trace: [], cur: [], best_trace: null, clean: true, fin: null, spin: 0, spun: 0, slip: 0, thr: 0, stuck: 0, streak: 0, ...o })
-    this.cars = [mk({ me: true, num: '07', he: 'את/ה', en: 'YOU', col: '#ffffff', ai: auto ? { T: 34.3, off: 8, react: .3, ph: 2 } : null, ...me }, mode === 'race' ? grid : 1)]
+    this.cars = [mk({ me: true, num: '07', he: 'את/ה', en: 'YOU', col: '#ffffff', ai: auto ? { T: 31.1, off: 8, react: .3, ph: 2 } : null, ...me }, mode === 'race' ? grid : 1)]
     if (mode === 'race') { const free = [1, 2, 3, 4, 5, 6].filter(p => p !== grid); DRIVERS.forEach((d, i) => this.cars.push(mk({ ...d, ai: { T: LEVEL[level][i], off: [12, -14, 6, -8, 16][i], react: .2 + .25 * this.rnd(), ph: i * 1.7 + seed } }, free[i]))) }
     let sum = 0; for (let i = 0; i < track.N; i++) sum += track.d / scrub(track.k[i]); this.base = sum      // time of a lap at speed 1
     this.trouble = mode === 'race' && this.rnd() < .75 ? { t: secs * (.35 + .35 * this.rnd()), i: 1 + (this.rnd() * 5 | 0) } : null; this.acc = 0; this.rt = 0

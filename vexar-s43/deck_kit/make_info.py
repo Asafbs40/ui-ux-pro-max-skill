@@ -72,13 +72,13 @@ para("VEXAR S-43: a 1:43 camera car driven from a phone. Measured so far: 111 ms
 
 head("3. המסלול: VEXAR Summit", "The track")
 table([["נתון", "ערך", "איך יודעים"],
-       ["אורך הקפה", "38.2 מטר", "מודל נעול"],
+       ["אורך הקפה", "34.2 מטר", "מודל נעול"],
        ["שטח", "שולחן של 6.0 × 2.5 מטר, שלוש קומות (0, 13 ו-26 ס\"מ)", "מודל נעול"],
        ["רוחב הנתיב", "320 מ\"מ, כ-7 רוחבי רכב. בקו הזינוק 640 מ\"מ, 8 מקומות בשורה, 6 רכבים במקצה", "מודל נעול"],
-       ["נוף", "הר במרכז, עיר בלילה על אספלט ומדבר על דרך ראלי. מנהרת סלע של 74 ס\"מ ומנהרת אור של 70 ס\"מ", "מודל נעול"],
+       ["נוף", "מדבר אדום עם קניון ומפל, עיר קטנה בלילה, גשר קשת אדום וגשר תלוי. 44% מההקפה על דרך ראלי, בשלושה קטעים. בלי מנהרות", "מודל נעול"],
        ["זמן הקפה", "כ-34 שניות בקטגוריה הראשית, נהג ממוצע", "סימולציה"],
        ["שידור", "10 מצלמות סביב המסלול, מצלמה בחדר הנהגים ומצלמה בכל רכב", "תכנון"]], (5, 7.5, 4.5))
-para("A 38.2 m lap on three floors, on a 6.0 x 2.5 m table: a mountain in the middle, a night city, a desert rally road and two short tunnels. Planned coverage: 10 fixed cameras, one in the drivers' room and one in every car.", he=False, col=GREY)
+para("A 34.2 m lap on three floors, on a 6.0 x 2.5 m table: a red desert with a gorge and a waterfall, a small night town, a red arch and a suspension bridge. 44 % of the lap is rally road, in three stages. Planned coverage: 10 fixed cameras, one in the drivers' room and one in every car.", he=False, col=GREY)
 
 head("4. מה מפרסם מקבל", "What an advertiser gets")
 para("ההצעה: ספונסר ראשי אחד ו-7 משניים. הלוגואים מתווספים לווידאו בלבד. במסלול עצמו השלטים נשארים אפורים, ולכן אפשר להחליף ספונסר בין מרוץ למרוץ.")
@@ -89,9 +89,9 @@ def vis(*ids):
     q = sorted(((c, sum(v[i]["frame_pct"] for i in ids if i in v)) for c, v in VIS.items()), key=lambda a: -a[1]); return "; ".join("%s: %.1f%%" % a for a in q[:2] if a[1] >= .1) or "פחות מ-0.1%"
 table([["חבילה", "במסלול ועל המסך", "על הרכב", "נראות במצלמות (מחושב)"],
        ["ראשי", "שם המסלול ושער הזינוק", "מכסה מנוע ודלתות. הפרסום היחיד שהנהג רואה בזמן נהיגה", vis("AD1")],
-       ["S1", "ההר, צד הקהל", "כנף קדמית", vis("AD2")],
-       ["S2", "ההר, צד העיר", "כנף אחורית", vis("AD3")],
-       ["S3", "יציאה ממנהרת האור", "סף", vis("AD4")],
+       ["S1", "מעל המפל", "כנף קדמית", vis("AD2")],
+       ["S2", "צוק הסלע, צד הקהל", "כנף אחורית", vis("AD3")],
+       ["S3", "הגשר האדום", "סף", vis("AD4")],
        ["S4", "שער בקומה 2, כרטיס זמן ביניים", "שפה קדמית", vis("AD5")],
        ["S5", "שער בקומה 3, חזית השולחן משמאל, כרטיס זמן ביניים", "פגוש אחורי", vis("AD6", "AD11")],
        ["S6", "מגדל העיר, חזית השולחן באמצע, פס הזמנים וההקפה המהירה", "עמוד C", vis("AD7", "AD12")],

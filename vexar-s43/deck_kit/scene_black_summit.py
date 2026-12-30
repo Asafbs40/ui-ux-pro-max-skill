@@ -51,7 +51,7 @@ a = "import dressing as DR, street as ST\n"; swap(a, a + "import json\n" + dress
 # ---- boards: the sponsor's logo in the video, plain matt grey in the hangar
 swap("""dr.text((W_ / 2, H_ / 2), ad["id"][:2] + " " + ad["id"][2:], font=ST.font(fs), fill=(228, 255, 0), anchor="mm"); SIGN[ad["id"]] = ST.tex(globals(), "ad_" + ad["id"], im, im, .55)""", "SIGN[ad['id']] = sponsor(ad, w, h)")
 a = "SIGN = {}\n"; swap(a, a + r'''import vads
-_cfg = vads.load(); _slot = {q["id"]: q for q in _cfg["slots"]}
+_cfg = vads.load(os.path.join(os.path.dirname(vads.__file__), "ads_summit1.json")); _slot = {q["id"]: q for q in _cfg["slots"]}
 def sponsor(ad, w, h):
     if os.environ.get("ADS", "1") != "1": return mat("board_blank", srgb("#3a3d42"), 0, .85)
     im = Image.fromarray(vads.panel(_cfg["sponsors"][_slot[ad["id"]]["sponsor"]], w, h)); return ST.tex(globals(), "ad_" + ad["id"], im, im, .55)

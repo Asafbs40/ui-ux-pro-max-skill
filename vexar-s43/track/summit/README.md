@@ -1,4 +1,6 @@
-# VEXAR Summit: the league track, three floors, 6.0 x 2.5 m
+# The first VEXAR Summit (archive), three floors, 6.0 x 2.5 m
+
+> **Replaced on 2026-12-30** by the new VEXAR Summit in [`../summit2/`](../summit2/README.md) (owner: "מאשר אותו"). The files stay locked and frozen: the new track reads its geometry code.
 
 **Locked by the owner on 2026-12-25** ("תנעל את העיצוב הזה"): line, floors, scenery, cameras and board positions. No change without the owner's explicit request; `python ../lock.py check` must pass. It replaces VEXAR Circuit v3 in `../`.
 

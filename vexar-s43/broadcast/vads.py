@@ -30,7 +30,7 @@ KERB, MARGIN = 22.0, 40.0          # kerb width outside the edge line, and the c
 PAINT_OPACITY = 0.92
 
 
-def load(path=os.path.join(HERE, "ads.json")):
+def load(path=os.environ.get("ADS_JSON", os.path.join(HERE, "ads.json"))):      # ADS_JSON=ads_summit1.json: the previous track
     return json.load(open(path))
 
 
@@ -120,10 +120,10 @@ def validate(cfg):
 
 
 def summit():
-    """track/summit/track_plan.py by path: it shares its name with ../track/track_plan.py."""
+    """track/summit2/track_plan.py by path: it shares its name with ../track/track_plan.py."""
     import importlib.util
     if "_summit_plan" not in sys.modules:
-        q = importlib.util.spec_from_file_location("_summit_plan", os.path.join(HERE, "..", "track", "summit", "track_plan.py")); m = importlib.util.module_from_spec(q); q.loader.exec_module(m); sys.modules["_summit_plan"] = m
+        q = importlib.util.spec_from_file_location("_summit_plan", os.path.join(HERE, "..", "track", "summit2", "track_plan.py")); m = importlib.util.module_from_spec(q); q.loader.exec_module(m); sys.modules["_summit_plan"] = m
     return sys.modules["_summit_plan"]
 
 
@@ -133,7 +133,7 @@ def check_board(sl):
     if a is None:
         return dict(id=sl["id"], ok=False, why="not on the plan")
     if "c" in a:
-        ok = np.allclose(a["c"], sl["c"], atol=.2) and sorted(q % 360 for q in a["yaw"]) == sorted(q % 360 for q in sl["yaw"])
+        ok = np.allclose(a["c"], sl["c"], atol=.2) and np.allclose(sorted(q % 360 for q in a["yaw"]), sorted(q % 360 for q in sl["yaw"]), atol=.02)
     else:
         at = T.TUNNELS[a["tunnel"]]["s1"] if "tunnel" in a else a["gate"]; i = int(np.argmin(np.abs(T.s - at)))
         ok = math.hypot(T.C[i][0] - sl["c"][0], T.C[i][1] - sl["c"][1]) < 15 and sl["c"][2] > T.Z[i] + T.CAR_H

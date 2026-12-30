@@ -15,7 +15,7 @@ This is NOT ROBUR. Ignore the ROBUR workspace sections on vocabulary (Earner/Mis
 - Clean modular code, documented data model, no extra personal data.
 
 ## The league car
-VEXAR S-43: 1:43 scale, ESP32-S3 with onboard camera, league class capped at 1250 mm/s, laps of about 34 s on the 38 m VEXAR Summit track. Use "1:43" everywhere. Six cars a heat. The driver link to the real car is NOT built in this app yet; everything a driver drives here is the simulator. The app shows the VEXAR car with its WR-1 shell; its pictures and 3D model come only from the owner's files. Never add a car maker's name, badge or livery, and never name a real car model.
+VEXAR S-43: 1:43 scale, ESP32-S3 with onboard camera, league class capped at 1250 mm/s, laps of about 31 s on the 34 m VEXAR Summit track (three floors, red gorge with a waterfall, night town, red arch bridge, suspension bridge, 44 % rally road, no tunnels). Use "1:43" everywhere. Six cars a heat. The driver link to the real car is NOT built in this app yet; everything a driver drives here is the simulator. The app shows the VEXAR car with its WR-1 shell; its pictures and 3D model come only from the owner's files. Never add a car maker's name, badge or livery, and never name a real car model.
 - Car look 2026: eight designs, race numbers 2 to 9 (number 1 belongs only to the year's champion). In the app the cars carry VEXAR marks only, no sponsor names. Pictures: public/img; simulator: public/sim/car-N.webp, chosen by the driver's number (src/sim/race.js, src/sim/scene.js). No black cars. White rims, round tyres without lettering, only the name VEXAR on the tail.
 
 ## How the app is built

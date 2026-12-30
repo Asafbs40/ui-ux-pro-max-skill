@@ -1,5 +1,5 @@
 """Checks of the virtual ads on VEXAR Summit. python test_vads.py [<dir with plain camera renders> <dir with the same frames and real logo panels>]
-Renders: ../deck_kit/scene_black_summit.py with ADS=0 and ADS=1, shots C2..C10, same size."""
+Renders: ../app_ui/web/photo.py with ADART=plain and ADART=ads, shots C2..C10, same size."""
 import json, os, sys
 import numpy as np
 from PIL import Image

@@ -10,9 +10,8 @@ def room(x, y, w, d, rot=0., gap=22., n=7):
     a, b = np.meshgrid(np.linspace(-.5, .5, n) * w, np.linspace(-.5, .5, n) * d); c, s = math.cos(rot), math.sin(rot); px, py = x + a * c - b * s, y + a * s + b * c
     if px.min() < 12 or py.min() < 12 or px.max() > 5988 or py.max() > 2488: return 0
     i, j = np.round(py / g).astype(int), np.round(px / g).astype(int); return 0 if dl[i, j].min() < gap else float(cap[i, j].min())
-USED = []
 def taken(x, y, r): return any(abs(x - u[0]) < u[2] + r and abs(y - u[1]) < u[3] + r for u in USED)
-L_, a_, _ = max(best['arch'], key=lambda q: q[0] - 900 * q[2] - 1.5 * abs(q[1] + q[0] / 2 - 24650)); print('@arch', L_, a_); arch(a_, a_ + L_, .21 * L_)(); L_, a_, _ = max(best['susp'], key=lambda q: q[0] - 900 * q[2] - 1.2 * abs(q[1] + q[0] / 2 - 28350)); print('@susp', L_, a_); suspension(a_, a_ + L_, 260, 215, 40)()
+L_, a_, _ = max(best['arch'], key=lambda q: q[0] - 900 * q[2] - 1.5 * abs(q[1] + q[0] / 2 - 24650)); print('@arch', L_, a_); assert (a_, L_) == T.ARCH, 'track_plan.ARCH'; arch(a_, a_ + L_, .21 * L_)(); L_, a_, _ = max(best['susp'], key=lambda q: q[0] - 900 * q[2] - 1.2 * abs(q[1] + q[0] / 2 - 28350)); print('@susp', L_, a_); assert (a_, L_) == T.SUSP, (a_, L_); suspension(a_, a_ + L_, 260, 215, 40)()
 
 
 # ---- water
@@ -71,7 +70,6 @@ for L, r in ((300, 4), (260, 4), (220, 3), (180, 3)):
     if q: stand(q[0], q[1], max(2, hz(q[0], q[1])), 0, L, r, True, .85, "scr_volt"); print("@stand finish", q, L, r); break
 tx, ty = 1235, 1290; w = 11; tz = float(np.percentile(H[int(ty / g) - w:int(ty / g) + w, int(tx / g) - 24:int(tx / g) + 24], 80)); print("@mesa top", tz); A.box((tx, ty, tz - 18), (240, 90, 40), "conc_dark"); stand(tx, ty, tz, -90, 220, 4, True)
 for j, x in enumerate(np.linspace(900, 1370, 8)): z = hz(x, 1520); z > 150 and flag(x, 1520, z, 105, ("flag_v", "flag_b", "flag_w")[j % 3], .2)
-board((1000, 1450, hz(1000, 1450) + 78), 300, 130, -100, "scr_big"); [A.tube((1000 + s_ * 90, 1454, hz(1000, 1450) - 40), (1000 + s_ * 90, 1454, hz(1000, 1450) + 20), 4, 4, "steel", 10) for s_ in (-1, 1)]
 if g1: [flag(g1[2][0] - g1[0] / 2 + 12 + j * (g1[0] - 24) / 6, g1[2][1] - g1[1] * 8.5, 96 + g1[1] * 10 + 60, 62, ("flag_b", "flag_w", "flag_v")[j % 3], .3) for j in range(7)]
 
 
@@ -173,7 +171,6 @@ for _ in range(9000):
     o = bpy.data.objects.new("dr_stone", ST_[rng.integers(7)]); sc.collection.objects.link(o); o.location = (x / 1000, y / 1000, (H[i, j] + r * .25) / 1000); o.scale = (r / 1000,) * 3; o.rotation_euler = rng.uniform(0, 6.28, 3); ns += 1
 for x, y, h, m in ((2230, 1575, 150, 'flag_v'), (2265, 1565, 120, 'flag_b'), (2195, 1580, 120, 'flag_w'), (3150, 1815, 110, 'flag_b'), (3190, 645, 110, 'flag_v')): flag(x, y, hz(x, y), h, m, .3)
 print("@posts", npole, "lamps", nl, "tyres", nt, "plants", np_, "stones", ns, flush=True)
-board((3000, -10, -58), 1500, 56, -90, "scr_wide", False)
 
 
 # ---- nothing may stand where a car drives

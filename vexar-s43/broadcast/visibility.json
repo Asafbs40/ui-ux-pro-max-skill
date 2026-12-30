@@ -1,161 +1,166 @@
 {
  "C1": {
-  "AD9": {
-   "frame_pct": 0.59,
-   "px_high_1080": 48
+  "AD1": {
+   "frame_pct": 0.12,
+   "px_high_1080": 158
   },
   "AD10": {
-   "frame_pct": 0.6,
-   "px_high_1080": 48
-  },
-  "AD6": {
-   "frame_pct": 0.02,
-   "px_high_1080": 8
-  },
-  "AD8": {
-   "frame_pct": 0.02,
-   "px_high_1080": 8
-  },
-  "AD7": {
-   "frame_pct": 0.1,
+   "frame_pct": 0.49,
    "px_high_1080": 40
   },
-  "AD5": {
-   "frame_pct": 0.02,
-   "px_high_1080": 8
-  },
-  "AD4": {
+  "AD2": {
    "frame_pct": 0.0,
    "px_high_1080": 8
   },
-  "AD1": {
-   "frame_pct": 0.05,
-   "px_high_1080": 128
+  "AD4": {
+   "frame_pct": 0.02,
+   "px_high_1080": 56
+  },
+  "AD5": {
+   "frame_pct": 0.06,
+   "px_high_1080": 96
+  },
+  "AD6": {
+   "frame_pct": 0.06,
+   "px_high_1080": 90
+  },
+  "AD7": {
+   "frame_pct": 0.11,
+   "px_high_1080": 40
+  },
+  "AD9": {
+   "frame_pct": 0.5,
+   "px_high_1080": 40
   }
  },
  "C2": {
-  "AD6": {
-   "frame_pct": 0.06,
-   "px_high_1080": 16
+  "AD5": {
+   "frame_pct": 0.95,
+   "px_high_1080": 40
   },
   "AD7": {
-   "frame_pct": 1.21,
+   "frame_pct": 1.08,
    "px_high_1080": 168
   }
  },
  "C3": {
   "AD1": {
-   "frame_pct": 3.22,
-   "px_high_1080": 80
-  },
-  "AD4": {
-   "frame_pct": 0.48,
-   "px_high_1080": 56
+   "frame_pct": 5.42,
+   "px_high_1080": 112
   },
   "AD11": {
-   "frame_pct": 0.16,
-   "px_high_1080": 19
+   "frame_pct": 0.02,
+   "px_high_1080": 8
   }
  },
  "C4": {
   "AD1": {
-   "frame_pct": 0.16,
-   "px_high_1080": 77
-  },
-  "AD9": {
-   "frame_pct": 1.39,
-   "px_high_1080": 96
+   "frame_pct": 0.03,
+   "px_high_1080": 29
   },
   "AD10": {
-   "frame_pct": 1.3,
+   "frame_pct": 0.85,
+   "px_high_1080": 104
+  },
+  "AD2": {
+   "frame_pct": 0.98,
    "px_high_1080": 88
   },
-  "AD4": {
-   "frame_pct": 0.67,
-   "px_high_1080": 56
-  },
-  "AD8": {
-   "frame_pct": 0.97,
-   "px_high_1080": 88
+  "AD9": {
+   "frame_pct": 1.01,
+   "px_high_1080": 104
   }
  },
  "C5": {
-  "AD9": {
-   "frame_pct": 0.9,
-   "px_high_1080": 96
-  },
   "AD10": {
-   "frame_pct": 0.22,
-   "px_high_1080": 91
+   "frame_pct": 1.88,
+   "px_high_1080": 120
   },
   "AD2": {
-   "frame_pct": 2.11,
-   "px_high_1080": 160
-  },
-  "AD8": {
-   "frame_pct": 0.02,
-   "px_high_1080": 8
+   "frame_pct": 0.25,
+   "px_high_1080": 80
   },
   "AD3": {
-   "frame_pct": 2.06,
-   "px_high_1080": 152
+   "frame_pct": 4.17,
+   "px_high_1080": 192
   },
-  "AD5": {
-   "frame_pct": 0.58,
-   "px_high_1080": 83
+  "AD4": {
+   "frame_pct": 0.57,
+   "px_high_1080": 88
+  },
+  "AD8": {
+   "frame_pct": 1.11,
+   "px_high_1080": 120
+  },
+  "AD9": {
+   "frame_pct": 1.1,
+   "px_high_1080": 96
   }
  },
  "C6": {
+  "AD1": {
+   "frame_pct": 0.04,
+   "px_high_1080": 8
+  },
+  "AD10": {
+   "frame_pct": 0.24,
+   "px_high_1080": 72
+  },
+  "AD4": {
+   "frame_pct": 0.1,
+   "px_high_1080": 16
+  },
+  "AD5": {
+   "frame_pct": 0.59,
+   "px_high_1080": 40
+  },
+  "AD6": {
+   "frame_pct": 0.33,
+   "px_high_1080": 48
+  },
+  "AD7": {
+   "frame_pct": 1.99,
+   "px_high_1080": 248
+  },
   "AD9": {
    "frame_pct": 0.12,
    "px_high_1080": 56
-  },
-  "AD10": {
-   "frame_pct": 0.25,
-   "px_high_1080": 72
-  },
-  "AD1": {
-   "frame_pct": 0.06,
-   "px_high_1080": 16
-  },
-  "AD3": {
-   "frame_pct": 0.59,
-   "px_high_1080": 64
-  },
-  "AD5": {
-   "frame_pct": 0.09,
-   "px_high_1080": 32
-  },
-  "AD7": {
-   "frame_pct": 1.8,
-   "px_high_1080": 232
   }
  },
- "C7": {},
+ "C7": {
+  "AD2": {
+   "frame_pct": 0.3,
+   "px_high_1080": 61
+  }
+ },
  "C8": {
-  "AD9": {
-   "frame_pct": 2.12,
-   "px_high_1080": 120
+  "AD5": {
+   "frame_pct": 0.17,
+   "px_high_1080": 16
   },
-  "AD4": {
-   "frame_pct": 7.96,
-   "px_high_1080": 208
+  "AD6": {
+   "frame_pct": 0.27,
+   "px_high_1080": 40
   },
-  "AD10": {
-   "frame_pct": 0.22,
-   "px_high_1080": 32
+  "AD7": {
+   "frame_pct": 0.13,
+   "px_high_1080": 88
   }
  },
  "C9": {
   "AD1": {
-   "frame_pct": 0.13,
+   "frame_pct": 0.15,
    "px_high_1080": 24
   }
  },
  "C10": {
   "AD5": {
-   "frame_pct": 0.56,
-   "px_high_1080": 64
+   "frame_pct": 0.14,
+   "px_high_1080": 53
+  },
+  "AD7": {
+   "frame_pct": 0.81,
+   "px_high_1080": 168
   }
  }
 }

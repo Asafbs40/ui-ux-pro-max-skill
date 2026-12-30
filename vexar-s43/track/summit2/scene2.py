@@ -1,4 +1,4 @@
-"""VEXAR Summit 2, proposal (2026-12-29): the world round the new line of track_plan.py. An open red gorge, a waterfall, a red arch bridge, a suspension bridge, kerbs, grandstands, a town with lit rooms. No tunnel, no spiral, three floors: gorge and desert, upper town, sky road.
+"""VEXAR Summit, the league track since 2026-12-30: the world round the new line of track_plan.py. An open red gorge, a waterfall, a red arch bridge, a suspension bridge, kerbs, grandstands, a town with lit rooms. No tunnel, no spiral, three floors: gorge and desert, upper town, sky road.
     python scene2.py <base .blend with the cars and plants: ../../app_ui/web/photo_build.py> <out.blend>        then ../../app_ui/web/photo.py lights and shoots it
 Nothing in ../summit is changed. Stops if anything stands in the space a car needs."""
 import json, math, os, sys
@@ -160,10 +160,28 @@ for sg in (-1, 1):
         for oy in (-9, 9): A.tube((gx + ox, T.START_Y + sg * gh + oy, 0), (gx + ox, T.START_Y + sg * gh + oy, 190), 1.8, 1.8, "steel", 6)
     for z in range(0, 180, 20):
         for ox in (-9, 9): A.tube((gx + ox, T.START_Y + sg * gh - 9, z), (gx + ox, T.START_Y + sg * gh + 9, z + 20), 1, 1, "steel", 5)
-A.box((gx, T.START_Y, 196), (22, 2 * gh + 30, 14), "dark"); board((gx, T.START_Y, 228), 520, 48, 0, "scr_wide"); board((gx, T.START_Y, 228), 520, 48, 180, "scr_wide", False)
+A.box((gx, T.START_Y, 196), (22, 2 * gh + 30, 14), "dark");
 for y in T.ROW:
     for q in (-9, 0, 9): A.tube((gx - 12, y + q, 184), (gx - 15, y + q, 184), 3.4, 3.4, "gate_red", 12)
     A.box((gx - 9, y, 184), (6, 30, 11), "dark")
+
+
+# ---------------------------------------------------------------- the 13 advertising panels of track_plan.ADS: plain grey here, as they are in the hangar; photo.py puts a picture on them (ADART)
+def ad(a):
+    n = "ad_" + a["id"]; m = mat(n, "#3a3d42", .6); w, h = a["size"]; c = np.array(a["c"], float); off = w / 2 if a.get("mast") else 0
+    for j, y in enumerate(a["yaw"]): v = np.array([math.cos(math.radians(y)), math.sin(math.radians(y)), 0]); board(c + v * off, w, h, y, n, not off and j == 0)
+    q = math.radians(a["yaw"][0]); f = np.array([math.cos(q), math.sin(q), 0]); r = np.array([-f[1], f[0], 0]); low = c[2] - h / 2
+    if off: A.box(c, (w, w, h), "dark"); A.tube((c[0], c[1], max(0, hz(c[0], c[1]) - 5)), (c[0], c[1], low), 11, 9, "conc_dark", 18); USED.append((c[0], c[1], 62, 62))
+    if a.get("stand"):
+        for sg in (-1, 1): p = c - f * 7 + r * sg * w * .36; A.tube((p[0], p[1], hz(p[0], p[1]) - 8), (p[0], p[1], c[2] + h * .3), 4, 4, "steel", 10)
+        USED.append((c[0], c[1], abs(r[0]) * w / 2 + 14, abs(r[1]) * w / 2 + 14))
+    if a.get("back"): [A.tube((c[0] + sg * w * .4, c[1] + 9, -895), (c[0] + sg * w * .4, c[1] + 9, c[2] + h * .4), 12, 12, "dark", 12) for sg in (-1, 1)]
+    if a.get("gate"):
+        i = at(a["gate"])
+        for sg in (-1, 1): A.tube(side(i, sg * (HW[i] + 30), -13), side(i, sg * (HW[i] + 30), c[2] - Z[i] + h / 2), 4, 4, "steel", 10); A.tube(side(i, sg * (w / 2), c[2] - Z[i]), side(i, sg * (HW[i] + 30), c[2] - Z[i]), 3, 3, "steel", 8)
+    if a["id"] == "AD4":
+        i = at(T.ARCH[0] + T.ARCH[1] / 2); top = .21 * T.ARCH[1] - 6; A.tube(side(i, -HW[i] - 34, top), side(i, HW[i] + 34, top), 4, 4, "red_steel", 10); [A.tube(side(i, sg * 110, c[2] - Z[i] + h / 2), side(i, sg * 110, top), 2, 2, "steel", 8) for sg in (-1, 1)]
+USED = [(1700, 620, 130, 60), (1500, 690, 60, 60)]      # camera C7 stands here and looks past: no plants
 
 
 # ---------------------------------------------------------------- bridges
@@ -213,4 +231,4 @@ for a0 in range(27300, 29300, 50):      # the suspension bridge, back over the g
         if bend_(a0, L) > .75: continue
         if suspension(a0, a0 + L, 260, 215, 40): best.setdefault("susp", []).append((L, a0, round(bend_(a0, L), 2))); break
 print("@bridges", {k_: sorted(v_)[-6:] for k_, v_ in best.items()}, flush=True)
-exec(open(os.path.join(H_, "dress2.py")).read())
+[ad(a) for a in T.ADS]; exec(open(os.path.join(H_, "dress2.py")).read())

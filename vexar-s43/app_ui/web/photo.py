@@ -1,5 +1,6 @@
-"""Step 2 of the app photographs: open the scene of photo_build.py, give it the surfaces, the light and the lens of a real shoot, and render.
+"""Photographs of the league track, for the app, the deck and the track folder: open the scene of ../../track/summit2/scene2.py, give it the surfaces, the light and the lens of a real shoot, and render.
     HDR=<folder of CC0 HDRIs> python photo.py <summit.blend> <out dir> <shots> <samples> [scale]        writes <shot>.exr; photo_grade.py turns them into pictures
+ADART=own (our marks on the 13 advertising panels: app) | ads (the sponsors of broadcast/ads.json, as viewers see it: deck) | plain (grey, as in the hangar; the default).
 Geometry of track and car is not touched: only surface detail (stone grain, rubber, dust, paint film), lamps, camera places, cars on the lap and their movement."""
 import json, math, os, sys
 import bpy, numpy as np
@@ -138,6 +139,16 @@ def car_paint():
 
 
 DIRT, LAMP = float(os.environ.get("DIRT", ".55")), float(os.environ.get("LAMP", "14")); road_uv(); tarmac(); worn_lines(); sandstone(); set_dressing(); rough_ground(); car_paint()
+
+
+def ad_panels(kind):
+    if kind == "plain": return
+    sys.path.insert(0, os.path.join(H, "..", "..", "broadcast")); import vads
+    cfg = vads.load(); own = [dict(name=n, ink=[245, 247, 250], accent=a) for n, a in (("VEXAR", [228, 255, 0]), ("SUMMIT", [0, 136, 255]))]
+    for i, a in enumerate(T.ADS):
+        sp = own[i % 4 == 2] if kind == "own" else cfg["sponsors"][next(q["sponsor"] for q in cfg["slots"] if q["id"] == a["id"])]; im = np.flipud(vads.panel(sp, *a["size"])).astype("f") / 255; h, w = im.shape[:2]
+        o = bpy.data.images.new("ad", w, h); o.pixels.foreach_set(np.concatenate([im, np.ones((h, w, 1), "f")], -1).ravel()); o.pack(); m = M["ad_" + a["id"]]; g = G(m); t = g.n("TexImage"); t.image = o; g.set(Base_Color=t.outputs[0], Emission_Color=t.outputs[0], Emission_Strength=.9, Roughness=.4)
+ad_panels(os.environ.get("ADART", "plain"))
 
 
 # ---------------------------------------------------------------- places on the lap and cars

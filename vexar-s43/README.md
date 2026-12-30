@@ -12,7 +12,7 @@
 - **השהיה, המדד היחיד שקובע החלטות טכניות:** וידאו 111 ms חציוני ו-161 ms ב-p95, פקודה כ-5 ms. נמדד ב-13.12.2026 על בקר ומצלמה מול iPhone. קושחה v0.10 בנויה ועוד לא נמדדה על חומרה.
 
 ## המסלול
-VEXAR Summit: הקפה של 38.2 מ' בשלוש קומות, על שולחן של 6.0×2.5 מ', עם הר, עיר לילית, מדבר ושתי מנהרות. עשר מצלמות שידור. התכנון נעול מ-25.12.2026. הצעה חדשה (`track/summit2/`) הוצגה ועוד לא אושרה.
+VEXAR Summit: הקפה של 34.2 מ' בשלוש קומות, על שולחן של 6.0×2.5 מ', עם קניון מדברי ומפל, עיר לילית, גשר קשת אדום וגשר תלוי. 44% מההקפה דרך ראלי. עשר מצלמות שידור. התכנון נעול מ-30.12.2026.
 
 ## איפה כל דבר
 | נושא | מסמך |
@@ -25,7 +25,7 @@ VEXAR Summit: הקפה של 38.2 מ' בשלוש קומות, על שולחן של
 | חופה והדפסה בצבע | [cad/SHELLS.md](cad/SHELLS.md), [cad/PRINT_COLOUR.md](cad/PRINT_COLOUR.md) |
 | קושחה והשהיה | [firmware/README.md](firmware/README.md), [firmware/LATENCY_PLAN.md](firmware/LATENCY_PLAN.md), [firmware/LATENCY_LOG.md](firmware/LATENCY_LOG.md) |
 | נהיגה מהבית | [hangar/HANGAR.md](hangar/HANGAR.md) |
-| מסלול | [track/summit/README.md](track/summit/README.md) |
+| מסלול | [track/summit2/README.md](track/summit2/README.md) |
 | שידור ופרסום בווידאו | [broadcast/README.md](broadcast/README.md) |
 | קול | [audio/PLAN.md](audio/PLAN.md) |
 | אפליקציה ודרישות חוק | [app_ui/web/README.md](app_ui/web/README.md), [app_ui/LEGAL.md](app_ui/LEGAL.md) |

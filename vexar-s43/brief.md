@@ -17,7 +17,7 @@ League drivers in Israel first. They drive from a landscape phone, remotely or t
 
 ## Primary function
 
-A 1:43 car drives VEXAR Summit (three floors: 38.2 m lap on the 6.0 x 2.5 m table, 320 mm wide, 640 mm at the start: 8 places in one row, 6 used per heat, floors at 0/130/260 mm, ramps up to 8.7%, clear guard rails) while streaming the driver-camera view to the phone. **Latency is the only criterion for every technical choice.**
+A 1:43 car drives VEXAR Summit (three floors: 34.2 m lap on the 6.0 x 2.5 m table, 320 mm wide, 500 mm at the start: 6 places in one row, floors at 0/130/260 mm, ramps up to 7.5%, clear guard rails) while streaming the driver-camera view to the phone. **Latency is the only criterion for every technical choice.**
 
 ## Non-negotiable constraints
 
@@ -69,7 +69,8 @@ A 1:43 car drives VEXAR Summit (three floors: 38.2 m lap on the 6.0 x 2.5 m tabl
 | 2026-12-19 | 0 | Presentation principle "the glass and the juice" (`PRESENTATION.md`) for every decision | Owner rule; latency, fairness and safety are never traded for looks |
 | 2026-12-22 | 7 | Brand v2: VEXAR Micro Motorsport | Owner's choice; falcon and teal retired |
 | 2026-12-24 | 3 | Body: WR-1 replaces RX-1 | Owner's choice |
-| 2026-12-25 | 5 | Track VEXAR Summit locked, 38.2 m on three floors | Owner; Summit 2 is a proposal, not approved |
+| 2026-12-25 | 5 | Track VEXAR Summit locked, 38.2 m on three floors | Owner; replaced on 2026-12-30 |
+| 2026-12-30 | 5 | New VEXAR Summit approved and locked: 34.2 m, three floors, 44 % rally, no tunnels (`track/summit2/`) | Owner: "מאשר אותו" |
 | 2026-12-27 | 5 | Chassis v4.5: no lathe, one screw, one nut, AliExpress electronics | Owner |
 | 2026-12-29 | 7 | Eight liveries, round tyres without lettering, wheels 0.5 mm proud, VEXAR alone on the tail | Owner |
 | 2026-12-29 | 8 | League app live at vexar-racing.com with the legal pages | Owner |

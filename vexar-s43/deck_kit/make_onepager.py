@@ -9,14 +9,14 @@ IM = (H / "images").as_uri()
 
 T = {
 "en": dict(dir="ltr", title="Real racing.<br><b>Open to everyone.</b>", sub="A racing league for 1:43 cars on a real track, driven through the car's own camera. Anyone can compete and be an athlete, right from a phone.",
-  stats=[("125 ft", "a lap of the track, on three floors"), ("20 × 8 ft", "the whole track, ready for a mall or an arena"), ("6 cars", "in every heat, two thumbs each"), ("111 ms", "typical video delay, measured on the car's boards")],
+  stats=[("112 ft", "a lap of the track, on three floors"), ("20 × 8 ft", "the whole track, ready for a mall or an arena"), ("6 cars", "in every heat, two thumbs each"), ("111 ms", "typical video delay, measured on the car's boards")],
   h2="The driver sees one ad.<br><b>It can be yours.</b>",
   pts=[("One logo on the hood", "In view on every lap, never over the road. Title partner only."), ("Equal cars, drawn by lot", "Money does not buy the win. Only driving does."), ("From simulator to World Final", "Qualifying, a monthly league and three tiers, from $19 a month (planned price).")],
   done="<b>Ready:</b> car and track fully designed, video and control tested on a phone, league site and simulator live at <span style=\"white-space:nowrap\">vexar-racing.com</span>.", nxt="<b>Next:</b> build the first car and the first track, and run the first live heat.",
   asks=[("Sponsors", "One title seat and seven partner seats. All eight are open today."), ("Investors", "The money builds car number one, the first track and the first live heat."), ("Track operators", "20 × 8 ft of floor hosts the founding track.")],
   cta="Take your place on the grid", foot="Images are computer renders; brand names in them are examples. The driving screen is a design with demo data. Track size and lap length are from the design model. In development: no complete car or track has been built yet."),
 "he": dict(dir="rtl", title="מירוץ אמיתי.<br><b>פתוח לכל אדם.</b>", sub="ליגת מירוצים לרכבי 1:43 על מסלול אמיתי, בנהיגה דרך המצלמה של הרכב. כל אחד יכול להתחרות ולהיות ספורטאי, בנוחות, דרך הסלולרי.",
-  stats=[("38 מ׳", "אורך הקפה, בשלוש קומות"), ("6 × 2.5 מ׳", "כל המסלול. מתאים לקניון או לאולם"), ("6 רכבים", "בכל מקצה, נהיגה בשני אגודלים"), ("111 ms", "השהיית וידאו חציונית, נמדדה על האלקטרוניקה של הרכב")],
+  stats=[("34 מ׳", "אורך הקפה, בשלוש קומות"), ("6 × 2.5 מ׳", "כל המסלול. מתאים לקניון או לאולם"), ("6 רכבים", "בכל מקצה, נהיגה בשני אגודלים"), ("111 ms", "השהיית וידאו חציונית, נמדדה על האלקטרוניקה של הרכב")],
   h2="הנהג רואה פרסומת אחת.<br><b>היא יכולה להיות שלכם.</b>",
   pts=[("לוגו אחד על מכסה המנוע", "מול העיניים בכל הקפה, ואף פעם לא על הכביש. שמור לספונסר הראשי בלבד."), ("רכבים זהים, בהגרלה", "ניצחון לא קונים בכסף. רק בנהיגה."), ("מהסימולטור ועד הגמר העולמי", "מוקדמות, ליגה חודשית ושלוש דרגות, החל מ־<bdi>$19</bdi> לחודש (מחיר מתוכנן).")],
   done="<b>מוכן:</b> הרכב והמסלול מתוכננים במלואם, הווידאו והשליטה נבדקו בטלפון, והאתר עם הסימולטור באוויר: <bdi style=\"white-space:nowrap\">vexar-racing.com</bdi>.", nxt="<b>השלב הבא:</b> לבנות את הרכב והמסלול הראשונים ולהריץ את המקצה החי הראשון.",

@@ -1,7 +1,7 @@
 // node shoot.js file.html outprefix  -> opens the page, runs a few actions, saves pictures, fails on any page error
 const { chromium } = require('playwright'); const [, , f, out, ...only] = process.argv
 const car = [['hero', () => V.see('hero', 1)], ['liv', () => { V.st.paint = V.LIV[7].k; V.apply(); V.U.draw(); V.see('rear', 1) }], ['glass', () => { V.st.shell = 'glass'; V.apply(); V.U.draw(); V.see('side', 1) }], ['explode', () => { V.st.shell = 'on'; V.st.ex = 1; V.apply(); V.U.draw(); V.see('hero', 1) }], ['select', () => { V.st.ex = 0; V.select('motor') }], ['cut', () => { V.select('motor'); V.st.cut = 50; V.apply(); V.see('side', 1); V.U.draw() }]]
-const track = [['hero', () => {}], ['ride', () => V.ride(true, 9500)], ['board', () => V.board('AD3')], ['mount', () => V.feat('mount')], ['light', () => V.feat('light')], ['cam', () => { V.ride(false); V.shot('C5') }], ['cut', () => { V.home(1); V.st.cut = 100; V.apply(); V.U.draw() }], ['points', () => { V.st.sel = null; V.U.info.hidden = true; V.st.cut = 700; V.st.pins = true; V.apply(); V.U.draw() }]]
+const track = [['hero', () => {}], ['ride', () => V.ride(true, 9500)], ['board', () => V.board('AD3')], ['falls', () => V.feat('falls')], ['gorge', () => V.feat('gorge')], ['city', () => V.feat('city')], ['bridge', () => V.feat('bridge')], ['cam', () => { V.ride(false); V.shot('C5') }], ['cut', () => { V.home(1); V.st.cut = 100; V.apply(); V.U.draw() }], ['points', () => { V.st.sel = null; V.U.info.hidden = true; V.st.cut = 700; V.st.pins = true; V.apply(); V.U.draw() }]]
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); let bad = 0
   for (const [n, w, h] of [['pc', 1280, 800], ['ph', 390, 844]]) {

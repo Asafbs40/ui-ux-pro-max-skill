@@ -14,26 +14,27 @@ let cars = [], t0 = 0, dist = 0, last = 0
 // ---- shots
 const home = ms => { st.sel = null; const R = S.fit(innerWidth <= 760 ? 2950 : 2700); S.go([3000 - R * .32, 1050 - R * .72, R * .56], [3000, 1050, 60], ms) }
 const FEATS = {      // s along the lap, camera offsets, texts
-  start: [[900, -250, 520], [1500, 420, 40], 'שמונה רכבים בשורה אחת', 'Eight cars in one row', `כולם יוצאים מאותו קו. הכביש נפתח ברוחב 640 מ״מ ומצטמצם ל־320. הפנייה הראשונה אחרי ${M.info.first} מ׳.`, `Everyone leaves from the same line. The road starts 640 mm wide and narrows to 320. The first corner comes after ${M.info.first} m.`],
-  mount: [[3000, -1150, 900], [3000, 1200, 230], 'ההר', 'The mountain', `הכביש מטפס סביב הר בגובה 65 ס״מ, כ־${M.info.turns} סיבובים. שיפוע העליות ${M.info.up[0]}%.`, `The road climbs round a 65 cm mountain, about ${M.info.turns} turns. The ramps rise ${M.info.up[0]}%.`],
-  city: [[5900, -700, 950], [4750, 1150, 100], 'העיר', 'The city', 'שלוש קומות של כביש סביב רובע מגדלים מואר, ובו הקטעים המהירים.', 'Three floors of road round a lit block of towers, with the fast parts of the lap.'],
-  rock: [[1750, 480, 330], [2680, 1230, 50], 'מנהרת הסלע', 'Rock tunnel', `${((M.tun[0][1] - M.tun[0][0]) / 1000).toFixed(2)} מ׳ דרך לב ההר, גובה חופשי ${M.tun[0][2]} מ״מ.`, `${((M.tun[0][1] - M.tun[0][0]) / 1000).toFixed(2)} m straight through the mountain, ${M.tun[0][2]} mm of headroom.`],
-  light: [[1150, 2350, 620], [270, 1230, 60], 'מנהרת האור', 'Light tunnel', `${((M.tun[1][1] - M.tun[1][0]) / 1000).toFixed(2)} מ׳ של חישוקי אור רגע לפני קו הסיום.`, `${((M.tun[1][1] - M.tun[1][0]) / 1000).toFixed(2)} m of light hoops just before the finish line.`],
-  rally: [[1350, 150, 900], [1250, 1700, 20], 'כביש הראלי', 'Rally road', 'כביש בגוון מדבר בין סלעים ודקלים, פעם אחת בדרך החוצה ופעם אחת בירידה.', 'A desert road between rocks and palms, once on the way out and once on the way down.'] }
+  start: [[1750, -260, 420], [1000, 330, 40], 'שישה רכבים בשורה אחת', 'Six cars in one row', `כולם יוצאים מאותו קו. הכביש נפתח ברוחב 500 מ״מ ומצטמצם ל־320. הפנייה הראשונה אחרי ${M.info.first} מ׳.`, `Everyone leaves from the same line. The road starts 500 mm wide and narrows to 320. The first corner comes after ${M.info.first} m.`],
+  falls: [[1750, 250, 330], [1000, 1150, 150], 'המפל', 'The waterfall', 'כביש הראלי עוקף את הסלע, ויציע קהל עומד מעל המפל. המים הם שרף: אין מים אמיתיים ליד אלקטרוניקה.', 'The rally road goes round the rock, with a grandstand above the falls. The water is resin: no real water near electronics.'],
+  gorge: [[2500, 350, 300], [3150, 1300, 120], 'הקניון', 'The gorge', 'הכביש יורד בין קירות סלע אדומים, ומעליו עובר הגשר האדום.', 'The road runs between red rock walls, with the red arch passing overhead.'],
+  arch: [[4500, -250, 720], [3350, 900, 260], 'הגשר האדום', 'The red arch', `העלייה לקומה השלישית. השיפוע בעליות ${Math.max(...M.info.up)}% לכל היותר.`, `The climb to the third floor. No ramp is steeper than ${Math.max(...M.info.up)}% at its centre.`],
+  city: [[6100, -350, 800], [4850, 1100, 130], 'העיר', 'The town', 'שלוש קומות של כביש סביב עיר קטנה ומוארת.', 'Three floors of road round a small lit town.'],
+  bridge: [[2300, 3100, 620], [3500, 2150, 270], 'הגשר התלוי', 'The suspension bridge', 'מהקומה העליונה חזרה אל המדבר.', 'From the top floor back to the desert.'],
+  rally: [[1350, -100, 1050], [1150, 1350, 60], 'כביש הראלי', 'Rally road', `${Math.round(M.info.rally * 100)}% מההקפה, בשלושה קטעים, על משטח עם פחות אחיזה.`, `${Math.round(M.info.rally * 100)}% of the lap, in three stages, on a surface with less grip.`] }
 const show = (sel, title, txt, dl) => { st.sel = sel; U.info.hidden = false; U.info.replaceChildren(el('button', { class: 'x', 'aria-label': t('סגירה', 'Close'), onclick: () => { U.info.hidden = true; st.sel = null; apply(); U.draw(); home() } }, '×'), el('h3', {}, title), el('p', {}, txt), ...(dl ? [el('dl', {}, ...dl.flatMap(([a, b]) => [el('dt', {}, a), el('dd', {}, el('bdi', {}, b))]))] : [])); apply(); U.draw() }
 const feat = (k, stay) => { ride(false); const f = FEATS[k], d = new T.Vector3(...f[0]).sub(new T.Vector3(...f[1])).multiplyScalar(innerWidth <= 760 ? 1.5 : 1.1); stay || S.go([f[1][0] + d.x, f[1][1] + d.y, f[1][2] + d.z], f[1]); show(k, t(f[2], f[3]), t(f[4], f[5])) }
-const CN = { C1: ['מלמעלה', 'Sky'], C2: ['כבל', 'Cable'], C3: ['זינוק', 'Grid'], C4: ['קו סיום', 'Finish'], C5: ['ספירלה', 'Helix'], C6: ['עיר', 'City'], C7: ['סלע', 'Rock'], C8: ['אור', 'Light'], C9: ['מדבר', 'Desert'], C10: ['פסגה', 'Summit'] }
+const CN = { C1: ['מלמעלה', 'Sky'], C2: ['כבל', 'Cable'], C3: ['זינוק', 'Grid'], C4: ['קו סיום', 'Finish'], C5: ['קניון', 'Gorge'], C6: ['עיר', 'City'], C7: ['מפל', 'Waterfall'], C8: ['גשר תלוי', 'Bridge'], C9: ['מדבר', 'Desert'], C10: ['קשת', 'Arch'] }
 function shot(id, stay) {      // stand exactly where the broadcast camera stands. Its field of view is horizontal
   ride(false); const c = M.cams.find(c => c.id === id), asp = innerWidth / innerHeight, up = c.id === 'C1'; ctl.autoRotate = false
   const v = Math.min(100, 2 * Math.atan(Math.tan(c.fov * D2 / 2) / Math.max(asp, .8)) / D2); if (!stay) { S.go([c.p[0], c.p[1] - (up ? 4 : 0), c.p[2]], c.t, 1100, v); S.full = true; S.size() }
-  show(id, `${id} · ${t(...CN[id])}`, id === 'C10' ? t('יושבת על הפסגה ומסתובבת 360 מעלות.', 'Sits on the peak and turns 360 degrees.') : t('זה מה שהמצלמה הזו רואה.', 'This is what this camera sees.'), [[t('זווית ראייה', 'Field of view'), c.fov + '°'], [t('גובה', 'Height'), c.p[2] / 10 + ' cm']])
+  show(id, `${id} · ${t(...CN[id])}`, id === 'C10' ? t('יושבת על ראש הקשת ומסתובבת 360 מעלות.', 'Sits on the crown of the arch and turns 360 degrees.') : t('זה מה שהמצלמה הזו רואה.', 'This is what this camera sees.'), [[t('זווית ראייה', 'Field of view'), c.fov + '°'], [t('גובה', 'Height'), c.p[2] / 10 + ' cm']])
 }
-const AN = { AD1: ['שער הזינוק', 'Start gate'], AD2: ['ההר, צד הקהל', 'Mountain, audience side'], AD3: ['ההר, צד העיר', 'Mountain, city side'], AD4: ['יציאה ממנהרת האור', 'Light tunnel exit'], AD5: ['שער, קומה 2', 'Gate, floor 2'], AD6: ['שער, קומה 3', 'Gate, floor 3'], AD7: ['מגדל העיר', 'City tower'], AD8: ['שלט המדבר', 'Desert billboard'], AD9: ['קיר אחורי 1', 'Back wall 1'], AD10: ['קיר אחורי 2', 'Back wall 2'], AD11: ['דופן שמאל', 'Table front, left'], AD12: ['דופן אמצע', 'Table front, middle'], AD13: ['דופן ימין', 'Table front, right'] }
+const AN = { AD1: ['שער הזינוק', 'Start gate'], AD2: ['מעל המפל', 'Above the waterfall'], AD3: ['צוק הסלע', 'Rock tower'], AD4: ['הגשר האדום', 'Red arch'], AD5: ['שער, קומה 2', 'Gate, floor 2'], AD6: ['הגשר התלוי', 'Suspension bridge'], AD7: ['מגדל העיר', 'City tower'], AD8: ['שלט המדבר', 'Desert billboard'], AD9: ['מאחור 1', 'Behind the table 1'], AD10: ['מאחור 2', 'Behind the table 2'], AD11: ['דופן שמאל', 'Table front, left'], AD12: ['דופן אמצע', 'Table front, middle'], AD13: ['דופן ימין', 'Table front, right'] }
 function board(id, stay) {
   ride(false); ctl.autoRotate = false; const a = M.ads.find(a => a.id === id), y = (id === 'AD5' || id === 'AD6' ? a.yaw[1] : id === 'AD1' ? a.yaw[0] : a.yaw[0]) * D2, asp = innerWidth / innerHeight * (innerWidth <= 760 ? 1 : .7), R = Math.max(a.size[0] / 2 / Math.tan(19 * D2) / asp, a.size[1] * 3) * 1.25, q = 28 * D2
   stay || S.go([a.c[0] + R * Math.cos(y + q), a.c[1] + R * Math.sin(y + q), a.c[2] + R * .3], a.c); show(id, `${id} · ${t(...AN[id])}`, st.logos ? t('הלוגו מתווסף רק בשידור. בהאנגר זה שלט חלק.', 'The logo is added in the broadcast only. In the hangar this is a plain panel.') : t('כך השלט נראה באמת בהאנגר: חלק.', 'This is the real board in the hangar: plain.'), [[t('גודל', 'Size'), a.size.map(x => x / 10).join(' × ') + ' cm']])
 }
-// ---- drive a lap from the driver's camera: 24.8 mm up, 6 degrees down, 93 degrees wide; every car at the average PRO pace, 34.0 s a lap (simulation)
+// ---- drive a lap from the driver's camera: 24.8 mm up, 6 degrees down, 93 degrees wide; every car at the average PRO pace, 30.8 s a lap (simulation)
 function ride(on, s0) {
   if (on === st.ride && s0 == null) return; st.ride = on; ctl.enabled = !on; U.hud.hidden = !on
   if (on) { ctl.autoRotate = false; S.fly = null; S.full = true; S.size(); U.info.hidden = true; st.sel = null; dist = s0 ?? 0; t0 = last = performance.now(); if (innerWidth <= 760) { U.panel.classList.add('min'); setTimeout(S.size, 230) } hud() }
@@ -44,10 +45,10 @@ const hud = () => U.hud.replaceChildren(time, btn('sp', st.speed + '×', null, (
 const m4 = new T.Matrix4(), E = new T.Euler(0, 0, 0, 'ZYX')
 const seat = (c, p) => { c.position.set(p.x, p.y, p.z); E.set(0, -Math.atan(p.g), p.h, 'ZYX'); c.quaternion.setFromEuler(E) }
 const put = (c, i) => { c.visible = true; c.position.set(M.lineX - 89 , M.row[i], 3); c.rotation.set(0, 0, 0) }
-const PACE = LAP / 34
+const PACE = LAP / 30.8
 S.tick.push(now => {
   if (!st.ride) { if (last) last = 0; return false } const dt = Math.min(100, now - last) / 1000; last = now; if (document.hidden) return true; dist += dt * PACE * st.speed
-  cars.forEach((c, i) => { if (i === 0) { c.visible = false; return } const k = Math.min(1, dist / 1500), off = [0, 260, 520, 900, 1500, 2300, 3200, 4300][i], lane = [0, 45, -50, 30, -35, 48, -44, 10][i]; seat(c, at(dist + off, lane)) })
+  cars.forEach((c, i) => { if (i === 0) { c.visible = false; return } const k = Math.min(1, dist / 1500), off = [0, 260, 520, 900, 1500, 2300][i], lane = [0, 45, -50, 30, -35, 48][i]; seat(c, at(dist + off, lane)) })
   const p = at(dist), a = at(dist + 60); S.hold = true; const pit = Math.atan(p.g) - 6 * D2, dx = Math.cos(p.h) * Math.cos(pit), dy = Math.sin(p.h) * Math.cos(pit); cam.position.set(p.x + Math.cos(p.h) * 18, p.y + Math.sin(p.h) * 18, p.z + 24.8 - 3); ctl.target.set(cam.position.x + dx * 300, cam.position.y + dy * 300, cam.position.z + Math.sin(pit) * 300); cam.lookAt(ctl.target)
   const v = Math.min(88, 2 * Math.atan(Math.tan(46.5 * D2) / cam.aspect) / D2); if (Math.abs(cam.fov - v) > .1) { cam.fov = v; cam.updateProjectionMatrix() } lamp.position.copy(cam.position); lamp.intensity = .5
   if (now - lt > 90) { lt = now; time.textContent = ((dist % LAP) / PACE).toFixed(1) + ' s · ' + ((dist % LAP) / 1000).toFixed(1) + ' m' } return true
@@ -65,7 +66,7 @@ const U = ui(S, () => [
   h2(t('שכבות', 'Layers')), row(tog('city', 'עיר', 'City'), tog('nature', 'נוף', 'Scenery'), tog('rail', 'מעקות', 'Rails'), tog('pins', 'סימונים', 'Markers'), tog('logos', 'לוגואים בשידור', 'Broadcast logos')),
   h2(t('10 מצלמות השידור', 'The 10 broadcast cameras')), row(...M.cams.map(c => btn('k' + c.id, `${c.id} ${t(...CN[c.id])}`, st.sel === c.id, () => { shot(c.id) }))),
   h2(t('13 נקודות פרסום', 'The 13 ad positions')), row(...M.ads.map(a => btn('a' + a.id, `${a.id.slice(2)} ${t(...AN[a.id])}`, st.sel === a.id, () => { board(a.id) }))),
-  el('p', { class: 'note' }, t('מודל תכנון של המסלול הנעול (25.12.2026). עוד לא נבנה. קצב הנסיעה, 34 שניות להקפה, הוא ממוצע בסימולציה.', 'Design model of the locked track (December 25, 2026). Not built yet. The ride\u2019s pace, 34 seconds a lap, is a simulated average.'))
+  el('p', { class: 'note' }, t('מודל תכנון של המסלול הנעול (30.12.2026). עוד לא נבנה. קצב הנסיעה, 30.8 שניות להקפה, הוא ממוצע בסימולציה.', 'Design model of the locked track (December 30, 2026). Not built yet. The ride\u2019s pace, 30.8 seconds a lap, is a simulated average.'))
 ], () => ({ doc: 'VEXAR Summit · 3D', title: el('h1', {}, el('bdi', {}, 'VEXAR Summit')), sub: t(`${M.L.toFixed(1)} מ׳ הקפה, שלוש קומות, על שולחן של 6 × 2.5 מ׳. גוררים לסיבוב, צובטים לזום.`, `A ${M.L.toFixed(1)} m lap on three floors, on a 6 × 2.5 m table. Drag to turn, pinch to zoom.`) }))
 U.relang = () => { const k = st.sel; k && (FEATS[k] ? feat : k[0] === 'C' ? shot : board)(k, true) }
 geo().then(L => {

@@ -16,7 +16,9 @@
 python test_vads.py                          # גיאומטריה בלבד
 python test_vads.py <לוחות ריקים> <עם לוגו>   # גם מול רינדורים
 ```
-הרינדורים: `ADS=0 CAMRES=960x540 python ../deck_kit/scene_black_summit.py -- <dir> C2,C3,... 16`, ובלי `ADS=0` לתיקייה השנייה.
+הרינדורים: `ADART=plain python ../app_ui/web/photo.py <scene.blend> <dir> C2,C3,... 10 .4`, ועם `ADART=ads` לתיקייה השנייה. את הסצנה בונה `../track/summit2/scene2.py`. `visibility.json` נכתב על ידי `../track/summit2/export2.py measure`.
+
+המקומות עודכנו ב-30.12.2026 למסלול החדש. `ads_summit1.json` שומר את המקומות של המסלול הקודם (`ADS_JSON=ads_summit1.json`).
 
 ## הפידים
 | פיד | מה רואים | פרסום |
