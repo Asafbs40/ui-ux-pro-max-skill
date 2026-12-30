@@ -52,7 +52,7 @@ put("watertight", sh.is_watertight, sh.is_watertight)
 put("mass", "%.1f g PA12" % (abs(sh.volume) * 1.01e-3), None, "proposal <= 12 g for the GT-R class")
 
 # wall thickness: from area-weighted surface samples, cast inward along -normal to the next wall
-pts, fi = trimesh.sample.sample_surface(sh, 6000, seed=1)
+pts, fi = trimesh.sample.sample_surface(sh, 20000, seed=1)
 d = -sh.face_normals[fi]
 t = np.full(len(pts), np.inf)
 for k in range(0, len(pts), 500):                 # chunked: a 400k-face mesh without embree runs out of memory

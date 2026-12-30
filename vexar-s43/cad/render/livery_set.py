@@ -182,7 +182,9 @@ def ends(name):
     q = SET[name]; w = {"LYXO": .70, "THE BRIDGE": 1.12 if PRINT else 1.0}.get(q["sp"], 1.0); L = lambda k: logo(q["sp"], *LINE[name].get(k, (q["ink"], q["mark"])), 300, q["sp"] == "THE BRIDGE")
     t = Sheet(X0, X1, -1.0, 1.0); t.put(L("hood"), (-.690, 0), w=.80 * w, rot=-90); t.put(num(q["n"], (WH, BL, WH) if name == "04_bridge" else q["nc"]), (-.428, 0), h=.34, rot=-90)
     t.put(num(q["n"], {"06_kafrelo": (RE, WH, RE), "04_bridge": (WH, BL, WH)}.get(name, q["nc"])), (1.62, 0), h=.52, rot=-90); t.put(L("roof"), (2.06, 0), w=.74 * w, rot=-90)
-    f = Sheet(-1.0, 1.0, 0.0, 1.4); [f.put(num(q["n"], q["nc"]), (y, .444), h=.105, flip=-1) for y in (-.63, .63)]; b = Sheet(-1.0, 1.0, 0.0, 1.4); b.put(num(q["n"], REAR_NUM.get(name, q["nc"])), (-.40, .415), h=.215); b.put(L("rear"), (.165 if PRINT else .135, .415), w=.72 * w); b.put(L("wing"), (0, .985), w=(.80 if PRINT else .62) * w); return dict(T=t.out(), F=f.out(), B=b.out())
+    f = Sheet(-1.0, 1.0, 0.0, 1.4); [f.put(num(q["n"], q["nc"]), (y, .444), h=.105, flip=-1) for y in (-.63, .63)]; b = Sheet(-1.0, 1.0, 0.0, 1.4); b.put(num(q["n"], REAR_NUM.get(name, q["nc"])), (-.40, .415), h=.215); b.put(L("rear"), (.165 if PRINT else .135, .415), w=.72 * w)
+    if not NEUTRAL: b.put(L("wing"), (0, .985), w=(.80 if PRINT else .62) * w)
+    return dict(T=t.out(), F=f.out(), B=b.out())
 
 
 if __name__ == "__main__":

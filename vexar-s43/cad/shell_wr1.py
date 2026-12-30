@@ -22,8 +22,10 @@ S = WB / WB_REAL                    # 24.40 mm per metre = 1:41, uniform: the sh
 YF_STL, BODY_DZ = 26.25, 0.5       # frame that s43v2.body_mesh() expects
 AZ_M, GROUND_M = 7.5 / S, -.5 / S      # axle height and the ground, on this drawing's z axis: 16 mm tyres (2026-12-28) reach 0.5 mm further down, the chassis did not move
 R_ARCH, FLARE, WALL = .374, .040, 1.34      # openings centred on the axle (they sat 0.43 mm above it); the top of each lip is where it was
-R_FRONT = R_ARCH + .70 / S      # owner 2026-12-27: front wheel opening 0.45 mm wider all round (air round the steered tyre); the lip keeps its distance from the centre line
-Y_LIP = 20.80 / 24.40            # the bevel behind the front arch lip starts here
+R_SWEEP = R_ARCH + .70 / S      # inside the wing: air round the steered tyre at full bump
+# Owner 2026-12-29: with the round tyre shoulders the front opening closes in on the wheel, like the rear one: radius 9.50 mm at the lip (was 9.83; rear 9.13).
+# The bevel behind it follows the swept tyre (steer +-25, bump 0.6, track +0.5 a side): a thin lip outside, room inside.
+R_FRONT, Y_LIP, BEVEL = 9.50 / 24.40, 20.40 / 24.40, .72
 crv = lambda *p: PchipInterpolator(*np.array(p, float).T, extrapolate=True)
 
 
@@ -311,30 +313,30 @@ def logo(W=None, C=None, bar=None, gap=None):
     return {"v": big(sg.Polygon(tr(_V)).difference(volt.buffer(gap))), "volt": volt, "blue": big(sw(tuple([(x + 26, y - 14) for x, y in q] for q in _BLUE)).difference(volt.buffer(gap)).buffer(-.15 / S).buffer(.15 / S, 12))}
 
 
-# Rear emblem (owner 2026-12-24: "it sits badly, and make it a size that is clear in 3D printing"): on the flat face between the tail lamps, no longer over the
-# rounded edge of the boot lid. 8.1 x 5.4 mm, main stroke
-# 0.66 mm (was 0.42), gaps 0.42 mm, 0.6 mm proud. Only the outer swoosh runs down to 0.4 mm at its two tips. Thicker strokes would swallow the V.
-REAR_W, REAR_BAR, REAR_GAP = 6.0 / S, .50 / S, .44 / S      # 2026-12-29, the owner's picture: smaller emblem with the name under it
-REAR_H, REAR_C, REAR_UP, REAR_N = .60 / S, np.array([3.320, 0, .770]), np.array([0, 0, 1.]), np.array([1., 0, 0])
+# Name on the tail (owner 2026-12-29: "the emblem and the name will not come out well in real print; leave only the name VEXAR, at a size and thickness that
+# print clear and perfect"). Letters 3.8 mm high, every stroke 0.7 to 0.8 mm, every gap at least 0.7 mm, 0.55 mm proud (0.8 hid the gaps when seen from the side), on the line of the lamps.
+REAR_H, REAR_C, REAR_UP, REAR_N = .55 / S, np.array([3.320, 0, .770]), np.array([0, 0, 1.]), np.array([1., 0, 0])
 
 
 def rear_art():
     """(y, up) polygons, mirrored against the front one: seen from behind y runs to the right."""
-    from shapely.affinity import affine_transform
-    return unary_union([affine_transform(unary_union([g.buffer(.05 / S, 12) for g in logo(REAR_W, (0, .021), REAR_BAR, REAR_GAP).values()]), [-1, 0, 0, 1, 0, 0]), word_art()])
+    return word_art()
 
 
-WORD_Z, WORD_H, WORD_LW, WORD_BAR = .653 - .770, 1.62 / S, 1.72 / S, .36 / S      # name plate: centre under the emblem, letter height and width, stroke
+WORD_Z, WORD_H, WORD_LW, WORD_BAR, WORD_GAP = 17.0 / S - .770, 3.80 / S, 2.58 / S, .78 / S, .74 / S      # centre, letter height and width, stroke, space between letters
 
 
 def word_art():
     """VEXAR in the slant of the brand wordmark, drawn as even strokes so that every one of them prints."""
-    b = WORD_BAR; h, w = WORD_H - b, WORD_LW - b; T = {"V": [[(0, h), (w * .5, 0), (w, h)]], "E": [[(w, h), (0, h), (0, 0), (w, 0)], [(0, h / 2), (w * .9, h / 2)]], "X": [[(0, 0), (w, h)], [(0, h), (w, 0)]],
-         "A": [[(0, 0), (w * .5, h), (w, 0)]], "R": [[(0, 0), (0, h), (w * .82, h), (w, h * .82), (w, h * .60), (w * .82, h * .42), (0, h * .42)], [(w * .50, h * .42), (w, 0)]]}
-    out = []; step = WORD_LW + .42 / S
-    for i, c in enumerate("VEXAR"):
-        g = unary_union([sg.LineString(q).buffer(b / 2, cap_style=2, join_style=2) for q in T[c]]).intersection(sg.box(-1, -b / 2, 1, h + b / 2)); out.append(shapely.transform(g, lambda q, i=i: np.c_[q[:, 0] + (i - 2) * step - w / 2 + (q[:, 1] - h / 2) * .20, q[:, 1] - h / 2 + WORD_Z]))
-    return unary_union(out)
+    b = WORD_BAR; h, w = WORD_H - b, WORD_LW - b; T = {"V": [[(-b * w * .5 / h, h + b), (w * .5, 0), (w + b * w * .5 / h, h + b)]], "E": [[(w, h), (0, h), (0, 0), (w, 0)], [(0, h / 2), (w * .9, h / 2)]], "X": [[(-b * w / h, -b), (w + b * w / h, h + b)], [(-b * w / h, h + b), (w + b * w / h, -b)]],
+         "A": [[(-b * w * .5 / h, -b), (w * .5, h), (w + b * w * .5 / h, -b)]], "R": [[(0, -b), (0, h), (w * .82, h), (w, h * .82), (w, h * .60), (w * .82, h * .42), (0, h * .42)], [(w * .42, h * .42 + b * .2), (w * 1.0 + b * w * .55 / h, -b)]]}
+    out = []
+    for c in "VEXAR":
+        g = unary_union([sg.LineString(q).buffer(b / 2, cap_style=2, join_style=2) for q in T[c]]).intersection(sg.box(-1, -b / 2, 1, h + b / 2))
+        g = shapely.transform(g, lambda q: np.c_[q[:, 0] + (q[:, 1] - h / 2) * .20, q[:, 1] - h / 2 + WORD_Z])
+        while out and g.distance(out[-1]) < WORD_GAP or out and g.bounds[0] < out[-1].bounds[0]: g = shapely.transform(g, lambda q: q + [.02 / S, 0])      # even space between neighbours, measured, so that it prints
+        out.append(g)
+    g = unary_union(out); return shapely.transform(g, lambda q: q - [(g.bounds[0] + g.bounds[2]) / 2, 0])
 
 
 def rear_prism():
@@ -383,7 +385,7 @@ def outer(ax):
         s = unary_union([sg.Point(cx, AZ_M).buffer(ra, 64), sg.box(cx - ra, -.1, cx + ra, AZ_M)])
         arch += [prism(s, "xz", .50, 1.0), prism(s, "xz", -1.0, -.50)]
     for k in (1, -1):                                          # hidden bevel behind the front arch lip: room for the steered tyre at full bump, the lip itself stays
-        t = trimesh.creation.revolve([(0, .76), (R_FRONT + .0055 + (Y_LIP - .76) * .54, .76), (R_FRONT, Y_LIP), (0, Y_LIP)], sections=128); v = t.vertices.copy(); t.vertices = np.c_[v[:, 0], k * v[:, 2], AZ_M + v[:, 1]]; t.fix_normals(); arch.append(man(t))
+        t = trimesh.creation.revolve([(0, .76), (R_FRONT + (Y_LIP - .76) * BEVEL, .76), (R_FRONT, Y_LIP), (0, Y_LIP)], sections=128); v = t.vertices.copy(); t.vertices = np.c_[v[:, 0], k * v[:, 2], AZ_M + v[:, 1]]; t.fix_normals(); arch.append(man(t))
     body = body - m3.Manifold.batch_boolean(arch, m3.OpType.Add)
     inner, cut = {}, {}
     for n, pl, sh, rg, d in CUTS:
@@ -473,7 +475,7 @@ def _items():
 def fend_ramps(Gi, ax):
     """The ramps: from depth d down to a level underside FEND_T below their lowest edge. d grows with the distance from the edge the ramp starts from."""
     out = m3.Manifold(); both = lambda s_: prism(s_, "xz", .44, 1.0) + prism(s_, "xz", -1.0, -.44)      # inside the box the fields are sampled in, or its closing face leaves a film
-    arch = both(sg.Point(0, AZ_M).buffer(R_FRONT + .012, 96).union(sg.box(-.42, .30, -.13, .686)).union(sg.box(.13, .30, .335, .686)))      # nothing may hang into the arch opening or reach the steered tyre at full bump
+    arch = both(sg.Point(0, AZ_M).buffer(R_SWEEP + .012, 96).union(sg.box(-.42, .30, -.13, .686)).union(sg.box(.13, .30, .335, .686)))      # nothing may hang into the arch opening or reach the steered tyre at full bump
     def dist(edge, side, U, V):      # signed distance to the edge, prolonged at both ends, positive on the side of the point `side`: no kink at the edge itself
         e = np.asarray(edge, float); t0, t1 = e[0] - e[1], e[-1] - e[-2]; e = np.r_[[e[0] + t0 / np.hypot(*t0) * 3], e, [e[-1] + t1 / np.hypot(*t1) * 3]]; L_ = sg.LineString(e)
         sidepoly = [h for h in shapely.ops.split(sg.box(-9, -9, 9, 9).intersection(L_.envelope.buffer(2)), L_).geoms]; h = max(sidepoly, key=lambda h: h.contains(sg.Point(side))); pt = shapely.points(U.ravel(), V.ravel())
@@ -525,7 +527,7 @@ def classify(c):
     m = shapely.contains_xy(si_slot().buffer(.0004), *uv["xz"].T) & (np.abs(c[:, 1]) > .55); g[m] = 3
     m = shapely.contains_xy(lou_zone(1 / LOU_N, 1).buffer(.001), *uv["xy"].T) & (c[:, 2] > .88) & (c[:, 0] > 2.1); g[m] = 6      # the first slat runs flush out of the roof and keeps its paint
     d = c - REAR_C; uv2 = np.c_[c[:, 1], d @ REAR_UP]; n_ = np.abs(d @ REAR_N) < .08; art = rear_art()
-    m = n_ & shapely.contains_xy(art, *uv2.T); g[m] = 5
+    m = n_ & shapely.contains_xy(art.buffer(.0015), *uv2.T); m[m] = skin(c[m, 0], np.abs(c[m, 1]), c[m, 2]) > .0015; g[m] = 5      # the letters with their sides
     m = shapely.contains_xy(GILLS_ALL.buffer(.004), *uv["xz"].T) & (np.abs(c[:, 1]) > .30); m[m] = skin(c[m, 0], np.abs(c[m, 1]), c[m, 2]) < -.003; g[m] = 6      # the ramps of the gills lie under the skin: one colour, no scraps of the livery
     g[g == 4] = 0      # grooves take the body colour
     return g

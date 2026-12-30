@@ -11,11 +11,11 @@ Owner: "I want the shell to look exactly like this, only without Subaru's symbol
 | Size (2026-12-28) | 105.2 x 43.5 x 29.3 mm (44.0 over the rear wheel nuts), top at z 32.7 |
 | Scale | 1:41 (24.4 mm per metre), so the body meets the chassis' wheelbase (61.5) undistorted |
 | Rear lamp holes (owner, 2026-12-29) | 0.8 mm lower, in the middle of the panel between the tail line and the bumper edge; the lamp carrier and its LEDs went with them |
-| Mass | 10.1 g PA12 (calculated) |
+| Mass | 10.2 g PA12 (calculated) |
 | Wall | p5 1.00, median 1.34 mm (v4.5, JLC MJF rule 1.0) |
 | Colour | plain white; no grooves or painted lines on the curves. Multi-colour prints in ASA: `PRINT_COLOUR.md` |
 | Curves (owner, 2026-12-29) | bonnet step, shoulder over the wheels, tuck and wing crease 0.2 to 0.4 mm sharper, as shape only, so a one-colour shell reads well (`FORM` in `shell_wr1.py`, `FORM=0` = before). Arch lips and width did not move |
-| Emblem | Apex V 6.0 mm wide with VEXAR under it (10.3 mm wide, letters 1.6 mm high, strokes 0.36) on the flat face between the tail lamps, 0.6 mm proud, one relief (owner, 2026-12-29). None in front any more |
+| Name on the tail | VEXAR alone, no emblem (owner, 2026-12-29): 16.5 mm wide, letters 3.8 mm high, strokes 0.7 to 0.8, gaps 0.7, 0.55 mm proud, on the line of the lamps |
 
 - **Proportion fix (owner, 2026-12-28: "something is not proportional, something in the bonnet", plus a violet line on the side view).** Our side, front and plan pictures were laid over the owner's six-view picture, wheel centres on wheel centres. What was wrong, and the fix:
   - tyres too small for 1:41 (15.0 where about 16 is right) and arches 0.43 mm above the axle. Now 16 mm tyres, arches centred on the axle. Road at z -0.5; plate, axles and camera did not move;
@@ -36,7 +36,9 @@ Owner: "I want the shell to look exactly like this, only without Subaru's symbol
   - shoulder line (owner's red line): `SHOULDER` runs from the lamp over the front arch and along the door in one calm rise. No hump at the mirror;
   - Not copied: headlamps, bumper blades and exhaust are not modelled.
 - **Side intakes, both sides:** the door skin rolls inwards to a tall leaning slot, a frame flush with the body behind it, one blade. Open right through: air to the motor on the right, to the electronics on the left. The cooling effect is not measured (`side_intake()`, `si_solids()`).
-- **Wheels on the zero line (owner, 2026-12-24):** the tyre's outer face is level with the arch lip at the top of the arch, front (21.03 mm from the centre line) and rear (21.69). `TRACK_F` 36.56, `TRACK_R` 37.88. The lip keeps its natural curve, so the tyre is up to 0.15 mm proud of it, or behind it, elsewhere. A hidden bevel behind the front lip gives the steered tyre room at full bump.
+- **Wheels a little proud of the arches (owner, 2026-12-29):** each wheel stands 0.5 mm further out than the zero line below: `TRACK_F` 37.56, `TRACK_R` 38.88, tyre faces at 21.53 and 22.19 mm, 44.4 mm over the tyres. The body did not get wider. Steering scrub 4.9 -> 5.4 mm: the servo works about 10 % harder than before (calculated, **not tested**).
+- **Front arch closer to the tyre (owner, 2026-12-29):** opening radius 9.83 -> 9.50 mm (rear 9.13). The round tyre shoulders allow it; at full lock and full bump 0.33 mm are left (rule 0.3). With the wheels on the zero line it could have been the rear's 9.13; standing 0.5 proud costs the rest.
+- Until 2026-12-29: **Wheels on the zero line (owner, 2026-12-24):** the tyre's outer face is level with the arch lip at the top of the arch, front (21.03 mm from the centre line) and rear (21.69). `TRACK_F` 36.56, `TRACK_R` 37.88. The lip keeps its natural curve, so the tyre is up to 0.15 mm proud of it, or behind it, elsewhere. A hidden bevel behind the front lip gives the steered tyre room at full bump.
 - **Chassis changes for it:** front track 33 -> 36.56 mm, rear 37 -> 37.88, left shoulder of the cockpit cover leans in, 15-spoke rims, thin M1.6 hexagon wheel nuts. The camera did not move. The wider front track raises the steering scrub from 3.1 to 4.9 mm: the servo works about 57 % harder than at 33 mm and 19 % harder than at 35 (calculated in proportion to scrub, **not tested**). If the steering feels slow on the first car, bring the front track in first.
 - **Colours are pictures only:** metallic blue body, white rims, dark bonnet panel, scoops, wing, mirrors and splitter (`render/studio_wr1.py`, `LOOK=blue|white`). The printed part is one plain colour; the dark parts need paint or film. The earlier team and signature pictures (`wr1_team_hero.jpg`, `wr1_signature_hero.jpg`) show the shell before this redesign.
 - **Legal hold:** this is a real car's design. Removing the badges does not clear it. Not to be sold or published until the attorney clears it or a licence exists.
@@ -101,7 +103,7 @@ Owner, 2026-12-19: "if you change the shell, make it a shape that does not infri
 |---|---|---|
 | L / W / top | 102.4 / 46.0 / 33.9 | — |
 | Watertight | yes | no |
-| Mass (PA12) | 10.1 g (≤ 12 g race limit) | — |
+| Mass (PA12) | 10.2 g (≤ 12 g race limit) | — |
 | Wall p5 / p50 / p95 | 1.02 / 1.20 / 2.16 | thin spots |
 | Magnets F / R | 16.7 / 23.8 (in stud range) | 16.8 / 22.4 |
 | Tightest part clearance | 0.65 (cockpit module) | 0.33 |
