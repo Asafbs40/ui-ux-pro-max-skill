@@ -62,3 +62,7 @@ Five screens (drive, home, live, quali, win), Hebrew and English, demo data. `no
 ## app/: the working prototype (2026-12-26)
 
 The showcase design as an app you can drive: see `APP_SPEC.md` (what each screen does) and `app/README.md` (build and tests).
+
+## Home page pictures (owner, 2027-01-01)
+
+The owner's three pictures (eight cars, open car, hangar) stand edge to edge right under the opening film: `HomeShow` in `src/components/home-parts.tsx`, files `public/img/show-*.webp`. Lovable commit `e36990b`, on top of `7c250d9`. All three are marked "Concept picture"; the captions say that sponsor names are examples, that the real car differs in details, and that a heat has 6 cars. Replace them when photos of the real car and hangar exist.
