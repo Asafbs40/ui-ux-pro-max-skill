@@ -687,25 +687,31 @@ def kingpin_bushes(eyes=False):
 
 
 AXLE_IN = 0.9                    # front axle starts this far outboard of the kingpin
-BOSS_END = 0.2 + 1.4             # boss face = wheel plane - this (a 0.2 cone on the knuckle, then the inner bearing at -1.4)
+# v4.8 (owner 2027-01-01): "no bearings in the wheels, front and rear fixed the same way". Every wheel sits on a turning Ø2 axle between two M2 thin nuts;
+# the inner nut is also the hex that drives it. The ball bearing stands in the car, BRG_OUT inside the wheel plane, front and rear alike.
+BRG_OUT, CUP_D_BRG = 1.18, 7.2   # wheel plane -> outer face of the bearing and its housing; housing Ø (1.1 wall round Ø5)
+FBRG_W = 1.5                     # front: one 682 in the knuckle; the axle's inner end runs in the knuckle's own Ø2.02 bore (the kingpin leaves no room for a second bearing)
 
 
 def knuckle(side, steer=0.0):
-    """v4.5 MJF PA12 knuckle, walls >= 1.0: bore for the stock brass tube, Ø4 boss that holds the Ø2 axle over 2.3 mm, Ackermann arm."""
-    s = side
-    k = box(-2.2, 1.9, s * KP_Y - 1.9, s * KP_Y + 1.9, KN_Z[0], KN_Z[1])
-    yb = s * (TRACK_F / 2 - BOSS_END)
-    tip = cyl_y(4.0, *sorted((s * (KP_Y + 0.8), yb + s * 0.2)), 0.0, AZ)                       # v4.5: the last 0.4 is a cone: the Ø3.2 face touches the bearing's inner race only (no shim washers)
-    k = k.union(tip.faces(">Y" if s > 0 else "<Y").chamfer(0.4))
+    """MJF PA12 knuckle, walls >= 1.0: bore for the stock brass tube, a cup that holds one 682, an Ø2.02 bore behind it that guides the turning axle, Ackermann arm."""
+    s = side; yb = s * (TRACK_F / 2 - BRG_OUT); ys = yb - s * FBRG_W; Y = lambda a, b: sorted((a, b))
+    k = box(-2.2, 2.05, s * KP_Y - 1.9, s * KP_Y + 1.9, KN_Z[0], KN_Z[1])
+    k = k.union(box(-2.2, 2.2, *Y(s * (KP_Y + 1.0), ys), KN_Z[0], KN_Z[1]))
+    cup = cyl_y(CUP_D_BRG, *Y(s * (KP_Y + 1.95), yb), 0.0, AZ)
+    cup = cup.cut(box(-9, 9, *Y(s * KP_Y, ys), KN_Z[1], 20))                         # under the bridge eye at full bump
+    k = k.union(cup)
     az = ARM_Z + ARM_X * math.tan(math.radians(CASTER))
     arm = rod((0.0, s * KP_Y, az), (ARM_X, s * ARM_Y, az), 2.2)
     arm = arm.union(cyl_z(3.4, az - 0.8, az + 0.6, ARM_X, s * ARM_Y))
     k = k.union(arm.intersect(box(-2, ARM_X + 2, -30, 30, KN_Z[0], az + 0.6)))
     flat = box(-4, ARM_X + 4, s * KP_Y - 12, s * KP_Y + 12, KN_Z[0], 30).rotate(
         (0, s * KP_Y, KP_PIVOT_Z), (0, s * KP_Y + 1, KP_PIVOT_Z), -CASTER)
+    flat = flat.union(box(-9, 9, *Y(s * (KP_Y + 1.95), s * 30), 0, 30))                          # the flat underside is for the plate's kingpin tab only
     k = k.intersect(flat)
     k = k.cut(cyl_z(TUBE[0], 0, 20, 0.0, s * KP_Y)).cut(cyl_z(2 * SEAT_R, SEAT_Z, 20, 0.0, s * KP_Y))
-    k = k.cut(cyl_y(2.0, *sorted((s * KP_Y, yb + s * 2)), 0.0, AZ))
+    k = k.cut(cyl_y(2.02, *Y(s * KP_Y, yb + s * 2), 0.0, AZ)).cut(cyl_y(5.0, *Y(ys, yb + s * 2), 0.0, AZ))
+    k = k.cut(cyl_y(3.8, *Y(ys - s * 0.2, yb), 0.0, AZ))                                         # only the outer race touches the floor
     k = k.cut(cyl_z(1.0, 0, 20, ARM_X, s * ARM_Y))                                   # tie-rod hole, drilled by hand (the print file has a solid eye)
     return caster(k.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer), s)
 
@@ -713,7 +719,7 @@ def knuckle(side, steer=0.0):
 def stub_axles(steer=0.0, sides=(1, -1)):
     out = []
     for s in sides:
-        th, ys = axle_end(s, TRACK_F, True, 0.0); a = cyl_y(2.0, *sorted((s * (KP_Y + AXLE_IN), ys)), 0.0, AZ).union(th)
+        th, ys = axle_end(s, TRACK_F, 0.0); a = cyl_y(2.0, *sorted((s * (KP_Y + AXLE_IN), ys)), 0.0, AZ).union(th)
         out.append(caster(a.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer), s))
     return union_all(out)
 
@@ -1324,7 +1330,7 @@ SHIM = 0.3                       # brass shim pocket under the can: sets the wor
 MOTOR_Y = -9.6                   # offset right; the cell lies left of it
 MOTOR_X1 = WB - 4.2              # can + boss end ahead of the 20T wheel
 MOTOR_X0 = MOTOR_X1 - 20.0       # 8520
-BRG_Y = (14.0, 16.5)             # MR52 seats, inside the wheels (track 37)
+BRG_Y = (TRACK_R / 2 - BRG_OUT - 2.5, TRACK_R / 2 - BRG_OUT)      # MR52 seats, inside the wheels; v4.8: as far out as the front ones, so all four wheels are one part
 REAR_LED_X = WB + REAR_OH
 REAR_LED_Z = TAIL_Z + 5.6        # v3.5: 11.6 (was 16.7), near the front LEDs' 10.7
 LAMP_R = [(11.1, 17.0, 1.0), (13.9, 17.0, -1.2), (16.7, 17.0, -2.2)] if _SHELL == "WR1" else [(11.6, REAR_LED_Z, 1.0)]      # v4.6: y, z, back of the LED behind REAR_LED_X (the shell curves forward at the corner)
@@ -1390,7 +1396,7 @@ def thrust_ball():
 
 
 def rear_axle():
-    (tl, yl), (tr, yr) = axle_end(1, TRACK_R, False, WB), axle_end(-1, TRACK_R, False, WB); a = cyl_y(2.0, yr, yl, WB, AZ).union(tl).union(tr)      # M2 thread both ends
+    (tl, yl), (tr, yr) = axle_end(1, TRACK_R, WB), axle_end(-1, TRACK_R, WB); a = cyl_y(2.0, yr, yl, WB, AZ).union(tl).union(tr)      # M2 thread both ends
     flat = box(WB - 2, WB + 2, MOTOR_Y - 2.5, MOTOR_Y + 1.5, AZ + 0.7, AZ + 2).rotate((WB, 0, AZ), (WB, 1, AZ), WHEEL_PHASE)
     return a.cut(flat)                                                                  # D-flat under the wheel
 
@@ -1400,15 +1406,14 @@ def bearings_rear():
                      for s in (1, -1))
 
 
-def rear_hubs():
-    """Stock brass M2 x 3 female-female hex standoffs (s 4.0), used as they come: screwed on the axle's
-    M2 thread with retaining compound (v4.5: was drilled Ø2.0). They drive the rims' hex bores."""
+def hub_nuts(front, steer=0.0, sides=(1, -1)):
+    """v4.8: the car's own M2 thin nut (s 4.0) on each axle, bonded with Loctite 638 0.1 off the bearing: it drives the rim's hex bore and is the
+    face the rim is clamped on. Front and rear alike. Was a brass standoff filed to length, rear only."""
     out = []
-    for s in (1, -1):
-        y0, y1 = sorted((s * (TRACK_R / 2 + HUB_END - HUB_L), s * (TRACK_R / 2 + HUB_END)))   # v3: into the rim's hex bore (was +0.6: never reached the rim)
-        hx = (cq.Workplane("XZ").polygon(6, 4.0 / math.cos(math.pi / 6)).extrude(-(y1 - y0))
-              .translate((WB, y0, AZ)))
-        out.append(hx.cut(cyl_y(2.0, -30, 30, WB, AZ)))
+    for s in sides:
+        yc = s * (TRACK_F if front else TRACK_R) / 2
+        n = wheel_nut(0.0 if front else WB, yc, s, y0=yc + s * (HUB_END - WNUT_M))
+        out.append(caster(n.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer), s) if front else n)
     return union_all(out)
 
 
@@ -1440,8 +1445,8 @@ def pod_housing():
     beam = box(WB + 1.9, WB + 3.9, -13.4, 13.4, zb0, MOTOR_Z + 1.4)
     cheeks = []
     for s in (1, -1):
-        ys = sorted((s * 12.9, s * BRG_Y[1]))                               # v2.9: bearing shoulder 0.45 -> 0.85
-        disc = cyl_y(7.2, *ys, WB, AZ)                                      # 0.9 wall round the MR52, inside the rim
+        ys = sorted((s * 12.9, s * 16.5))
+        disc = cyl_y(7.2, *sorted((s * 12.9, s * BRG_Y[1])), WB, AZ)                                      # 0.9 wall round the MR52, inside the rim
         web = box(WB, WB + 3.9, *ys, zb0, AZ + 2.2)
         cheeks.append(disc.union(web))
         ys2 = sorted((s * 8.0, s * 13.7))
@@ -1578,62 +1583,69 @@ def magnets_rear():
 WNUT_S, WNUT_M, WNUT_CH, WNUT_THREAD = 4.0, 1.2, 0.2, 2.0      # v4.5: M2 thin hexagon (DIN 439 / GB 6172), was M1.6: no turned step on the axle, the M2 thread is cut by hand with a die
 NUT_TIP = 0.15                   # the axle end shows this much past the nut: full thread engagement, 1.0 mm = 2.9 turns
 NUT_POCKET = 5.0                 # clear of the nut's corners (4.62)
-HUB_L, HUB_END = 2.3, -0.04      # v4.5: stock 3.0 brass standoff filed to 2.3, so the rim keeps a 1.5 clamp web under the nut (was 0.8); it starts 0.1 off the bearing
+HUB_END = 0.12                   # v4.8: outer face of the inner nut: bearing (-1.18), 0.1 air, nut 1.2; then the rim's 1.5 clamp web, then the outer nut
 
 
-def nut_seat(yc, side, front):
-    """Wheel-centre plane offset of the nut's clamping face."""
-    return yc + side * (1.6 if front else HUB_END + 1.5)     # front: on the bearing's inner race; rear: on the rim's 1.5 clamp web over the hex bore
+def nut_seat(yc, side):
+    """Wheel-centre plane offset of the outer nut's clamping face: on the rim's 1.5 web. The same on all four wheels."""
+    return yc + side * (HUB_END + 1.5)
 
 
-def wheel_nut(x, yc, side, front):
-    y0 = nut_seat(yc, side, front); r, c = WNUT_S / 2 / math.cos(math.pi / 6), WNUT_CH
+def wheel_nut(x, yc, side, y0=None):
+    y0 = nut_seat(yc, side) if y0 is None else y0; r, c = WNUT_S / 2 / math.cos(math.pi / 6), WNUT_CH
     n = cq.Workplane("XZ").polygon(6, 2 * r).extrude(-WNUT_M)                                  # along +y from 0
     cone = cq.Workplane("XY").polyline([(0, 0), (WNUT_S / 2 - .1, 0), (r + .05, c + .05), (r + .05, WNUT_M - c - .05), (WNUT_S / 2 - .1, WNUT_M), (0, WNUT_M)]).close().revolve(360, (0, 0, 0), (0, 1, 0))
     n = n.intersect(cone).cut(cq.Workplane("XZ").circle(WNUT_THREAD / 2 - .02).extrude(-WNUT_M))
     return n.translate((x, y0 if side > 0 else y0 - WNUT_M, AZ))
 
 
-def axle_end(s, track, front, x):
-    """The Ø2 axle's outer end: M2 thread from 0.1 under the nut's clamping face."""
-    y = nut_seat(s * track / 2, s, front)
-    return cyl_y(WNUT_THREAD - .06, *sorted((y - s * 0.3, y + s * (WNUT_M + NUT_TIP))), x, AZ), y - s * 0.1
+def axle_end(s, track, x):
+    """The Ø2 axle's outer end: M2 thread from just outside the bearing to past the outer nut."""
+    yc = s * track / 2
+    return cyl_y(WNUT_THREAD - .06, *sorted((yc - s * (BRG_OUT + .1), nut_seat(yc, s) + s * (WNUT_M + NUT_TIP))), x, AZ), yc - s * (BRG_OUT - .05)
 
 
-# v4.5 (owner 2026-12-27): SLM aluminium 6061 rims with the original WR-1 face, 15 slim spokes. JLC3DP asks 1.5 mm walls in this
-# alloy, so the body behind the face is one solid ring (nothing of the chassis sits in there) and the spoke windows are 1.0 deep
-# pockets, painted black. Every load-bearing wall is >= 1.5; the spokes and the outer lip are raised detail on solid metal.
-RIM_FACE, RIM_LIP, RIM_POCKET = 2.15, 2.75, 1.0      # from the wheel centre plane: spoke face, lip edge (flush with the tyre), window depth
-RIM_BACK, RIM_BACK_IN = -2.30, -1.90                 # outer ring / centre: a 0.4 step keeps the centre clear of the rear bearing housing
+# v4.8 (owner 2027-01-01, from a picture of a white rally wheel): a five-arm star inside a ring of twenty small windows, white, with the nut in brand blue.
+# Our own drawing: no maker's name, badge or lettering, a centre nut in place of wheel bolts. One rim for all four corners, no bearing in it.
+# SLM aluminium 6061 at JLC3DP asks 1.5 walls, so the windows are pockets painted black on a solid 1.5 disc; star, ribs and outer lip are raised detail on it.
+RIM_FACE, RIM_LIP, RIM_POCKET = 2.15, 2.75, 1.5      # from the wheel centre plane: star face, lip edge (flush with the tyre), window depth
+RIM_BACK, RIM_BACK_IN, RIM_WALL = -2.30, -0.85, 1.5  # outer ring / centre disc (the bearing housing stands in the hollow, 0.33 off it) / ring wall
+STAR_N, RING_N = 5, 20
 
 
-# Owner 2026-12-28: "a wheel people know from rallying, that can be 3D printed; white, with the locking nut in brand blue". Our own drawing of the classic white
-# rally wheel: a flat disc in the middle and twelve broad flat blades that fan out to the rim, short windows between them. Blades 0.85 at the disc, 1.6 at the rim.
-RIM_K = v1.P["rim_d"] / 12      # the face grows with the rim
-RIM_N, RIM_WIN = 12, tuple(q * RIM_K for q in (3.40, 5.15, .92, 1.10))         # blades; window from, to (radius), width at the disc, width at the rim
+def rim_windows(R, inset=0.0):
+    """The windows as shapely polygons for a rim of radius R: five between the arms, twenty in the ring."""
+    from shapely.geometry import Point, Polygon
+    k = (R - 2.95) / 3.65                                                                           # 1 on the 13.2 rim, less on the rim for a bought tyre
+    a0, a1, b0, b1, wa0, wa1, rib = 2.95, 2.95 + 1.80 * k, 2.95 + 2.25 * k, 2.95 + 2.98 * k, 2.15, 1.45, 0.34 + .26 * k
+    ann = lambda p, q: Point(0, 0).buffer(q, 64).difference(Point(0, 0).buffer(p, 64))
+    rot = lambda pts, a: [(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)) for x, y in pts]
+    star, ring = ann(a0, a1), ann(b0, b1)
+    for i in range(STAR_N): star = star.difference(Polygon(rot([(0, -wa0 / 2 - .2), (a1 + 1, -wa1 / 2), (a1 + 1, wa1 / 2), (0, wa0 / 2 + .2)], math.radians(90 + i * 360 / STAR_N))))
+    for i in range(RING_N): ring = ring.difference(Polygon(rot([(0, -rib / 2), (b1 + 1, -rib / 2), (b1 + 1, rib / 2), (0, rib / 2)], math.radians(90 + (i + .5) * 360 / RING_N))))
+    soft = lambda g, q: [u.buffer(-q - inset, 8).buffer(q, 8).simplify(.008) for u in g.geoms]
+    return soft(star, .22) + soft(ring, .14)
 
 
-def rim_pockets(x, yc, side, a, b, inset=0.0):
-    ya, yb = sorted((yc + side * a, yc + side * b)); r0, r1, w0, w1 = RIM_WIN; r0 += inset; r1 -= inset; w0, w1 = w0 / 2 - inset, w1 / 2 - inset
-    w = (cq.Workplane("XZ").polyline([(-w0, r0), (w0, r0), (w1, r1), (-w1, r1)]).close().extrude(-(yb - ya)).edges("|Y").fillet(.28))
-    return union_all(w.rotate((0, 0, 0), (0, 1, 0), i * 360 / RIM_N).translate((x, ya, AZ)) for i in range(RIM_N))
+def rim_pockets(x, yc, side, a, b, inset=0.0, R=None):
+    ya, yb = sorted((yc + side * a, yc + side * b)); out = []
+    for g in rim_windows(R or v1.P["rim_d"] / 2, inset):
+        out.append(cq.Workplane("XZ").polyline([(float(p), float(q)) for p, q in list(g.exterior.coords)[:-1]]).close().extrude(-(yb - ya)).translate((x, ya, AZ)))
+    return union_all(out)
 
 
-def rim(x, yc, side, front, face=True):
-    """One rim. face=False leaves the raised face detail out: the solid that dfam_check.py measures against the 1.5 wall rule."""
-    Y = lambda a, b: sorted((yc + side * a, yc + side * b))
-    rd = v1.P["rim_d"]
-    r = cyl_y(rd, *Y(RIM_BACK if face else RIM_BACK_IN, RIM_LIP if face else RIM_FACE - RIM_POCKET), x, AZ).cut(cyl_y(rd - 1.8, *Y(-4, RIM_BACK_IN), x, AZ))
+def rim(x, yc, side, face=True, rd=None, back=None, lip=None):
+    """One rim, the same on all four corners. face=False leaves the raised face detail out: the solid that dfam_check.py measures against the 1.5 wall rule."""
+    Y = lambda a, b: sorted((yc + side * a, yc + side * b)); rd = rd or v1.P["rim_d"]; back = RIM_BACK if back is None else back; lip = RIM_LIP if lip is None else lip
+    r = cyl_y(rd, *Y(back, lip if face else RIM_FACE - RIM_POCKET), x, AZ).cut(cyl_y(rd - 2 * RIM_WALL, *Y(-5, RIM_BACK_IN), x, AZ))
     if face:
-        r = r.cut(cyl_y(rd - 1.0, *Y(RIM_FACE, 4), x, AZ)).cut(rim_pockets(x, yc, side, RIM_FACE - RIM_POCKET, RIM_FACE + 0.5))
-        r = r.cut(cyl_y(NUT_POCKET, *Y(nut_seat(0, 1, front), 4), x, AZ))
-    elif not front:
-        r = r.union(cyl_y(6.3, *Y(0.5, nut_seat(0, 1, front)), x, AZ))              # the solid centre the nut clamps on
-    if front:
-        return r.cut(cyl_y(5.0, *Y(-4, 4), x, AZ))                                  # both MR52 bearings
-    hx = cq.Workplane("XZ").polygon(6, 4.05 / math.cos(math.pi / 6)).extrude(-(HUB_END + 4.0))      # hex bore on the brass hub (s 4.0 + 0.05)
+        r = r.cut(cyl_y(rd - 0.9, *Y(RIM_FACE, 5), x, AZ)).cut(rim_pockets(x, yc, side, RIM_FACE - RIM_POCKET, RIM_FACE + 0.9, R=rd / 2))
+        r = r.cut(cyl_y(NUT_POCKET, *Y(nut_seat(0, 1), 5), x, AZ))
+    else:
+        r = r.union(cyl_y(6.3, *Y(0.0, nut_seat(0, 1)), x, AZ))                     # the solid centre the nut clamps on
+    hx = cq.Workplane("XZ").polygon(6, 4.05 / math.cos(math.pi / 6)).extrude(-(HUB_END + 4.0))      # hex bore on the inner nut (s 4.0 + 0.05)
     hx = hx.translate((x, yc - 4.0 if side > 0 else yc - HUB_END, AZ))
-    return r.cut(hx).cut(cyl_y(2.1, *Y(-4, 4), x, AZ))
+    return r.cut(hx).cut(cyl_y(2.1, *Y(-5, 5), x, AZ))
 
 
 # Owner 2026-12-29: "the tyres are too square" and no VEXAR on them. Round shoulders (a quarter ellipse from the tread into the sidewall), a plain sidewall, and a V tread
@@ -1656,14 +1668,14 @@ def tyre(x, yc):
 
 
 def wheels(steer=0.0):
-    """Reuse the v1 rally wheel; front rims get Ø5 MR52 seats (bearing in the wheel)."""
+    """Four times the same wheel; the front pair turns with the knuckle."""
     out = []
     for side, s in ((1, "L"), (-1, "R")):
         for pos, x, tr in (("front", 0.0, TRACK_F), ("rear", WB, TRACK_R)):
             yc = side * tr / 2
             t = tyre(x, yc)
-            c = wheel_nut(x, yc, side, pos == "front")
-            r = rim(x, yc, side, pos == "front")
+            c = wheel_nut(x, yc, side)
+            r = rim(x, yc, side)
             k = rim_pockets(x, yc, side, RIM_FACE - RIM_POCKET, RIM_FACE - RIM_POCKET + 0.02, 0.03)
             if pos == "front":
                 if steer:
@@ -1675,18 +1687,16 @@ def wheels(steer=0.0):
 
 
 def bearings_front(steer=0.0, sides=(1, -1)):
+    """One 682 (2x5x1.5) a side, in the knuckle's cup."""
     out = []
     for s in sides:
-        yc = s * TRACK_F / 2
-        for yy in (yc - s * 0.65, yc + s * 0.85):                     # v4.5: touching, clamped as one pack
-            b = cyl_y(5.0, yy - 0.75, yy + 0.75, 0.0, AZ).cut(cyl_y(2.0, -30, 30, 0.0, AZ))
-            b = b.cut(cyl_y(4.3, yy - 1, yy + 1, 0.0, AZ).cut(cyl_y(4.0, yy - 2, yy + 2, 0.0, AZ)).cut(
-                cyl_y(4.3, yy - 0.7, yy + 0.7, 0.0, AZ)))                         # shield seam
-            out.append(caster(b.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer), s))
+        yy = s * (TRACK_F / 2 - BRG_OUT - FBRG_W / 2)
+        b = cyl_y(5.0, yy - FBRG_W / 2, yy + FBRG_W / 2, 0.0, AZ).cut(cyl_y(2.0, -30, 30, 0.0, AZ))
+        b = b.cut(cyl_y(4.3, yy - 1, yy + 1, 0.0, AZ).cut(cyl_y(4.0, yy - 2, yy + 2, 0.0, AZ)).cut(cyl_y(4.3, yy - 0.7, yy + 0.7, 0.0, AZ)))      # shield seam
+        out.append(caster(b.rotate((0, s * KP_Y, 0), (0, s * KP_Y, 1), steer), s))
     return union_all(out)
 
 
-# ---------------------------------------------------------------- reference body (V2.stl from Asaf)
 BODY_STL = os.environ.get("VEXAR_BODY_STL", os.path.join(os.path.dirname(__file__), "ref", "WR1.stl"))   # default WR-1 since 2026-12-24. v3.8 (2026-12-22): GX-1 = the GT-R V2 made printable (shell_gx1.py) and moved away from the GT-R design cues; the original V2.stl stays as the reference
 
 
@@ -1875,12 +1885,12 @@ def build(with_body=True, steer=0.0):
         ("bridge_bushes", kingpin_bushes(True), BRASS, "stock brass tube 1.5x1.0, 2 pieces in the bridge eyes"),
         ("springs_front", springs_front(), "#d0d3d6", "2x stock Lee CID010ZL03S stainless springs (OD 1.30, wire 0.10), trimmed to 6 coils"),
         ("bump_orings", bump_orings(), "#0b0b0c", "2x stock NBR O-ring 1.5 x 0.5 bonded under the bridge arms: progressive bump stop, last 0.2 mm"),
-        ("knuckle_L", knuckle(1, steer), PA12, "MJF PA12 knuckle (JLC3DP), walls 1.0, brass tube bush, front axle bonded"),
-        ("knuckle_R", knuckle(-1, steer), PA12, "MJF PA12 knuckle (JLC3DP), walls 1.0, brass tube bush, front axle bonded"),
-        ("stub_axle_L", stub_axles(steer, (1,)), TITAN, "stock ground steel shaft 2 mm, cut, M2 thread cut by hand with a die, bonded in the knuckle"),
-        ("stub_axle_R", stub_axles(steer, (-1,)), TITAN, "stock ground steel shaft 2 mm, cut, M2 thread cut by hand with a die, bonded in the knuckle"),
-        ("bearings_front_L", bearings_front(steer, (1,)), "#e6e6e6", "2x 682 (2x5x1.5) in the wheel"),
-        ("bearings_front_R", bearings_front(steer, (-1,)), "#e6e6e6", "2x 682 (2x5x1.5) in the wheel"),
+        ("knuckle_L", knuckle(1, steer), PA12, "MJF PA12 knuckle (JLC3DP), walls 1.0, brass tube bush, cup for one 682"),
+        ("knuckle_R", knuckle(-1, steer), PA12, "MJF PA12 knuckle (JLC3DP), walls 1.0, brass tube bush, cup for one 682"),
+        ("stub_axle_L", stub_axles(steer, (1,)), TITAN, "stock ground steel shaft 2 mm, cut, M2 thread cut by hand with a die; turns with the wheel, bonded in the 682"),
+        ("stub_axle_R", stub_axles(steer, (-1,)), TITAN, "stock ground steel shaft 2 mm, cut, M2 thread cut by hand with a die; turns with the wheel, bonded in the 682"),
+        ("bearings_front_L", bearings_front(steer, (1,)), "#e6e6e6", "682 (2x5x1.5) in the knuckle"),
+        ("bearings_front_R", bearings_front(steer, (-1,)), "#e6e6e6", "682 (2x5x1.5) in the knuckle"),
         ("servo", servo(), "#e9eae8", "AGFRC C1.5CLS PRO linear servo 21.4x15.2x6.0, 9 mm stroke (AliExpress): white nylon frame"),
         ("servo_board", servo_board(), "#2d2c5e", "the servo's own circuit board"),
         ("servo_metal", servo_metal(), "#c9ccd1", "the servo's screw housing, lead screw and coreless motor"),
@@ -1930,7 +1940,9 @@ def build(with_body=True, steer=0.0):
         ("thrust_ball", thrust_ball(), TITAN, "Ø1.5 G10 bearing ball (stock) behind the worm"),
         ("rear_axle", rear_axle(), TITAN, "stock ground steel shaft 2 mm, cut, flat filed, M2 thread cut by hand on both ends"),
         ("bearings_rear", bearings_rear(), "#e6e6e6", "2x MR52ZZ"),
-        ("rear_hubs", rear_hubs(), SILVER, "2x stock brass hex standoff M2x3 female-female, s4, screwed on the axle's thread, Loctite 638"),
+        ("hub_nuts_rear", hub_nuts(False), TITAN, "2x M2 thin hexagon nut (the car's one nut), bonded on the axle: drives the rim"),
+        ("hub_nuts_front_L", hub_nuts(True, steer, (1,)), TITAN, "M2 thin hexagon nut (the car's one nut), bonded on the axle: holds the rim"),
+        ("hub_nuts_front_R", hub_nuts(True, steer, (-1,)), TITAN, "M2 thin hexagon nut (the car's one nut), bonded on the axle: holds the rim"),
         ("leds_rear", leds_rear(), "#e0242b", f"{2 * len(LAMP_R)}x pre-wired 0603 red LEDs on micro litz wire (stock): tail + brake"),
         ("magnets_rear", magnets_rear(), "#9aa0a8", "2x Ø3x1.5 N52 magnets"),
         ("tail_badge", tail_badge(), "#111214", "decal sheet"),
@@ -1949,7 +1961,7 @@ def build(with_body=True, steer=0.0):
         parts.append((f"wire_{name}", solid, col, "wiring"))
     for name, solid in wheels(steer):
         col = {"rim": "#f1f2f2", "tyre": "#1b1c1e", "cap": SIGNAL_BLUE, "spokepaint": "#101113"}[name.split("_")[0]]
-        parts.append((name, solid, col, {"rim": "SLM aluminium 6061 rim (JLC3DP), white 12-blade rally face, body walls 1.5 and up", "tyre": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
+        parts.append((name, solid, col, {"rim": "SLM aluminium 6061 rim (JLC3DP), white five-arm rally face, the same part on all four corners, no bearing in it, walls 1.5 and up", "tyre": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
                                   "cap": "M2 thin hexagon nut DIN 439 / GB 6172, A2 (the car's one nut), 4.0 across flats, 1.2 thick",
                                   "spokepaint": "black paint in the spoke windows (not a printed part)"}[name.split("_")[0]]))
     if with_body:

@@ -41,7 +41,7 @@ c = math.radians(m.CASTER)
 g = lambda *k: [n for n in names if any(n.startswith(x) for x in k)]
 STEPS = [  # (what goes in, way out of the car, parts already there are kept in order)
  ("plate + skids + kingpins", g("chassis_plate", "skid", "kingpins"), None),
- ("bushes + knuckles + stub axles", g("kingpin_bushes", "knuckle", "stub_axle"), (math.sin(c), 0, math.cos(c))),
+ ("bushes + knuckles + bearings + axles + inner nuts", g("kingpin_bushes", "knuckle", "stub_axle", "bearings_front", "hub_nuts_front"), (math.sin(c), 0, math.cos(c))),
  ("springs, O-rings", g("springs_front", "bump_"), (math.sin(c), 0, math.cos(c))),
  ("servo + slider", [n for n in names if n.startswith("servo") and n != "servo_clamp"], UP),
  ("rack bar", ["rack_bar"], UP),

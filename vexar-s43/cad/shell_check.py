@@ -115,7 +115,7 @@ def gap(Q):
     return min(d.min(), 1.7) if d.min() > 1.5 else pq.on_surface(Q[np.argsort(d)[:40]])[1].min()      # far parts: the cloud (within 0.13 mm) is enough
 
 
-MOVES = ("tyre", "rim", "cap", "knuckle", "stub", "bearings_front", "tie_rods", "rack_bar", "servo_slider", "letters", "spokepaint")
+MOVES = ("tyre", "rim", "cap", "knuckle", "stub", "bearings_front", "hub_nuts_front", "tie_rods", "rack_bar", "servo_slider", "letters", "spokepaint")
 
 
 def scan(steer):

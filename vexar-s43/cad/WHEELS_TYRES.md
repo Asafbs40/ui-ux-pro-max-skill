@@ -4,6 +4,13 @@ This spec defines what a new rim or tyre design must keep so it fits any S-43 sa
 
 Section drawing: `out_v2/renders/wheel_sections.png`. Illustrations: `out_v2/renders/illus_front_corner.png` (front wheel, bearings, nut) and `illus_drivetrain_rear.png` (rear hub, nut).
 
+**2027-01-01, v4.8, current; this block wins over everything below.** Owner: a picture of a white rally wheel, "no bearings in the wheels", "front and rear fixed the same way".
+- Face: five-arm star in a ring of twenty windows. Our own drawing, no maker's name, lettering or wheel bolts. White, windows black, outer nut signal blue.
+- One rim for all four corners: Ø13.2 x 5.05, 1.1 g in aluminium (was 1.28 front, 1.37 rear). Hex bore 4.05, 1.5 clamp web, no bearing seat. Windows are pockets 1.5 deep on a 1.5 disc, because JLC asks 1.5 walls in this alloy; ribs are 0.60 wide raised detail.
+- Fixing, the same four times: M2 thin nut bonded on the axle (drives the hex), rim, M2 thin nut. See `CHASSIS_V48.md`.
+- Stiffness is about half of the old rim (`topo_parts.py cmp`, 0.25 grid), the highest stress 0.8 MPa under a 5 N hit: far from any limit.
+- `rim_bought.py <out> [inside 11.2] [width 5.3]` draws the same rim on a bought tyre's seat, least gap 0.33.
+
 ## 1. How a wheel is built
 
 | Part | Front wheel | Rear wheel |

@@ -13,8 +13,8 @@ Illustrations:
   -> brass worm m0.3, single start, Ø4.0 x 4 (v4.4: the stock part), bore 1.5 + a 1.5/1.0 brass sleeve on the Ø1.0 motor shaft
   -> 20T POM (PTFE-filled) helical worm wheel, D-bore on the axle        ratio 20:1
   -> Ø2 silver-steel rear axle (spool, no differential)                  ~2,650 rpm
-  -> stock M2x3 brass hex standoffs (4.0 AF), screwed on the axle's thread, Loctite 638
-  -> printed aluminium 6061 rims (hex bore, hub filed to 2.3), locked by the M2 thin hexagon nut
+  -> M2 thin hexagon nut (4.0 AF, the car's one nut) on the axle's thread, Loctite 638: it drives the rim's hex bore
+  -> printed aluminium 6061 rims, clamped by a second M2 thin nut
   -> Ø16 tyres (Ø15 before 2026-12-28)                                   ≈2.2 m/s no-load, firmware cap 1.5 m/s
 ```
 
@@ -34,10 +34,10 @@ Illustrations:
 
 | Where | Type | Size | Qty | Role |
 |---|---|---|---|---|
-| Rear axle, in the pod cheeks (y 14–16.5) | MR52ZZ | 2×5×2.5 | 2 | carry the axle and the wheel loads, one per side, inside the wheels |
-| Front rims, inner side | 682 | 2×5×1.5 | 2 | the wheel turns on the fixed stub |
-| Front rims, outer side | 682 | 2×5×1.5 | 2 | second support; the nut clamps the inner races |
-| **Ball bearings total** | | | **6** | |
+| Rear axle, in the pod cheeks (y 15.76–18.26, since v4.8) | MR52ZZ | 2×5×2.5 | 2 | carry the axle and the wheel loads, one per side, inside the wheels |
+| Front knuckles, one each (since v4.8) | 682 | 2×5×1.5 | 2 | the front axle turns with the wheel; its inner end runs in the knuckle's Ø2.02 PA12 bore |
+| Wheels | none | | 0 | owner, 2027-01-01 |
+| **Ball bearings total** | | | **4** | |
 | Kingpins (steering pivot) | brass bush | 1.5/1.0 stock tube | 4 | slow oscillation, a bush is right |
 | Motor | own sintered bushings | | 2 | stock |
 | Worm axial | Ø1.5 steel ball | | 1 | thrust |

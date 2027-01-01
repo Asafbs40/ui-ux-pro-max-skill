@@ -1,7 +1,7 @@
 {
   "overall_mm": {
     "length": 105.2,
-    "width": 44.5,
+    "width": 44.8,
     "height": 32.4
   },
   "wheelbase": 61.5,
@@ -24,7 +24,7 @@
     {
       "part": "chassis_plate_al",
       "note": "v3.8 6061-T6 1.6 mm (0.063\" stock) chassis plate, laser cut, hard black anodise, bonded to GND under one cockpit-leg screw; no wiring PCB",
-      "volume_mm3": 2567.98,
+      "volume_mm3": 2581.42,
       "bbox": [
         -12.4,
         71.0,
@@ -50,7 +50,7 @@
     {
       "part": "plate_engrave_lines",
       "note": "decal sheet: lockup swooshes, edge line, pocket outlines",
-      "volume_mm3": 3.08,
+      "volume_mm3": 3.18,
       "bbox": [
         -12.0,
         70.6,
@@ -322,51 +322,51 @@
     },
     {
       "part": "knuckle_L",
-      "note": "MJF PA12 knuckle (JLC3DP), walls 1.0, brass tube bush, front axle bonded",
-      "volume_mm3": 88.97,
+      "note": "MJF PA12 knuckle (JLC3DP), walls 1.0, brass tube bush, cup for one 682",
+      "volume_mm3": 126.1,
       "bbox": [
-        -2.12,
+        -3.38,
         8.09,
         10.35,
-        17.38,
-        5.5,
-        9.63
+        17.6,
+        3.89,
+        11.09
       ]
     },
     {
       "part": "knuckle_R",
-      "note": "MJF PA12 knuckle (JLC3DP), walls 1.0, brass tube bush, front axle bonded",
-      "volume_mm3": 88.97,
+      "note": "MJF PA12 knuckle (JLC3DP), walls 1.0, brass tube bush, cup for one 682",
+      "volume_mm3": 126.1,
       "bbox": [
-        -2.12,
+        -3.38,
         8.09,
-        -17.38,
+        -17.6,
         -10.35,
-        5.5,
-        9.63
+        3.89,
+        11.09
       ]
     },
     {
       "part": "stub_axle_L",
-      "note": "stock ground steel shaft 2 mm, cut, M2 thread cut by hand with a die, bonded in the knuckle",
-      "volume_mm3": 23.07,
+      "note": "stock ground steel shaft 2 mm, cut, M2 thread cut by hand with a die; turns with the wheel, bonded in the 682",
+      "volume_mm3": 22.64,
       "bbox": [
         -0.78,
         1.22,
         14.3,
-        21.73,
+        21.75,
         6.49,
         8.49
       ]
     },
     {
       "part": "stub_axle_R",
-      "note": "stock ground steel shaft 2 mm, cut, M2 thread cut by hand with a die, bonded in the knuckle",
-      "volume_mm3": 23.07,
+      "note": "stock ground steel shaft 2 mm, cut, M2 thread cut by hand with a die; turns with the wheel, bonded in the 682",
+      "volume_mm3": 22.64,
       "bbox": [
         -0.78,
         1.22,
-        -21.73,
+        -21.75,
         -14.3,
         6.49,
         8.49
@@ -374,26 +374,26 @@
     },
     {
       "part": "bearings_front_L",
-      "note": "2x 682 (2x5x1.5) in the wheel",
-      "volume_mm3": 49.09,
+      "note": "682 (2x5x1.5) in the knuckle",
+      "volume_mm3": 24.54,
       "bbox": [
         -2.28,
         2.72,
-        17.38,
-        20.38,
+        16.1,
+        17.6,
         4.99,
         9.99
       ]
     },
     {
       "part": "bearings_front_R",
-      "note": "2x 682 (2x5x1.5) in the wheel",
-      "volume_mm3": 49.09,
+      "note": "682 (2x5x1.5) in the knuckle",
+      "volume_mm3": 24.54,
       "bbox": [
         -2.28,
         2.72,
-        -20.38,
-        -17.38,
+        -17.6,
+        -16.1,
         4.99,
         9.99
       ]
@@ -622,7 +622,7 @@
     {
       "part": "cockpit_cover",
       "note": "MJF PA12 cockpit cover, dyed black, 1.0 walls: rib cage, BOOT/RESET pin holes; RF-transparent over the U.FL",
-      "volume_mm3": 474.29,
+      "volume_mm3": 462.36,
       "bbox": [
         34.3,
         54.1,
@@ -674,14 +674,27 @@
     {
       "part": "harness_lid",
       "note": "MJF PA12 harness lid, hooked on the right, one M2x5 on the left",
-      "volume_mm3": 301.28,
+      "volume_mm3": 355.35,
       "bbox": [
         17.55,
         31.9,
         -7.3,
         18.55,
         14.6,
-        18.7
+        19.3
+      ]
+    },
+    {
+      "part": "timing_sensor",
+      "note": "TSSP77038 38 kHz IR receiver, looks up at the light line over the start (hangar/TIMING.md)",
+      "volume_mm3": 61.2,
+      "bbox": [
+        20.05,
+        23.05,
+        0.25,
+        7.05,
+        17.3,
+        20.3
       ]
     },
     {
@@ -856,12 +869,12 @@
     {
       "part": "pod_housing",
       "note": "MJF PA12 rear pod gearbox, isolated",
-      "volume_mm3": 2024.73,
+      "volume_mm3": 2152.12,
       "bbox": [
         32.8,
         77.0,
-        -17.8,
-        17.8,
+        -18.26,
+        18.26,
         3.0,
         18.7
       ]
@@ -999,12 +1012,12 @@
     {
       "part": "rear_axle",
       "note": "stock ground steel shaft 2 mm, cut, flat filed, M2 thread cut by hand on both ends",
-      "volume_mm3": 138.08,
+      "volume_mm3": 138.1,
       "bbox": [
         60.5,
         62.5,
-        -22.25,
-        22.25,
+        -22.41,
+        22.41,
         6.5,
         8.5
       ]
@@ -1016,23 +1029,49 @@
       "bbox": [
         59.0,
         64.0,
-        -16.5,
-        16.5,
+        -18.26,
+        18.26,
         5.0,
         10.0
       ]
     },
     {
-      "part": "rear_hubs",
-      "note": "2x stock brass hex standoff M2x3 female-female, s4, screwed on the axle's thread, Loctite 638",
-      "volume_mm3": 49.29,
+      "part": "hub_nuts_rear",
+      "note": "2x M2 thin hexagon nut (the car's one nut), bonded on the axle: drives the rim",
+      "volume_mm3": 25.34,
       "bbox": [
         59.19,
         63.81,
-        -19.4,
-        19.4,
+        -19.56,
+        19.56,
         5.5,
         9.5
+      ]
+    },
+    {
+      "part": "hub_nuts_front_L",
+      "note": "M2 thin hexagon nut (the car's one nut), bonded on the axle: holds the rim",
+      "volume_mm3": 12.67,
+      "bbox": [
+        -2.09,
+        2.52,
+        17.7,
+        18.9,
+        5.42,
+        9.57
+      ]
+    },
+    {
+      "part": "hub_nuts_front_R",
+      "note": "M2 thin hexagon nut (the car's one nut), bonded on the axle: holds the rim",
+      "volume_mm3": 12.67,
+      "bbox": [
+        -2.09,
+        2.52,
+        -18.9,
+        -17.7,
+        5.42,
+        9.57
       ]
     },
     {
@@ -1116,12 +1155,12 @@
     {
       "part": "wire_drop_GND",
       "note": "wiring",
-      "volume_mm3": 4.47,
+      "volume_mm3": 4.46,
       "bbox": [
         32.67,
         34.63,
-        13.55,
-        16.49,
+        13.54,
+        16.48,
         6.39,
         17.93
       ]
@@ -1129,64 +1168,64 @@
     {
       "part": "wire_drop_BAT",
       "note": "wiring",
-      "volume_mm3": 4.47,
+      "volume_mm3": 4.43,
       "bbox": [
         33.94,
         35.33,
-        13.57,
-        16.44,
+        13.56,
+        16.47,
         6.39,
         17.93
       ]
     },
     {
-      "part": "wire_drop_D0",
+      "part": "wire_drop_D1",
       "note": "wiring",
-      "volume_mm3": 2.52,
+      "volume_mm3": 4.13,
       "bbox": [
         35.29,
-        36.54,
-        14.43,
-        16.3,
+        49.24,
+        14.44,
+        16.32,
         6.4,
-        18.74
+        18.75
       ]
     },
     {
-      "part": "wire_drop_D1",
+      "part": "wire_drop_D0",
       "note": "wiring",
-      "volume_mm3": 2.56,
+      "volume_mm3": 4.35,
       "bbox": [
         36.56,
-        39.08,
-        14.4,
+        51.77,
+        14.44,
         16.32,
         6.4,
-        18.73
+        18.75
       ]
     },
     {
       "part": "wire_servo_sig",
       "note": "wiring",
-      "volume_mm3": 4.51,
+      "volume_mm3": 4.25,
       "bbox": [
         18.81,
-        36.88,
+        35.62,
         8.93,
-        14.98,
+        15.01,
         5.58,
-        13.59
+        13.6
       ]
     },
     {
       "part": "wire_servo_bat",
       "note": "wiring",
-      "volume_mm3": 3.84,
+      "volume_mm3": 3.82,
       "bbox": [
         20.05,
-        34.31,
-        8.93,
-        15.34,
+        34.33,
+        8.94,
+        15.33,
         6.02,
         13.59
       ]
@@ -1194,12 +1233,12 @@
     {
       "part": "wire_servo_gnd",
       "note": "wiring",
-      "volume_mm3": 3.45,
+      "volume_mm3": 3.42,
       "bbox": [
         21.33,
         33.09,
         8.92,
-        15.36,
+        15.37,
         6.16,
         13.6
       ]
@@ -1207,10 +1246,10 @@
     {
       "part": "wire_front_sig",
       "note": "wiring",
-      "volume_mm3": 7.79,
+      "volume_mm3": 8.03,
       "bbox": [
         -0.93,
-        35.65,
+        36.91,
         5.35,
         15.43,
         5.52,
@@ -1220,14 +1259,14 @@
     {
       "part": "wire_front_gnd",
       "note": "wiring",
-      "volume_mm3": 7.07,
+      "volume_mm3": 6.96,
       "bbox": [
-        1.44,
-        33.14,
-        5.41,
-        15.87,
+        1.56,
+        33.13,
+        5.35,
+        15.88,
         5.57,
-        9.0
+        8.49
       ]
     },
     {
@@ -1248,10 +1287,10 @@
       "note": "wiring",
       "volume_mm3": 11.45,
       "bbox": [
-        33.69,
+        33.68,
         59.98,
         3.15,
-        15.39,
+        15.38,
         10.84,
         17.9
       ]
@@ -1259,66 +1298,105 @@
     {
       "part": "wire_drv_vin",
       "note": "wiring",
-      "volume_mm3": 9.58,
+      "volume_mm3": 9.61,
       "bbox": [
         30.98,
-        35.65,
-        -11.17,
-        13.65,
+        35.29,
+        -11.14,
+        13.86,
         12.6,
-        17.93
+        17.86
       ]
     },
     {
       "part": "wire_drv_gnd",
       "note": "wiring",
-      "volume_mm3": 9.52,
+      "volume_mm3": 9.12,
       "bbox": [
-        30.74,
-        34.56,
-        -11.21,
-        13.83,
+        30.97,
+        34.63,
+        -11.19,
+        13.62,
         15.14,
-        17.91
+        17.94
       ]
     },
     {
       "part": "wire_drv_in1",
       "note": "wiring",
-      "volume_mm3": 7.53,
+      "volume_mm3": 7.17,
       "bbox": [
         30.81,
-        41.51,
-        -11.07,
-        15.35,
-        7.69,
-        18.71
+        46.7,
+        -11.05,
+        15.31,
+        7.68,
+        18.65
       ]
     },
     {
       "part": "wire_drv_in2",
       "note": "wiring",
-      "volume_mm3": 7.8,
+      "volume_mm3": 6.6,
       "bbox": [
-        30.31,
-        44.03,
+        30.86,
+        44.14,
         -11.05,
         15.35,
-        10.2,
-        18.72
+        10.18,
+        18.61
       ]
     },
     {
       "part": "wire_drv_vcc",
       "note": "wiring",
-      "volume_mm3": 6.63,
+      "volume_mm3": 6.62,
       "bbox": [
         15.56,
         46.65,
         -11.28,
         -3.71,
-        16.82,
+        16.81,
         20.76
+      ]
+    },
+    {
+      "part": "wire_tim_out",
+      "note": "wiring",
+      "volume_mm3": 3.77,
+      "bbox": [
+        22.43,
+        39.03,
+        -5.09,
+        2.58,
+        15.55,
+        18.73
+      ]
+    },
+    {
+      "part": "wire_tim_vs",
+      "note": "wiring",
+      "volume_mm3": 5.4,
+      "bbox": [
+        22.43,
+        46.63,
+        -5.15,
+        3.85,
+        15.54,
+        18.75
+      ]
+    },
+    {
+      "part": "wire_tim_gnd",
+      "note": "wiring",
+      "volume_mm3": 6.3,
+      "bbox": [
+        22.42,
+        49.08,
+        -6.13,
+        5.12,
+        15.55,
+        18.74
       ]
     },
     {
@@ -1328,9 +1406,9 @@
       "bbox": [
         15.47,
         22.07,
-        -13.86,
+        -13.87,
         -10.47,
-        11.92,
+        11.93,
         18.24
       ]
     },
@@ -1352,31 +1430,31 @@
       "note": "wiring",
       "volume_mm3": 9.64,
       "bbox": [
-        21.55,
-        47.13,
-        -13.8,
-        15.34,
-        14.55,
-        18.58
+        21.53,
+        41.54,
+        -13.85,
+        15.35,
+        5.63,
+        18.69
       ]
     },
     {
       "part": "wire_pod_gnd",
       "note": "wiring",
-      "volume_mm3": 8.64,
+      "volume_mm3": 8.45,
       "bbox": [
         21.55,
-        34.43,
+        34.49,
         -13.85,
-        13.83,
-        5.6,
+        13.79,
+        5.71,
         17.83
       ]
     },
     {
       "part": "wire_front_led_L",
       "note": "wiring",
-      "volume_mm3": 6.1,
+      "volume_mm3": 6.22,
       "bbox": [
         -11.31,
         -0.68,
@@ -1389,9 +1467,9 @@
     {
       "part": "wire_front_led_R",
       "note": "wiring",
-      "volume_mm3": 4.8,
+      "volume_mm3": 4.75,
       "bbox": [
-        -11.32,
+        -11.31,
         1.68,
         -16.64,
         -5.36,
@@ -1415,7 +1493,7 @@
     {
       "part": "wire_motor_n",
       "note": "wiring",
-      "volume_mm3": 2.49,
+      "volume_mm3": 2.48,
       "bbox": [
         32.69,
         36.85,
@@ -1428,33 +1506,33 @@
     {
       "part": "wire_rear_led_L",
       "note": "wiring",
-      "volume_mm3": 14.12,
+      "volume_mm3": 14.38,
       "bbox": [
         32.82,
         75.83,
-        -15.82,
+        -15.83,
         17.14,
-        5.83,
+        5.58,
         17.04
       ]
     },
     {
       "part": "wire_rear_led_R",
       "note": "wiring",
-      "volume_mm3": 11.35,
+      "volume_mm3": 11.79,
       "bbox": [
         32.81,
         75.83,
         -17.14,
-        -11.36,
-        9.32,
+        -11.38,
+        8.59,
         17.04
       ]
     },
     {
       "part": "rim_front_L",
-      "note": "SLM aluminium 6061 rim (JLC3DP), white 12-blade rally face, body walls 1.5 and up",
-      "volume_mm3": 475.74,
+      "note": "SLM aluminium 6061 rim (JLC3DP), white five-arm rally face, the same part on all four corners, no bearing in it, walls 1.5 and up",
+      "volume_mm3": 407.64,
       "bbox": [
         -6.38,
         6.82,
@@ -1484,8 +1562,8 @@
       "bbox": [
         -2.09,
         2.52,
-        20.38,
-        21.58,
+        20.4,
+        21.6,
         5.42,
         9.57
       ]
@@ -1493,20 +1571,20 @@
     {
       "part": "spokepaint_front_L",
       "note": "black paint in the spoke windows (not a printed part)",
-      "volume_mm3": 0.45,
+      "volume_mm3": 0.78,
       "bbox": [
-        -5.43,
-        5.86,
-        19.93,
-        19.95,
-        1.85,
-        13.13
+        -5.68,
+        6.11,
+        19.43,
+        19.45,
+        1.59,
+        13.39
       ]
     },
     {
       "part": "rim_rear_L",
-      "note": "SLM aluminium 6061 rim (JLC3DP), white 12-blade rally face, body walls 1.5 and up",
-      "volume_mm3": 510.1,
+      "note": "SLM aluminium 6061 rim (JLC3DP), white five-arm rally face, the same part on all four corners, no bearing in it, walls 1.5 and up",
+      "volume_mm3": 407.64,
       "bbox": [
         54.9,
         68.1,
@@ -1536,8 +1614,8 @@
       "bbox": [
         59.19,
         63.81,
-        20.9,
-        22.1,
+        21.06,
+        22.26,
         5.5,
         9.5
       ]
@@ -1545,20 +1623,20 @@
     {
       "part": "spokepaint_rear_L",
       "note": "black paint in the spoke windows (not a printed part)",
-      "volume_mm3": 0.45,
+      "volume_mm3": 0.78,
       "bbox": [
-        55.87,
-        67.14,
-        20.59,
-        20.61,
-        1.87,
-        13.13
+        55.6,
+        67.4,
+        20.09,
+        20.11,
+        1.6,
+        13.4
       ]
     },
     {
       "part": "rim_front_R",
-      "note": "SLM aluminium 6061 rim (JLC3DP), white 12-blade rally face, body walls 1.5 and up",
-      "volume_mm3": 475.74,
+      "note": "SLM aluminium 6061 rim (JLC3DP), white five-arm rally face, the same part on all four corners, no bearing in it, walls 1.5 and up",
+      "volume_mm3": 407.64,
       "bbox": [
         -6.38,
         6.82,
@@ -1588,8 +1666,8 @@
       "bbox": [
         -2.09,
         2.52,
-        -21.58,
-        -20.38,
+        -21.6,
+        -20.4,
         5.42,
         9.57
       ]
@@ -1597,20 +1675,20 @@
     {
       "part": "spokepaint_front_R",
       "note": "black paint in the spoke windows (not a printed part)",
-      "volume_mm3": 0.45,
+      "volume_mm3": 0.78,
       "bbox": [
-        -5.43,
-        5.86,
-        -19.95,
-        -19.93,
-        1.85,
-        13.13
+        -5.68,
+        6.11,
+        -19.45,
+        -19.43,
+        1.59,
+        13.39
       ]
     },
     {
       "part": "rim_rear_R",
-      "note": "SLM aluminium 6061 rim (JLC3DP), white 12-blade rally face, body walls 1.5 and up",
-      "volume_mm3": 510.1,
+      "note": "SLM aluminium 6061 rim (JLC3DP), white five-arm rally face, the same part on all four corners, no bearing in it, walls 1.5 and up",
+      "volume_mm3": 407.64,
       "bbox": [
         54.9,
         68.1,
@@ -1640,8 +1718,8 @@
       "bbox": [
         59.19,
         63.81,
-        -22.1,
-        -20.9,
+        -22.26,
+        -21.06,
         5.5,
         9.5
       ]
@@ -1649,20 +1727,20 @@
     {
       "part": "spokepaint_rear_R",
       "note": "black paint in the spoke windows (not a printed part)",
-      "volume_mm3": 0.45,
+      "volume_mm3": 0.78,
       "bbox": [
-        55.87,
-        67.14,
-        -20.61,
-        -20.59,
-        1.87,
-        13.13
+        55.6,
+        67.4,
+        -20.11,
+        -20.09,
+        1.6,
+        13.4
       ]
     },
     {
       "part": "body_ref",
       "note": "Shell WR1.stl (WR-1, 1999 WRC coupe type, MJF PA12)",
-      "volume_mm3": 17741.32,
+      "volume_mm3": 17641.24,
       "bbox": [
         -21.23,
         83.95,
@@ -1675,7 +1753,7 @@
     {
       "part": "body_strike_pads",
       "note": "4x \u00d84.4 x 0.5 steel strike discs bonded in the shell",
-      "volume_mm3": 91.58,
+      "volume_mm3": 91.61,
       "bbox": [
         -11.65,
         72.55,

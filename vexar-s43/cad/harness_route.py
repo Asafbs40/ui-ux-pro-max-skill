@@ -134,7 +134,7 @@ SKIP = ("servo_pads", "wire_bat", "wire_ctl", "wire_servo", "wire_front", "wire_
 
 
 # parts that move with the steering: the others are voxelised once (steer 0), the union is the same
-MOVING = ("servo_slider", "servo_pins", "rack_bar", "tie_rods", "knuckle_", "stub_axle_", "bearings_front", "rim_front", "tyre_front", "cap_front", "letters_front", "spokepaint_front")
+MOVING = ("servo_slider", "servo_pins", "rack_bar", "tie_rods", "knuckle_", "stub_axle_", "bearings_front", "hub_nuts_front", "rim_front", "tyre_front", "cap_front", "letters_front", "spokepaint_front")
 _STATIC = []
 
 

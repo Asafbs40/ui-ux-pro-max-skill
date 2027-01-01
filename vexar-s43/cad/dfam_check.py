@@ -13,7 +13,7 @@ RULE = {"SLM TC4": (1.5, 1.5, 5), "MJF PA12": (1.0, 1.5, 5), "MJF TPU": (1.0, 1.
 PROC = {"front_bridge": "SLM TC4", "motor_cage": "SLM TC4", **{k: "MJF PA12" for k in ("crash_box", "servo_clamp", "knuckle_L", "knuckle_R", "rack_bar", "cockpit_module", "cockpit_cover", "harness_lid", "pod_housing")}}
 
 
-RIM_BODY = lambda pos, side: m.rim(0.0 if pos == "front" else m.WB, side * (m.TRACK_F if pos == "front" else m.TRACK_R) / 2, side, pos == "front", face=False)
+RIM_BODY = lambda pos, side: m.rim(0.0 if pos == "front" else m.WB, side * (m.TRACK_F if pos == "front" else m.TRACK_R) / 2, side, face=False)
 
 
 def proc(name, desc):

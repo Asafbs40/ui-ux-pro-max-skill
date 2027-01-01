@@ -29,7 +29,7 @@ def dxf(name, wp, z, q):
 for n in ("cockpit_module", "pod_housing", "crash_box", "servo_clamp", "harness_lid", "cockpit_cover", "rack_bar"): stl(n, "print_PA12", B[n], 1)
 for n in ("knuckle_L", "knuckle_R"): stl(n, "print_PA12", B[n], 1)
 for n in ("front_bridge", "motor_cage"): stl(n, "print_TC4", B[n], 1); step(n, B[n], 1, "print_TC4")      # SLM titanium TC4: the STL prints, the STEP is for a quote
-for n in ("rim_front_L", "rim_front_R", "rim_rear_L", "rim_rear_R"): stl(n, "print_Al6061", B[n], 1); step(n, B[n], 1, "print_Al6061")      # SLM aluminium 6061
+w = m.rim(0.0, 0.0, 1); stl("rim", "print_Al6061", w, 4, ((1, 0, 0), 90)); step("rim", w, 4, "print_Al6061")      # SLM aluminium 6061; v4.8: the same rim on all four corners
 for n in ("tyre_front_L", "tyre_front_R", "tyre_rear_L", "tyre_rear_R"): stl(n, "print_TPU", B[n], 1)
 pl = B["chassis_plate_al"]; step("chassis_plate", pl, 1)
 dxf("chassis_plate", pl, m.PCB_Z1 - 0.3, 1); dxf("cell_guard_G10_0.25", B["cell_guard"], m.PCB_Z1 + 0.12, 1)
