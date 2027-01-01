@@ -1531,8 +1531,8 @@
     },
     {
       "part": "rim_front_L",
-      "note": "SLM aluminium 6061 rim (JLC3DP), white five-arm rally face, the same part on all four corners, no bearing in it, walls 1.5 and up",
-      "volume_mm3": 407.64,
+      "note": "MJF PA12S white rim (JLC3DP), ten spokes, the same part on all four corners, no bearing in it, walls 1.0 and up",
+      "volume_mm3": 416.2,
       "bbox": [
         -6.38,
         6.82,
@@ -1571,20 +1571,20 @@
     {
       "part": "spokepaint_front_L",
       "note": "black paint in the spoke windows (not a printed part)",
-      "volume_mm3": 0.78,
+      "volume_mm3": 0.8,
       "bbox": [
-        -5.68,
-        6.11,
+        -5.29,
+        5.73,
         19.43,
         19.45,
-        1.59,
-        13.39
+        2.01,
+        12.98
       ]
     },
     {
       "part": "rim_rear_L",
-      "note": "SLM aluminium 6061 rim (JLC3DP), white five-arm rally face, the same part on all four corners, no bearing in it, walls 1.5 and up",
-      "volume_mm3": 407.64,
+      "note": "MJF PA12S white rim (JLC3DP), ten spokes, the same part on all four corners, no bearing in it, walls 1.0 and up",
+      "volume_mm3": 416.2,
       "bbox": [
         54.9,
         68.1,
@@ -1623,20 +1623,20 @@
     {
       "part": "spokepaint_rear_L",
       "note": "black paint in the spoke windows (not a printed part)",
-      "volume_mm3": 0.78,
+      "volume_mm3": 0.8,
       "bbox": [
-        55.6,
-        67.4,
+        55.99,
+        67.01,
         20.09,
         20.11,
-        1.6,
-        13.4
+        2.06,
+        12.94
       ]
     },
     {
       "part": "rim_front_R",
-      "note": "SLM aluminium 6061 rim (JLC3DP), white five-arm rally face, the same part on all four corners, no bearing in it, walls 1.5 and up",
-      "volume_mm3": 407.64,
+      "note": "MJF PA12S white rim (JLC3DP), ten spokes, the same part on all four corners, no bearing in it, walls 1.0 and up",
+      "volume_mm3": 416.2,
       "bbox": [
         -6.38,
         6.82,
@@ -1675,20 +1675,20 @@
     {
       "part": "spokepaint_front_R",
       "note": "black paint in the spoke windows (not a printed part)",
-      "volume_mm3": 0.78,
+      "volume_mm3": 0.8,
       "bbox": [
-        -5.68,
-        6.11,
+        -5.29,
+        5.73,
         -19.45,
         -19.43,
-        1.59,
-        13.39
+        2.01,
+        12.98
       ]
     },
     {
       "part": "rim_rear_R",
-      "note": "SLM aluminium 6061 rim (JLC3DP), white five-arm rally face, the same part on all four corners, no bearing in it, walls 1.5 and up",
-      "volume_mm3": 407.64,
+      "note": "MJF PA12S white rim (JLC3DP), ten spokes, the same part on all four corners, no bearing in it, walls 1.0 and up",
+      "volume_mm3": 416.2,
       "bbox": [
         54.9,
         68.1,
@@ -1727,14 +1727,14 @@
     {
       "part": "spokepaint_rear_R",
       "note": "black paint in the spoke windows (not a printed part)",
-      "volume_mm3": 0.78,
+      "volume_mm3": 0.8,
       "bbox": [
-        55.6,
-        67.4,
+        55.99,
+        67.01,
         -20.11,
         -20.09,
-        1.6,
-        13.4
+        2.06,
+        12.94
       ]
     },
     {

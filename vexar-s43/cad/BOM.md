@@ -59,13 +59,13 @@
 | 40 | Printed | Servo clamp | JLC3DP MJF PA12-HP black | 1 | 1.50 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
 | 41 | Printed | Harness lid | JLC3DP MJF PA12-HP black | 1 | 1.50 | 1.50 | E | [link](https://jlc3dp.com/3d-printing-quote) |
 | 42 | Printed | Rack bar | JLC3DP MJF PA12-HP black; pinned to the servo's own arm by two 0.8 wire pins | 1 | 1.00 | 1.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 43 | Printed | Knuckles L/R | JLC3DP MJF PA12-HP black (was titanium) | 2 | 1.00 | 2.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
-| 44 | Bought | Tyres | Turbo Racing C90 rubber tyre, 16 x 5.3, no. 430008 (60A), taken off its own rim; rim seat follows the measured tyre | 4 | 1.71 | 6.84 | E | [link](https://www.aliexpress.com/item/3256813593186329.html) |
-| 45 | Metal print | Rims | JLC3DP SLM aluminium 6061, five-arm star in a ring of twenty windows, one part for all four corners, 13.2 x 5.05, about 1.1 g, painted white (JLC paint if they accept it on aluminium, else by hand), window pockets black | 4 | 5.00 | 20.00 | E | [link](https://jlc3dp.com/help/article/aluminium6061) |
+| 43 | Printed | Rims | JLC3DP MJF PA12S-HP Grayish White, ten spokes, one part for all four corners, 13.2 x 5.05, about 0.4 g; windows may be painted black by hand | 4 | 1.00 | 4.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 44 | Printed | Knuckles L/R | JLC3DP MJF PA12-HP black (was titanium) | 2 | 1.00 | 2.00 | E | [link](https://jlc3dp.com/3d-printing-quote) |
+| 45 | Bought | Tyres | Turbo Racing C90 rubber tyre, 16 x 5.3, no. 430008 (60A), taken off its own rim; rim seat follows the measured tyre | 4 | 1.71 | 6.84 | E | [link](https://www.aliexpress.com/item/3256813593186329.html) |
 | 46 | Metal print | Front bridge | JLC3DP SLM titanium TC4, 1.5 walls, painted signal blue | 1 | 12.00 | 12.00 | E | [link](https://jlc3dp.com/3d-printing/selective-laser-melting) |
 | 47 | Metal print | Motor cage | JLC3DP SLM titanium TC4, 1.5 walls, plain top without fins, painted signal blue | 1 | 14.00 | 14.00 | E | [link](https://jlc3dp.com/3d-printing/selective-laser-melting) |
 
-**Per car: $141.07** (stock $58.08, custom $82.99; of which $96.77 is estimate or unverified SKU). **100 cars: $14,107.**
+**Per car: $125.07** (stock $58.08, custom $66.99; of which $80.77 is estimate or unverified SKU). **100 cars: $12,507.**
 <!-- BOM:END -->
 
 ## דגלים פתוחים

@@ -4,11 +4,12 @@ This spec defines what a new rim or tyre design must keep so it fits any S-43 sa
 
 Section drawing: `out_v2/renders/wheel_sections.png`. Illustrations: `out_v2/renders/illus_front_corner.png` (front wheel, bearings, nut) and `illus_drivetrain_rear.png` (rear hub, nut).
 
-**2027-01-01, v4.8, current; this block wins over everything below.** Owner: a picture of a white rally wheel, "no bearings in the wheels", "front and rear fixed the same way".
-- Face: five-arm star in a ring of twenty windows. Our own drawing, no maker's name, lettering or wheel bolts. White, windows black, outer nut signal blue.
-- One rim for all four corners: Ø13.2 x 5.05, 1.1 g in aluminium (was 1.28 front, 1.37 rear). Hex bore 4.05, 1.5 clamp web, no bearing seat. Windows are pockets 1.5 deep on a 1.5 disc, because JLC asks 1.5 walls in this alloy; ribs are 0.60 wide raised detail.
+**2027-01-01, v4.10, current; this block wins over everything below.** Owner: a picture of a white rally wheel, "no bearings in the wheels", "front and rear fixed the same way".
+- Face: ten straight spokes with round-ended windows, falling from a narrow lip to a sunk centre (owner's second picture; the five-arm faces of v4.8 and v4.9 are dropped). Our own drawing, no maker's name, lettering or wheel bolts. White, windows black, outer nut signal blue.
+- JLC3DP warned "thin walls detected" on v4.8: ribs 0.34, lip and nut collar 0.45 on the small rim. Now spokes 1.05, lip 1.02, webs 1.5. `dfam_check.py` used to skip the rim's face; it now measures the whole rim.
+- One rim for all four corners: Ø13.2 x 5.05, 0.4 g in white nylon, MJF PA12S (0.34 g on the bought tyre's seat). Hex bore 4.05, 1.5 clamp web, no bearing seat. Windows are pockets, not holes: a 1.5 disc closes them. Not for metal: JLC asks 1.5 walls there and ten spokes of 1.5 leave no windows.
 - Fixing, the same four times: M2 thin nut bonded on the axle (drives the hex), rim, M2 thin nut. See `CHASSIS_V48.md`.
-- Stiffness is about half of the old rim (`topo_parts.py cmp`, 0.25 grid), the highest stress 0.8 MPa under a 5 N hit: far from any limit.
+- Stiffness is about half of the bearing rim of v4.7 for the same material (`topo_parts.py cmp`, 0.25 grid), the highest stress 0.8 MPa under a 5 N hit: far from any limit.
 - `rim_bought.py <out> [inside 11.2] [width 5.3]` draws the same rim on a bought tyre's seat, least gap 0.33.
 
 ## 1. How a wheel is built

@@ -13,11 +13,10 @@ RULE = {"SLM TC4": (1.5, 1.5, 5), "MJF PA12": (1.0, 1.5, 5), "MJF TPU": (1.0, 1.
 PROC = {"front_bridge": "SLM TC4", "motor_cage": "SLM TC4", **{k: "MJF PA12" for k in ("crash_box", "servo_clamp", "knuckle_L", "knuckle_R", "rack_bar", "cockpit_module", "cockpit_cover", "harness_lid", "pod_housing")}}
 
 
-RIM_BODY = lambda pos, side: m.rim(0.0 if pos == "front" else m.WB, side * (m.TRACK_F if pos == "front" else m.TRACK_R) / 2, side, face=False)
 
 
 def proc(name, desc):
-    return "SLM Al6061" if name.startswith("rim") else "MJF TPU" if name.startswith("tyre") else PROC.get(name)
+    return "MJF PA12" if name.startswith("rim") else "MJF TPU" if name.startswith("tyre") else PROC.get(name)
 
 
 def size_ok(e, least):
@@ -29,8 +28,6 @@ out = []
 for name, wp, col, desc in parts:
     p = proc(name, desc)
     if not p: continue
-    if name.startswith("rim"):      # walls are judged on the body behind the face; the blades are 1.0 high relief on it, not walls
-        _, pos, s = name.split("_"); wp = RIM_BODY(pos, 1 if s == "L" else -1)
     f = tempfile.mktemp(suffix=".stl")
     m.cq.exporters.export(wp, f, tolerance=0.01, angularTolerance=0.1)
     g = trimesh.load(f); os.remove(f)

@@ -14,6 +14,8 @@ Owner: "I want the wheels to look like this" (a white rally wheel), "no wheels w
 
 Changed prints: `knuckle_L`, `knuckle_R`, `pod_housing`, all rims. Do not print the older files. Plate, bridge, cockpit, camera, track width, wheelbase, tyre and shell did not change.
 
+Rim face since v4.10 (the same day): ten spokes, nylon, see `WHEELS_TYRES.md`. Fixing and sizes as in this table.
+
 ## Checks
 - No part meets another at 0 and +-25 degrees of steering, at ride height and at full bump (solid intersection of the moving parts with everything).
 - `assembly_check.py`: every step ok; the pod still goes on before the cockpit. `dfam_check.py`: all parts ok, knuckle 1.1 % of its surface under 1.0 (0.75 at the cup's floor). `shell_check.py`: PASS, least gap 0.33, as before.

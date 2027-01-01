@@ -1582,7 +1582,6 @@ def magnets_rear():
 # nut clamps the bearing's inner race (front) or the rim web (rear), not the step. The chamfered nut face (Ø~2.9) clears the bearing's outer race.
 WNUT_S, WNUT_M, WNUT_CH, WNUT_THREAD = 4.0, 1.2, 0.2, 2.0      # v4.5: M2 thin hexagon (DIN 439 / GB 6172), was M1.6: no turned step on the axle, the M2 thread is cut by hand with a die
 NUT_TIP = 0.15                   # the axle end shows this much past the nut: full thread engagement, 1.0 mm = 2.9 turns
-NUT_POCKET = 5.0                 # clear of the nut's corners (4.62)
 HUB_END = 0.12                   # v4.8: outer face of the inner nut: bearing (-1.18), 0.1 air, nut 1.2; then the rim's 1.5 clamp web, then the outer nut
 
 
@@ -1605,26 +1604,22 @@ def axle_end(s, track, x):
     return cyl_y(WNUT_THREAD - .06, *sorted((yc - s * (BRG_OUT + .1), nut_seat(yc, s) + s * (WNUT_M + NUT_TIP))), x, AZ), yc - s * (BRG_OUT - .05)
 
 
-# v4.8 (owner 2027-01-01, from a picture of a white rally wheel): a five-arm star inside a ring of twenty small windows, white, with the nut in brand blue.
-# Our own drawing: no maker's name, badge or lettering, a centre nut in place of wheel bolts. One rim for all four corners, no bearing in it.
-# SLM aluminium 6061 at JLC3DP asks 1.5 walls, so the windows are pockets painted black on a solid 1.5 disc; star, ribs and outer lip are raised detail on it.
-RIM_FACE, RIM_LIP, RIM_POCKET = 2.15, 2.75, 1.5      # from the wheel centre plane: star face, lip edge (flush with the tyre), window depth
+# v4.10 (owner 2027-01-01, from a picture of a white ten-spoke rally wheel; the five-arm faces of v4.8 and v4.9 are dropped): ten straight spokes with
+# round-ended windows, falling from a narrow lip to a sunk centre. White, windows black, nut in brand blue, no bearing in it, one rim for all four corners.
+# Our own drawing: no maker's name, badge or lettering, a centre nut in place of wheel bolts.
+# JLC3DP prints nylon from 1.0 walls (metal from 1.5, and ten spokes of 1.5 leave no windows): spokes 1.05, lip 1.02, every web 1.5, so the rim is PA12.
+RIM_FACE, RIM_LIP, RIM_POCKET = 2.15, 2.75, 1.5      # from the wheel centre plane: lip less 0.6 (the window floor is measured from it), lip (flush with the tyre), window depth
 RIM_BACK, RIM_BACK_IN, RIM_WALL = -2.30, -0.85, 1.5  # outer ring / centre disc (the bearing housing stands in the hollow, 0.33 off it) / ring wall
-STAR_N, RING_N = 5, 20
+STAR_N, STAR_W, RIM_WIN, RIM_BOSS, RIM_RING = 10, 1.05, 2.70, 3.05, 1.06      # spokes, their width, where the windows start, the flat the nut sits on, width of the lip
 
 
 def rim_windows(R, inset=0.0):
-    """The windows as shapely polygons for a rim of radius R: five between the arms, twenty in the ring."""
-    from shapely.geometry import Point, Polygon
-    k = (R - 2.95) / 3.65                                                                           # 1 on the 13.2 rim, less on the rim for a bought tyre
-    a0, a1, b0, b1, wa0, wa1, rib = 2.95, 2.95 + 1.80 * k, 2.95 + 2.25 * k, 2.95 + 2.98 * k, 2.15, 1.45, 0.34 + .26 * k
-    ann = lambda p, q: Point(0, 0).buffer(q, 64).difference(Point(0, 0).buffer(p, 64))
-    rot = lambda pts, a: [(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)) for x, y in pts]
-    star, ring = ann(a0, a1), ann(b0, b1)
-    for i in range(STAR_N): star = star.difference(Polygon(rot([(0, -wa0 / 2 - .2), (a1 + 1, -wa1 / 2), (a1 + 1, wa1 / 2), (0, wa0 / 2 + .2)], math.radians(90 + i * 360 / STAR_N))))
-    for i in range(RING_N): ring = ring.difference(Polygon(rot([(0, -rib / 2), (b1 + 1, -rib / 2), (b1 + 1, rib / 2), (0, rib / 2)], math.radians(90 + (i + .5) * 360 / RING_N))))
-    soft = lambda g, q: [u.buffer(-q - inset, 8).buffer(q, 8).simplify(.008) for u in g.geoms]
-    return soft(star, .22) + soft(ring, .14)
+    """The ten windows between the spokes as shapely polygons, for a rim of radius R."""
+    from shapely.geometry import LineString, Point
+    g = Point(0, 0).buffer(R - RIM_RING, 64).difference(Point(0, 0).buffer(RIM_WIN, 64))
+    for i in range(STAR_N):
+        a = math.radians(90 + i * 360 / STAR_N); g = g.difference(LineString([(0, 0), (9 * math.cos(a), 9 * math.sin(a))]).buffer(STAR_W / 2, cap_style=2))
+    return [u.buffer(-.3 - inset, 8).buffer(.3, 8).simplify(.006) for u in g.geoms]
 
 
 def rim_pockets(x, yc, side, a, b, inset=0.0, R=None):
@@ -1634,15 +1629,13 @@ def rim_pockets(x, yc, side, a, b, inset=0.0, R=None):
     return union_all(out)
 
 
-def rim(x, yc, side, face=True, rd=None, back=None, lip=None):
-    """One rim, the same on all four corners. face=False leaves the raised face detail out: the solid that dfam_check.py measures against the 1.5 wall rule."""
-    Y = lambda a, b: sorted((yc + side * a, yc + side * b)); rd = rd or v1.P["rim_d"]; back = RIM_BACK if back is None else back; lip = RIM_LIP if lip is None else lip
-    r = cyl_y(rd, *Y(back, lip if face else RIM_FACE - RIM_POCKET), x, AZ).cut(cyl_y(rd - 2 * RIM_WALL, *Y(-5, RIM_BACK_IN), x, AZ))
-    if face:
-        r = r.cut(cyl_y(rd - 0.9, *Y(RIM_FACE, 5), x, AZ)).cut(rim_pockets(x, yc, side, RIM_FACE - RIM_POCKET, RIM_FACE + 0.9, R=rd / 2))
-        r = r.cut(cyl_y(NUT_POCKET, *Y(nut_seat(0, 1), 5), x, AZ))
-    else:
-        r = r.union(cyl_y(6.3, *Y(0.0, nut_seat(0, 1)), x, AZ))                     # the solid centre the nut clamps on
+def rim(x, yc, side, rd=None, back=None):
+    """One rim, the same on all four corners. dfam_check.py measures the whole of it, face included, against the 1.5 wall rule."""
+    Y = lambda a, b: sorted((yc + side * a, yc + side * b)); rd = rd or v1.P["rim_d"]; back = RIM_BACK if back is None else back
+    r = cyl_y(rd, *Y(back, RIM_LIP), x, AZ).cut(cyl_y(rd - 2 * RIM_WALL, *Y(-5, RIM_BACK_IN), x, AZ))
+    ro = rd / 2 - RIM_RING - .04; seat = nut_seat(0, 1)                         # one surface from the lip down to the nut's flat: spokes and centre are its skin
+    dish = cq.Workplane("XY").polyline([(0, seat), (RIM_BOSS, seat), (ro, RIM_LIP - .2), (ro + .08, RIM_LIP), (ro + .08, 5), (0, 5)]).close().revolve(360, (0, 0, 0), (0, 1, 0))
+    r = r.cut((dish if side > 0 else dish.mirror("XZ")).translate((x, yc, AZ))).cut(rim_pockets(x, yc, side, RIM_FACE - RIM_POCKET, RIM_FACE + 0.9, R=rd / 2))
     hx = cq.Workplane("XZ").polygon(6, 4.05 / math.cos(math.pi / 6)).extrude(-(HUB_END + 4.0))      # hex bore on the inner nut (s 4.0 + 0.05)
     hx = hx.translate((x, yc - 4.0 if side > 0 else yc - HUB_END, AZ))
     return r.cut(hx).cut(cyl_y(2.1, *Y(-5, 5), x, AZ))
@@ -1961,7 +1954,7 @@ def build(with_body=True, steer=0.0):
         parts.append((f"wire_{name}", solid, col, "wiring"))
     for name, solid in wheels(steer):
         col = {"rim": "#f1f2f2", "tyre": "#1b1c1e", "cap": SIGNAL_BLUE, "spokepaint": "#101113"}[name.split("_")[0]]
-        parts.append((name, solid, col, {"rim": "SLM aluminium 6061 rim (JLC3DP), white five-arm rally face, the same part on all four corners, no bearing in it, walls 1.5 and up", "tyre": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
+        parts.append((name, solid, col, {"rim": "MJF PA12S white rim (JLC3DP), ten spokes, the same part on all four corners, no bearing in it, walls 1.0 and up", "tyre": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A",
                                   "cap": "M2 thin hexagon nut DIN 439 / GB 6172, A2 (the car's one nut), 4.0 across flats, 1.2 thick",
                                   "spokepaint": "black paint in the spoke windows (not a printed part)"}[name.split("_")[0]]))
     if with_body:
