@@ -27,7 +27,7 @@
 | 8 | Electronics | In-line plugs MX1.25 | pre-crimped male + female with wire: 2p battery, 3p front lamp, 4p rear pod | 3 | 0.30 | 0.90 | E | [link](https://www.aliexpress.us/item/2255800578916075.html) |
 | 9 | Electronics | Front LEDs | 0603 white on micro litz, 3 V: one behind each lamp hole | 6 | 0.22 | 1.32 | Q | [link](https://www.aliexpress.us/item/3256806434588593.html) |
 | 10 | Electronics | Rear LEDs | 0603 red on micro litz, 3 V: tail + brake, one behind each lamp hole | 6 | 0.22 | 1.32 | Q | [link](https://www.aliexpress.us/item/3256806434588593.html) |
-| 11 | Electronics | Timing sensor | Vishay TSSP77038, SMD, 38 kHz IR receiver for light barriers, 2.5 to 5.5 V: OUT to D8, VS to 3V3, GND | 1 | 1.00 | 1.00 | E | [link](https://www.aliexpress.com/w/wholesale-TSSP77038.html) |
+| 11 | Electronics | Timing sensor | Vishay TSSP77038, SMD, 38 kHz IR receiver for light barriers, 2.5 to 5.5 V: OUT to D8, VS to 3V3, GND | 1 | 2.85 | 2.85 | Q | [link](https://www.aliexpress.us/item/3256812285869618.html) |
 | 12 | Electronics | Harness resistors | axial 1/8 W: 1x 47 ohm (front LEDs) + 1x 100 ohm (rear LEDs) + 2x 100k (cell divider) | 4 | 0.02 | 0.08 | E | [link](https://www.aliexpress.com/w/wholesale-1-8w-resistor-kit.html) |
 | 13 | Electronics | Harness wire | black: 30 AWG OD 0.50 (signals) + 28 AWG OD 0.66 (power), routed by harness_route.py | 1 | 0.40 | 0.40 | E | [link](https://www.aliexpress.us/item/3256804720067942.html) |
 | 14 | Electronics | Harness sundries | 1 mm heat-shrink, black tape round the plugs, 0.6 double-sided foam tape (driver), kapton | 1 | 0.15 | 0.15 | E | [link](https://www.aliexpress.com/w/wholesale-heat-shrink-tube-1mm-black.html) |
@@ -66,7 +66,7 @@
 | 47 | Metal print | Front bridge | JLC3DP SLM titanium TC4, 1.5 walls, painted signal blue | 1 | 12.00 | 12.00 | E | [link](https://jlc3dp.com/3d-printing/selective-laser-melting) |
 | 48 | Metal print | Motor cage | JLC3DP SLM titanium TC4, 1.5 walls, plain top without fins, painted signal blue | 1 | 14.00 | 14.00 | E | [link](https://jlc3dp.com/3d-printing/selective-laser-melting) |
 
-**Per car: $140.16** (stock $57.17, custom $82.99; of which $97.81 is estimate or unverified SKU). **100 cars: $14,016.**
+**Per car: $142.01** (stock $59.02, custom $82.99; of which $96.81 is estimate or unverified SKU). **100 cars: $14,201.**
 <!-- BOM:END -->
 
 ## דגלים פתוחים
