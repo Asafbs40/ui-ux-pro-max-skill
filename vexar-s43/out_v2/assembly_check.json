@@ -1,24 +1,34 @@
 {
  "overlap": [
   [
+   7.01,
+   "servo",
+   "servo_metal"
+  ],
+  [
    3.13,
    "motor_8520",
    "worm"
   ],
   [
-   2.82,
-   "knuckle_R",
-   "stub_axle_R"
-  ],
-  [
-   2.82,
-   "knuckle_L",
-   "stub_axle_L"
+   1.49,
+   "servo_pins",
+   "rack_bar"
   ],
   [
    1.2,
    "motor_tabs",
    "motor_endbell"
+  ],
+  [
+   0.57,
+   "crash_box",
+   "front_bridge"
+  ],
+  [
+   0.52,
+   "servo_metal",
+   "servo_gears"
   ],
   [
    0.51,
@@ -36,49 +46,89 @@
    "worm_wheel"
   ],
   [
-   0.19,
-   "wire_drop_BAT",
-   "wire_front_gnd"
+   0.34,
+   "servo_board",
+   "servo_metal"
   ],
   [
-   0.14,
-   "wire_drv_vin",
-   "wire_drv_gnd"
+   0.32,
+   "cockpit_cover",
+   "wire_antenna_coax"
   ],
   [
-   0.14,
-   "wire_drv_gnd",
-   "wire_pod_gnd"
+   0.31,
+   "pod_housing",
+   "tail_badge"
   ],
   [
-   0.13,
+   0.24,
+   "wire_bat_p",
+   "wire_bat_n"
+  ],
+  [
+   0.24,
+   "pod_housing",
+   "leds_rear"
+  ],
+  [
+   0.22,
    "wire_drop_BAT",
    "wire_bat_p"
   ],
   [
-   0.12,
-   "wire_front_sig",
+   0.21,
+   "wire_drop_GND",
+   "wire_bat_n"
+  ],
+  [
+   0.13,
+   "cockpit_module",
+   "antenna"
+  ],
+  [
+   0.11,
+   "wire_servo_gnd",
    "wire_front_gnd"
   ],
   [
    0.11,
-   "wire_drop_D0",
-   "wire_bat_n"
+   "wire_servo_bat",
+   "wire_front_gnd"
   ],
   [
    0.1,
-   "pod_housing",
-   "wire_rear_led_L"
+   "wire_pod_lamp",
+   "wire_pod_gnd"
   ],
   [
-   0.09,
-   "wire_servo_bat",
-   "wire_front_gnd"
+   0.1,
+   "wire_drv_vcc",
+   "wire_tim_vs"
+  ],
+  [
+   0.1,
+   "cockpit_module",
+   "wire_antenna_coax"
   ],
   [
    0.09,
    "motor_tabs",
    "wire_motor_p"
+  ],
+  [
+   0.08,
+   "wire_drv_gnd",
+   "wire_pod_gnd"
+  ],
+  [
+   0.07,
+   "wire_pod_m2",
+   "wire_pod_lamp"
+  ],
+  [
+   0.07,
+   "wire_drop_BAT",
+   "wire_bat_n"
   ],
   [
    0.06,
@@ -87,23 +137,13 @@
   ],
   [
    0.06,
-   "wire_bat_p",
-   "wire_bat_n"
+   "wire_pod_m1",
+   "wire_pod_lamp"
   ],
   [
-   0.05,
+   0.06,
    "motor_tabs",
    "wire_motor_n"
-  ],
-  [
-   0.05,
-   "bearings_front_R",
-   "rim_front_R"
-  ],
-  [
-   0.05,
-   "bearings_front_L",
-   "rim_front_L"
   ],
   [
    0.05,
@@ -112,23 +152,23 @@
   ],
   [
    0.04,
-   "wire_drop_GND",
-   "wire_front_sig"
+   "front_bridge",
+   "bump_orings"
   ],
   [
    0.03,
-   "wire_servo_bat",
-   "wire_front_sig"
+   "wire_drop_BAT",
+   "wire_drv_vin"
   ],
   [
    0.03,
-   "wire_drv_vin",
-   "wire_pod_gnd"
+   "crash_box",
+   "wire_front_led_R"
   ],
   [
    0.03,
-   "screws_ti",
-   "cockpit_module"
+   "crash_box",
+   "wire_front_led_L"
   ]
  ],
  "insertion": [
@@ -142,7 +182,7 @@
   {
    "step": "motor + worm, in one",
    "ok": true,
-   "in_place": 0.39,
+   "in_place": 0.4,
    "worst": 0.0,
    "against": []
   },
@@ -161,7 +201,7 @@
    "against": []
   },
   {
-   "step": "springs, O-rings, collars",
+   "step": "springs, O-rings",
    "ok": true,
    "in_place": 0.0,
    "worst": 0.0,
@@ -177,8 +217,8 @@
   {
    "step": "rack bar",
    "ok": true,
-   "in_place": 0.0,
-   "worst": 0.0,
+   "in_place": 1.49,
+   "worst": 1.5,
    "against": []
   },
   {
@@ -191,15 +231,15 @@
   {
    "step": "front bridge",
    "ok": true,
-   "in_place": 0.0,
+   "in_place": 0.04,
    "worst": 0.0,
    "against": []
   },
   {
    "step": "crash box",
    "ok": true,
-   "in_place": 0.0,
-   "worst": 0.0,
+   "in_place": 0.57,
+   "worst": 0.4,
    "against": []
   },
   {
@@ -245,7 +285,7 @@
    "against": []
   },
   {
-   "step": "harness lid (off: up 1.5, then forward from under the camera)",
+   "step": "harness lid (off: left 1.8 out of the hook, up 1.5, forward 2 from under the camera, then straight up)",
    "ok": true,
    "in_place": 0.0,
    "worst": 0.0,
@@ -260,10 +300,26 @@
   },
   {
    "step": "pod assembly",
-   "ok": true,
+   "ok": false,
    "in_place": 0.0,
-   "worst": 0.0,
-   "against": []
+   "worst": 3.49,
+   "against": [
+    [
+     3.49,
+     "pod_housing",
+     "cockpit_module"
+    ],
+    [
+     0.0,
+     "worm_wheel",
+     "xiao_usb"
+    ],
+    [
+     0.0,
+     "worm_wheel",
+     "xiao_stack"
+    ]
+   ]
   },
   {
    "step": "pod assembly before the cockpit",

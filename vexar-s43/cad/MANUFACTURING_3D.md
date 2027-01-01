@@ -74,3 +74,9 @@ modelled at the rack's mid-height (a modelling simplification: the real Z-bend s
 - A first article with measurements: a test print of the pod and the knuckles, measured with a caliper against the CAD, plus a tolerance stack for the worm centre distance (tolerance-stackup).
 - Bench tests: worm thrust on the new wall (push-out load), and the creep of PA12 screws after 2 weeks.
 - A visible-surface check: equal gaps between panels (0.3 ±0.1) and no visible knife edges. These need renders under a striped light ("zebra") on the actual shell, which has not been done.
+
+## v4.7: seat for the timing sensor (2027-01-01)
+- `harness_lid`: a pocket with a 1.0 wall in front of the camera for the TSSP77038, face up through the windscreen opening. `cockpit_cover`: wider wiring windows for D8, 3V3 and GND. **Do not print the earlier files of these two parts.** No other print changed, the camera did not move.
+- `harness_route.py`: the left row of the XIAO (D0 to D5) was drawn the wrong way round. D0 sits next to the USB socket, which faces the rear. All routes were searched again. The pads are labelled on the board, so wiring by label was always right.
+- Checked: assembly order (as before, the pod goes on before the cockpit), walls, shell gate, and the sensor stays 8 degrees below the camera picture.
+- Not checked: the real sensor in the real pocket. Measure it first.

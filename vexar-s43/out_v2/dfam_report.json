@@ -3,15 +3,15 @@
   "part": "crash_box",
   "process": "MJF PA12",
   "watertight": true,
-  "vol_mm3": 580.2,
+  "vol_mm3": 761.2,
   "bbox": [
    5.8,
-   24.0,
+   35.4,
    12.4
   ],
   "wall_p02": 1.0,
   "size_ok": true,
-  "pct_below_min": 0.0,
+  "pct_below_min": 0.7,
   "min_wall_rule": 1.0,
   "desc": "MJF PA12 front crash box: lamp board + 2 magnets"
  },
@@ -51,10 +51,10 @@
   "part": "knuckle_L",
   "process": "MJF PA12",
   "watertight": true,
-  "vol_mm3": 84.2,
+  "vol_mm3": 89.0,
   "bbox": [
    10.2,
-   6.5,
+   7.0,
    4.1
   ],
   "wall_p02": 1.0,
@@ -67,15 +67,15 @@
   "part": "knuckle_R",
   "process": "MJF PA12",
   "watertight": true,
-  "vol_mm3": 84.2,
+  "vol_mm3": 89.0,
   "bbox": [
    10.2,
-   6.5,
+   7.0,
    4.1
   ],
   "wall_p02": 1.0,
   "size_ok": true,
-  "pct_below_min": 1.2,
+  "pct_below_min": 0.9,
   "min_wall_rule": 1.0,
   "desc": "MJF PA12 knuckle (JLC3DP), walls 1.0, brass tube bush, front axle bonded"
  },
@@ -115,7 +115,7 @@
   "part": "cockpit_cover",
   "process": "MJF PA12",
   "watertight": true,
-  "vol_mm3": 474.3,
+  "vol_mm3": 462.3,
   "bbox": [
    19.8,
    20.0,
@@ -123,7 +123,7 @@
   ],
   "wall_p02": 1.0,
   "size_ok": true,
-  "pct_below_min": 0.0,
+  "pct_below_min": 1.0,
   "min_wall_rule": 1.0,
   "desc": "MJF PA12 cockpit cover, dyed black, 1.0 walls: rib cage, BOOT/RESET pin holes; RF-transparent over the U.FL"
  },
@@ -131,15 +131,15 @@
   "part": "harness_lid",
   "process": "MJF PA12",
   "watertight": true,
-  "vol_mm3": 301.3,
+  "vol_mm3": 355.3,
   "bbox": [
    14.3,
    25.8,
-   4.1
+   4.7
   ],
   "wall_p02": 1.0,
   "size_ok": true,
-  "pct_below_min": 0.1,
+  "pct_below_min": 0.2,
   "min_wall_rule": 1.0,
   "desc": "MJF PA12 harness lid, hooked on the right, one M2x5 on the left"
  },
@@ -147,11 +147,11 @@
   "part": "pod_housing",
   "process": "MJF PA12",
   "watertight": true,
-  "vol_mm3": 1853.3,
+  "vol_mm3": 2024.4,
   "bbox": [
    44.2,
-   34.1,
-   14.9
+   35.6,
+   15.7
   ],
   "wall_p02": 1.0,
   "size_ok": true,
@@ -163,27 +163,27 @@
   "part": "motor_cage",
   "process": "SLM TC4",
   "watertight": true,
-  "vol_mm3": 431.7,
+  "vol_mm3": 363.3,
   "bbox": [
    30.5,
    12.0,
-   4.0
+   2.1
   ],
   "wall_p02": 1.5,
   "size_ok": true,
   "pct_below_min": 0.0,
   "min_wall_rule": 1.5,
-  "desc": "SLM TC4 (JLC3DP), one piece, 1.5 walls, painted signal blue: worm cover + motor clamp + fins"
+  "desc": "SLM TC4 (JLC3DP), one piece, 1.5 walls, painted signal blue: worm cover + motor clamp, plain top (no fins)"
  },
  {
   "part": "rim_front_L",
   "process": "SLM Al6061",
   "watertight": true,
-  "vol_mm3": 284.9,
+  "vol_mm3": 357.4,
   "bbox": [
-   12.0,
+   13.2,
    3.1,
-   12.0
+   13.2
   ],
   "wall_p02": 3.05,
   "size_ok": true,
@@ -195,15 +195,15 @@
   "part": "tyre_front_L",
   "process": "MJF TPU",
   "watertight": true,
-  "vol_mm3": 446.1,
+  "vol_mm3": 316.0,
   "bbox": [
    16.0,
    5.5,
    16.0
   ],
-  "wall_p02": 1.38,
+  "wall_p02": 1.01,
   "size_ok": true,
-  "pct_below_min": 0.1,
+  "pct_below_min": 1.8,
   "min_wall_rule": 1.0,
   "desc": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A"
  },
@@ -211,11 +211,11 @@
   "part": "rim_rear_L",
   "process": "SLM Al6061",
   "watertight": true,
-  "vol_mm3": 322.8,
+  "vol_mm3": 395.3,
   "bbox": [
-   12.0,
+   13.2,
    3.4,
-   12.0
+   13.2
   ],
   "wall_p02": 1.5,
   "size_ok": true,
@@ -227,15 +227,15 @@
   "part": "tyre_rear_L",
   "process": "MJF TPU",
   "watertight": true,
-  "vol_mm3": 446.1,
+  "vol_mm3": 316.0,
   "bbox": [
    16.0,
    5.5,
    16.0
   ],
-  "wall_p02": 1.38,
+  "wall_p02": 1.01,
   "size_ok": true,
-  "pct_below_min": 0.1,
+  "pct_below_min": 1.7,
   "min_wall_rule": 1.0,
   "desc": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A"
  },
@@ -243,11 +243,11 @@
   "part": "rim_front_R",
   "process": "SLM Al6061",
   "watertight": true,
-  "vol_mm3": 284.9,
+  "vol_mm3": 357.4,
   "bbox": [
-   12.0,
+   13.2,
    3.1,
-   12.0
+   13.2
   ],
   "wall_p02": 3.05,
   "size_ok": true,
@@ -259,15 +259,15 @@
   "part": "tyre_front_R",
   "process": "MJF TPU",
   "watertight": true,
-  "vol_mm3": 446.1,
+  "vol_mm3": 316.0,
   "bbox": [
    16.0,
    5.5,
    16.0
   ],
-  "wall_p02": 1.38,
+  "wall_p02": 1.01,
   "size_ok": true,
-  "pct_below_min": 0.1,
+  "pct_below_min": 1.8,
   "min_wall_rule": 1.0,
   "desc": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A"
  },
@@ -275,11 +275,11 @@
   "part": "rim_rear_R",
   "process": "SLM Al6061",
   "watertight": true,
-  "vol_mm3": 322.8,
+  "vol_mm3": 395.3,
   "bbox": [
-   12.0,
+   13.2,
    3.4,
-   12.0
+   13.2
   ],
   "wall_p02": 1.5,
   "size_ok": true,
@@ -291,15 +291,15 @@
   "part": "tyre_rear_R",
   "process": "MJF TPU",
   "watertight": true,
-  "vol_mm3": 446.1,
+  "vol_mm3": 316.0,
   "bbox": [
    16.0,
    5.5,
    16.0
   ],
-  "wall_p02": 1.38,
+  "wall_p02": 1.01,
   "size_ok": true,
-  "pct_below_min": 0.1,
+  "pct_below_min": 1.7,
   "min_wall_rule": 1.0,
   "desc": "TPU 85A tyre (SLS/MJF TPU) or cast urethane 30-40A"
  }

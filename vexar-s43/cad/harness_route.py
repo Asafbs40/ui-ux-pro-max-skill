@@ -40,9 +40,10 @@ D = m.DRV
 ZW = m.DECK_Z + m.DECK_T + 1.0 + 2.4 + 0.5
 # Only the wires that run along the plate to the front (servo, front lamps) drop down the sill. The driver and
 # rear-pod wires go up and over the cell from the XIAO's own pads (see PAD), so nothing climbs back up the slot.
-DROP_X = {"GND": 33.0, "BAT": 34.27, "D0": 35.54, "D1": 36.81}   # same order as the pads: no crossing
+DROP_X = {"GND": 33.0, "BAT": 34.27, "D1": 35.54, "D0": 36.81}   # same order as the pads: no crossing
 DROP_SRC = {"GND": (34.3, 13.6), "BAT": (35.0, 13.6)}
-DROP_SRC.update({f"D{k}": (XI["x0"] + 2.89 + k * 2.54, XI["yc"] + XI["w"] / 2) for k in range(5)})
+# v4.7: D0 is the pad next to the USB socket, and the socket faces the rear. Until now the left row was drawn the other way round.
+DROP_SRC.update({f"D{k}": (XI["x0"] + 2.89 + (6 - k) * 2.54, XI["yc"] + XI["w"] / 2) for k in range(5)})
 ZDROP = m.PCB_Z1 + 1.2
 
 
@@ -82,6 +83,8 @@ DRV_IN1, DRV_IN2, DRV_VIN, DRV_GND = ROW(5, 1), ROW(4, 1), ROW(3, 1), ROW(2, 1)
 DRV_VCC, DRV_O1, DRV_O2 = ROW(0, 0), ROW(1, 0), ROW(2, 0)
 XBAT_P = (34.7, XI["yc"] + XI["w"] / 2 + 0.6, m.DECK_Z + m.DECK_T + 3.0)
 X3V3 = (XI["x0"] + 2.89 + 4 * 2.54, XI["yc"] - XI["w"] / 2 - 0.6, m.DECK_Z + m.DECK_T + 3.9)   # right row, pin 12 (3V3)
+XR = lambda k: (XI["x0"] + 2.89 + k * 2.54, XI["yc"] - XI["w"] / 2 - 0.6, m.DECK_Z + m.DECK_T + 3.9)            # right row from the front: D7 D8 D9 D10 3V3 GND 5V
+TIMW = lambda k: (22.6, 2.4 + k * 1.27, m.TIM["z0"] - m.TIM["wall"] - 0.5)                                           # v4.7 timing sensor, under the slot in the lid
 # one row at the PicoBlade 1.25 pitch on the plug centreline (y -13.6); the old diagonal put contact 4 outside the plug, 0.04 from the shell
 PODF = lambda k: (21.8, -13.6, m.PCB_Z1 + 7.0 + k * 1.25)        # pod plug, chassis-side contacts 1..4
 PODR = lambda k: (33.0, -13.6, m.PCB_Z1 + 7.0 + k * 1.25)        # pod plug, pod-side contacts
@@ -107,6 +110,10 @@ BUNDLES = [
     ("drv_in2", 1, SIG, PAD("D3"), DRV_IN2),
     # XIAO 3V3 (right row) -> driver VCC (logic); SLEEP bridged to VCC on the carrier. Pinout: verify on the part.
     ("drv_vcc", 1, SIG, X3V3, DRV_VCC),
+    # v4.7 timing sensor: D8, 3V3, GND on the right row -> through the slot in the lid
+    ("tim_out", 1, SIG, XR(1), TIMW(0)),
+    ("tim_vs", 1, SIG, XR(4), TIMW(1)),
+    ("tim_gnd", 1, SIG, XR(5), TIMW(2)),
     # driver OUT1/OUT2 -> pod plug contacts 1, 2
     ("pod_m1", 1, PWR, DRV_O1, PODF(0)),
     ("pod_m2", 1, PWR, DRV_O2, PODF(1)),

@@ -9,6 +9,9 @@ UDP mode (firmware v0.8): one port, HELLO with the car's key, drive packets drop
 newer than the last one applied, each JPEG sent as numbered fragments of 1400 bytes. --loss drops that share
 of video fragments and control datagrams at random, to show what a lossy Wi-Fi does to the link.
 
+Timing (firmware v0.12): --lap 1.5 makes the car pass the light line every 1.5 s (with a repeat after 0.1 s now and then, as
+when a car turns round on the line). Its clock starts at a random value and runs 20 ppm fast. --truth FILE gets the real times.
+
 Run:  python car_sim.py [ctl_port 8101] [vid_port 8102] [fps 30]
       python car_sim.py --udp 4210 [--fps 30] [--loss 0.05] [--stream 1]   (--stream 1: v0.9 fragment counts)
 """
@@ -119,6 +122,30 @@ class UdpSim(asyncio.DatagramProtocol):
         self.stream = stream
         self.sim, self.loss, self.peer, self.seen, self.last_seq, self.fid = sim, loss, None, 0, None, 0
         self.stale = 0
+        self.cross, self.n_cross, self.boot = {}, 0, random.randrange(65536)
+        self.t_boot, self.ppm = time.monotonic() - random.uniform(5, 500), 20e-6
+
+    def clock_us(self, t=None):
+        return int(((time.monotonic() if t is None else t) - self.t_boot) * (1 + self.ppm) * 1e6)
+
+    async def timing(self, lap, truth):
+        """Crossings at known times; repeated every 40 ms until the gateway confirms, like timingSend()."""
+        nxt = time.monotonic() + lap
+        while True:
+            await asyncio.sleep(0.04)
+            now = time.monotonic()
+            if now >= nxt and self.live():
+                for t in [nxt] + ([nxt + 0.03] if self.n_cross % 3 == 0 else []):
+                    self.n_cross += 1
+                    self.cross[self.n_cross] = (self.clock_us(t - 0.004), 8000)      # 8 ms in the light
+                if truth:
+                    with open(truth, "a") as f:
+                        f.write("%.6f\n" % nxt)
+                nxt += lap + random.uniform(-0.1, 0.1)
+            elif now >= nxt:
+                nxt = now + lap
+            for cid, (t0, w) in list(self.cross.items())[:1]:        # the oldest only, as the car does
+                self.send(b"\x20" + struct.pack("<HHqI", cid, self.boot, t0, w))
 
     def connection_made(self, tr):
         self.tr = tr
@@ -156,6 +183,12 @@ class UdpSim(asyncio.DatagramProtocol):
             self.send(d)
         elif d[0] == 0x03 and len(d) >= 3:
             self.sim.video = (d[1], d[2])
+        elif d[0] == 0x20 and len(d) == 5:
+            cid, boot = struct.unpack("<HH", d[1:])
+            if boot == self.boot:
+                self.cross.pop(cid, None)
+        elif d[0] == 0x21 and len(d) == 9:
+            self.send(d + struct.pack("<q", self.clock_us()))
         elif d[0] == 0x04 and len(d) >= 6:
             if d[3] == 1:
                 self.sim.cls = ["ROOKIE", "PRO", "RACE", "OPEN"][min(d[4], 3)]
@@ -185,12 +218,12 @@ class UdpSim(asyncio.DatagramProtocol):
                 self.send(json.dumps(self.sim.telemetry(udp=1, stale=self.stale)).encode())
 
 
-async def main_udp(port, fps, loss, stream=False):
+async def main_udp(port, fps, loss, stream=False, lap=0, truth=None):
     s = Sim(fps)
     u = UdpSim(s, loss, stream)
     await asyncio.get_running_loop().create_datagram_endpoint(lambda: u, local_addr=("127.0.0.1", port))
     print("car_sim v0.8: UDP :%d  %d fps  loss %.0f %%" % (port, fps, 100 * loss), flush=True)
-    await asyncio.gather(s.watchdog(), u.video(), u.telemetry())
+    await asyncio.gather(s.watchdog(), u.video(), u.telemetry(), *([u.timing(lap, truth)] if lap else []))
 
 
 async def main(ctl_port=8101, vid_port=8102, fps=30):
@@ -205,6 +238,7 @@ if __name__ == "__main__":
     av = sys.argv[1:]
     if av and av[0] == "--udp":
         opt = dict(zip(av[2::2], av[3::2]))
-        asyncio.run(main_udp(int(av[1]), int(opt.get("--fps", 30)), float(opt.get("--loss", 0)), opt.get("--stream") == "1"))
+        asyncio.run(main_udp(int(av[1]), int(opt.get("--fps", 30)), float(opt.get("--loss", 0)), opt.get("--stream") == "1",
+                             float(opt.get("--lap", 0)), opt.get("--truth")))
     else:
         asyncio.run(main(*[int(x) for x in av]))

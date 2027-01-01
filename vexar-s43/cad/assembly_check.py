@@ -54,7 +54,7 @@ STEPS = [  # (what goes in, way out of the car, parts already there are kept in 
  ("motor driver", g("motor_driver", "driver_"), UP),
  ("XIAO", g("xiao"), UP),
  ("camera", ["camera"], UP),
- ("harness lid (off: left 1.8 out of the hook, up 1.5, forward 2 from under the camera, then straight up)", ["harness_lid"], [(0, .6, 0), (0, 1.2, 0), (0, 1.8, 0), (0, 1.8, .5), (0, 1.8, 1), (0, 1.8, 1.5), (-1, 1.8, 1.5), (-2, 1.8, 1.5)] + [(-2, 1.8, z) for z in (2, 3, 4, 5, 6, 8, 10, 13, 16, 20, 25)]),
+ ("harness lid (off: left 1.8 out of the hook, up 1.5, forward 2 from under the camera, then straight up)", ["harness_lid", "timing_sensor"], [(0, .6, 0), (0, 1.2, 0), (0, 1.8, 0), (0, 1.8, .5), (0, 1.8, 1), (0, 1.8, 1.5), (-1, 1.8, 1.5), (-2, 1.8, 1.5)] + [(-2, 1.8, z) for z in (2, 3, 4, 5, 6, 8, 10, 13, 16, 20, 25)]),
  ("cockpit cover", ["cockpit_cover"], UP),
 ]
 POD = [("pod", ["pod_housing"], None),

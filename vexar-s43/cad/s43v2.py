@@ -1056,6 +1056,22 @@ def cockpit_module():
 
 LID_Z = (DECK_Z + DECK_T, 18.7)              # v4.0 harness lid: seat on the deck, top
 LID_T, LID_EAR = 1.0, 1.4
+# v4.7 timing sensor (hangar/TIMING.md): TSSP77038 SMD receiver, body 6.8 x 3.0 x 2.5 (distributor data, not Vishay's drawing: measure the part first).
+# It lies in a pocket in the lid's nose and looks straight up through the windscreen opening. 3.0 is drawn for both small sides, so it fits either way round.
+TIM = dict(x0=19.95, x1=23.15, y0=0.1, y1=7.2, z0=17.3, h=3.0, wall=1.0, rim=2.0)
+TIM_SLOT = (22.2, 23.15, 1.2, 6.1)            # wire slot in the pocket floor: x0, x1, y0, y1
+
+
+def timing_sensor():
+    t = TIM
+    return box(t["x0"] + 0.1, t["x0"] + 3.1, t["y0"] + 0.15, t["y0"] + 6.95, t["z0"], t["z0"] + t["h"])
+
+
+def _timing_pocket(b):
+    t, w = TIM, TIM["wall"]
+    b = b.union(box(t["x0"] - w, t["x1"] + w, t["y0"] - w, t["y1"] + w, t["z0"] - w, t["z0"] + t["rim"]))
+    b = b.cut(box(t["x0"], t["x1"], t["y0"], t["y1"], t["z0"], 40))
+    return b.cut(box(*TIM_SLOT, t["z0"] - w - 0.1, t["z0"] + 0.1))
 
 
 def harness_lid():
@@ -1073,6 +1089,7 @@ def harness_lid():
     b = b.union(cyl_z(5.9, z0, z0 + LID_EAR, x, y)).union(box(x, 24.4, 13.0, 18.0, z0, z0 + LID_EAR))
     b = b.intersect(box(0, 99, -20, 18.6, 0, 99))
     b = b.union(box(23.8, 27.0, -4.9, -3.9, z0, z1)).union(box(23.8, 27.0, -7.3, -3.9, z0, z0 + 1.0))
+    b = _timing_pocket(b)
     b = b.cut(cyl_z(SCR["clear"], z0 - 1, z0 + 3, x, y))
     return b.cut(cq.Workplane("XY").add(cq.Solid.makeCone(CSK_D / 2 - CSK_H, CSK_D / 2, CSK_H, cq.Vector(x, y, z0 + LID_EAR - CSK_H), cq.Vector(0, 0, 1))))
 
@@ -1126,9 +1143,10 @@ def cockpit_cover():
     if COVER_LEAN:
         out, inn = out.cut(_lean(0.07)), inn.cut(_lean(1.10))      # 0.07 further in: 0.3 mm air to the shell's side-window wall; wall 0.81
     cv = out.cut(inn)
-    cv = cv.cut(box(c["x0"] - 2, 50.2, c["y1"] - 2, c["y1"] + 1, c["z0"] - 1, 19.6).edges("|Y").fillet(0.5))   # wiring window, left wall; v4.1 open to the front (a 0.4 post stood there, under the print minimum)
+    cv = cv.cut(box(c["x0"] - 2, 52.6, c["y1"] - 2, c["y1"] + 1, c["z0"] - 1, 19.6).edges("|Y").fillet(0.5))   # wiring window, left wall; v4.1 open to the front (a 0.4 post stood there, under the print minimum)
     # v3.8: the driver's VCC lead leaves the XIAO 3V3 pin (right row, pin 12, x 46.45) under the right wall
-    cv = cv.cut(box(45.4, 47.5, c["y0"] - 1, c["y0"] + c["t"] + 0.3, c["z0"] - 1, 19.4).edges("|Y").fillet(0.4))
+    cv = cv.cut(box(45.4, 50.1, c["y0"] - 1, c["y0"] + c["t"] + 0.3, c["z0"] - 1, 19.4).edges("|Y").fillet(0.4))       # v4.7: + GND, timing sensor
+    cv = cv.cut(box(37.8, 39.9, c["y0"] - 1, c["y0"] + c["t"] + 0.3, c["z0"] - 1, 19.4).edges("|Y").fillet(0.4))       # v4.7: D8, timing sensor
     # v4.1: the louvres became chevron ribs, light_cover()
     for y in (12.4, -1.2):                                                            # BOOT / RESET pin holes
         cv = cv.cut(cyl_z(1.6, c["z1"] - 2, c["z1"] + 1, 50.2, y))
@@ -1806,11 +1824,11 @@ def light_cover(p):
     p = lattice.cut(p, lattice.windows(roof, chev, 1.1, [plaque] + pins, r=0.3, amin=1.0), "XY", z0, z1)
     # right wall
     reg = sbox(c["x0"] + 1.95, c["z0"] + 1.05, c["x1"] - 1.95, c["z1"] - 1.9)
-    keep = [sbox(44.3, 0, 48.6, 20.45)]                                                           # VCC lead opening
+    keep = [sbox(44.3, 0, 51.2, 20.45), sbox(36.7, 0, 41.0, 20.45)]                                                           # VCC lead opening
     ribs = lattice.raked(c["x0"] + 1.5, c["x1"] - 1.5, c["z0"] + 0.9, c["z1"] - 1.9, 3.1)
     p = lattice.cut(p, lattice.windows(reg, ribs, 1.05, keep, r=0.3), "XZ", c["y0"] - 1, c["y0"] + 1.05)
     # left wall: over the wiring window up to the shoulder, and the panel behind it
-    reg = sbox(51.25, c["z0"] + 1.05, c["x1"] - 1.95, 19.6)                                      # v4.5: the leaning shoulder stays closed, windows left knife edges in it
+    reg = sbox(53.65, c["z0"] + 1.05, c["x1"] - 1.95, 19.6)                                      # v4.5: the leaning shoulder stays closed, windows left knife edges in it
     return lattice.cut(p, lattice.windows(reg, lattice.raked(c["x0"] + 1.5, c["x1"] - 1.5, 17.0, 22.3, 3.1), 1.05, r=0.3, amin=1.0), "XZ", c["y1"] - 2.6, c["y1"] + 1)
 
 
@@ -1818,9 +1836,9 @@ def light_lid(p):
     """Raked ribs on the arm that crosses to the driver and on the nose; the badge keeps its solid seat."""
     z0, z1 = LID_Z
     reg = sbox(22.1, -3.8, 25.9, 5.6)
-    p = lattice.cut(p, lattice.windows(reg, [[(21, y), (27, y + 1.9)] for y in (-5.0, -2.0, 1.0, 4.0)], 1.05, r=0.3), "XY", z1 - 1.5, z1 + 1)
+    p = lattice.cut(p, lattice.windows(reg, [[(21, y), (27, y + 1.9)] for y in (-5.0, -2.0, 1.0, 4.0)], 1.05, [sbox(18.0, -1.9, 25.2, 9.2)], r=0.3), "XY", z1 - 1.5, z1 + 1)
     reg = sbox(-3.8, z0 + 1.25, 8.6, z1 - 2.6)
-    return lattice.cut(p, lattice.windows(reg, [[(y, z0), (y + 1.4, z1 - 1.5)] for y in (-4.6, -1.8, 1.0, 3.8, 6.6)], 1.1, r=0.3, amin=1.0), "YZ", 17.8, 19.5)
+    return lattice.cut(p, lattice.windows(reg, [[(y, z0), (y + 1.4, z1 - 1.5)] for y in (-4.6, -1.8, 1.0, 3.8, 6.6)], 1.1, r=0.3, amin=1.0), "YZ", 17.8, 19.45)
 
 
 LIGHT = {"crash_box": light_crash_box, "pod_housing": light_pod, "cockpit_module": light_cockpit, "cockpit_cover": light_cover, "harness_lid": light_lid}
@@ -1885,6 +1903,7 @@ def build(with_body=True, steer=0.0):
         ("cockpit_cover_fill_blue", cover_fills["blue"], SIGNAL_BLUE, "decal, signal blue swoosh"),
         ("cockpit_cover_fill_v", cover_fills["v"], BRAND_SILVER, "decal, silver V"),
         ("harness_lid", drop_slivers(harness_lid()), PA12, "MJF PA12 harness lid, hooked on the right, one M2x5 on the left"),
+        ("timing_sensor", timing_sensor(), "#2a2018", "TSSP77038 38 kHz IR receiver, looks up at the light line over the start (hangar/TIMING.md)"),
         ("deck_badge", deck_badge(), "#1d1f22", "decal sheet"),
         ("deck_badge_mark", deck_badge_mark(), SILVER, "decal sheet"),
         ("xiao_stack", xpcb, "#1c2333", "Seeed XIAO ESP32S3 + Sense boards (21x17.8, stack h ~7.6 est.)"),

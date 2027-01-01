@@ -30,6 +30,10 @@ Car link (per car in the config, "transport"):
     that peer). Drive packets are also re-ordered by seq here: the driver's channel is unordered.
   * "ws": the car's /ctl and :81/video WebSockets (firmware v0.7, or any car in its own-AP mode).
 
+Lap timing (firmware v0.12, TIMING.md): each car reports the moment it passed the light line, in its own clock (0x20,
+repeated until confirmed). timing.py puts all cars on this machine's clock and turns crossings into laps.
+GET /rc/laps, POST /rc/session start a new count; laps are also appended to the file in "timing.log".
+
 Run:  python gateway.py config.json      (see config.example.json; race control API on 127.0.0.1 only)
 """
 import asyncio
@@ -48,12 +52,15 @@ from aiortc import RTCPeerConnection, RTCSessionDescription
 from aiortc.rtcsctptransport import RTCSctpTransport
 import websockets
 
+from timing import CarClock, LapCounter, close_calls
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB_H = os.path.join(HERE, "..", "..", "firmware", "vexar_car", "web.h")
 FAILSAFE_MS = 150             # gateway failsafe; the car's own is 250
 NEUTRAL_EVERY_MS = 20         # while in failsafe or red flag, a neutral command this often (the car's heartbeat)
 VIDEO_MAX_BUFFERED = 0        # bytes allowed waiting in the video channel before a new frame is dropped
 GW_PING_MS = 500              # internet-leg ping to each driver
+CLOCK_PING_MS = 250           # how often each car's clock is read
 SCTP_WINDOW = 24 * 1024       # bytes that may be on their way to a driver unacknowledged (0 = aiortc's own rule), see below
 SETUP_GRACE_MS = 8000         # a new driver has this long to open the channels before the car is freed
 DRIVER_GONE_MS = 2000         # no command at all for this long (the page sends one every 20 ms): free the car
@@ -168,6 +175,13 @@ class UdpLink(asyncio.DatagramProtocol):
                 frame = b"".join(self.parts[k] for k in range(self.n))
                 self.parts, self.n = {}, 0
                 self.car.from_car_video(frame)
+        elif d[0] == 0x20 and len(d) == 17:
+            bid, boot, t0, width = struct.unpack("<HHqI", d[1:])
+            self.send(d[:5])                          # confirm first: the car stops repeating it
+            self.car.crossing(boot, bid, t0, width)
+        elif d[0] == 0x21 and len(d) == 17:
+            sent, car_us = struct.unpack("<dq", d[1:])
+            self.car.clock.sample(sent, time.monotonic(), car_us / 1e6)
         elif d[:1] == b"{":
             self.car.from_car_ctl(d.decode("utf-8", "replace"))
         else:
@@ -197,6 +211,14 @@ class Car:
         self.rtt = []                  # driver internet-leg round trips, ms
         self.stats = {"cmd": 0, "blocked": 0, "frames": 0, "dropped": 0, "neutral": 0}
         self.tasks = []
+        self.clock = CarClock()
+        self.laps = LapCounter(cid, gw.min_lap_s)
+        self.throttle = 0             # last throttle sent to the car: a crossing in reverse is not a lap
+
+    def crossing(self, boot, cid, t0, width):
+        lap = self.laps.crossing(self.clock, boot, cid, t0, width, self.throttle < 0)
+        if lap:
+            self.gw.lap(lap)
 
     # ---- car side
     async def connect_car(self):
@@ -259,6 +281,9 @@ class Car:
         if b[:1] == b"\x01":
             self.out_seq = (self.out_seq + 1) & 0xFFFF
             b = bytes([1, self.out_seq & 255, self.out_seq >> 8]) + bytes(b[3:6])
+            thr = struct.unpack("b", b[4:5])[0]
+            if thr:                                  # rolling on after a lift still counts as the last direction
+                self.throttle = thr
         try:
             if self.udp is not None:
                 self.udp.send(b)
@@ -358,7 +383,8 @@ class Car:
                 "incomplete_frames": self.udp.incomplete if self.udp else None, "driver": self.pc is not None, "car_link": self.ctl is not None,
                 "internet_rtt_p50": pct(self.rtt, 50), "internet_rtt_p95": pct(self.rtt, 95),
                 "fps": self.tel.get("fps"), "rssi": self.tel.get("rssi"), "bat": self.tel.get("bat"),
-                "cls": self.tel.get("cls"), "failsafe": self.tel.get("fs"), **self.stats}
+                "cls": self.tel.get("cls"), "failsafe": self.tel.get("fs"), "crossings": self.tel.get("tim"),
+                "laps": len(self.laps.laps), "clock_error_ms": self.clock.error_ms(), **self.stats}
 
 
 class Gateway:
@@ -372,9 +398,18 @@ class Gateway:
         self.cam_level, self.cam_stream = int(v.get("level", 255)), int(bool(v.get("stream", True)))
         self.exposure = max(0, min(40, int(v.get("exposure_ms", 0))))   # v0.10: 0 = automatic, else a fixed exposure for every car
         self.fec = bool(v.get("parity", True))
+        t = cfg.get("timing", {})
+        self.min_lap_s, self.lap_log = float(t.get("min_lap_s", 20)), t.get("log")
+        self.lap_list = []
         self.cars = {cid: Car(self, cid, c) for cid, c in cfg["cars"].items()}
         self.red_flag = False
         self.page = driving_page()
+
+    def lap(self, lap):
+        self.lap_list.append(lap)
+        if self.lap_log:
+            with open(self.lap_log, "a", encoding="utf-8") as f:
+                f.write(json.dumps(lap) + "\n")
 
     def video_packet(self):
         fs, q = self.video
@@ -387,6 +422,10 @@ class Gateway:
             for c in self.cars.values():
                 await c.tick()
             k += 1
+            if k % (CLOCK_PING_MS // 5) == 0:
+                for c in self.cars.values():
+                    if c.udp is not None:
+                        c.udp.send(b"\x21" + struct.pack("<d", time.monotonic()))
             if k % (GW_PING_MS // 5) == 0:
                 for c in self.cars.values():
                     c.gw_ping()
@@ -421,6 +460,18 @@ class Gateway:
             await c.to_car(c.neutral())
         return web.json_response({"red_flag": self.red_flag})
 
+    async def h_laps(self, req):
+        self._admin(req)
+        return web.json_response({"laps": self.lap_list, "close_calls": close_calls(self.lap_list),
+                                  "ignored": {c.id: c.laps.ignored for c in self.cars.values()}})
+
+    async def h_session(self, req):
+        self._admin(req)
+        self.lap_list = []
+        for c in self.cars.values():
+            c.laps.reset()
+        return web.json_response({"ok": True})
+
     async def h_class(self, req):
         self._admin(req)
         o = await req.json()
@@ -442,7 +493,8 @@ async def main(cfg_path):
     pub.add_routes([web.get("/drive", gw.h_drive), web.post("/offer", gw.h_offer)])
     rc = web.Application()
     rc.add_routes([web.get("/rc/status", gw.h_status), web.post("/rc/flag", gw.h_flag),
-                   web.post("/rc/class", gw.h_class), web.post("/rc/token", gw.h_token)])
+                   web.post("/rc/class", gw.h_class), web.post("/rc/token", gw.h_token),
+                   web.get("/rc/laps", gw.h_laps), web.post("/rc/session", gw.h_session)])
     for app, host, port in ((pub, cfg.get("bind", "0.0.0.0"), cfg.get("port", 8443)), (rc, "127.0.0.1", cfg.get("rc_port", 8444))):
         r = web.AppRunner(app)
         await r.setup()

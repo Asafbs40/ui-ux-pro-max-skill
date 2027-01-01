@@ -8,17 +8,23 @@ For each car it drives like a remote driver over WebRTC data channels and checks
 video arrives and is fresh, the driver cannot send race control or video settings, the gateway failsafe
 (also over UDP, where the car drops packets with an old seq), the red flag, and the cost of the gateway hop
 against talking to the car directly. Plus the token gate and one driver per car.
+Lap timing: cars 001 and 003 (5 % loss both ways) pass the line every ~1.5 s with their own clocks; every crossing must
+become exactly one lap, lap times and the times on the gateway's clock are compared with the real ones.
 Writes test_results.json; exit 1 on any failed check.
 """
-import asyncio, json, os, socket, struct, subprocess, sys, time
+import asyncio, json, os, socket, struct, subprocess, sys, tempfile, time
 import aiohttp, websockets
 from aiortc import RTCPeerConnection, RTCSessionDescription
 
 from assemble import Assembler
 HERE = os.path.dirname(os.path.abspath(__file__))
+TMP = tempfile.mkdtemp()
 PY = sys.executable
 CFG = os.path.join(HERE, "config.example.json")
 cfg = json.load(open(CFG))
+cfg["timing"] = {"min_lap_s": 1.0, "log": os.path.join(TMP, "laps.jsonl")}     # the simulated "laps" are 1.5 s
+CFG = os.path.join(TMP, "config.json")
+json.dump(cfg, open(CFG, "w"))
 GW = "http://127.0.0.1:%d" % cfg["port"]
 RC = "http://127.0.0.1:%d" % cfg["rc_port"]
 H = {"X-Admin": cfg["admin_token"]}
@@ -179,10 +185,28 @@ async def drive_car(http, car, base, label, loss=False):
     check(label + "driver_leaves_car_frees", not (await status(http, car))["driver"])
 
 
+async def timing_check(http):
+    d = await (await http.get(RC + "/rc/laps", headers=H)).json()
+    check("laps_say_gateway", d["laps"] and all(x["source"] == "gateway" for x in d["laps"]), len(d["laps"]))
+    check("laps_logged", len(open(cfg["timing"]["log"]).readlines()) >= len(d["laps"]))
+    for car in ("001", "003"):
+        true = [float(x) * 1000 for x in open(os.path.join(TMP, car))]
+        laps = [x for x in d["laps"] if x["car"] == car]
+        real = [b - a for a, b in zip(true, true[1:])]
+        err = [abs(x["lap_ms"] - r) for x, r in zip(laps, real)]
+        at = [abs(x["at_ms"] - t) for x, t in zip(laps, true[1:]) if x["at_ms"] is not None]
+        check("timing_%s_no_lap_lost_or_double" % car, len(real) - len(laps) in (0, 1) and len(laps) > 8 and d["ignored"][car]["too_soon"] >= 2,
+              [len(real), len(laps), d["ignored"][car]])
+        check("timing_%s_lap_error_under_half_ms" % car, max(err) < 0.5, round(max(err), 3))
+        check("timing_%s_shared_clock_under_2ms" % car, max(at[2:]) < 2, round(max(at[2:]), 3))
+    await http.post(RC + "/rc/session", headers=H)
+    check("new_session_clears_laps", not (await (await http.get(RC + "/rc/laps", headers=H)).json())["laps"])
+
+
 async def main():
-    procs = [subprocess.Popen([PY, os.path.join(HERE, "car_sim.py"), "--udp", "4211", "--stream", "1"]),
+    procs = [subprocess.Popen([PY, os.path.join(HERE, "car_sim.py"), "--udp", "4211", "--stream", "1", "--lap", "1.5", "--truth", os.path.join(TMP, "001")]),
              subprocess.Popen([PY, os.path.join(HERE, "car_sim.py"), "8103", "8104", "30"]),
-             subprocess.Popen([PY, os.path.join(HERE, "car_sim.py"), "--udp", "4213", "--loss", "0.05"])]
+             subprocess.Popen([PY, os.path.join(HERE, "car_sim.py"), "--udp", "4213", "--loss", "0.05", "--lap", "1.5", "--truth", os.path.join(TMP, "003")])]
     await asyncio.sleep(1.0)
     base_udp = baseline_udp(4211)
     base_ws = await baseline_ws(8103)
@@ -216,6 +240,7 @@ async def main():
             await http.post(RC + "/rc/class", json={"car": "001", "cls": 1}, headers=H)
             await asyncio.sleep(0.4)
             check("race_control_sets_class_over_udp", (await status(http, "001"))["cls"] == "PRO")
+            await timing_check(http)
     finally:
         for p in procs:
             p.terminate()

@@ -36,6 +36,9 @@
  *   - v0.10 (LATENCY_PLAN.md, "2026-12-25"): a phone connected straight to the car also gets the frame while the sensor
  *     reads it out (one WebSocket message in pieces); video sockets use the Wi-Fi video queue; the radio never falls
  *     back to the 1-11 Mbps 802.11b rates (one frame at 1 Mbps is ~75 ms of airtime); optional fixed exposure.
+ *   - v0.12 (hangar/TIMING.md): lap timing. A receiver looks up at the light line over the start. An interrupt stores the
+ *     time of the crossing and nothing else; loop() sends it to the gateway until the gateway confirms it. Nothing in the
+ *     drive or video path waits for it. Packet 0x21 lets the gateway read this car's clock.
  *
  * Wiring (XIAO pin -> part):
  *   D0  (GPIO1) -> front lights (6 white LEDs in parallel, one 47R for all)
@@ -44,6 +47,7 @@
  *   D3  (GPIO4) -> DRV8833 AIN2      (AOUT1/AOUT2 -> 8520 motor)
  *   D4  (GPIO5) -> rear lights (6 red LEDs in parallel, one 100R for all)
  *   D5  (GPIO6) -> battery sense: BAT+ -100k- D5 -100k- GND (optional)
+ *   D8  (GPIO7) -> timing sensor OUT (TSSP77038, VS -> 3V3, GND -> GND). Leave the SD slot empty: it shares this pin
  *   BAT+/BAT- pads on the back -> 1S LiPo. DRV8833 VM and servo + -> BAT+ too.
  *   All grounds common.
  */
@@ -54,11 +58,12 @@
 #include <esp_http_server.h>
 #include <Preferences.h>
 #include <esp_timer.h>
+#include <driver/gpio.h>
 #include <lwip/sockets.h>
 #include "web.h"
 
 // ------------------------------------------------------------------ config
-#define FW_VERSION    "0.11"
+#define FW_VERSION    "0.12"
 #define CAR_ID        "001"
 #define AP_SSID       "VEXAR-" CAR_ID
 #define AP_PASS       "vexar2026"        // 8+ chars; change per car
@@ -128,6 +133,7 @@ static const SpeedClass CLASSES[] = {
 #define PIN_MOTOR_B   4
 #define PIN_LIGHT_R   5
 #define PIN_BATT      6
+static const int PIN_TIMING  = 7;    // D8: timing sensor output, low while the 38 kHz light is seen (v0.12). Shared with the SD slot: no SD card
 
 // LEDC channels: camera XCLK owns channel 0 / timer 0, so start at 2.
 // Channel n uses timer (n/2)%4 -> motor 2,3 (20 kHz), servo 4 (50 Hz), lights 6,7 (5 kHz)
@@ -724,6 +730,63 @@ static void udpSend(const void *p, size_t n) {
   sendto(udpSock, p, n, 0, (struct sockaddr *)&to, sizeof(to));
 }
 
+// ------------------------------------------------------------------ lap timing (v0.12)
+// The light line is a thin sheet of 38 kHz IR across the road. OUT falls when the car enters it and rises when it leaves.
+// The interrupt keeps the two times; it does no radio work. A flash shorter than TIM_MIN_US is noise. After a crossing
+// the sensor is ignored for TIM_DEAD_US, so a flicker at the edge of the light cannot count twice.
+// 0x20 id(2) boot(2) t0(8) width(4) -> gateway, every TIM_RESEND_MS until it answers 0x20 id(2) boot(2)
+// 0x21 + 8 bytes  from the gateway  -> the same 9 bytes + this car's clock (8): how the gateway learns each car's clock
+static const uint32_t TIM_MIN_US = 300, TIM_DEAD_US = 500000, TIM_RESEND_MS = 40;
+static const int TIM_Q = 8;
+struct Crossing { int64_t t0; uint32_t width; uint16_t id; bool used; };
+static Crossing timQ[TIM_Q];
+static portMUX_TYPE timMux = portMUX_INITIALIZER_UNLOCKED;
+static volatile int64_t timIn = 0, timLast = -(int64_t)TIM_DEAD_US;
+static volatile uint16_t timCount = 0;
+static uint16_t timBoot = 0;
+
+static void IRAM_ATTR timingIsr() {
+  int64_t t = esp_timer_get_time();
+  portENTER_CRITICAL_ISR(&timMux);
+  if (!gpio_get_level((gpio_num_t)PIN_TIMING)) timIn = t;
+  else if (timIn && t - timIn >= TIM_MIN_US && timIn - timLast >= TIM_DEAD_US) {
+    uint16_t id = ++timCount;
+    Crossing &c = timQ[id % TIM_Q];                // full queue: the oldest unconfirmed crossing is overwritten
+    c.t0 = timIn; c.width = (uint32_t)(t - timIn); c.id = id; c.used = true;
+    timLast = t; timIn = 0;
+  } else timIn = 0;
+  portEXIT_CRITICAL_ISR(&timMux);
+}
+
+static void timingAck(uint16_t id, uint16_t boot) {
+  if (boot != timBoot) return;
+  portENTER_CRITICAL(&timMux);
+  Crossing &c = timQ[id % TIM_Q];
+  if (c.used && c.id == id) c.used = false;
+  portEXIT_CRITICAL(&timMux);
+}
+
+static void timingSend(uint32_t now) {             // from loop()
+  static uint32_t last = 0;
+  if (now - last < TIM_RESEND_MS || !udpPeerLive()) return;
+  last = now;
+  Crossing c = {};                                 // the oldest one only, so they always arrive in order
+  portENTER_CRITICAL(&timMux);
+  for (int i = 0; i < TIM_Q; i++) if (timQ[i].used && (!c.used || timQ[i].t0 < c.t0)) c = timQ[i];
+  portEXIT_CRITICAL(&timMux);
+  if (!c.used) return;
+  uint8_t p[17] = {0x20, (uint8_t)c.id, (uint8_t)(c.id >> 8), (uint8_t)timBoot, (uint8_t)(timBoot >> 8)};
+  memcpy(p + 5, &c.t0, 8);
+  memcpy(p + 13, &c.width, 4);
+  udpSend(p, sizeof(p));
+}
+
+static void timingStart() {
+  timBoot = (uint16_t)esp_random();
+  pinMode(PIN_TIMING, INPUT_PULLUP);               // no sensor fitted: the pin stays high and nothing happens
+  attachInterrupt(digitalPinToInterrupt(PIN_TIMING), timingIsr, CHANGE);
+}
+
 // Control datagrams from the gateway, applied the moment they arrive (core 1, above the video task).
 //   0x10 key(4, LE)  -> HELLO: the sender becomes the peer if the key is this car's. Replies {"hello":..}.
 //   0x01 / 0x02 / 0x03 / 0x04 as on /ctl. Anything from an address other than the peer is ignored.
@@ -772,6 +835,12 @@ static void udpTask(void *) {
         break;
       case 0x04:
         if (n >= 6) { char msg[96]; int k = raceControl(buf, msg, sizeof(msg)); udpSend(msg, k); }
+        break;
+      case 0x20:
+        if (n >= 5) timingAck(buf[1] | buf[2] << 8, buf[3] | buf[4] << 8);
+        break;
+      case 0x21:
+        if (n == 9) { int64_t t = esp_timer_get_time(); memcpy(buf + 9, &t, 8); udpSend(buf, 17); }
         break;
     }
   }
@@ -872,7 +941,7 @@ static void sendTelemetryWork(void *);
 static int buildTelemetry(char *msg, size_t cap);
 static void sendTelemetry() {
   if (udpPeerLive()) {                            // the hangar gateway: one datagram, no task hop needed
-    char msg[540];
+    char msg[600];
     udpSend(msg, buildTelemetry(msg, sizeof(msg)));
   } else if (ctlFd >= 0 && ctlServer) {
     httpd_queue_work(ctlServer, sendTelemetryWork, nullptr);
@@ -881,7 +950,7 @@ static void sendTelemetry() {
 static void sendTelemetryWork(void *) {
   int fd = ctlFd;
   if (fd < 0 || !ctlServer) return;
-  char msg[540];
+  char msg[600];
   int n = buildTelemetry(msg, sizeof(msg));
   httpd_ws_frame_t f = {};
   f.type = HTTPD_WS_TYPE_TEXT; f.payload = (uint8_t *)msg; f.len = n;
@@ -908,10 +977,10 @@ static int buildTelemetry(char *msg, size_t cap) {
   if (k < 0 || (size_t)k >= cap) return 0;
   return k + snprintf(msg + k, cap - k,
       "\"udp\":%d,\"stale\":%u,\"ff\":%u,\"tc\":%.0f,\"age\":%u,\"agx\":%u,\"fps\":%.1f,\"kb\":%u,\"bat\":%.2f,\"rssi\":%d,\"fs\":%d,\"heap\":%u,\"cam\":%u,\"tx\":%u,\"cr\":%u,"
-      "\"cls\":\"%s\",\"cap\":%u,\"v\":%d,\"st\":%d,\"cal\":%u}",
+      "\"cls\":\"%s\",\"cap\":%u,\"v\":%d,\"st\":%d,\"cal\":%u,\"tim\":%u}",
       udpPeerLive() ? 1 : 0, (unsigned)udpStale, (unsigned)udpFragFail, (float)chipC, (unsigned)(an ? aSum / an / 1000 : 0), (unsigned)(aMax / 1000), fps, (unsigned)(lastFrameBytes / 1024), vbatMeasured ? (float)vbat : 0.0f, rssi, failsafe ? 1 : 0,
       (unsigned)(ESP.getFreeHeap() / 1024), (unsigned)camErrors, (unsigned)sendErrors, (unsigned)camResets,
-      CLASSES[speedClass].name, (unsigned)CLASSES[speedClass].cap, (int)vEst, (int)steerPct, (unsigned)calMmsPerV);
+      CLASSES[speedClass].name, (unsigned)CLASSES[speedClass].cap, (int)vEst, (int)steerPct, (unsigned)calMmsPerV, (unsigned)timCount);
 }
 
 // Called right after WiFi.mode(): the rate setting is only accepted while the radio is stopped.
@@ -968,6 +1037,7 @@ void setup() {
 
   startServers();
   bool udpOk = udpStart();
+  timingStart();
   if (camOk) xTaskCreatePinnedToCore(videoTask, "video", 6144, nullptr, 3, &videoTaskH, 1);   // core 1: core 0 is the radio's
 
   Serial.printf("VEXAR v" FW_VERSION " %s ready. Class %s. Camera %s. UDP %s:%d. Open http://%s\n", CAR_ID,
@@ -986,6 +1056,7 @@ void loop() {
   // a flash write stalls the cache on both cores (video and Wi-Fi with it): only while the car is stopped
   if (nvsDirty && (failsafe || cmdThrottle == 0)) { nvsDirty = false; prefs.putUChar("cls", speedClass); prefs.putUShort("cal", calMmsPerV); }
   if (now - lastTel >= 500) { lastTel = now; sendTelemetry(); }
+  timingSend(now);
   updateLights(now);
   delay(5);
 }
