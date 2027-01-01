@@ -18,8 +18,10 @@ html,body{height:100%;background:#0b0c0e;color:#e6e3dc;font:14px system-ui,-appl
 .hud b{color:#0088FF}.bad{color:#d8282f!important}
 .pad{position:fixed;bottom:0;top:52px;width:38%;z-index:2}
 #steer{left:0}#thr{right:0}
-.knob{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;border:2px solid #0088FF;background:#0088FF33;display:none;pointer-events:none}
-.lab{position:absolute;bottom:14px;width:100%;text-align:center;color:#e6e3dc66;font-size:12px}
+.stick{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));width:min(168px,42vh);height:min(168px,42vh);pointer-events:none}
+#steer .stick{left:max(20px,env(safe-area-inset-left))}#thr .stick{right:max(20px,env(safe-area-inset-right))}
+.stick svg{width:100%;height:100%;overflow:visible;display:block}
+.lab{position:absolute;top:-20px;width:100%;text-align:center;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000}
 .bar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
 button,select{background:#16181c;color:#e6e3dc;border:1px solid #2a2d33;border-radius:8px;padding:8px 12px;font:inherit;min-height:40px}
 button.on{background:#0088FF;border-color:#0088FF;color:#0b0c0e}
@@ -32,9 +34,9 @@ input[type=range]{width:100%}
 </style></head><body>
 <canvas id="v"></canvas><canvas id="ad" width="1280" height="960"></canvas><div id="flash"></div>
 <div id="rot"><div><b style="color:#0088FF">VEXAR</b><br><span data-he="סובבו את הטלפון לרוחב" data-en="Rotate your phone to landscape"></span></div></div>
-<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span id="hot" class="bad" style="display:none">HOT <b id="tc">-</b>°</span><span style="color:#e6e3dc66">v0.10</span><span id="slow" class="bad" style="display:none" data-he="כבו מצב חיסכון בסוללה" data-en="Turn off Low Power Mode"></span><span id="st">…</span></div>
-<div class="pad" id="steer"><div class="knob"></div><div class="lab" data-he="היגוי" data-en="Steer"></div></div>
-<div class="pad" id="thr"><div class="knob"></div><div class="lab" data-he="גז / אחורה" data-en="Throttle"></div></div>
+<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span id="hot" class="bad" style="display:none">HOT <b id="tc">-</b>°</span><span style="color:#e6e3dc66">v0.11</span><span id="slow" class="bad" style="display:none" data-he="כבו מצב חיסכון בסוללה" data-en="Turn off Low Power Mode"></span><span id="st">…</span></div>
+<div class="pad" id="steer"><div class="stick"><div class="lab" style="color:#7cc4ff" data-he="היגוי" data-en="Steering"></div></div></div>
+<div class="pad" id="thr"><div class="stick"><div class="lab"><span style="color:#E4FF00" data-he="גז" data-en="Throttle"></span> / <span style="color:#ff8a80" data-he="בלם, אחורה" data-en="Brake, reverse"></span></div></div></div>
 <div class="bar">
 <button id="lights" data-he="אורות" data-en="Lights"></button>
 <button id="lat" data-he="בדיקת השהיה" data-en="Latency test"></button>
@@ -152,19 +154,32 @@ setInterval(()=>{$('fps').textContent=frames;frames=0},1000);
 // touch pads: left = steer (x), right = throttle (y). Spring back on release.
 // small dead zone (5 %) so a resting thumb does not creep the car, rescaled so full lock and full throttle stay reachable
 const DZ=0.05,dz=v=>{v=Math.max(-1,Math.min(1,v));const a=Math.abs(v);return a<DZ?0:Math.sign(v)*(a-DZ)/(1-DZ)};
-function pad(el,fn){const k=el.querySelector('.knob');let id=null,ox=0,oy=0;
- el.addEventListener('pointerdown',e=>{id=e.pointerId;el.setPointerCapture(id);const r=el.getBoundingClientRect();ox=e.clientX;oy=e.clientY;
-  k.style.left=(ox-r.left)+'px';k.style.top=(oy-r.top)+'px';k.style.display='block';fn(0,0)});
+// v0.11: the joysticks are only a drawing of the value (same look as the app's simulator). The response is unchanged:
+// the finger's movement from where it landed counts, 70 px = full, anywhere on that half of the screen.
+function stick(el,x){const pt=(r,d)=>{const a=d*Math.PI/180;return (100+r*Math.sin(a)).toFixed(1)+' '+(100-r*Math.cos(a)).toFixed(1)},
+ arc=(r,a,b)=>'M'+pt(r,a)+'A'+r+' '+r+' 0 0 '+(b>a?1:0)+' '+pt(r,b),m0=x?90:0,C=x?['#3aa5ff','#3aa5ff']:['#E4FF00','#ff4a4a'],id='k'+(x?'x':'y');
+ const half=(m,c)=>'<g stroke="'+c+'" stroke-linecap="round"><path stroke-width="2.5" stroke-opacity=".6" d="'+arc(88,m-86,m-47)+arc(88,m-43,m+43)+arc(88,m+47,m+86)+arc(40,m-84,m-5)+arc(40,m+5,m+84)+'"/>'+
+  '<g class="lit" stroke-linecap="butt" stroke-dasharray="1 2" stroke-dashoffset="1">'+[1,-1].map(s=>[[13,.28],[6,1]].map(w=>'<path pathLength="1" stroke-width="'+w[0]+'" stroke-opacity="'+w[1]+'" d="'+arc(88,m,m+86*s)+'"/>').join('')).join('')+
+  '</g><path transform="rotate('+m+' 100 100)" d="M93 32.5L100 25.5L107 32.5" stroke-width="3" stroke-linejoin="round"/></g>';
+ el.querySelector('.stick').insertAdjacentHTML('beforeend','<svg viewBox="0 0 200 200" fill="none"><defs><radialGradient id="'+id+'" cx=".5" cy=".32" r=".75"><stop offset="0" stop-color="#4a515b"/><stop offset=".6" stop-color="#1d2127"/><stop offset="1" stop-color="#0c0e11"/></radialGradient></defs>'+
+  '<circle cx="100" cy="100" r="98" fill="#0c0e11" fill-opacity=".62" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><circle cx="100" cy="100" r="66" fill="#0c0e11" fill-opacity=".5" stroke="#fff" stroke-opacity=".12"/>'+
+  '<path d="'+[45,135,225,315].map(a=>'M'+pt(44,a)+'L'+pt(82,a)).join('')+'" stroke="#fff" stroke-opacity=".16"/>'+half(m0,C[0])+half(m0+180,C[1])+
+  '<g class="k"><circle cx="100" cy="100" r="31" fill="url(#'+id+')" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><circle cx="100" cy="100" r="21" stroke="#fff" stroke-opacity=".4" stroke-width="1.6" stroke-dasharray=".1 4.3" stroke-linecap="round"/></g></svg>');
+ const k=el.querySelector('.k'),L=el.querySelectorAll('.lit');
+ return v=>{const d=v*58;k.setAttribute('transform',x?'translate('+d+' 0)':'translate(0 '+-d+')');L[0].setAttribute('stroke-dashoffset',1-Math.max(0,v));L[1].setAttribute('stroke-dashoffset',1-Math.max(0,-v))}}
+const drawS=stick($('steer'),true),drawT=stick($('thr'),false);
+function pad(el,fn){let id=null,ox=0,oy=0;
+ el.addEventListener('pointerdown',e=>{id=e.pointerId;el.setPointerCapture(id);ox=e.clientX;oy=e.clientY;fn(0,0)});
  const move=e=>{if(e.pointerId!==id)return;const R=70;fn(dz((e.clientX-ox)/R),dz((oy-e.clientY)/R))};
  // v0.10: pointermove waits for the next screen refresh; Chrome's pointerrawupdate (https pages only) does not
  el.addEventListener('onpointerrawupdate' in window?'pointerrawupdate':'pointermove',move);
- const up=e=>{if(e.pointerId!==id)return;id=null;k.style.display='none';fn(0,0)};
+ const up=e=>{if(e.pointerId!==id)return;id=null;fn(0,0)};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);}
-pad($('steer'),(x)=>{steer=x;cmdNow()});
-pad($('thr'),(x,y)=>{thr=y;cmdNow()});
+pad($('steer'),(x)=>{steer=x;cmdNow();drawS(x)}); // the command leaves first, the drawing follows
+pad($('thr'),(x,y)=>{thr=y;cmdNow();drawT(y)});
 $('lights').onclick=()=>{lights=!lights;$('lights').classList.toggle('on',lights);cmdNow()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){steer=0;thr=0;cmdNow()}});
-addEventListener('blur',()=>{steer=0;thr=0;cmdNow()}); // a call or a notification: neutral controls at once
+document.addEventListener('visibilitychange',()=>{if(document.hidden){steer=0;thr=0;cmdNow();drawS(0);drawT(0)}});
+addEventListener('blur',()=>{steer=0;thr=0;cmdNow();drawS(0);drawT(0)}); // a call or a notification: neutral controls at once
 
 // latency test
 $('lat').onclick=()=>$('panel').style.display='block';

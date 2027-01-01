@@ -14,7 +14,7 @@ Original: `src/v2/logo_system_sheet.jpg` (1179x949). Do not edit it.
 | Signal Blue | `#0088FF` | second accent, the upper swoosh, race number 43 |
 | Brushed Silver | `#D1D5DB` | wordmark and V on dark, metal marks |
 
-**Safety rule (driving HUD):** on the live driving screen (`app_ui/drive.html`, `firmware/vexar_car/web.h`), yellow is reserved for flags and sector colours. The UI accent there is Signal Blue. Volt appears only in the logo. Brand pages (league, shop, store) use volt freely.
+**Safety rule (driving HUD):** on the live driving screen (`app_ui/drive.html`, `firmware/vexar_car/web.h`), yellow is reserved for flags and sector colours. The UI accent there is Signal Blue. Volt appears only in the logo and, since 2027-01-01 (owner's picture), on the throttle half of the joystick; in the app that half turns silver while a yellow flag is out, so the flag is then the only yellow. Brand pages (league, shop, store) use volt freely.
 
 ### Elements (sheet numbering)
 1. **Primary lockup:** the volt + blue swooshes sweep into the V of VEXAR, with MICRO MOTORSPORT under it. Minimum clearance is 0.5x the cap height.
@@ -56,7 +56,7 @@ Original: `src/v2/logo_system_sheet.jpg` (1179x949). Do not edit it.
 - **No vector master.** Everything is traced or keyed from a 1179 px JPEG. That is good enough for the screen and for small car marks (a few mm). Print, signage, merchandise and the waterslide set need the designer's SVG/AI file. When it arrives, put it in `src/v2/` and re-run `make_brand_v2.py` and `brand_vec.py`.
 - **No typeface file** for the wordmark or tagline. They are images and outlines only, and UI text stays on system fonts.
 - **Legal (for the attorney):** trademark search and registration for "VEXAR" and "VEXAR Micro Motorsport" with the mark, in Israel first. The sheet's header says "VEXAR RACING", while the lockup says "Micro Motorsport". Decide which is the legal and trading name.
-- **Volt on the road:** on the driving HUD it competes with yellow flags (see the safety rule above). The physical track's kerbs or flags must not use `#E4FF00` either.
+- **Volt on the road:** on the driving HUD it competes with yellow flags (see the safety rule above, with the joystick as the one exception). The physical track's kerbs or flags must not use `#E4FF00` either.
 
 ---
 

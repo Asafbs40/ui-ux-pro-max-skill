@@ -37,7 +37,8 @@
   - Palette: Obsidian Carbon `#0C0E11`, Racing Volt Yellow `#E4FF00`, Signal Blue `#0088FF`, Brushed Silver `#D1D5DB`.
   - Elements: primary lockup, Apex V emblem, horizontal wordmark, colourways team/blue/mono, race numerals and team badge.
   - Brand v1 (falcon head, teal `#268E93`) is retired: never use it in new work.
-  - On the live driving HUD, yellow is reserved for flags (safety), so the UI accent there is Signal Blue.
+  - On the live driving HUD, yellow is reserved for flags (safety), so the UI accent there is Signal Blue. One exception (owner's picture, 2027-01-01): the throttle half of the joystick is volt, and turns silver while a yellow flag is out.
+  - Driving controls are two round joysticks: steering blue on the left, throttle volt and brake red on the right (`firmware/vexar_car/web.h`, app `drive-stick.tsx`). They only draw the value; a change of look never changes the finger travel or sends the command later.
 - **The league track is VEXAR Summit, `track/summit2/`, and it is locked** (owner, 2026-12-30: "מאשר אותו"): line, floors, scenery, 10 cameras and 13 board positions. 34.2 m, three floors, 44 % rally road, no tunnels. No change without the owner's explicit request. `python track/lock.py check` must pass; `lock.py write` only on such a request. In public it is "VEXAR Summit", never "Summit 2".
   - It replaces the first Summit (`track/summit/`, 38.2 m, locked 2026-12-25), which replaced Circuit v3 (`track/`). Both stay frozen under the same lock: the new track reads their code.
   - Deck, one-pager, ads system, 3D page, app and audio show the new track since 2026-12-30. Pictures: `track/summit2/scene2.py`, then `app_ui/web/photo.py` (`ADART=own` app, `ads` deck, `plain` real boards) and `photo_grade.py`. Not moved: the defaults of `drive_sim.py`, `speed_model.py`, `ramp_check.py` and `fpv_check.py`; use `track/summit2/check2.py`.

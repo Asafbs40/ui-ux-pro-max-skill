@@ -58,7 +58,7 @@
 #include "web.h"
 
 // ------------------------------------------------------------------ config
-#define FW_VERSION    "0.10"
+#define FW_VERSION    "0.11"
 #define CAR_ID        "001"
 #define AP_SSID       "VEXAR-" CAR_ID
 #define AP_PASS       "vexar2026"        // 8+ chars; change per car

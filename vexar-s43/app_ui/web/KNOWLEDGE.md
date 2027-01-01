@@ -43,7 +43,7 @@ VEXAR S-43: 1:43 scale, ESP32-S3 with onboard camera, league class capped at 125
 Driver, Race, Round, Hangar ("Location" is also fine), Car, Lap, Grid, Prize, Marshal, Race Control, Stewards. Never call drivers "users" in the UI.
 
 ## Brand (tokens in src/styles.css only, never hardcode colours in components)
-- Obsidian #0C0E11, Volt #E4FF00 = primary (one main action per screen), Signal Blue #0088FF = second accent and the only accent while driving (yellow is reserved for flags there), Silver #D1D5DB text.
+- Obsidian #0C0E11, Volt #E4FF00 = primary (one main action per screen), Signal Blue #0088FF = second accent and the only accent while driving (yellow is reserved for flags there; the throttle half of the joystick is volt and turns silver under a yellow flag), Silver #D1D5DB text.
 - Headings and numbers: Saira Semi Condensed; text and Hebrew: Heebo. Numbers use tabular figures, dir="ltr". Never bring back Orbitron, Space Grotesk, JetBrains Mono, cut corners (except the driver profile frame), carbon texture, stripes or glows.
 - Mature motorsport look: large real renders, calm surfaces, plain words, no exclamation marks. All pictures are renders and the pages say so. Never use supplier photos.
 
