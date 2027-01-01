@@ -1,4 +1,4 @@
-# Formats and points (RULES_VERSION 0.6)
+# Formats and points (RULES_VERSION 0.7)
 
 Each tier (Amateur, Pro, Elite) runs its own championship with its own standings (`tiers.md`). The monthly league uses heats of 6 cars and 5 minutes. The regional championship and finals use the event day below. Cars are drawn by lot before every heat.
 
@@ -29,6 +29,7 @@ Ramp-up: the first real sessions run 4 cars, and 6 cars start only after a 6-car
 More wins, then more 2nd places, and so on. Then best finish in the last round. Then the earlier registration date.
 
 ## Change log
+- 0.7 (2027-01-01, from the sports-media advice the owner asked to adopt): the seat race decides promotion and relegation between tiers, from 12 drivers a tier (`tiers.md`).
 - 0.6 (2026-12-30, owner approved the new VEXAR Summit): the start row has 6 places instead of 8, all used in a heat; lap 34.2 m.
 - 0.5 (2026-12-28, owner): car number 1 is reserved for the season champion; everyone else is numbered from 2 up (`drivers.md`).
 - 0.4 (2026-12-25, owner): monthly league heats go from 4 to 6 cars; start places 2 to 7; ramp-up from 4 cars; 8 cars only as a show event. Corrected the reason for the limit: 2.4 GHz Wi-Fi channels, not 5.8 GHz.

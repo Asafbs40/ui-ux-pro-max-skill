@@ -35,6 +35,18 @@ def test_move_up():
     assert t.place(101.0, "Elite", beats=5, world_champion=True)[1] == "Elite"
 
 
+def test_seat_race():
+    up, low = [f"u{i}" for i in range(12)], [f"l{i}" for i in range(12)]
+    assert t.seat_race(up, low) == ["u10", "u11", "l0", "l1"]
+    assert t.seat_race(up[:11], low) == []
+    a, b = t.seats_after(up, low, ["l0", "u11", "l1", "u10"])
+    assert a[-2:] == ["l0", "u11"] and b[:2] == ["l1", "u10"] and len(a) == len(b) == 12
+    try:
+        t.seats_after(up, low, ["u0", "u11", "l1", "l0"]); assert False
+    except ValueError:
+        pass
+
+
 def test_funding_matches_infographic():
     rows = {r["tier"]: r for r in t.funding(8, 0.5)}
     assert [rows[k]["prizes_season"] for k in ("Amateur", "Pro", "Elite")] == [135_000, 270_000, 1_800_000]

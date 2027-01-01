@@ -42,7 +42,7 @@ def lap(cap, mu=MU):
 
 if __name__ == "__main__":
     print(f"rollover threshold {A_ROLL / G:.2f} g (static); tyre mu {MU} -> the car slides first if mu < {A_ROLL / G:.2f}")
-    print(f"{'cap m/s':>8} {'scale km/h':>10} {'lap s':>6} {'full-cap %':>10} {'blind p95 mm':>12} {'stop mm':>8} {'safe lock deg':>13}")
+    print(f"{'cap m/s':>8} {'VEXAR Spd':>10} {'lap s':>6} {'full-cap %':>10} {'blind p95 mm':>12} {'stop mm':>8} {'safe lock deg':>13}")
     for cap in (0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.2):
         t, L, v = lap(cap)
         share = float(np.mean(v >= cap - 1e-6)) * 100

@@ -10,7 +10,7 @@ Rules: references/tiers.md. Prizes are designed, not live (paymentsLive=false, c
 """
 import argparse, json, math, sys
 
-RULES_VERSION = "0.6"
+RULES_VERSION = "0.7"
 PAYMENTS_LIVE = False
 
 # name, USD a month, pace line (% R): a pace at or under it may not enter this tier (None = top tier)
@@ -27,6 +27,8 @@ INCLUDED = {"Amateur": {"sim_h_month": 10, "qualifying_month": 1, "track_h_month
             "Pro": {"sim_h_month": None, "qualifying_month": 2, "track_h_month": 1},
             "Elite": {"sim_h_month": None, "qualifying_month": 4, "track_h_month": 8}}   # None = unlimited
 MOVE_UP_ROUNDS = 2   # rounds in one season at or under the tier's pace line
+SEAT_MIN_DRIVERS = 12  # a tier smaller than this has no seat race
+SEAT_PLACES = 2   # last 2 of the upper tier against the first 2 of the tier below
 BEST_N = 5           # qualifying pace = average of the best 5 valid laps
 
 
@@ -61,6 +63,22 @@ def place(pace, current=None, beats=0, world_champion=False):
     if i + 1 < len(names) and (beats >= MOVE_UP_ROUNDS or world_champion):
         return ok, names[i + 1]
     return ok, current
+
+
+def seat_race(upper, lower):
+    """The 4 drivers of the seat race, or [] when a tier is too small. Lists are season standings, best first.
+    A driver who was absent keeps no seat and is not chased: only the order in the standings counts."""
+    if min(len(upper), len(lower)) < SEAT_MIN_DRIVERS:
+        return []
+    return list(upper[-SEAT_PLACES:]) + list(lower[:SEAT_PLACES])
+
+
+def seats_after(upper, lower, finish):
+    """Who drives where next season. finish = the seat race's 4 drivers in finishing order."""
+    four = seat_race(upper, lower)
+    if sorted(four) != sorted(finish) or not four:
+        raise ValueError("finish must list the 4 seat race drivers")
+    return list(upper[:-SEAT_PLACES]) + finish[:SEAT_PLACES], finish[SEAT_PLACES:] + list(lower[SEAT_PLACES:])
 
 
 def funding(regions=8, pool_share=0.5):

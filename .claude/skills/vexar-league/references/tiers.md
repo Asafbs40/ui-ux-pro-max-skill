@@ -1,4 +1,4 @@
-# Driver pathway and tiers (RULES_VERSION 0.6)
+# Driver pathway and tiers (RULES_VERSION 0.7)
 
 Owner decision (2026-12-23), from the owner's infographic "RC championships in three tiers": like weight classes in boxing, each tier has its own races, standings and champion. Drivers start in the simulator, pass qualifying and race drivers at their own level. Every tier races the same sealed S-43 (AEQUITAS). A tier separates drivers by pace, never by equipment.
 
@@ -19,6 +19,11 @@ Owner decision (2026-12-23), from the owner's infographic "RC championships in t
 
 - Example from the infographic: R 22.1 s and a driver average of 23.9 s give 108.1%, so Pro or Elite. **22.1 s is a demo value:** replace it with a measured reference time before publishing.
 - **Weigh-in every round.** If a driver's qualifying pace in 2 rounds of one season is under their tier's line (Amateur ≤ 110%, Pro ≤ 103%), they move up at the next season. Nobody is pushed into a higher price mid-season, and points scored stay with the driver.
+- **The seat race (0.7).** Once both tiers have 12 drivers, the season ends with one heat of 4 cars: the last 2 of Elite (or Pro) against the first 2 of the tier below. The first 2 across the line drive in the higher tier next season, the other 2 in the lower one.
+  - A seat can be lost only on the track: never for missed days, never for payment, and the licence (`incentives.md`) never goes down.
+  - A driver who wins a higher seat may decline it, and then the next finisher gets it. Nobody is pushed into a higher price.
+  - A driver whose pace is over their tier's line does not race down for an easier championship: the weigh-in above still applies.
+  - `seat_race()` and `seats_after()` in `scripts/tiers.py`.
 - **No sandbagging.** Qualifying pace is compared with the driver's simulator and league times. A qualifying lap more than 3% slower than the same driver's race laps in that round goes to the stewards (`race-control.md`). Proven sandbagging means disqualification from the round.
 - `python3 scripts/tiers.py place 108.1`
 
@@ -54,7 +59,7 @@ Owner decision (2026-12-23), from the owner's infographic "RC championships in t
 With the infographic's example of 500 / 200 / 50 subscribers, subscriptions fund $163,500 and **$2,041,500 is missing**.
 
 ## 5. Close these before publishing any prize
-- **Funding secured.** A prize is shown in the app or in marketing only when it is held in escrow, covered by a sponsor contract or insured (`tiers.py funded`). Until then it is a "target", or it is not shown. A million dollars that depends on future subscribers is the biggest risk in the plan. This applies the owner's rule that every garnish must be true.
+- **Funding secured.** A prize is shown in the app or in marketing only when it is held in escrow, covered by a sponsor contract or insured (`tiers.py funded`). Until then it is a "target", or it is not shown. Owner, 2027-01-01: the plan is shown on the prizes page as a future plan that opens at 150 (Amateur), 170 (Pro) and 175 (Elite) drivers in a region, world finals when all 8 regions reach that; never as an offer, and never said to be paid from subscriptions. A million dollars that depends on future subscribers is the biggest risk in the plan. This applies the owner's rule that every garnish must be true.
 - **Legal check in every country.** A paid entry plus a cash prize can count as gambling:
   - Israel: Penal Law sections 224–235.
   - USA: some states restrict paid-entry contests even when skill decides, and prizes of $600 or more need tax reporting.

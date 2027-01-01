@@ -93,9 +93,9 @@ def social(bc, ob, p, cfg, k, n):
     im.paste(Image.fromarray(ob).resize((W, 810), Image.LANCZOS), (0, 790))
     d.rounded_rectangle([24, 810, 300, 858], 8, fill=(11, 12, 14)); d.text((40, 818), "ONBOARD #001", font=V.font(24, mono=True), fill=(255, 255, 255))
     y = 1620; d.rectangle([0, y, W, y + 6], fill=tuple(sp["TITLE"]["accent"]))
-    kmh = p["v"] / 1000 * 155                     # 1 m/s at 1:43 is 155 km/h at full scale
-    d.text((40, y + 40), f"{kmh:5.0f}", font=V.font(96), fill=(255, 255, 255))
-    d.text((40, y + 160), "KM/H SCALE", font=V.font(24, mono=True), fill=(145, 140, 142))
+    vs = p["v"] / 1000 * 154.8                    # VEXAR Speed: 1 m/s on the track = 154.8 (CLAUDE.md)
+    d.text((40, y + 40), f"{vs:5.0f}", font=V.font(96), fill=(255, 255, 255))
+    d.text((40, y + 160), "VEXAR SPEED", font=V.font(24, mono=True), fill=(145, 140, 142))
     d.text((W - 40, y + 50), "LAP 2/5", font=V.font(40), fill=(255, 255, 255), anchor="ra")
     d.text((W - 40, y + 110), "HAIRPIN · PRO", font=V.font(26, mono=True), fill=(145, 140, 142), anchor="ra")
     d.text((W - 40, y + 160), "TIMING BY " + sp["S6"]["name"], font=V.font(24, mono=True), fill=(145, 140, 142), anchor="ra")

@@ -68,7 +68,7 @@ table([["נתון", "ערך", "איך יודעים"],
        ["יעד השהיה מקומית", "55–65 אלפיות שנייה", "הערכה, עוד לא נמדד"],
        ["מהירות בקטגוריה הראשית", "עד 1.25 מטר לשנייה. לפי קנה המידה: כ-194 קמ\"ש", "תקרה מתוכננת, סימולציה"],
        ["זמן נהיגה בסוללה", "8–10 דקות", "הערכה"]], (5, 7.5, 4.5))
-para("VEXAR S-43: a 1:43 camera car driven from a phone. Measured so far: 111 ms median video delay (161 ms p95) with an early firmware, controller and camera only. Planned top speed in the main class: 1.25 m/s, about 194 km/h to scale.", he=False, col=GREY)
+para("VEXAR S-43: a 1:43 camera car driven from a phone. Measured so far: 111 ms median video delay (161 ms p95) with an early firmware, controller and camera only. Planned top speed in the main class: 194 VEXAR Speed (1.25 m/s on the track, multiplied by the 1:43 scale).", he=False, col=GREY)
 
 head("3. המסלול: VEXAR Summit", "The track")
 table([["נתון", "ערך", "איך יודעים"],
