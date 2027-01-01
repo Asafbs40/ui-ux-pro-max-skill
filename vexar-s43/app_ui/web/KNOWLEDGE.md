@@ -22,6 +22,9 @@ VEXAR S-43: 1:43 scale, ESP32-S3 with onboard camera, league class capped at 125
 - The league and race management are the product. The simulator lives only at /drive and /try and never takes over another screen.
 - Race Control (/control, src/components/control) is an event desk: plan a day, check in, draw cars, set the grid, start, live timing, penalties, publish, final, fill the final from the heats. A race day is a group of `races` rows (src/lib/race-ops.ts). Writes go through src/lib/race-ops.functions.ts and stewards.functions.ts.
 - Six cars a session, two on each Wi-Fi channel (1, 6, 11), cars drawn by lot. First real sessions: four cars.
+- Sound: the motor is electric, never a combustion engine. Announcer: live only in Race Control (hangar speakers), a labelled sample on /league, short driver lines on straights in the simulator. Files: src/sim/audio.js, src/sim/commentator.js, public/voice (generated, do not edit).
+- Race notices (src/lib/notices.ts, notice-bell.tsx) are worked out on the device from race data. They never show a result or a position. Read state stays on the device.
+- Driver picture (src/lib/portrait*.ts, driver-portrait.tsx): signed-in adults only, consent each time, three a day, always labelled as AI. Never store or log the photo or the picture on the server. On the suit only VEXAR and S-43. The eight-sided frame belongs to the driver profile only.
 - Sample season (src/lib/demo.ts): runs in the browser only, always labelled, never mixed with real data. Screens reach data through race-api.tsx.
 - src/sim and public/sim are GENERATED from the owner's files. Do not edit, reformat or "clean up" them. The league track VEXAR Summit is locked: never change its geometry.
 - Prices (planned, nothing is charged): Free $0, Amateur $19, Pro $34, Elite $219, training hour $9.90, S-43 Atelier kit $199. They live in src/lib/plans.ts and the catalog. No prize sum is shown until it is funded.
@@ -41,7 +44,7 @@ Driver, Race, Round, Hangar ("Location" is also fine), Car, Lap, Grid, Prize, Ma
 
 ## Brand (tokens in src/styles.css only, never hardcode colours in components)
 - Obsidian #0C0E11, Volt #E4FF00 = primary (one main action per screen), Signal Blue #0088FF = second accent and the only accent while driving (yellow is reserved for flags there), Silver #D1D5DB text.
-- Headings and numbers: Saira Semi Condensed; text and Hebrew: Heebo. Numbers use tabular figures, dir="ltr". Never bring back Orbitron, Space Grotesk, JetBrains Mono, cut corners, carbon texture, stripes or glows.
+- Headings and numbers: Saira Semi Condensed; text and Hebrew: Heebo. Numbers use tabular figures, dir="ltr". Never bring back Orbitron, Space Grotesk, JetBrains Mono, cut corners (except the driver profile frame), carbon texture, stripes or glows.
 - Mature motorsport look: large real renders, calm surfaces, plain words, no exclamation marks. All pictures are renders and the pages say so. Never use supplier photos.
 
 ## Languages

@@ -7,12 +7,14 @@
  "clear":{"prio":9,"he":["המסלול פנוי"],"en":["Track clear"]},
  "finish":{"prio":10,"he":["סיום. מקום {n}"],"en":["Finish. P{n}"]}},
 "viewer":{
- "start":{"prio":10,"he":["יצאו לדרך! שישה רכבים, שורה אחת.","וזינוק! כולם מאותו קו."],"en":["And they're off! Six cars, one line.","Go! Everyone from the same line."]},
+ "start":{"prio":10,"he":["יצאו לדרך! אותם רכבים, שורה אחת.","וזינוק! כולם מאותו קו."],"en":["And they're off! Equal cars, one line.","Go! Everyone from the same line."]},
  "lead":{"prio":9,"he":["רכב {n} עולה להובלה!","יש לנו מוביל חדש: רכב {n}!","רכב {n} לוקח את המקום הראשון."],"en":["Car {n} takes the lead!","New leader: car {n}!","Car {n} moves into first."]},
  "pass":{"prio":6,"he":["רכב {n} עוקף את רכב {m}.","רכב {n} לפני רכב {m}.","עוד מקום לרכב {n}."],"en":["Car {n} goes past car {m}.","Car {n} is ahead of car {m}.","Another place for car {n}."]},
  "gap":{"prio":5,"he":["פחות מחצי שנייה בין רכב {n} לרכב {m}.","רכב {n} צמוד לרכב {m}."],"en":["Under half a second between car {n} and car {m}.","Car {n} is right behind car {m}."]},
  "off":{"prio":8,"he":["רכב {n} יורד מהמסלול!","טעות של רכב {n}, והוא מאבד זמן."],"en":["Car {n} is off the track!","A mistake from car {n}, and it costs time."]},
  "fastest":{"prio":7,"he":["ההקפה המהירה במירוץ, רכב {n}.","רכב {n} עם הזמן הכי טוב עד עכשיו."],"en":["Fastest lap of the race, car {n}.","Car {n} with the best time so far."]},
+ "quali":{"prio":7,"he":["רכב {n} עם הזמן הטוב ביותר."],"en":["Car {n} goes fastest."]},
  "last_lap":{"prio":9,"he":["הקפה אחרונה! רכב {n} מוביל.","עוד הקפה אחת. רכב {n} ראשון."],"en":["Last lap! Car {n} leads.","One lap to go. Car {n} is first."]},
+ "finish":{"prio":10,"he":["דגל סיום! רכב {n} ראשון על הקו."],"en":["Chequered flag! Car {n} is first across the line."]},
  "win":{"prio":10,"he":["רכב {n} מנצח!","ניצחון לרכב {n}!"],"en":["Car {n} wins!","Victory for car {n}!"]},
  "fact":{"prio":1,"he":["ההקפה כאן היא 34 מטר, בשלוש קומות.","כולם נוהגים באותו רכב בדיוק. ההבדל הוא הנהיגה.","הירידה הארוכה במדבר, ומיד אחריה קו הסיום.","הכביש חולף ליד המפל, ואז מטפס לעיר.","כל אחד מהם נוהג מהטלפון."],"en":["A lap here is 34 meters, on three floors.","Everyone drives exactly the same car. The driving makes the difference.","The long desert descent, and right after it the finish line.","The road runs past the waterfall, then climbs into town.","Every one of them is driving from a phone."]}}}

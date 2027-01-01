@@ -9,22 +9,23 @@ export class VexarAudio {
     this.lim = ctx.createDynamicsCompressor(); this.lim.threshold.value = -9; this.lim.knee.value = 6; this.lim.ratio.value = 12; this.lim.attack.value = .003; this.lim.release.value = .16
     this.master = g(.8); this.lim.connect(this.master).connect(out); this.bus = {}; this.dk = g(1); this.dk.connect(this.lim); for (const k of ['cue', 'engine', 'voice', 'music']) { this.bus[k] = g(0); this.bus[k].connect(k === 'engine' || k === 'music' ? this.dk : this.lim) }
     this.nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = this.nb.getChannelData(0); let s = 1; for (let i = 0; i < d.length; i++) { s = s * 16807 % 2147483647; d[i] = s / 1073741823.5 - 1 }
-    this.duckTo = .35; this.style = 'motor'; this.#motor(g); this.lvl = {}
+    this.duckTo = .35; this.#motor(g); this.lvl = {}
   }
   mix(m, user = {}) { const M = { ...MIX[m], ...user }; for (const k in this.bus) this.bus[k].gain.setTargetAtTime(M[k], this.c.currentTime, .05); this.duckTo = M.duck; this.lvl = M }
   noise() { const n = this.c.createBufferSource(); n.buffer = this.nb; n.loop = true; return n }
-  #motor(g) {      // four-stroke flavour from uneven partials, plus a body filter that opens with the throttle, plus tyre noise
+  #motor(g) {      // the car's own kind of sound: a small brushed electric motor. Motor whine, the higher whine of the gear teeth, a soft body tone, and the tyres. No idle: an electric car standing still is silent
     const c = this.c, w = (a) => c.createPeriodicWave(new Float32Array(a.length), new Float32Array(a)), o = this.o = [c.createOscillator(), c.createOscillator(), c.createOscillator()]
-    o[0].setPeriodicWave(w([0, .9, .75, .32, .6, .2, .34, .12, .22, .1, .12])); o[1].setPeriodicWave(w([0, .5, .1, .45, .05, .3, .05, .16])); o[2].type = 'triangle'
-    this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.Q.value = 1.1; this.lp.frequency.value = 500; const sh = c.createWaveShaper(), cv = new Float32Array(513); for (let i = 0; i < 513; i++) cv[i] = Math.tanh((i / 256 - 1) * 2.1) * .8; sh.curve = cv
-    this.eg = g(0); const a = [.42, .25, .3].map(g); o.forEach((x, i) => { x.frequency.value = 60; x.connect(a[i]).connect(sh); x.start() }); sh.connect(this.lp).connect(this.eg).connect(this.bus.engine)
+    o[0].setPeriodicWave(w([0, 1, .28, .1, .05])); o[1].setPeriodicWave(w([0, 1, .12])); o[2].type = 'triangle'
+    this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.Q.value = .5; this.lp.frequency.value = 900
+    this.eg = g(0); this.mg = g(.16); this.sg = g(.3); o.forEach((x, i) => { x.frequency.value = 90; x.connect([g(.5), this.mg, this.sg][i]).connect(this.lp); x.start() }); this.lp.connect(this.eg).connect(this.bus.engine)
     this.tb = c.createBiquadFilter(); this.tb.type = 'bandpass'; this.tb.frequency.value = 1500; this.tb.Q.value = .8; this.tg = g(0); const n = this.noise(); n.connect(this.tb).connect(this.tg).connect(this.bus.engine); n.start()
   }
-  // v: speed 0..1 of the class limit, thr 0..1 from the thumb (0 ms away), slip 0..1. Pitch only ever follows real speed: that is what lets a driver hear it.
+  // v: speed 0..1 of the class limit, thr 0..1 from the thumb (0 ms away), slip 0..1. Pitch follows real speed: that is what lets a driver hear it. Throttle adds load: louder, brighter, a touch higher.
   engine(v, thr, slip = 0, at = this.c.currentTime) {
-    let r = v; if (this.style === 'rally') { const G = [0, .3, .5, .72, 1.01]; let k = 0; while (k < 3 && v >= G[k + 1]) k++; r = .42 + .58 * (v - G[k] * .55) / (G[k + 1] - G[k] * .55) * (k ? 1 : .95) - (k ? .1 : .38 * (1 - v / .3)) }
-    const f = 46 + 118 * Math.max(0, r) + 7 * thr; this.o[0].frequency.setTargetAtTime(f, at, .025); this.o[1].frequency.setTargetAtTime(f * 1.503, at, .025); this.o[2].frequency.setTargetAtTime(f * .5, at, .025)
-    this.lp.frequency.setTargetAtTime(330 + 1900 * thr + 900 * v, at, .03); this.eg.gain.setTargetAtTime(.2 + .32 * thr + .18 * v, at, .03); this.tg.gain.setTargetAtTime(.045 * v + .22 * Math.max(0, slip - .35) * v, at, .05); this.tb.frequency.setTargetAtTime(900 + 1500 * v, at, .05)
+    const x = Math.min(1, Math.max(0, v)), f = (95 + 640 * x ** .85) * (1 + .03 * thr), on = Math.min(1, x * 9 + thr * .5)
+    this.o[0].frequency.setTargetAtTime(f, at, .025); this.o[1].frequency.setTargetAtTime(f * 3.02, at, .025); this.o[2].frequency.setTargetAtTime(f * .5, at, .025)
+    this.mg.gain.setTargetAtTime(.07 + .15 * thr, at, .04); this.lp.frequency.setTargetAtTime(700 + 1500 * x + 1400 * thr, at, .03); this.eg.gain.setTargetAtTime(on * (.2 + .2 * thr + .14 * x), at, .03)
+    this.tg.gain.setTargetAtTime(.045 * x + .22 * Math.max(0, slip - .35) * x, at, .05); this.tb.frequency.setTargetAtTime(900 + 1500 * x, at, .05)
   }
   idle(at = this.c.currentTime) { this.eg.gain.setTargetAtTime(0, at, .12); this.tg.gain.setTargetAtTime(0, at, .12) }
   tone(f, t, d, v, type = 'square', bus = 'cue', lp = 3800) { const c = this.c, o = c.createOscillator(), g = c.createGain(), q = c.createBiquadFilter(); q.frequency.value = lp; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.setValueAtTime(v, t + d); g.gain.linearRampToValueAtTime(0, t + d + .03); o.connect(q).connect(g).connect(this.bus[bus]); o.start(t); o.stop(t + d + .05) }
