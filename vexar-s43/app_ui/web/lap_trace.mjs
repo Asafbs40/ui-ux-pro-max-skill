@@ -1,0 +1,5 @@
+// One clean simulated lap for the home page console, a point every 0.2 s: node lap_trace.mjs <app folder> <trace.json>
+import fs from 'node:fs';const A=process.argv[2]+'/src/sim/';const {Track,Heat,pilot}=await import(A+'race.js');const d=JSON.parse(fs.readFileSync(A+'lap.json'));const T=new Track(d.lap,d.L,d.row,d.lineX);
+const h=new Heat(T,{mode:'solo',laps:4});h.go=true;let rows=[],cur=null,prev=0,t0=0;while(!h.over&&h.t<400){h.update(1/60,pilot(h));const c=h.cars[0],n=Math.floor(c.dist/T.L);if(n!==prev){if(cur)rows.push(cur);cur=[];prev=n;t0=h.t}if(cur){const p=T.at(c.dist,c.e);cur.push([h.t-t0,p.x,p.y,p.z,c.v,c.dist%T.L])}}
+console.log(h.cars[0].times,rows.map(r=>[r.length,r.at(-1)[0]]));const r=rows[1];const N=Math.floor(r.at(-1)[0]/.2);const o=[];for(let i=0;i<=N;i++){const q=r.reduce((a,b)=>Math.abs(b[0]-i*.2)<Math.abs(a[0]-i*.2)?b:a);o.push(q.slice(1,5).map(Math.round))}
+fs.writeFileSync(process.argv[3],JSON.stringify({ms:Math.round(r.at(-1)[0]*1000),o}));console.log(o.length,o[0],Math.max(...o.map(q=>q[3])),Math.min(...o.map(q=>q[3])),Math.max(...o.map(q=>q[2])),d.L)
