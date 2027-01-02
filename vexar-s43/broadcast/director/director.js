@@ -5,6 +5,7 @@
 //          cars: [{ i, num, d (mm since the start line, laps included), v (mm/s), fin, ob (onboard picture healthy) }] in race order, down: Set of cameras without a healthy picture }
 const sig = x => 1 / (1 + Math.exp(-x)), clamp = (x, a, b) => x < a ? a : x > b ? b : x
 export const RULE = { min: 3, max: 7.8, maxBattle: 14, lost: .5, look: 4, unseen: 40, replayEvery: 30, replayLen: 2.6, finishLead: 2.6, wideEvery: 75, pass: 3.2, fight: .8, near: .3, dur: 4.5, lock: .17, stay: .6, on: .95 }      // tuned on training heats only (tune.mjs)
+const R0 = { empty: 1, past: 200 }
 export const PAN = 900      // mm of road on each side of the subject that a close picture still holds
 
 // ---- will the car behind pass in the next 5 seconds? logistic regression, weights from train.mjs
@@ -25,7 +26,7 @@ export class Director {
     if (this.startT == null) this.startT = t
     const lead = W.cars[0], dLine = ((-lead.d % this.L) + this.L) % this.L
     if (W.last && lead.fin == null && dLine / Math.max(lead.v, 300) < R.finishLead) S.push({ k: 'finish', cars: [lead, C[1] || lead], val: 6, why: 'finish' })
-    if (W.cars.some(c => c.fin != null)) { const next = C[0], dn = next ? ((-next.d % this.L) + this.L) % this.L / Math.max(next.v, 300) : 99; if (t - this.finT < 2.2 || dn < 2) S.push({ k: 'finish', cars: [next || lead], val: 5, why: 'finish' }) }
+    if (W.cars.some(c => c.fin != null)) { const next = C[0], dn = next ? ((-next.d % this.L) + this.L) % this.L / Math.max(next.v, 300) : 99; if (t - this.finT < 1 || dn < 1.5) S.push({ k: 'finish', cars: [next || lead], val: 5, why: 'finish' }) }
     if (t - this.startT < 5) S.push({ k: 'start', cars: [C[Math.min(1, C.length - 1)] || lead, C[C.length - 1] || lead], val: 4, why: 'start' })
     if (this.offCar != null && t - this.offT < 5) { const c = C.find(c => c.i === this.offCar); c && S.push({ k: 'off', cars: [c], val: 2.1, why: 'off' }) }
     C.forEach((b, j) => {
@@ -49,7 +50,8 @@ export class Director {
     if (ok('C1')) out.push({ cam: 'C1', q: W.t - (this.used.C1 ?? this.startT ?? 0) > R.wideEvery ? 1.3 : .22, dur: 5 })
     return out
   }
-  stillGood(W) { const s = this.shot, c = W.cars.find(c => c.i === s.car); if (s.cam === 'on') return !!c?.ob; if (W.down?.has(s.cam)) return false; if (s.cam === 'C1' || ['grid', 'finish'].includes(s.k) || s.k === 'start' && s.cam === 'C3' && W.t - s.t0 < 3) return true; return s.cars.some(i => { const q = W.cars.find(c => c.i === i); return q && this.see(q.d).includes(s.cam) }) }
+  stillGood(W) { const s = this.shot, c = W.cars.find(c => c.i === s.car); if (s.cam === 'on') { if (!c?.ob) return false; if (s.k !== 'battle' || c.fin != null) return true; const o = W.cars.filter(q => q.i !== s.car && s.cars.includes(q.i)); const ahead = o.some(q => q.d - c.d > -R0.past && q.d - c.d < 2200); if (ahead) this.emptyT = null; else this.emptyT ??= W.t; return ahead || W.t - this.emptyT < R0.empty }      // after the pass the car in front has nobody in its picture
+     if (W.down?.has(s.cam)) return false; if (s.cam === 'C1' || ['grid', 'finish'].includes(s.k) || s.k === 'start' && s.cam === 'C3' && W.t - s.t0 < 3) return true; return s.cars.some(i => { const q = W.cars.find(c => c.i === i); return q && this.see(q.d).includes(s.cam) }) }
   event(e, W) {      // from timing and race control: { k: 'pass'|'off'|'fin'|'clear'|'fastest', car, other, t }
     if (e.k === 'off') { this.offT = e.t; this.offCar = e.car } if (e.k === 'clear') this.offCar = null; if (e.k === 'fin') this.finT = e.t
     if (['pass', 'off'].includes(e.k) && !(e.approx && e.k === 'pass')) {      // approx: the line only tells that a pass happened, not when, so there is nothing to replay
@@ -61,11 +63,12 @@ export class Director {
     const liveCam = m.live ? this.log.findLast(s => s.t0 <= m.t)?.cam : null, cams = this.onlyOn ? [] : this.see(m.d).filter(id => !W.down?.has(id)), cam = cams.find(c => c !== liveCam) || (m.other != null ? 'on' : cams[0]) || 'on'; this.moments = this.moments.filter(q => q !== m); this.tReplay = t
     return { cam, car: cam === 'on' ? m.other ?? m.car : m.car, cars: [m.car, m.other].filter(x => x != null), k: 'replay', why: m.k === 'off' ? 'replayOff' : 'replayPass', replay: { from: m.t - 1.7, to: m.t + .9, speed: .5 } }
   }
-  cutTo(s, W) { if (this.shot) this.used[this.shot.cam + (this.shot.cam === 'on' ? this.shot.car : '')] = W.t; if (this.shot?.cam === 'C1' || s.cam === 'C1') this.used.C1 = W.t; this.shot = { ...s, t0: W.t }; this.log.push(this.shot); return this.shot }
+  cutTo(s, W) { if (this.shot) this.used[this.shot.cam + (this.shot.cam === 'on' ? this.shot.car : '')] = W.t; if (this.shot?.cam === 'C1' || s.cam === 'C1') this.used.C1 = W.t; this.emptyT = null; this.shot = { ...s, t0: W.t }; this.log.push(this.shot); return this.shot }
   tick(W) {      // returns the shot that should be on air now
     const { t } = W, R = this.R, dt = this.lastT == null ? 0 : clamp(t - this.lastT, 0, .5); this.lastT = t; this.t = t; const st = this.stories = this.read(W)
     if (this.shot && !this.shot.replay) { const on = this.shot.cam === 'on' ? [this.shot.car] : this.shot.cam === 'C1' ? [] : W.cars.filter(c => this.shot.cars.includes(c.i) && this.see(c.d).includes(this.shot.cam)).map(c => c.i); for (const i of on) { this.air[i] = (this.air[i] || 0) + dt; if (t - this.shot.t0 > 1.5) this.seen[i] = t } }
     if (this.pin) { const c = W.cars.find(c => c.i === this.pin.car) || W.cars[0], on = this.pin.cam === 'on'; const bad = on ? !c.ob : W.down?.has(this.pin.cam); if (!bad) { if (this.shot?.pin !== this.pin) this.cutTo({ cam: this.pin.cam, car: c.i, cars: [c.i], k: 'pin', why: 'producer', pin: this.pin }, W); return this.shot } }      // the producer decides. Only a dead picture overrides that
+    if (this.shot?.k === 'finish' && st.some(s => s.k === 'finish') && this.shot.cam !== 'on') return this.shot
     const B = this.board = [], rec = this.shot, age = rec ? t - rec.t0 : 99
     for (const s of st.slice(0, 7)) for (const x of this.shots(s, W)) {
       const car = x.car?.i ?? s.cars[0].i, key = x.cam + (x.cam === 'on' ? car : ''), same = rec && !rec.replay && rec.cam === x.cam && (x.cam !== 'on' || rec.car === car) && (x.cam === 'C1' || rec.cars.some(i => s.cars.some(c => c.i === i)))
@@ -77,7 +80,7 @@ export class Director {
     if (rec.replay) { const len = (rec.replay.to - rec.replay.from) / rec.replay.speed, hot = st.some(s => s.p > .6 && s.g < .25 || s.k === 'off' || s.k === 'finish'); return age >= len || W.flag && age > .6 || hot && age > 1.2 ? go(B[0]) : rec }
     const good = this.stillGood(W); if (!good && (age > R.lost || rec.cam === 'on' || W.down?.has(rec.cam))) return go(best)
     if (this.hold) return rec
-    const urgent = best.s.val >= 4 && !(cur && cur.s.val >= 4) && !(rec.k === best.s.k && good); if (urgent && age > .8) return go(best); if (age < R.min) return rec
+    const urgent = best.s.val >= 4 && (best.s.k === 'finish' || !(cur && cur.s.val >= 4)) && !(rec.k === best.s.k && good); if (urgent && age > .8) return go(best); if (age < (rec.k === 'finish' && !st.some(s => s.k === 'finish') ? 1.5 : R.min)) return rec
     if (rec.k === 'battle' && good && age < R.maxBattle + 3) { const [a, b] = rec.cars.map(i => W.cars.find(c => c.i === i)); if (a && b && a.fin == null && b.fin == null && Math.abs(a.d - b.d) / Math.max(b.v, 400) < R.lock && (rec.cam === 'on' || this.see(a.d).includes(rec.cam) && this.see(b.d).includes(rec.cam))) return rec }      // side by side: never leave now
     const rp = this.#replay(W); if (rp) return this.cutTo(rp, W)
     const max = rec.k === 'battle' ? R.maxBattle : R.max, stay = (cur?.v ?? .1) * (1 + R.stay * (1 - age / max)) + (age < max ? .12 : -.3); return best.v > stay ? go(best) : rec
