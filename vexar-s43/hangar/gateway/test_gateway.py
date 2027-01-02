@@ -203,6 +203,40 @@ async def timing_check(http):
     check("new_session_clears_laps", not (await (await http.get(RC + "/rc/laps", headers=H)).json())["laps"])
 
 
+async def tv_check(http, base):
+    """The broadcast computer listens while a driver drives: it gets the pictures, and the driver notices nothing."""
+    url, tok = "http://127.0.0.1:%d/tv?token=" % cfg["broadcast"]["port"], cfg["broadcast"]["token"]
+    check("tv_bad_token_refused", (await http.get(url + "x")).status == 403)
+    got = {"state": [], "cross": [], "frames": {}, "age": []}
+
+    async def listen(n):
+        async with http.ws_connect(url + tok, max_msg_size=0) as ws:
+            await ws.send_bytes(bytes([1, 9, 0, 0, 100, 0]))           # a drive command from here must go nowhere
+            async for m in ws:
+                if n:
+                    continue
+                if m.type == aiohttp.WSMsgType.TEXT:
+                    o = json.loads(m.data)
+                    got[o["k"]].append(o)
+                elif m.type == aiohttp.WSMsgType.BINARY:
+                    k = m.data[0]
+                    cid = m.data[1:1 + k].decode()
+                    got["frames"][cid] = got["frames"].get(cid, 0) + 1
+                    got["age"].append((time.monotonic() - struct.unpack("<d", m.data[1 + k:9 + k])[0]) * 1000)
+                    check("tv_picture_is_jpeg", m.data[9 + k:11 + k] == b"\xff\xd8")
+    ts = [asyncio.ensure_future(listen(n)) for n in range(2)]
+    await asyncio.sleep(0.3)
+    await http.post(RC + "/rc/flag", json={"yellow": "001"}, headers=H)
+    await drive_car(http, "001", base, "udp_with_broadcast_")
+    for t in ts:
+        t.cancel()
+    await http.post(RC + "/rc/flag", json={"yellow": None}, headers=H)
+    check("tv_gets_pictures", got["frames"].get("001", 0) > 100, got["frames"])
+    check("tv_picture_fresh_p95_under_20ms", pct(got["age"], 95) < 20, pct(got["age"], 95))
+    check("tv_hears_crossings", len(got["cross"]) >= 3, len(got["cross"]))
+    check("tv_sees_yellow_and_cars_not_stopped", got["state"][-1]["yellow"] == "001" and not got["state"][-1]["red"])
+
+
 async def main():
     procs = [subprocess.Popen([PY, os.path.join(HERE, "car_sim.py"), "--udp", "4211", "--stream", "1", "--lap", "1.5", "--truth", os.path.join(TMP, "001")]),
              subprocess.Popen([PY, os.path.join(HERE, "car_sim.py"), "8103", "8104", "30"]),
@@ -229,6 +263,8 @@ async def main():
             await drive_car(http, "001", base_udp, "udp_")
             await drive_car(http, "002", base_ws, "ws_")
             await drive_car(http, "003", [], "udp_loss5_", loss=True)
+
+            await tv_check(http, base_udp)
 
             await http.post(RC + "/rc/flag", json={"red": True}, headers=H)   # red flag, no driver needed
             n0 = [(await status(http, c))["neutral"] for c in ("001", "002")]

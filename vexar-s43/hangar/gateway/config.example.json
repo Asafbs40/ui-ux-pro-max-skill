@@ -16,6 +16,11 @@
     "min_lap_s": 20,
     "log": null
   },
+  "broadcast": {
+    "bind": "127.0.0.1",
+    "port": 8445,
+    "token": "CHANGE-ME-broadcast"
+  },
   "cars": {
     "001": {
       "host": "127.0.0.1",

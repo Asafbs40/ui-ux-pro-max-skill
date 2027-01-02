@@ -34,6 +34,10 @@ Lap timing (firmware v0.12, TIMING.md): each car reports the moment it passed th
 repeated until confirmed). timing.py puts all cars on this machine's clock and turns crossings into laps.
 GET /rc/laps, POST /rc/session start a new count; laps are also appended to the file in "timing.log".
 
+Broadcast (../../broadcast/director): with "broadcast" in the config a read-only WebSocket /tv on its own port gives the
+broadcast computer the cars' pictures and every crossing. It can send nothing to a car or a driver, a driver's frame always
+leaves first, and a slow broadcast computer loses frames instead of making anyone wait.
+
 Run:  python gateway.py config.json      (see config.example.json; race control API on 127.0.0.1 only)
 """
 import asyncio
@@ -216,7 +220,10 @@ class Car:
         self.throttle = 0             # last throttle sent to the car: a crossing in reverse is not a lap
 
     def crossing(self, boot, cid, t0, width):
+        was = self.laps.last
         lap = self.laps.crossing(self.clock, boot, cid, t0, width, self.throttle < 0)
+        if self.laps.last != was and self.laps.last and self.clock.ready():
+            self.gw.tv_event({"k": "cross", "car": self.id, "t": round(self.clock.to_gateway(self.laps.last[1]), 4)})
         if lap:
             self.gw.lap(lap)
 
@@ -258,6 +265,11 @@ class Car:
             self.dc_ctl.send(m)
 
     def from_car_video(self, m):
+        self.to_driver(m)                            # the driver first, always
+        if self.gw.tv:
+            self.gw.tv_frame(self.id, m)
+
+    def to_driver(self, m):
         dc = self.dc_vid
         if not dc or dc.readyState != "open":
             return
@@ -387,6 +399,11 @@ class Car:
                 "laps": len(self.laps.laps), "clock_error_ms": self.clock.error_ms(), **self.stats}
 
 
+class TvClient:
+    def __init__(self):
+        self.events, self.frames, self.wake = [], {}, asyncio.Event()
+
+
 class Gateway:
     def __init__(self, cfg):
         self.secret = cfg["secret"]
@@ -403,7 +420,61 @@ class Gateway:
         self.lap_list = []
         self.cars = {cid: Car(self, cid, c) for cid, c in cfg["cars"].items()}
         self.red_flag = False
+        self.yellow = None                           # car number the yellow flag is for; information only, never touches a car
+        self.session_t = None
+        self.tv = set()                              # broadcast computers listening
         self.page = driving_page()
+
+    # ---- broadcast: read only
+    def tv_event(self, o):
+        m = json.dumps(o)
+        for c in list(self.tv):
+            c.events.append(m)
+            c.wake.set()
+
+    def tv_frame(self, cid, jpg):
+        t = time.monotonic()
+        for c in self.tv:
+            c.frames[cid] = (t, jpg)                 # newest wins: an unsent older frame is replaced
+            c.wake.set()
+
+    def tv_state(self):
+        return {"k": "state", "t": round(time.monotonic(), 4), "session": self.session_t, "red": self.red_flag, "yellow": self.yellow,
+                "cars": {c.id: {"fps": c.tel.get("fps"), "rssi": c.tel.get("rssi"), "bat": c.tel.get("bat"), "driver": c.pc is not None} for c in self.cars.values()}}
+
+    async def h_tv(self, req):
+        if not hmac.compare_digest(req.query.get("token", ""), self.tv_token):
+            raise web.HTTPForbidden()
+        ws = web.WebSocketResponse(heartbeat=5, compress=False)
+        await ws.prepare(req)
+        c = TvClient()
+        self.tv.add(c)
+
+        async def send():
+            last = 0.0
+            while not ws.closed:
+                try:
+                    await asyncio.wait_for(c.wake.wait(), 0.1)
+                except asyncio.TimeoutError:
+                    pass
+                c.wake.clear()
+                while c.events:
+                    await ws.send_str(c.events.pop(0))
+                if time.monotonic() - last > 0.1:
+                    last = time.monotonic()
+                    await ws.send_str(json.dumps(self.tv_state()))
+                for cid in list(c.frames):
+                    t, jpg = c.frames.pop(cid)
+                    k = cid.encode()
+                    await ws.send_bytes(bytes([len(k)]) + k + struct.pack("<d", t) + jpg)
+        task = asyncio.ensure_future(send())
+        try:
+            async for _ in ws:                       # whatever it sends is ignored: this side is read only
+                pass
+        finally:
+            self.tv.discard(c)
+            task.cancel()
+        return ws
 
     def lap(self, lap):
         self.lap_list.append(lap)
@@ -455,7 +526,11 @@ class Gateway:
 
     async def h_flag(self, req):
         self._admin(req)
-        self.red_flag = (await req.json()).get("red", True)
+        o = await req.json()
+        if "yellow" in o:                            # a car number, or null when the track is clear. The cars are not touched
+            self.yellow = str(o["yellow"]) if o["yellow"] is not None else None
+            return web.json_response({"red_flag": self.red_flag, "yellow": self.yellow})
+        self.red_flag = o.get("red", True)
         for c in self.cars.values():
             await c.to_car(c.neutral())
         return web.json_response({"red_flag": self.red_flag})
@@ -470,6 +545,8 @@ class Gateway:
         self.lap_list = []
         for c in self.cars.values():
             c.laps.reset()
+        self.session_t, self.yellow = round(time.monotonic(), 4), None
+        self.tv_event({"k": "session", "t": self.session_t})
         return web.json_response({"ok": True})
 
     async def h_class(self, req):
@@ -495,7 +572,14 @@ async def main(cfg_path):
     rc.add_routes([web.get("/rc/status", gw.h_status), web.post("/rc/flag", gw.h_flag),
                    web.post("/rc/class", gw.h_class), web.post("/rc/token", gw.h_token),
                    web.get("/rc/laps", gw.h_laps), web.post("/rc/session", gw.h_session)])
-    for app, host, port in ((pub, cfg.get("bind", "0.0.0.0"), cfg.get("port", 8443)), (rc, "127.0.0.1", cfg.get("rc_port", 8444))):
+    apps = [(pub, cfg.get("bind", "0.0.0.0"), cfg.get("port", 8443)), (rc, "127.0.0.1", cfg.get("rc_port", 8444))]
+    tv = cfg.get("broadcast")
+    if tv:
+        gw.tv_token = tv["token"]
+        a = web.Application()
+        a.add_routes([web.get("/tv", gw.h_tv)])
+        apps.append((a, tv.get("bind", "127.0.0.1"), tv.get("port", 8445)))
+    for app, host, port in apps:
         r = web.AppRunner(app)
         await r.setup()
         await web.TCPSite(r, host, port).start()
