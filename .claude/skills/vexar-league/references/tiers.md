@@ -1,4 +1,4 @@
-# Driver pathway and tiers (RULES_VERSION 0.7)
+# Driver pathway and tiers (RULES_VERSION 0.8)
 
 Owner decision (2026-12-23), from the owner's infographic "RC championships in three tiers": like weight classes in boxing, each tier has its own races, standings and champion. Drivers start in the simulator, pass qualifying and race drivers at their own level. Every tier races the same sealed S-43 (AEQUITAS). A tier separates drivers by pace, never by equipment.
 

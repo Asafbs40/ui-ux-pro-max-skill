@@ -60,3 +60,4 @@
   - No emails. Publish nothing.
   - Never use supplier (AliExpress) photos.
 - **JLC order (owner, 2026-12-30):** shell in MJF **PA12S-HP Grayish White** (PA12-HP comes in black and gray only), chassis plastics PA12-HP black, bridge and cage TC4, plate JLCCNC. JLC prints TPU by FDM only from 30 mm up, so **tyres are bought** (Turbo Racing C90, 16 x 5.3, `cad/WHEELS_TYRES.md`); **rims wait until the tyre is measured**, `rim_d` follows it.
+- **Race week (owner, 2027-01-02):** the timetable comes from `hangar/week_plan.py` (`hangar/WEEK.md`). The app holds the same week in `src/lib/race-week.ts` and plans a round as a weekend: Friday two heats, sum of places, Saturday night finals C, B, A. Change one and change the other. The public page always marks the week as planned. The app plans one group of up to 24 drivers; tiers on sessions need a database change.
