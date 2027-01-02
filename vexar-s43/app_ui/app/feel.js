@@ -2,7 +2,7 @@
 // The command leaves with the same touch event: nothing in here waits, smooths over time, or depends on the phone.
 // Found in simulation: firmware/tools/feel_sim.mjs. The car's phone page (firmware/vexar_car/web.h) holds the same numbers.
 export const FEEL = {
-  steer: { travel: [72, 72], dead: 3, curve: [0.25, 0.25], slack: 12 },
+  steer: { travel: [66, 66], dead: 2, curve: [0.25, 0.25], slack: 12 },
   thr: { travel: [34, 64], dead: 3, curve: [0.2, -0.1], slack: 40 },
 };
 // travel [minus, plus]: px to full. dead: px around the centre that do nothing; the rest is rescaled, so there is no step at its edge.

@@ -41,6 +41,8 @@
  *     drive or video path waits for it. Packet 0x21 lets the gateway read this car's clock.
  *   - v0.13 (tools/feel_sim.mjs): letting go rolls out, the brake half of the joystick brakes progressively inside the
  *     rear tyres' grip, and the phone page has new stick curves. The command still leaves with the touch event.
+ *   - v0.14 (app_ui/app/touch.js): phone page only. The thumbs feel the weight of the steering, the brake, the tyres at
+ *     their limit and a lost link, worked out from the command and the speed after the command has left.
  *
  * Wiring (XIAO pin -> part):
  *   D0  (GPIO1) -> front lights (6 white LEDs in parallel, one 47R for all)
@@ -65,7 +67,7 @@
 #include "web.h"
 
 // ------------------------------------------------------------------ config
-#define FW_VERSION    "0.13"
+#define FW_VERSION    "0.14"
 #define CAR_ID        "001"
 #define AP_SSID       "VEXAR-" CAR_ID
 #define AP_PASS       "vexar2026"        // 8+ chars; change per car

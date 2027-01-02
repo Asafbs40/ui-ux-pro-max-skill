@@ -34,7 +34,7 @@ input[type=range]{width:100%}
 </style></head><body>
 <canvas id="v"></canvas><canvas id="ad" width="1280" height="960"></canvas><div id="flash"></div>
 <div id="rot"><div><b style="color:#0088FF">VEXAR</b><br><span data-he="סובבו את הטלפון לרוחב" data-en="Rotate your phone to landscape"></span></div></div>
-<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span id="hot" class="bad" style="display:none">HOT <b id="tc">-</b>°</span><span style="color:#e6e3dc66">v0.13</span><span id="slow" class="bad" style="display:none" data-he="כבו מצב חיסכון בסוללה" data-en="Turn off Low Power Mode"></span><span id="st">…</span></div>
+<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span id="hot" class="bad" style="display:none">HOT <b id="tc">-</b>°</span><span style="color:#e6e3dc66">v0.14</span><span id="slow" class="bad" style="display:none" data-he="כבו מצב חיסכון בסוללה" data-en="Turn off Low Power Mode"></span><span id="st">…</span></div>
 <div class="pad" id="steer"><div class="stick"><div class="lab" style="color:#7cc4ff" data-he="היגוי" data-en="Steering"></div></div></div>
 <div class="pad" id="thr"><div class="stick"><div class="lab"><span style="color:#E4FF00" data-he="גז" data-en="Throttle"></span> / <span style="color:#ff8a80" data-he="בלם, אחורה" data-en="Brake, reverse"></span></div></div></div>
 <div class="bar">
@@ -65,15 +65,15 @@ let steer=0,thr=0,lights=false,seq=0,delay=0,ctl=null,vid=null,lastRx=0;
 const sendQ=[];
 function connectCtl(){
  ctl=new WebSocket('ws://'+host+'/ctl');ctl.binaryType='arraybuffer';
- ctl.onopen=()=>{$('st').textContent='LIVE';$('st').className=''};
- ctl.onclose=()=>{steer=0;thr=0;$('st').textContent='OFFLINE';$('st').className='bad';setTimeout(connectCtl,700)};
+ ctl.onopen=()=>{gone=false;$('st').textContent='LIVE';$('st').className=''};
+ ctl.onclose=()=>{if(!gone)buzz(120);gone=true;steer=0;thr=0;$('st').textContent='OFFLINE';$('st').className='bad';setTimeout(connectCtl,700)};
  ctl.onmessage=e=>{
   if(typeof e.data=='string'){const t=JSON.parse(e.data);if(t.rc){console.log('race control',t);return}
    if(t.tc!=null){$('hot').style.display=t.tc>=75?'':'none';$('tc').textContent=t.tc}   // shown only when the chip runs hot
    if(t.age!=null)$('cam').title='frame age on the car '+t.age+' ms, max '+t.agx+(t.sen?' | '+t.sen+' L'+t.lvl+' sensor '+t.sfps+' fps':'')+' | decode '+decMs.toFixed(1)+' ms '+decMode+(decPick?'':'?')+' | screen '+(hz||'?')+' Hz';
    $('bat').textContent=t.bat>2?t.bat.toFixed(2)+'V':'-';$('bat').className=t.bat>2&&t.bat<3.5?'bad':'';
    $('rssi').textContent=t.rssi||'-';$('rssi').className=t.rssi&&t.rssi<-75?'bad':'';
-   $('cam').textContent=t.fps.toFixed(0)+(t.cr?' R'+t.cr:'');$('cam').className=t.fps<5?'bad':'';if(t.cls)$('cls').textContent=t.cls+(t.cap?' '+(t.cap/1000).toFixed(2):'')+(t.st<100?' ◆'+t.st+'%':'');$('st').textContent=t.fs?'STOP':'LIVE';$('st').className=t.fs?'bad':'';return;}
+   $('cam').textContent=t.fps.toFixed(0)+(t.cr?' R'+t.cr:'');$('cam').className=t.fps<5?'bad':'';if(t.cls)$('cls').textContent=t.cls+(t.cap?' '+(t.cap/1000).toFixed(2):'')+(t.st<100?' ◆'+t.st+'%':'');if(t.cap)cap=t.cap;if(t.v!=null)carV+=(Math.max(0,t.v)-carV)*.3;if(t.fs)carV=0;$('st').textContent=t.fs?'STOP':'LIVE';$('st').className=t.fs?'bad':'';return;}
   const b=new DataView(e.data);if(b.getUint8(0)==2){const rtt=performance.now()-b.getFloat64(1,true);pings.push(rtt);if(pings.length>20)pings.shift();
    const s=[...pings].sort((a,b)=>a-b);$('ping').textContent=s[s.length>>1].toFixed(0)+'ms';}
  };
@@ -154,12 +154,24 @@ setInterval(()=>{$('fps').textContent=frames;frames=0},1000);
 // touch pads: left = steer (x), right = throttle (y). Spring back on release.
 // v0.13: the same numbers as the app's simulator (app_ui/app/feel.js), found in firmware/tools/feel_sim.mjs. Travel in CSS px
 // (about 0.16 mm each), equal on every phone. Nothing here waits or smooths over time: the command leaves with the touch event.
-const FEEL={steer:{travel:[72,72],dead:3,curve:[.25,.25],slack:12},thr:{travel:[34,64],dead:3,curve:[.2,-.1],slack:40}};
+const FEEL={steer:{travel:[66,66],dead:2,curve:[.25,.25],slack:12},thr:{travel:[34,64],dead:3,curve:[.2,-.1],slack:40}};
 function feel(c){let o=0;return{down:p=>{o=p;return[0,0]},move:p=>{let d=p-o;const i=d>0?1:0,e=c.travel[i]+c.slack,s=Math.sign(d);if(Math.abs(d)>e){o+=d-s*e;d=s*e}
  const a=Math.abs(d),u=a<=c.dead?0:Math.min(1,(a-c.dead)/(c.travel[i]-c.dead));return[s*((1-c.curve[i])*u+c.curve[i]*u**3)||0,d/c.travel[i]]}}}
-const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}; // a tick at the end of the travel; iPhones have no vibration for web pages
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}; // iPhones have no vibration for web pages
+// What the thumbs feel: the same pulses as the simulator (app_ui/app/touch.js), worked out after the command has left. The car has no
+// sensor for kerbs or knocks, so here only what follows from the command and the speed is felt: the weight of the steering, the brake, the tyres at their limit.
+const weight=x=>{const q=1-Math.cbrt(1-Math.min(1,Math.abs(x)));return q*(1-q)**3/.10546875};
+const PULSE={notch:[10,2],scrub:[12,3],brake:[14,3],centre:[12,4],stop:[16,6]};
+function touch(play){let until=-1e9,rank=0,far=0,at={},side={},last={};
+ const pulse=(k,now)=>{const[ms,r]=PULSE[k];if(now<until+14&&r<=rank)return false;until=now+ms;rank=r;play(ms,k);return true};
+ const every=(k,mm,now)=>{if(last[k]===undefined||far-last[k]>=mm)if(pulse(k,now))last[k]=last[k]!==undefined&&far-last[k]<2*mm?last[k]+mm:far};
+ return{free:a=>{side[a]=at[a]=0;at[a+'End']=false},
+  stick:(a,v,raw,load,now)=>{const d=Math.sign(v),was=side[a]||0;if(d!==was){side[a]=d;at[a]=raw;if(was)pulse('centre',now);return}
+   const end=Math.abs(v)>=1;if(end!==(at[a+'End']||false)&&(end||Math.abs(v)<.9)){at[a+'End']=end;if(end)pulse('stop',now);return}
+   if(end||Math.abs(raw-(at[a]||0))<(a=='steer'?.36-.2*load:v<0?.2:.34))return;at[a]=raw;if(a=='thr'||load>.15)pulse('notch',now)},
+  road:(v,dt,slip,brake,now)=>{far+=Math.abs(v)*dt;if(Math.abs(v)<120)return;if(brake>.45&&Math.abs(v)>250)every('brake',110-40*brake,now);else if(slip>.58)every('scrub',90-52*Math.min(1,(slip-.58)/.42),now)}}}
 // The knob shows the thumb, the ring shows the command. Near the end the knob gets heavy and stops; let go and it springs back. Only a drawing.
-const knobAt=r=>{const a=Math.abs(r);return Math.sign(r)*(a<.7?a:.7+.38*(1-Math.exp(-(a-.7)/.38)))};
+const knobAt=(r,w=0)=>{const a=Math.abs(r)*(1-.22*w);return Math.sign(r)*(a<.7?a:.7+.38*(1-Math.exp(-(a-.7)/.38)))};
 function stick(el,x){const pt=(r,d)=>{const a=d*Math.PI/180;return (100+r*Math.sin(a)).toFixed(1)+' '+(100-r*Math.cos(a)).toFixed(1)},
  arc=(r,a,b)=>'M'+pt(r,a)+'A'+r+' '+r+' 0 0 '+(b>a?1:0)+' '+pt(r,b),m0=x?90:0,C=x?['#3aa5ff','#3aa5ff']:['#E4FF00','#ff4a4a'],id='k'+(x?'x':'y');
  const half=(m,c)=>'<g stroke="'+c+'" stroke-linecap="round"><path stroke-width="2.5" stroke-opacity=".6" d="'+arc(88,m-86,m-47)+arc(88,m-43,m+43)+arc(88,m+47,m+86)+arc(40,m-84,m-5)+arc(40,m+5,m+84)+'"/>'+
@@ -170,17 +182,24 @@ function stick(el,x){const pt=(r,d)=>{const a=d*Math.PI/180;return (100+r*Math.s
   '<path d="'+[45,135,225,315].map(a=>'M'+pt(44,a)+'L'+pt(82,a)).join('')+'" stroke="#fff" stroke-opacity=".16"/>'+half(m0,C[0])+half(m0+180,C[1])+
   '<g class="k"><circle cx="100" cy="100" r="31" fill="url(#'+id+')" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><circle cx="100" cy="100" r="21" stroke="#fff" stroke-opacity=".4" stroke-width="1.6" stroke-dasharray=".1 4.3" stroke-linecap="round"/></g></svg>');
  const k=el.querySelector('.k'),L=el.querySelectorAll('.lit');
- return(v,r)=>{const d=knobAt(r==null?v:r)*58;k.style.transition=r==null?'transform .16s cubic-bezier(.2,1.5,.45,1)':'none';k.style.transform=x?'translate('+d+'px,0)':'translate(0,'+-d+'px)';L[0].setAttribute('stroke-dashoffset',1-Math.max(0,v));L[1].setAttribute('stroke-dashoffset',1-Math.max(0,-v))}}
+ return(v,r,w=0)=>{const d=knobAt(r==null?v:r,r==null?0:w)*58;k.style.transition=r==null?'transform '+(.22-.11*w).toFixed(2)+'s cubic-bezier(.2,1.5,.45,1)':'none';k.style.transform=x?'translate('+d+'px,0)':'translate(0,'+-d+'px)';L[0].setAttribute('stroke-dashoffset',1-Math.max(0,v));L[1].setAttribute('stroke-dashoffset',1-Math.max(0,-v))}}
 const drawS=stick($('steer'),true),drawT=stick($('thr'),false);
-function pad(el,x,c,fn){let id=null,stop=0;const k=feel(c),at=e=>x?e.clientX:-e.clientY;
+function pad(el,x,c,fn){let id=null;const k=feel(c),at=e=>x?e.clientX:-e.clientY;
  el.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;el.setPointerCapture(id);k.down(at(e));fn(0,0)});
- const move=e=>{if(e.pointerId!==id)return;const[v,r]=k.move(at(e));fn(v,r);const s=Math.abs(v)>=1?Math.sign(v):0;if(s&&s!=stop)buzz(12);if(Math.abs(v)<.9||s)stop=s};
+ const move=e=>{if(e.pointerId!==id)return;const[v,r]=k.move(at(e));fn(v,r)};
  // v0.10: pointermove waits for the next screen refresh; Chrome's pointerrawupdate (https pages only) does not
  el.addEventListener('onpointerrawupdate' in window?'pointerrawupdate':'pointermove',move);
- const up=e=>{if(e.pointerId!==id)return;id=null;stop=0;fn(0)};
- el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);return()=>{id=null;stop=0;fn(0)}}
-const offS=pad($('steer'),true,FEEL.steer,(v,r)=>{steer=v;cmdNow();drawS(v,r)}); // the command leaves first, the drawing follows
-const offT=pad($('thr'),false,FEEL.thr,(v,r)=>{thr=v;cmdNow();drawT(v,r)});
+ const up=e=>{if(e.pointerId!==id)return;id=null;fn(0)};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);return()=>{id=null;fn(0)}}
+// the car's speed as its own firmware works it out (driveUpdate), put right by every telemetry message
+let cap=1250,carV=0,slip=0,heavy=0,gone=false,mt=performance.now();
+const T=touch(ms=>buzz(ms)),felt=(a,v,r)=>r==null?T.free(a):T.stick(a,v,r,heavy,performance.now());
+setInterval(()=>{const now=performance.now(),dt=Math.min(.1,(now-mt)/1000);mt=now;if(gone){carV=0;heavy=slip=0;return}
+ const g=Math.max(0,thr)*cap;carV+=g>carV?(g-carV)*Math.min(1,dt/.3):-Math.min((carV-g)*Math.min(1,dt/.15),(2000+1900*Math.max(0,-thr))*dt);
+ const d=Math.abs(.5*steer+.5*steer**3)*25*Math.PI/180;slip=(carV/1000)**2*Math.tan(d)/.0615/(.9*9.81);heavy=weight(slip)*Math.min(1,carV/300);
+ T.road(carV,dt,slip,Math.max(0,-thr),now)},20);
+const offS=pad($('steer'),true,FEEL.steer,(v,r)=>{steer=v;cmdNow();drawS(v,r,heavy);felt('steer',v,r)}); // the command leaves first, the drawing and the vibration follow
+const offT=pad($('thr'),false,FEEL.thr,(v,r)=>{thr=v;cmdNow();drawT(v,r,0);felt('thr',v,r)});
 $('lights').onclick=()=>{lights=!lights;$('lights').classList.toggle('on',lights);cmdNow()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){offS();offT()}});
 addEventListener('blur',()=>{offS();offT()}); // a call or a notification: neutral at once, and a thumb still on the glass must press again
