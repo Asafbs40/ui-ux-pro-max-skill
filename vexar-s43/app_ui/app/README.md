@@ -10,7 +10,7 @@ One offline HTML file: Hebrew and English, race of 6, solo practice against your
 Tests (`meta.json` is the `<script id="meta">` block of the built track page):
 ```
 node test_logic.mjs
-node test_race.mjs meta.json
+node test_race.mjs meta.json                          # or ../../firmware/tools/summit_lap.json
 node human.mjs meta.json          # model drivers, not people
 node test_app.cjs page.html out/  # real touches in a browser
 ```

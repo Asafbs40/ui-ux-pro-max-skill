@@ -39,6 +39,8 @@
  *   - v0.12 (hangar/TIMING.md): lap timing. A receiver looks up at the light line over the start. An interrupt stores the
  *     time of the crossing and nothing else; loop() sends it to the gateway until the gateway confirms it. Nothing in the
  *     drive or video path waits for it. Packet 0x21 lets the gateway read this car's clock.
+ *   - v0.13 (tools/feel_sim.mjs): letting go rolls out, the brake half of the joystick brakes progressively inside the
+ *     rear tyres' grip, and the phone page has new stick curves. The command still leaves with the touch event.
  *
  * Wiring (XIAO pin -> part):
  *   D0  (GPIO1) -> front lights (6 white LEDs in parallel, one 47R for all)
@@ -63,7 +65,7 @@
 #include "web.h"
 
 // ------------------------------------------------------------------ config
-#define FW_VERSION    "0.12"
+#define FW_VERSION    "0.13"
 #define CAR_ID        "001"
 #define AP_SSID       "VEXAR-" CAR_ID
 #define AP_PASS       "vexar2026"        // 8+ chars; change per car
@@ -125,6 +127,14 @@ static const SpeedClass CLASSES[] = {
 // RACE rear-lock spins 0.07-0.10 per lap -> 0, lap times unchanged). Classes with an assist only; OPEN is raw.
 #define MU_EST           0.9f              // tyre mu assumed (SPEED.md: hard TPU, mu <= 0.9)
 #define REAR_BRAKE_SHARE 0.44f             // 0.6 rear load / (1 + mu*h/L = 1.17) * 0.85 margin
+// v0.13 (tools/feel_sim.mjs brake): letting go of the throttle rolls out at COAST_MS2, and the brake half of the
+// joystick goes from there up to all the rear tyres can give. Before, letting go braked fully and pulling the
+// stick back asked for more than the tyres have. Reverse starts only after the car has stopped. Failsafe is not touched.
+#define COAST_MS2        2.0f
+#define STOPPED_MMS      60.0f
+// RACE may corner at 0.95 g, above MU_EST: the circle then left nothing for braking, and with the wheels held at full lock the
+// car did not slow at all (since v0.7, found by tools/test_brake.py). It always slows at least this much.
+#define BRAKE_FLOOR_MS2  1.0f
 
 // ------------------------------------------------------------------ pins
 #define PIN_LIGHT_F   1
@@ -302,12 +312,13 @@ static void driveUpdate(uint32_t now) {
   float lim = dutyLimit();
   duty = thrOut / 100.0f * lim * (thrOut < 0 ? REVERSE_SHARE : 1.0f);
   float target = duty * vbat * calMmsPerV;                   // steady speed this duty gives, mm/s
-  if (c.aSafe && !failsafe && target >= 0 && target < vEst) {   // lift-off / brake: stay inside the rear friction circle
+  if (c.aSafe && !failsafe && vEst > STOPPED_MMS && target < vEst) {   // lift-off / brake: stay inside the rear friction circle
     float v = vEst / 1000.0f;
     float aLat = v * v * tanf(fabsf(steerOutFrac) * LOCK_DEG * 0.0174533f) / WB_M;
     float muG = MU_EST * 9.81f;
-    float aMax = REAR_BRAKE_SHARE * sqrtf(fmaxf(0.0f, muG * muG - aLat * aLat));
-    target = fmaxf(target, vEst - aMax * 1000.0f * VEST_TAU_DN);
+    float aMax = fmaxf(BRAKE_FLOOR_MS2, REAR_BRAKE_SHARE * sqrtf(fmaxf(0.0f, muG * muG - aLat * aLat)));
+    float coast = fminf(COAST_MS2, aMax), pull = fmaxf(0.0f, -thrOut / 100.0f);
+    target = fmaxf(fmaxf(0.0f, target), vEst - (coast + pull * (aMax - coast)) * 1000.0f * VEST_TAU_DN);
     duty = target / (vbat * calMmsPerV);
   }
   float tau = (fabsf(target) > fabsf(vEst) && target * vEst >= 0) ? VEST_TAU_UP : VEST_TAU_DN;

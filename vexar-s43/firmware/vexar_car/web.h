@@ -34,7 +34,7 @@ input[type=range]{width:100%}
 </style></head><body>
 <canvas id="v"></canvas><canvas id="ad" width="1280" height="960"></canvas><div id="flash"></div>
 <div id="rot"><div><b style="color:#0088FF">VEXAR</b><br><span data-he="סובבו את הטלפון לרוחב" data-en="Rotate your phone to landscape"></span></div></div>
-<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span id="hot" class="bad" style="display:none">HOT <b id="tc">-</b>°</span><span style="color:#e6e3dc66">v0.11</span><span id="slow" class="bad" style="display:none" data-he="כבו מצב חיסכון בסוללה" data-en="Turn off Low Power Mode"></span><span id="st">…</span></div>
+<div class="hud"><span>FPS <b id="fps">-</b></span><span>PING <b id="ping">-</b></span><span>BAT <b id="bat">-</b></span><span>RSSI <b id="rssi">-</b></span><span>CAM <b id="cam">-</b></span><span>CLASS <b id="cls">-</b></span><span id="hot" class="bad" style="display:none">HOT <b id="tc">-</b>°</span><span style="color:#e6e3dc66">v0.13</span><span id="slow" class="bad" style="display:none" data-he="כבו מצב חיסכון בסוללה" data-en="Turn off Low Power Mode"></span><span id="st">…</span></div>
 <div class="pad" id="steer"><div class="stick"><div class="lab" style="color:#7cc4ff" data-he="היגוי" data-en="Steering"></div></div></div>
 <div class="pad" id="thr"><div class="stick"><div class="lab"><span style="color:#E4FF00" data-he="גז" data-en="Throttle"></span> / <span style="color:#ff8a80" data-he="בלם, אחורה" data-en="Brake, reverse"></span></div></div></div>
 <div class="bar">
@@ -152,10 +152,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vid&&vid.
 setInterval(()=>{$('fps').textContent=frames;frames=0},1000);
 
 // touch pads: left = steer (x), right = throttle (y). Spring back on release.
-// small dead zone (5 %) so a resting thumb does not creep the car, rescaled so full lock and full throttle stay reachable
-const DZ=0.05,dz=v=>{v=Math.max(-1,Math.min(1,v));const a=Math.abs(v);return a<DZ?0:Math.sign(v)*(a-DZ)/(1-DZ)};
-// v0.11: the joysticks are only a drawing of the value (same look as the app's simulator). The response is unchanged:
-// the finger's movement from where it landed counts, 70 px = full, anywhere on that half of the screen.
+// v0.13: the same numbers as the app's simulator (app_ui/app/feel.js), found in firmware/tools/feel_sim.mjs. Travel in CSS px
+// (about 0.16 mm each), equal on every phone. Nothing here waits or smooths over time: the command leaves with the touch event.
+const FEEL={steer:{travel:[72,72],dead:3,curve:[.25,.25],slack:12},thr:{travel:[34,64],dead:3,curve:[.2,-.1],slack:40}};
+function feel(c){let o=0;return{down:p=>{o=p;return[0,0]},move:p=>{let d=p-o;const i=d>0?1:0,e=c.travel[i]+c.slack,s=Math.sign(d);if(Math.abs(d)>e){o+=d-s*e;d=s*e}
+ const a=Math.abs(d),u=a<=c.dead?0:Math.min(1,(a-c.dead)/(c.travel[i]-c.dead));return[s*((1-c.curve[i])*u+c.curve[i]*u**3)||0,d/c.travel[i]]}}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}; // a tick at the end of the travel; iPhones have no vibration for web pages
+// The knob shows the thumb, the ring shows the command. Near the end the knob gets heavy and stops; let go and it springs back. Only a drawing.
+const knobAt=r=>{const a=Math.abs(r);return Math.sign(r)*(a<.7?a:.7+.38*(1-Math.exp(-(a-.7)/.38)))};
 function stick(el,x){const pt=(r,d)=>{const a=d*Math.PI/180;return (100+r*Math.sin(a)).toFixed(1)+' '+(100-r*Math.cos(a)).toFixed(1)},
  arc=(r,a,b)=>'M'+pt(r,a)+'A'+r+' '+r+' 0 0 '+(b>a?1:0)+' '+pt(r,b),m0=x?90:0,C=x?['#3aa5ff','#3aa5ff']:['#E4FF00','#ff4a4a'],id='k'+(x?'x':'y');
  const half=(m,c)=>'<g stroke="'+c+'" stroke-linecap="round"><path stroke-width="2.5" stroke-opacity=".6" d="'+arc(88,m-86,m-47)+arc(88,m-43,m+43)+arc(88,m+47,m+86)+arc(40,m-84,m-5)+arc(40,m+5,m+84)+'"/>'+
@@ -166,20 +170,20 @@ function stick(el,x){const pt=(r,d)=>{const a=d*Math.PI/180;return (100+r*Math.s
   '<path d="'+[45,135,225,315].map(a=>'M'+pt(44,a)+'L'+pt(82,a)).join('')+'" stroke="#fff" stroke-opacity=".16"/>'+half(m0,C[0])+half(m0+180,C[1])+
   '<g class="k"><circle cx="100" cy="100" r="31" fill="url(#'+id+')" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><circle cx="100" cy="100" r="21" stroke="#fff" stroke-opacity=".4" stroke-width="1.6" stroke-dasharray=".1 4.3" stroke-linecap="round"/></g></svg>');
  const k=el.querySelector('.k'),L=el.querySelectorAll('.lit');
- return v=>{const d=v*58;k.setAttribute('transform',x?'translate('+d+' 0)':'translate(0 '+-d+')');L[0].setAttribute('stroke-dashoffset',1-Math.max(0,v));L[1].setAttribute('stroke-dashoffset',1-Math.max(0,-v))}}
+ return(v,r)=>{const d=knobAt(r==null?v:r)*58;k.style.transition=r==null?'transform .16s cubic-bezier(.2,1.5,.45,1)':'none';k.style.transform=x?'translate('+d+'px,0)':'translate(0,'+-d+'px)';L[0].setAttribute('stroke-dashoffset',1-Math.max(0,v));L[1].setAttribute('stroke-dashoffset',1-Math.max(0,-v))}}
 const drawS=stick($('steer'),true),drawT=stick($('thr'),false);
-function pad(el,fn){let id=null,ox=0,oy=0;
- el.addEventListener('pointerdown',e=>{id=e.pointerId;el.setPointerCapture(id);ox=e.clientX;oy=e.clientY;fn(0,0)});
- const move=e=>{if(e.pointerId!==id)return;const R=70;fn(dz((e.clientX-ox)/R),dz((oy-e.clientY)/R))};
+function pad(el,x,c,fn){let id=null,stop=0;const k=feel(c),at=e=>x?e.clientX:-e.clientY;
+ el.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;el.setPointerCapture(id);k.down(at(e));fn(0,0)});
+ const move=e=>{if(e.pointerId!==id)return;const[v,r]=k.move(at(e));fn(v,r);const s=Math.abs(v)>=1?Math.sign(v):0;if(s&&s!=stop)buzz(12);if(Math.abs(v)<.9||s)stop=s};
  // v0.10: pointermove waits for the next screen refresh; Chrome's pointerrawupdate (https pages only) does not
  el.addEventListener('onpointerrawupdate' in window?'pointerrawupdate':'pointermove',move);
- const up=e=>{if(e.pointerId!==id)return;id=null;fn(0,0)};
- el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);}
-pad($('steer'),(x)=>{steer=x;cmdNow();drawS(x)}); // the command leaves first, the drawing follows
-pad($('thr'),(x,y)=>{thr=y;cmdNow();drawT(y)});
+ const up=e=>{if(e.pointerId!==id)return;id=null;stop=0;fn(0)};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);return()=>{id=null;stop=0;fn(0)}}
+const offS=pad($('steer'),true,FEEL.steer,(v,r)=>{steer=v;cmdNow();drawS(v,r)}); // the command leaves first, the drawing follows
+const offT=pad($('thr'),false,FEEL.thr,(v,r)=>{thr=v;cmdNow();drawT(v,r)});
 $('lights').onclick=()=>{lights=!lights;$('lights').classList.toggle('on',lights);cmdNow()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){steer=0;thr=0;cmdNow();drawS(0);drawT(0)}});
-addEventListener('blur',()=>{steer=0;thr=0;cmdNow();drawS(0);drawT(0)}); // a call or a notification: neutral controls at once
+document.addEventListener('visibilitychange',()=>{if(document.hidden){offS();offT()}});
+addEventListener('blur',()=>{offS();offT()}); // a call or a notification: neutral at once, and a thumb still on the glass must press again
 
 // latency test
 $('lat').onclick=()=>$('panel').style.display='block';
