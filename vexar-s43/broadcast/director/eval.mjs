@@ -11,7 +11,7 @@ export function runDirector(r, { lines = null, prof = null, delay = 0, down = nu
     const W = r.world(k, loc); if (down) W.down = down(t, W)
     while (offs[0]?.t + (loc ? 1.5 : 0) <= t) { const o = offs.shift(); loc?.halt(o.a, t, true); stopCar = o.a; D.event({ k: 'off', car: o.a, t }, W) } while (clr[0] <= t) { clr.shift(); loc && stopCar != null && loc.halt(stopCar, t, false); D.event({ k: 'clear', t }, W) }
     if (!loc) while (ps[0]?.t + .3 <= t) { const p = ps.shift(); D.event({ k: 'pass', car: p.a, other: p.b, t: p.t }, W) }
-    else { const o = W.cars.map(c => c.i); if (prev && t > 6) for (let a = 0; a < o.length - 1; a++) { const w = prev.indexOf(o[a]); if (w > a && prev.indexOf(o[a + 1]) < w && r.fin[o[a]] == null) D.event({ k: 'pass', car: o[a], other: o[a + 1], t }, W) } prev = o; if (k % 20 === 0 && t > 32 && t < r.end) for (let i = 0; i < r.n; i++) err.push(Math.abs(loc.d(i, t) - r.d(i, k))) }
+    else { const o = W.cars.map(c => c.i); if (prev && t > 6) for (let a = 0; a < o.length - 1; a++) { const w = prev.indexOf(o[a]); if (w > a && prev.indexOf(o[a + 1]) < w && r.fin[o[a]] == null) D.event({ k: 'pass', car: o[a], other: o[a + 1], t, approx: true }, W) } prev = o; if (k % 20 === 0 && t > 32 && t < r.end) for (let i = 0; i < r.n; i++) err.push(Math.abs(loc.d(i, t) - r.d(i, k))) }
     for (const c of W.cars) if (c.fin != null && !fin.has(c.i)) { fin.add(c.i); D.event({ k: 'fin', car: c.i, t }, W) }
     const s = D.tick(W); trace?.(t, W, D, s); if (fin.size === r.n && t > Math.max(...r.fin) + 2) break }
   return { shots: D.log, err }

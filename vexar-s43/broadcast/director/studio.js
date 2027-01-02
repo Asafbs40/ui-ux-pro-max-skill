@@ -5,7 +5,7 @@ const $ = (h, ...k) => { const d = document.createElement('div'); d.innerHTML = 
 export class Studio {
   constructor(src, { logo, cams, map }) {
     Object.assign(this, { src, cams, lang: Q.get('lang') || 'he', cc: Q.get('cc') !== '0', now: 0, acc: 0, log: [], A: null, audio: null }); setLang(this.lang); this.pg = document.createElement('canvas'); this.pg.width = 1920; this.pg.height = 1080; this.x = this.pg.getContext('2d'); this.hist = null; this.map = map
-    const im = new Image(); im.src = logo; this.g = new Graphics(im); this.logo = logo; this.d = new Director({ L: src.L, vis: VIS, weights: model.w }); this.com = new Commentator(bank, 'viewer'); this.ui(); this.begin(+Q.get('seed') || 4)
+    const im = new Image(); im.src = logo; this.g = new Graphics(im); this.logo = logo; this.d = new Director({ L: src.L, vis: VIS, weights: model.w, onlyOnboardReplay: src.k === 'live' }); this.com = new Commentator(bank, 'viewer'); this.ui(); this.begin(+Q.get('seed') || 4)
   }
   get program() { return this.pg }
   begin(seed) { this.seed = seed; this.src.start?.(seed); this.d.reset(); this.g.reset(); this.com = new Commentator(bank, 'viewer'); this.cap = ''; this.capT = 0; this.doneT = null; this.wp = null; this.was = null; this.paintLog() }
@@ -13,18 +13,18 @@ export class Studio {
   // one step of everything. dt in seconds
   frame(dt) {
     const S = this.src, D = this.d; this.now += dt; S.step(dt); const W = S.world(); if (!W) return this.blank(); const C = this.names(), num = i => C[i]?.num
-    for (const e of S.ev) {
+    for (const e of S.evs || S.ev) {
       if (['pass', 'off', 'clear', 'fin'].includes(e.k)) D.event({ ...e, t: e.t ?? W.t }, W); const v = { n: num(e.car), m: num(e.other) }
-      if (e.k === 'go') { this.com.push('start', W.t, {}); this.A?.beep('go') } if (e.k === 'pass' && !e.approx) this.com.push(e.lead ? 'lead' : 'pass', W.t, v); if (e.k === 'off') this.com.push('off', W.t, v); if (e.k === 'yellow') this.A?.flag('yellow'); if (e.k === 'last_lap') { this.com.push('last_lap', W.t, v); this.g.flash('last', '', this.now, 4) } if (e.k === 'win') this.com.push('win', W.t, v); if (e.k === 'fastest' && W.t > 20) { this.com.push('fastest', W.t, v); this.g.flash('fastest', `${num(e.car)}   ${e.lap.toFixed(2)}`, this.now, 4) }
+      if (e.k === 'go') { if (S.k === 'live') { D.reset(); this.g.reset(); this.doneT = null } this.com.push('start', W.t, {}); this.A?.beep('go') } if (e.k === 'pass') this.com.push(e.lead ? 'lead' : 'pass', W.t, v); if (e.k === 'off') this.com.push('off', W.t, v); if (e.k === 'yellow') this.A?.flag('yellow'); if (e.k === 'last_lap') { this.com.push('last_lap', W.t, v); this.g.flash('last', '', this.now, 4) } if (e.k === 'win') this.com.push('win', W.t, v); if (e.k === 'fastest' && W.t > 20) { this.com.push('fastest', W.t, v); this.g.flash('fastest', `${num(e.car)}   ${e.lap.toFixed(2)}`, this.now, 4) }
     }
     this.acc += dt; if (this.acc >= .1 || !D.shot) { this.acc = 0; const s = D.tick(W); if (s !== this.was) { if (s?.replay || this.was?.replay) this.wp = { t0: this.now, from: this.was }; else this.wp = null; this.was = s; this.paintLog(); this.paintNow() } }
-    if (!this.doneT && S.done) this.doneT = this.now; const res = this.doneT && this.now - this.doneT > 3.5; if (res && this.now - this.doneT > 16 && !this.noAgain) this.begin(this.seed + 1)
+    if (!this.doneT && S.done) this.doneT = this.now; if (this.doneT && S.k === 'live' && !S.done) { this.doneT = null; this.d.reset(); this.g.reset() } const res = this.doneT && this.now - this.doneT > 3.5; if (res && this.now - this.doneT > 16 && S.k === 'sim' && !this.noAgain) this.begin(this.seed + 1)
     const l = this.com.next(W.t, { straight: true, lang: this.lang }); if (l && !res) { this.cap = l.text; this.capT = this.now + Math.max(2, estimate(l.text, this.lang)); this.lines?.push([this.now, l.text]); this.say(l.text) } if (this.now > this.capT) this.cap = ''
     // the picture. A replay starts and ends under a wipe, so the change happens when the screen is covered
-    let shot = this.was; const k = this.wp ? (this.now - this.wp.t0) / .55 : 1; if (this.wp && k < .5 && this.wp.from) shot = this.wp.from
+    if (!this.was) return this.blank(W); let shot = this.was; const k = this.wp ? (this.now - this.wp.t0) / .55 : 1; if (this.wp && k < .5 && this.wp.from) shot = this.wp.from
     const at = shot.replay ? Math.min(shot.replay.to, shot.replay.from + (W.t - shot.t0) * shot.replay.speed) : null; this.x.globalAlpha = 1; const ok = S.picture(this.x, shot, 1920, 1080, dt, at); if (ok === false) return this.blank(W)
     const own = W.cars.find(c => c.i === shot.car), st = shot.k === 'battle' && D.stories.find(s => s.k === 'battle' && s.cars[0].i === shot.cars[0] && s.cars[1].i === shot.cars[1]), W2 = S.order ? { ...W, cars: S.order(W) } : W
-    const sec = Math.ceil(W.left), m = { now: this.now, dt, W: W2, shot, k: S.k, cars: C, gaps: S.gaps(), lap: S.lap, clock: `${sec / 60 | 0}:${String(sec % 60).padStart(2, '0')}`, lights: S.lights, p: st?.p, pairGap: S.pairGap?.bind(S), speed: S.k === 'sim' ? own?.v : S.speed?.(shot.car), result: res ? S.result() : null, caption: this.cc ? this.cap : '' }
+    const sec = Math.ceil(W.left), m = { now: this.now, dt, W: W2, shot, k: S.k, cars: C, gaps: S.gaps(), lap: S.lap, clock: `${sec / 60 | 0}:${String(sec % 60).padStart(2, '0')}`, lights: S.lights, p: S.k === 'sim' ? st?.p : null, pairGap: S.pairGap?.bind(S), speed: S.k === 'sim' ? own?.v : S.speed?.(shot.car), result: res ? S.result() : null, caption: this.cc ? this.cap : '' }
     this.g.draw(this.x, m); if (this.wp) { this.g.wipe(this.x, k); if (k >= 1) this.wp = null }
     if (this.A && own) this.A.engine(Math.min(1, (own.v || 0) / 1250), S.thr?.(own.i) ?? .7); this.W = W; if ((this.ui_t = (this.ui_t || 0) + dt) > .25 && !this.headless) { this.ui_t = 0; this.paint(W) }
   }

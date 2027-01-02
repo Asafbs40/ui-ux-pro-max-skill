@@ -12,7 +12,7 @@ export const features = (g, close, pos, bunch, late) => [1, g, Math.exp(-g / .18
 export const pPass = (w, x) => sig(x.reduce((s, q, i) => s + q * w[i], 0))
 
 export class Director {
-  constructor({ L, vis, weights, seed = 1 }) { Object.assign(this, { L, vis, w: weights, seed }); this.reset() }
+  constructor({ L, vis, weights, onlyOnboardReplay = false }) { Object.assign(this, { L, vis, w: weights, onlyOn: onlyOnboardReplay }); this.reset() }
   reset() { Object.assign(this, { shot: null, log: [], gaps: {}, air: {}, seen: {}, used: {}, moments: [], order: null, tReplay: -99, lastT: null, hold: false, pin: null, finT: -99, offT: -99, offCar: null, startT: null, stories: [], board: [], t: 0 }) }
   see(d) { const n = this.vis.length; return this.vis[Math.floor(((d / this.L) % 1 + 1) % 1 * n)] }
   // seconds from now that a camera keeps this car, looking ahead at its present speed. 0 = not in the picture now
@@ -39,7 +39,7 @@ export class Director {
   // every picture that can tell a story: how good it is there
   shots(s, W) {
     const out = [], [a, b = a] = s.cars, near = Math.abs(a.d - b.d), ok = id => !W.down?.has(id), R = this.R
-    if (s.k === 'grid') return ['C3', 'C4', 'C1'].filter(ok).map((cam, i) => ({ cam, q: 1 - i * .2, dur: 9 }))
+    if (s.k === 'grid') { const o = ['C3', 'C4', 'C1'].filter(ok).map((cam, i) => ({ cam, q: 1 - i * .2, dur: 9 })); return o.length || !a.ob ? o : [{ cam: 'on', car: a, q: .5, dur: 9 }] }
     if (s.k === 'finish') return ['C4', 'C3', 'C9', 'C1'].filter(ok).map((cam, i) => ({ cam, q: 1 - i * .2, dur: 4 }))
     if (s.k === 'start' && W.t - this.startT < 2.2 && ok('C3')) out.push({ cam: 'C3', q: 1.2, dur: 2 })
     this.see(a.d).forEach((cam, i) => { if (!ok(cam)) return; const da = this.keeps(cam, a), db = a === b ? da : this.keeps(cam, b), both = near < PAN * 1.5 && db > 0, dur = both ? Math.min(da, db) : da; if (dur < .5) return; out.push({ cam, q: (1 - .1 * i) * (a === b ? 1 : both ? 1 - near / 9000 : .35) * (.35 + .65 * Math.min(1, dur / R.dur)), dur }) })
@@ -52,12 +52,13 @@ export class Director {
   stillGood(W) { const s = this.shot, c = W.cars.find(c => c.i === s.car); if (s.cam === 'on') return !!c?.ob; if (W.down?.has(s.cam)) return false; if (s.cam === 'C1' || ['grid', 'finish'].includes(s.k) || s.k === 'start' && s.cam === 'C3' && W.t - s.t0 < 3) return true; return s.cars.some(i => { const q = W.cars.find(c => c.i === i); return q && this.see(q.d).includes(s.cam) }) }
   event(e, W) {      // from timing and race control: { k: 'pass'|'off'|'fin'|'clear'|'fastest', car, other, t }
     if (e.k === 'off') { this.offT = e.t; this.offCar = e.car } if (e.k === 'clear') this.offCar = null; if (e.k === 'fin') this.finT = e.t
-    if (['pass', 'off'].includes(e.k)) { const c = W.cars.find(c => c.i === e.car), pos = W.cars.indexOf(c); this.moments.push({ ...e, val: e.k === 'off' ? 1.4 : [1.6, 1.2, 1][pos] ?? .8, d: c?.d, live: !!this.shot && this.shot.cars.includes(e.car) && !this.shot.replay && this.shot.cam !== 'C1' }) }
+    if (['pass', 'off'].includes(e.k) && !(e.approx && e.k === 'pass')) {      // approx: the line only tells that a pass happened, not when, so there is nothing to replay
+      const c = W.cars.find(c => c.i === e.car), pos = W.cars.indexOf(c); this.moments.push({ ...e, val: e.k === 'off' ? 1.4 : [1.6, 1.2, 1][pos] ?? .8, d: c?.d, live: !!this.shot && this.shot.cars.includes(e.car) && !this.shot.replay && this.shot.cam !== 'C1' }) }
   }
   #replay(W) {
     const { t } = W, R = this.R; this.moments = this.moments.filter(m => t - m.t < 24); if (t - this.tReplay < R.replayEvery || W.last || W.left < 25 || W.flag || t - this.startT < 15 || !this.shot || t - this.shot.t0 < R.min) return null
     if (this.stories.some(s => s.p > .42 || s.val > 1.5 && s.k !== 'car')) return null; const m = this.moments.filter(m => t - m.t > 1.6).sort((a, b) => b.val + (b.live ? 0 : .5) - a.val - (a.live ? 0 : .5))[0]; if (!m) return null
-    const liveCam = m.live ? this.log.findLast(s => s.t0 <= m.t)?.cam : null, cams = this.see(m.d).filter(id => !W.down?.has(id)), cam = cams.find(c => c !== liveCam) || (m.other != null ? 'on' : cams[0]) || 'on'; this.moments = this.moments.filter(q => q !== m); this.tReplay = t
+    const liveCam = m.live ? this.log.findLast(s => s.t0 <= m.t)?.cam : null, cams = this.onlyOn ? [] : this.see(m.d).filter(id => !W.down?.has(id)), cam = cams.find(c => c !== liveCam) || (m.other != null ? 'on' : cams[0]) || 'on'; this.moments = this.moments.filter(q => q !== m); this.tReplay = t
     return { cam, car: cam === 'on' ? m.other ?? m.car : m.car, cars: [m.car, m.other].filter(x => x != null), k: 'replay', why: m.k === 'off' ? 'replayOff' : 'replayPass', replay: { from: m.t - 1.7, to: m.t + .9, speed: .5 } }
   }
   cutTo(s, W) { if (this.shot) this.used[this.shot.cam + (this.shot.cam === 'on' ? this.shot.car : '')] = W.t; if (this.shot?.cam === 'C1' || s.cam === 'C1') this.used.C1 = W.t; this.shot = { ...s, t0: W.t }; this.log.push(this.shot); return this.shot }
